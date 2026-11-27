@@ -89,6 +89,7 @@ Guide.OPEN = {
 }
 
 Guide.SEE = {
+  tabHome = { "shopping", "ah" },
   tabItem = { "ah", "selling", "watch", "numbers" },
   ah = { "tabItem", "selling", "shopping", "tabPortfolio" },
   tabMarket = { "marketOverview", "tabArbitrage", "watch", "shopping" },

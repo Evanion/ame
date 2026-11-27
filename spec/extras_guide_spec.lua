@@ -57,6 +57,7 @@ describe("Guide screen", function()
       keys[#keys + 1] = a.key
     end
     assert.equals("tabHome", keys[1]) -- the board: Home, Market, ...
+    assert.equals("tabMarket", keys[2])
     local ah
     for i, k in ipairs(keys) do
       if k == "ah" then
