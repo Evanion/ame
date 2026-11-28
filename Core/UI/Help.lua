@@ -137,7 +137,7 @@ Help.TERMS = {
   },
   pfValue = {
     L["Holdings value"],
-    L["Everything your characters on this realm own - bags, bank, mailbox, guild banks and active auctions - at what selling them nets at your faction's auction house: the market price after the cut and the listing deposit (lost as often as listings fail, by the item's sell-through), or a vendor's price when that's more. Soulbound items (they can't be sold) and items you hid are left out. Bank items and auctions are counted as of the last time you opened the bank / auction house."],
+    L["Everything your characters on this realm own - bags, bank, mailbox, guild banks and active auctions - at what selling them nets at your faction's auction house: the market price after the cut and the listing deposit (lost as often as listings fail, by the item's sell-through), or a vendor's price when that's more. Items you hid are left out. Bank items and auctions are counted as of the last time you opened the bank / auction house."],
   },
   pfCost = {
     L["Average cost"],
@@ -503,7 +503,7 @@ function Help.Articles()
             H(L["Whose, and since when"]),
             L["Pick All characters (Account on a wide window: your characters on this market) or This character, and a period - Today, 7 days, 30 days or All time - for the ledger, the counterparties and the profit cards."],
             H(L["How sales get recorded"]),
-            L["A sale shows up in the ledger as soon as the game says a buyer was found (awaiting mail), and is settled with the exact amount when its auction mail arrives - open your mailbox to catch it. The game mails a sale's gold about an hour after it sells; until then Auctions shows it as sold, with what you get after the cut and when the mail comes. A sale AME didn't hear about (in a dungeon, or while you were offline) is picked up from the auction house's list of your auctions the next time you're there. Soulbound items aren't counted: they can't be sold."],
+            L["A sale shows up in the ledger as soon as the game says a buyer was found (awaiting mail), and is settled with the exact amount when its auction mail arrives - open your mailbox to catch it. The game mails a sale's gold about an hour after it sells; until then Auctions shows it as sold, with what you get after the cut and when the mail comes. A sale AME didn't hear about (in a dungeon, or while you were offline) is picked up from the auction house's list of your auctions the next time you're there."],
             H(L["Export"]),
             L["Export copies the list you're looking at, as a spreadsheet (paste it into Excel or Google Sheets) or as CSV."],
           },
