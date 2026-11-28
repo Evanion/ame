@@ -29,7 +29,7 @@ local function ahArticle()
       L["With the auction house open, AME's window is the auction house. The tabs stay the same, and each gains what the auction house allows."],
       H(L["Buying"]),
       L["On Market, the search box searches the auction house itself: the table shows what's on sale now beside the market price, the average and the signal. Click a row to open the item: its listings, cheapest first, with Buy. Buy asks the game for the price, Confirm buys it, and Cancel backs out; the game wants a click for each purchase."],
-      L["Pick a shopping list in the sidebar to see what it still needs. Search all prices every item; Confirm then buys down the list, one item after another, and skips what costs more than your top price."],
+      L["Shopping lists are under Market, Lists (on the auction house's Buy tab too). Pick one in the sidebar to see what it still needs. At the auction house it's searched as it opens (Search all searches again), and the bar under it buys down the list, one item after another, skipping what costs more than your top price; click a row to open the item set to buy what's missing. What a vendor sells (vials, thread) isn't listed at the auction house: AME's panel beside the merchant buys it."],
       H(L["Selling"]),
       L["Portfolio > Sell lists what's in your bags, the most worth first, with a tip for each: Sell, Craft (a recipe of yours makes something worth more), DE or Vendor. Pick Quick, Normal or Patient by how fast you want it sold, or Market for the market price, then Post. Post moves on to the next item, so a bag takes one click or key press an item."],
       H(L["Your auctions"]),

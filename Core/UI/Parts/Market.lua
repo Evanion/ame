@@ -157,7 +157,10 @@ Layout.Register("buybar", {
   },
   create = function(parent, ctx)
     local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    Kit.Box(f, "panel", "line")
+    Kit.Box(f, "panel", Kit.Accent()) -- the accent border: the list's way to buy, not one more panel
+    Kit.OnTheme(function()
+      Kit.Box(f, "panel", Kit.Accent())
+    end)
     f.next = Kit.Text(f, { size = 11, color = "dim" })
     f.next:SetPoint("LEFT", 10, 0)
     f.next:SetText(L["Next"])
