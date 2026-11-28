@@ -4181,7 +4181,12 @@ describe("addon in a stubbed client", function()
       ns.AME:ScanDiag().readDoneAt = GetServerTime() + 30
       env.now = env.now + 60
       ns.ScanButton:Refresh()
-      assert.truthy(b.label.text:find("Full scan in 14:", 1, true), b.label.text)
+      assert.truthy(b.label.text:find("Rescan in 14:", 1, true), b.label.text)
+      -- AME's own title bar says the same, greyed, and its tooltip that the last scan is in
+      local tb = ns.App.ScanButtonState()
+      assert.truthy(tb.label:find("Rescan in 14:", 1, true), tb.label)
+      assert.is_true(tb.off)
+      assert.truthy(tb.tip:find("Your last full scan is recorded", 1, true), tb.tip)
       b.scripts.OnClick(b)
       assert.are.equal(1, asked)
       assert.is_true(env:chatContains("one full scan every 15 minutes"))
@@ -4217,7 +4222,7 @@ describe("addon in a stubbed client", function()
         assert.are.equal("wait", state) -- not "Scanning..." until the 2-minute timeout
         assert.is_true(left > 14 * 60)
         ns.ScanButton:Refresh()
-        assert.truthy(ns.ScanButton.button.label.text:find("Full scan in 14:", 1, true))
+        assert.truthy(ns.ScanButton.button.label.text:find("Rescan in 14:", 1, true))
         -- a fast scan left paging when the AH closed doesn't block the next
         ns.Settings:Set("scanMode", "fast")
         assert.is_true(ns.ScanButton:Start())

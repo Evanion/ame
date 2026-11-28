@@ -311,7 +311,7 @@ function Help.Articles()
           key = "start",
           title = L["Getting started"],
           body = {
-            L["AME records the auction house while you use it and turns it into price history, charts, signals and posting prices. There's nothing to set up: open the auction house and run a full scan, and AME records it - with your scanning addon, or, without one, with the Full scan button over the auction house window (or /ame scan). The game allows one full scan every 15 minutes."],
+            L["AME records the auction house while you use it and turns it into price history, charts, signals and posting prices. There's nothing to set up: open the auction house and run a full scan, and AME records it - with your scanning addon, or with the Full scan button at the top of AME's window while the auction house is open (on the game's own auction house window it sits by the close button, when no scanning addon is loaded), or /ame scan. The game allows one full scan every 15 minutes: after one, the button counts down to the next (Rescan in 12:34) - your scan is already recorded."],
             H(L["After your first scan"]),
             L["After one scan you can browse the Market tab and see posting prices. Signals, trends and sell rates need history: they get better with a scan a day, and mean the most after a week."],
             H(L["Opening AME"]),

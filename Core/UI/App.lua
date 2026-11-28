@@ -206,24 +206,42 @@ App.actions.scan = function(app)
   app:Redraw()
 end
 
--- the title bar's scan button, as the old window's: Full scan / Fast scan, Scanning..., Full scan in 12:34 (greyed
--- while it can't start)
+-- the title bar's scan button: Full scan / Fast scan (the accent: the thing to do here), Scanning..., and after a
+-- scan the game's 15 minutes as Rescan in 12:34 (greyed: the wait for the next one, not this one still going);
+-- tip is its tooltip's text
 function App.ScanButtonState()
   local Scan = ns.ScanButton
+  local ready = {
+    label = L["Full scan"],
+    tip = L["Reads every auction on this auction house at once. The game allows one every 15 minutes."],
+  }
   if not (Scan and Scan.State) then
-    return { label = L["Full scan"] }
+    return ready
   end
   local ok, state, left = pcall(Scan.State, Scan)
   if not ok then
-    return { label = L["Full scan"] }
+    return ready
   end
   if state == "scanning" then
-    return { label = L["Scanning..."], off = true }
+    return { label = L["Scanning..."], off = true, tip = L["The scan is running: its progress is in the status bar."] }
   elseif state == "wait" then
     local m = math.floor((left or 0) / 60)
-    return { label = L["Full scan in %s"]:format(("%d:%02d"):format(m, (left or 0) % 60)), off = true }
+    local clock = ("%d:%02d"):format(m, (left or 0) % 60)
+    return {
+      label = L["Rescan in %s"]:format(clock),
+      off = true,
+      tip = L["Your last full scan is recorded. The game allows one every 15 minutes, so the next can go in %s."]:format(
+        clock
+      ),
+    }
   end
-  return { label = Scan.Fast and Scan.Fast() and L["Fast scan"] or L["Full scan"] }
+  if Scan.Fast and Scan.Fast() then
+    return {
+      label = L["Fast scan"],
+      tip = L["Reads each item's cheapest listing on this auction house, any time; the market price comes from how far above the cheapest each item usually sells. Detailed scans (Settings, Data) read every listing, once per 15 minutes."],
+    }
+  end
+  return ready
 end
 App.actions.gameAH = function(app)
   if ns.AHTakeover then

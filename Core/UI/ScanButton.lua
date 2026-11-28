@@ -189,7 +189,7 @@ function Scan:Refresh()
     b:SetText(L["Scanning..."])
     b:SetEnabled(false)
   elseif state == "wait" then
-    b:SetText(L["Full scan in %s"]:format(clock(left)))
+    b:SetText(L["Rescan in %s"]:format(clock(left)))
     b:SetEnabled(false)
   else
     b:SetText(Scan.Fast() and L["Fast scan"] or L["Full scan"])

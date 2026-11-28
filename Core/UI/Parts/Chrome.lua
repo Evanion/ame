@@ -109,10 +109,27 @@ Layout.Register("titlebar", {
         W.Menu(self, entries)
       end
     end)
+    -- at the auction house: Full scan, at every width ("Use the game's AH" is with the AH's tabs under the window);
+    -- the accent with a magnifier while it can start, so it reads as the thing to do here, greyed while it can't
     f.scan = Kit.Button(f)
     f.scan:SetHeight(24)
-    -- at the auction house: Full scan, at every width ("Use the game's AH" is with the AH's tabs under the window)
-    f.scan:SetScript("OnClick", act("scan"))
+    f.scan.icon = f.scan:CreateTexture(nil, "ARTWORK")
+    f.scan.icon:SetTexture(ICONS .. "Scan")
+    f.scan.icon:SetSize(12, 12)
+    f.scan.icon:SetPoint("LEFT", 9, 0)
+    f.scan.lead = 17 -- the icon and the gap after it
+    f.scan:SetScript("OnClick", function(self)
+      if self.variant ~= "disabled" then
+        ctx:Dispatch("scan")
+      end
+    end)
+    W.Tooltip(f.scan, function(tip)
+      local scan = f.props and f.props.scan
+      if not (scan and scan.tip) then
+        return false
+      end
+      W.TipText(tip, scan.label, scan.tip)
+    end, "ANCHOR_BOTTOM")
     f.close = iconButton(f, "Close", 13)
     f.close:SetPoint("RIGHT", -8, 0)
     f.close:SetScript("OnClick", act("close"))
@@ -147,7 +164,7 @@ Layout.Register("titlebar", {
       if not (self.props and self.props.ah) or not scan then
         return
       end
-      if self.scan.label:GetText() ~= scan.label or self.scan.variant ~= (scan.off and "disabled" or "normal") then
+      if self.scan.label:GetText() ~= scan.label or self.scan.variant ~= (scan.off and "disabled" or "primary") then
         self.props.scan = scan
         self:Draw()
       end
@@ -168,7 +185,7 @@ Layout.Register("titlebar", {
       end
       local marketW = width(self.market.label, p.house .. ((p.houses and #p.houses > 1) and " ▾" or "")) + 20
       local fixedW = 14 + 16 + 8 + 12 + 26 + 4 + 26 + 6 + marketW + 16
-      local ahFull = p.ah and (width(self.scan.label, p.scan and p.scan.label or L["Full scan"]) + 26) or 0
+      local ahFull = p.ah and (width(self.scan.label, p.scan and p.scan.label or L["Full scan"]) + 26 + 17) or 0
       local room = (self.GetWidth and self:GetWidth() or 0) - tabsW - fixedW
       local nameW = width(self.brand, fullName)
       local short = p.compact or room > 0 and nameW + ahFull > room
@@ -188,14 +205,14 @@ Layout.Register("titlebar", {
       if p.ah then
         local scan = p.scan or { label = L["Full scan"] }
         self.scan.label:SetText(scan.label)
-        self.scan.variant = scan.off and "disabled" or "normal"
-        self.scan:SetWidth(math.ceil(self.scan.label:GetStringWidth() or 0) + 20)
+        self.scan.variant = scan.off and "disabled" or "primary"
+        self.scan:SetWidth(math.ceil(self.scan.label:GetStringWidth() or 0) + 20 + self.scan.lead)
         self.scan:ClearAllPoints()
         self.scan:SetPoint("LEFT", last, "RIGHT", 6, 0)
       end
       -- the buttons' look, once their labels are set (it places each label: done earlier, it measured the wrong text)
       for _, b in ipairs({ self.back, self.forward, self.market, self.scan }) do
-        b:GetScript("OnLeave")(b)
+        b:Look()
       end
       -- the tabs, from the right (left of the cog)
       local anchor = self.cog

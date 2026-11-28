@@ -129,16 +129,22 @@ function ns.Kit.Button(parent)
     self:Snap()
     return w
   end
-  -- the label centred on a whole pixel at the button's own width (a dropdown's label sits by its arrow instead)
+  -- the label centred on a whole pixel at the button's own width (a dropdown's label sits by its arrow instead); b.lead
+  -- (an icon before the label, as the title bar's scan) is left out of the centring
   function b:Snap()
     if self.arrow or not self.GetWidth or not W.Measurable(self) then
       return
     end
+    local lead = self.lead or 0
     local w, tw = self:GetWidth() or 0, math.ceil(self.label:GetStringWidth() or 0)
     if w > 0 then
       self.label:ClearAllPoints()
-      self.label:SetPoint("LEFT", math.floor((w - tw) / 2), 0)
+      self.label:SetPoint("LEFT", lead + math.floor((w - lead - tw) / 2), 0)
     end
+  end
+  -- its look again (a new variant or label), hovered or not as it is
+  function b:Look()
+    look(self)
   end
   if b.HookScript then
     b:HookScript("OnSizeChanged", function(self)

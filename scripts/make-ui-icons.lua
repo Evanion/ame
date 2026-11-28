@@ -90,6 +90,9 @@ do
   })
 end
 
+-- the scan's magnifier: <circle cx="6.8" cy="6.8" r="4.6"/> and M10.3 10.3L14 14, stroke 1.8, round caps
+ICONS.Scan = any({ ring(6.8, 6.8, 4.6, 1.8), line(10.3, 10.3, 14, 14, 1.8, "round") })
+
 -- M3 3l10 10M13 3L3 13, stroke 1.6
 ICONS.Close = any({ line(3, 3, 13, 13, 1.6, "butt"), line(13, 3, 3, 13, 1.6, "butt") })
 
