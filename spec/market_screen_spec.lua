@@ -602,6 +602,51 @@ describe("Market", function()
         App.ctx:Dispatch("buySkip", { key = 1 })
         assert.is_nil(ns.Layout.Find(tree(), "market.buybar").props.key)
       end)
+
+      it(
+        "a shopping list at the AH: searched as it opens, vendor items left off, a row opens set to the missing amount",
+        function()
+          ns.Holdings.Of = function()
+            return { [1] = { qty = 4 } }
+          end
+          local vendor, timer, start = ns.VendorPanel, _G.C_Timer, ns.AHSearch.Start
+          ns.VendorPanel = {
+            PriceOf = function(id)
+              return id == 2 and 100 or nil
+            end,
+          }
+          local later, searched = {}, nil
+          _G.C_Timer = {
+            After = function(_, fn)
+              later[#later + 1] = fn
+            end,
+          }
+          ns.AHSearch.Start = function(_, keys)
+            searched = keys
+          end
+          ns.MarketScreen.lists.auto = nil
+          App:Go("market", { mode = "lists" })
+          local t = tree()
+          local rows = App.ctx.sources["market.list"]
+          assert.equals(1, #rows) -- item 2 comes from a vendor
+          assert.equals(1, rows[1].key)
+          assert.truthy(ns.Layout.Find(t, "market.listNote").props.text:find("1 from a vendor", 1, true))
+          -- the bar sits over the table
+          local main = ns.Layout.Find(t, "market.listMain").children
+          assert.equals("market.buybar", main[2].id)
+          for _, fn in ipairs(later) do
+            fn()
+          end
+          assert.are.same({ 1 }, searched)
+          later = {}
+          tree() -- drawn again: not searched again on this visit
+          assert.equals(0, #later)
+          App.ctx:Dispatch("listRow", { key = 1, button = "LeftButton" })
+          local _, params = App:Current()
+          assert.equals(8, params.qty) -- 12 needed, 4 held
+          ns.VendorPanel, _G.C_Timer, ns.AHSearch.Start = vendor, timer, start
+        end
+      )
     end)
 
     it("draws a shopping list away from the auction house", function()

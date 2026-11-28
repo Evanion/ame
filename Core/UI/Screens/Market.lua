@@ -727,6 +727,24 @@ local function listsBody(app, params)
   if sel then
     progress, totals = ns.Shopping.Progress(sel.items, held, items)
   end
+  -- at the auction house: what a vendor sells (vials, thread) isn't searched or bought here - the vendor panel buys
+  -- it at a merchant - so it's left off, counted in the note
+  local fromVendor, toBuy = 0, 0
+  local vendorOf = ns.VendorPanel and ns.VendorPanel.PriceOf
+  if ah and vendorOf then
+    local kept = {}
+    for _, r in ipairs(progress) do
+      if type(r.itemID) == "number" and vendorOf(r.itemID) then
+        fromVendor = fromVendor + (r.missing > 0 and 1 or 0)
+      else
+        kept[#kept + 1] = r
+      end
+    end
+    progress = kept
+  end
+  for _, r in ipairs(progress) do
+    toBuy = toBuy + (r.missing > 0 and 1 or 0)
+  end
   local results = ns.AHSearch and ns.AHSearch.results or {}
   local rows, at = Market.ListRows(progress, { ah = ah, results = results, onlyTop = S.lists.onlyTop })
   S.listRows = progress
@@ -766,7 +784,18 @@ local function listsBody(app, params)
       if S2 and S2.Busy and S2:Busy() then
         note = L["searching %d of %d"]:format(math.min((S2.done or 0) + 1, S2.total or 0), S2.total or 0)
       else
-        note = L["%d still to buy"]:format(totals and totals.missing or 0)
+        note = L["%d still to buy"]:format(toBuy)
+      end
+      if fromVendor > 0 then
+        note = note .. " · " .. L["%d from a vendor"]:format(fromVendor)
+      end
+      -- opened at the auction house: searched at once (Search all searches again), once per list and visit
+      local busy = S2 and S2.Busy and S2:Busy()
+      if toBuy > 0 and not busy and S.lists.auto ~= sel.key and S.autoSearch and C_Timer then
+        S.lists.auto = sel.key
+        C_Timer.After(0, function()
+          S.autoSearch(app)
+        end)
       end
     else
       note = sel.own and L["right-click the list in the sidebar to rename, share or delete it"]
@@ -809,7 +838,7 @@ local function listsBody(app, params)
         columns = columns,
         action = "listRow",
         note = ah
-            and L["Click a row to open the item and its listings. Dearer than your top price: skipped while the box above is ticked."]
+            and L["Click a row to open the item, set to buy what the list still needs. Dearer than your top price: skipped while the box above is ticked."]
           or L["Right-click an item to change the quantity, set a top price or remove it."],
         empty = sel
             and (sel.own and L["Empty. Add items from any item's right-click menu, or a recipe's reagents."] or L["This list is empty."])
@@ -834,7 +863,8 @@ local function listsBody(app, params)
       bar.empty = (totals and totals.done) and L["Nothing left to buy on this list."]
         or L["Search all to find listings for what's still short."]
     end
-    right[#right + 1] = { id = "market.buybar", type = "buybar", props = bar, meta = { h = 40 } }
+    -- over the table, where the eye lands (under it, it was missed)
+    table.insert(right, 2, { id = "market.buybar", type = "buybar", props = bar, meta = { h = 40 } })
   end
   local main = {}
   local listKey = sel and sel.key
@@ -1237,6 +1267,9 @@ local function handOver(params)
 end
 
 local function build(app, params)
+  if not app:AtAH() then
+    S.lists.auto = nil -- the next visit searches the list again
+  end
   handOver(params)
   -- the Market tab opens on the mode you last used (Overview the first time); a view (your alerts, hidden items)
   -- is the screener's
@@ -1904,7 +1937,14 @@ A.listRow = function(app, p)
   if app:AtAH() and ns.AHSearch and ns.AHSearch.Push then
     try(ns.AHSearch.Push, ns.AHSearch, p.key, redraw)
   end
-  app:Go("item", { item = p.key })
+  -- the item opens set to buy what the list still needs
+  local qty
+  for _, r in ipairs(S.listRows or {}) do
+    if r.itemID == p.key and r.missing > 0 then
+      qty = r.missing
+    end
+  end
+  app:Go("item", { item = p.key, qty = qty })
 end
 
 A.reagents = function(app, p)
@@ -1958,6 +1998,7 @@ A.searchAll = function(app)
   try(AS.Start, AS, keys, redraw)
   changed(app)
 end
+S.autoSearch = A.searchAll
 
 A.onlyTop = function(app, p)
   S.lists.onlyTop = p.checked and true or false
