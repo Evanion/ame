@@ -233,6 +233,10 @@ local function itemClass(id)
   return ns.ItemCache.Get(id).classID
 end
 
+local function itemOf(id)
+  return ns.ItemCache.Get(id)
+end
+
 -- the summaries worked out, by what they depend on: the index (a new scan is a new table), the period, the hidden
 -- items and the outlier factor. A walk over every item of the index (~18,000) is too much for each draw.
 Overview.memo = {}
@@ -262,7 +266,8 @@ function Overview.Summary(index, period, step)
       return e.out
     end
   end
-  local out = ns.MarketStats.Summary(index, period, itemClass, hide, ns.Settings:Get("outlierFactor"), nil, nil, step)
+  local out =
+    ns.MarketStats.Summary(index, period, itemClass, hide, ns.Settings:Get("outlierFactor"), nil, itemOf, step)
   if out then
     table.insert(m, 1, { key = key, out = out })
     m[Overview.MEMO_MAX + 1] = nil

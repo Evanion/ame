@@ -61,6 +61,15 @@ describe("MarketStats", function()
     return ns.MarketIndex.Build(store, 2000, 30, nil, 4, false, nil, classOf)
   end
 
+  -- the market, with sell rates: trade good n sells n/10 a day (the top half, 6-10, trades the most)
+  local function traded()
+    local index = market()
+    for id, s in pairs(index.items) do
+      s.sellRate = id <= 10 and id / 10 or 0.5
+    end
+    return index
+  end
+
   it("chains a price index over steady items, starting at 100", function()
     local st = market().stats
     assert.are.equal(20, #st.index)
@@ -114,7 +123,7 @@ describe("MarketStats", function()
   end)
 
   it("summarises a period: changes, breadth, movers and categories by value", function()
-    local index = market()
+    local index = traded()
     local sum = ns.MarketStats.Summary(index, 7, classOf, nil, 4)
     assert.are.equal(2000, sum.day)
     assert.is_true(sum.levelChange > 0.05 and sum.levelChange < 0.08, sum.levelChange)
@@ -146,24 +155,39 @@ describe("MarketStats", function()
   end)
 
   it("picks risers and fallers from one category on request", function()
-    local index = market()
+    local index = traded()
     assert.are.equal(0, #ns.MarketStats.Summary(index, 7, classOf, nil, 4, 4).risers) -- the armor didn't move
     assert.are.equal(5, #ns.MarketStats.Summary(index, 7, classOf, nil, 4, 7).risers)
   end)
 
-  it("leaves gray items and white weapons and armour out of the risers and fallers", function()
-    local index = market()
+  it("leaves items below their class's quality floor out of the risers and fallers", function()
+    local index = traded()
     local function risers(quality, classID)
       return #ns.MarketStats.Summary(index, 7, classOf, nil, 4, nil, function()
         return { quality = quality, classID = classID }
       end).risers
     end
     assert.are.equal(5, risers(1, 7)) -- white trade goods stay
-    assert.are.equal(5, risers(nil, 2)) -- not known yet: stays
-    assert.are.equal(5, risers(2, 2)) -- green gear stays
+    assert.are.equal(5, risers(1, 0)) -- white consumables stay
     assert.are.equal(0, risers(0, 7)) -- gray
-    assert.are.equal(0, risers(1, 2)) -- a white weapon
+    assert.are.equal(0, risers(nil, 7)) -- not known yet: can't be told from junk
+    assert.are.equal(0, risers(2, 2)) -- green gear: vendor fodder
+    assert.are.equal(5, risers(3, 2)) -- blue gear stays
     assert.are.equal(0, risers(1, 4)) -- white armour
+    assert.are.equal(0, risers(1, 12)) -- a white quest item
+    assert.are.equal(5, risers(2, 15)) -- green miscellaneous stays
+  end)
+
+  it("picks risers and fallers only from items that trade: turnover in their category's top half", function()
+    local index = market()
+    assert.are.equal(0, #ns.MarketStats.Summary(index, 7, classOf, nil, 4).risers) -- no sell rates: nothing trades
+    index = traded()
+    local ids = {}
+    for _, s in ipairs(ns.MarketStats.Summary(index, 7, classOf, nil, 4).risers) do
+      ids[#ids + 1] = s.itemID
+    end
+    table.sort(ids)
+    assert.are.same({ 6, 7, 8, 9, 10 }, ids)
   end)
 
   it("pauses every 200 items for a background job, and sums the same", function()
