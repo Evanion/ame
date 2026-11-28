@@ -316,21 +316,42 @@ end
 
 local CHANGE_KEY = { [1] = "change1", [7] = "change7", [30] = "change30" }
 
--- Items nobody trades for their price, left out of the risers and fallers: poor (gray) items, and common (white)
--- weapons and armour - vendor fodder whose listings swing on a whim. White trade goods (bars, cloth, herbs) stay.
--- e: ItemCache.Get's entry (classID, quality); an item whose quality the client hasn't said yet stays in.
+-- The lowest quality a riser or faller may have, by item class: white for what players use up or craft with
+-- (consumables, gems, reagents, ammo, trade goods, recipes), blue for weapons and armour (white and green gear is
+-- vendor fodder whose listings swing on a whim), green for the rest (quest items, keys, junk and the like).
+MarketStats.MOVER_QUALITY = { [0] = 1, [2] = 3, [3] = 1, [4] = 3, [5] = 1, [6] = 1, [7] = 1, [9] = 1 }
+MarketStats.MOVER_QUALITY_REST = 2
+
+-- Items nobody trades for their price, left out of the risers and fallers: below their class's quality floor
+-- (MOVER_QUALITY), gray items always. e: ItemCache.Get's entry (classID, quality); an item whose quality the client
+-- hasn't said yet is left out too (it can't be told from junk).
 function MarketStats.Unremarkable(e)
   if not (e and e.quality) then
-    return false
+    return true
   end
-  return e.quality == 0 or (e.quality == 1 and (e.classID == 2 or e.classID == 4))
+  local floor = MarketStats.MOVER_QUALITY[e.classID] or MarketStats.MOVER_QUALITY_REST
+  return e.quality < floor
+end
+
+-- the median of a list of numbers (sorted in place)
+local function median(list)
+  table.sort(list)
+  local n = #list
+  if n == 0 then
+    return nil
+  end
+  if n % 2 == 1 then
+    return list[(n + 1) / 2]
+  end
+  return (list[n / 2] + list[n / 2 + 1]) / 2
 end
 
 -- What the Overview shows, over a period (1 / 7 / 30 days):
 -- index = { stats = ..., items = { [id] = summary } } (MarketIndex); classOf(itemID) -> classID; hide (optional set);
 -- moverClass (optional): risers and fallers from this category only; itemOf (optional): id -> ItemCache entry, to
--- leave Unremarkable items out of them; step (optional): called every few hundred items, so a background job can
--- pause inside the walk over the index (job:Checkpoint)
+-- leave Unremarkable items out of them. Risers and fallers are also only items that trade: their turnover (sold per
+-- day x price) in the top half of their category's; step (optional): called every few hundred items, so a
+-- background job can pause inside the walk over the index (job:Checkpoint)
 -- -> {
 --   day, level, levelChange, value, valueChange, auctions, auctionsChange, items, units, capped, basket,
 --   turnover (copper per day), up, down, buy, sell, risers = { s, ... }, fallers = { s, ... },
@@ -374,7 +395,7 @@ function MarketStats.Summary(index, period, classOf, hide, factor, moverClass, i
   }
   factor = (factor and factor > 1) and factor or nil
   local key = CHANGE_KEY[period] or "change7"
-  local movers, turnoverBy = {}, {}
+  local movers, turnoverBy, turnoverOf, turnovers = {}, {}, {}, {}
   local seen = 0
   for id, s in pairs(index.items or {}) do
     seen = seen + 1
@@ -387,10 +408,16 @@ function MarketStats.Summary(index, period, classOf, hide, factor, moverClass, i
       elseif s.signal == "sell" then
         out.sell = out.sell + 1
       end
+      local cls = (classOf and classOf(id)) or MarketStats.OTHER
       if s.sellRate and s.market then
         local t = soldPerDay(s) * ns.Quote.CapPrice(s, factor)
         out.turnover = out.turnover + t
-        bump(turnoverBy, (classOf and classOf(id)) or MarketStats.OTHER, t)
+        bump(turnoverBy, cls, t)
+        if t > 0 then
+          turnoverOf[id] = t
+          turnovers[cls] = turnovers[cls] or {}
+          table.insert(turnovers[cls], t)
+        end
       end
       local c = s[key]
       if c and (s.days or 0) >= st.steadyMin and (s.qty or 0) >= MarketStats.MIN_LISTED then
@@ -400,14 +427,27 @@ function MarketStats.Summary(index, period, classOf, hide, factor, moverClass, i
           out.down = out.down + 1
         end
         if
-          (not moverClass or ((classOf and classOf(id)) or MarketStats.OTHER) == moverClass)
+          turnoverOf[id]
+          and (not moverClass or cls == moverClass)
           and not (itemOf and MarketStats.Unremarkable(itemOf(id)))
         then
-          movers[#movers + 1] = s
+          movers[#movers + 1] = { s = s, id = id, cls = cls }
         end
       end
     end
   end
+  -- only items that trade: turnover at least its category's median
+  local mid = {}
+  for cls, list in pairs(turnovers) do
+    mid[cls] = median(list)
+  end
+  local kept = {}
+  for _, m in ipairs(movers) do
+    if turnoverOf[m.id] >= mid[m.cls] then
+      kept[#kept + 1] = m.s
+    end
+  end
+  movers = kept
   table.sort(movers, function(a, b)
     if a[key] == b[key] then
       return a.itemID < b.itemID
