@@ -337,7 +337,6 @@ function P.Status(view, f, rows)
   end
   local chars = f.chars or 0
   local text = (chars == 1 and L["%d positions on %d character"] or L["%d positions on %d characters"]):format(n, chars)
-  text = text .. " · " .. L["bank counted as of your last visit"] .. " · " .. L["soulbound items left out"]
   local t = f.totals or {}
   if (t.hidden or 0) > 0 then
     text = text .. " · " .. L["%d hidden, not counted"]:format(t.hidden)
