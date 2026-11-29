@@ -19,6 +19,13 @@ cp -r Core Locales LibAMEChart-1.0 media "$CORE/"
 cp AzerothMercantileExchange_History/AzerothMercantileExchange_History.toc AzerothMercantileExchange_History/History.lua \
   "$HIST/"
 
+# the enUS locale (every key = true), generated from the L["..."] calls; the repo has none (Core/Locale.lua registers
+# enUS as the silent default, so the addon runs without it). Listed in the packaged TOC right after Core\Locale.lua.
+rm -f "$CORE/Locales/enUS.lua" # a stale local one (gitignored) is never shipped
+lua5.1 scripts/locale-keys.lua --out "$CORE/Locales/enUS.lua"
+sed -i 's/^Core\\Locale\.lua\r\?$/&\nLocales\\enUS.lua/' "$CORE/AzerothMercantileExchange.toc"
+grep -qx 'Locales\\enUS.lua' "$CORE/AzerothMercantileExchange.toc" || { echo "enUS.lua not added to the TOC" >&2; exit 1; }
+
 # embedded libraries: only what embeds.xml loads (plus licences)
 need() { [ -e "$1" ] || { echo "missing $1 - run scripts/fetch-libs.sh (LibDBIcon: see that script)" >&2; exit 1; }; }
 mkdir -p "$CORE/Libs/Ace3" "$CORE/Libs/LibDeflate"

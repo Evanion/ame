@@ -53,7 +53,7 @@ outside `exclude-paths`, and an empty one counts as that, footer and all.
    pull request open on that branch: the next version and the `CHANGELOG.md` entry, from the commits since the last
    release.
 2. **Merging that pull request is the release.** release-please tags it and makes the GitHub release.
-3. The same workflow then checks the tagged commit (luacheck, busted), builds the zip (`scripts/package.sh`),
+3. The same workflow then checks the tagged commit (luacheck, busted), builds the zip (`scripts/package.sh`, which also generates `Locales/enUS.lua` into it),
    uploads it to CurseForge with the release notes as its changelog (`scripts/release.sh`), attaches the zip to the
    GitHub release, and opens an issue to archive the files it replaces.
 4. Archive those files in the CurseForge authors dashboard and close the issue. CurseForge has no API for archiving.

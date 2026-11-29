@@ -5,7 +5,8 @@ name: Release
 #      the next version (0.5.0-beta.2, -beta.3, ... from the conventional commits since the last release) and the
 #      CHANGELOG.md entry.
 #   2. Merging that pull request is the release: release-please tags it (v0.5.0-beta.2) and makes the GitHub release.
-#   3. publish then checks the tagged commit (luacheck, busted), builds the zip, uploads it to CurseForge with the
+#   3. publish then checks the tagged commit (luacheck, busted), builds the zip (scripts/package.sh, which generates
+#      Locales/enUS.lua into it from the code's L["..."] calls - the repo has none), uploads it to CurseForge with the
 #      release notes as its changelog, attaches the zip to the GitHub release and opens an issue to archive the files
 #      it replaces (CurseForge has no API for archiving).
 #   Run it by hand (Actions > Release > Run workflow, with a tag) to publish a tag that exists already, after a publish
