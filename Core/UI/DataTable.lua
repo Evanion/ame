@@ -404,7 +404,9 @@ function DataTable:Fit(height)
     return
   end
   self.fitHeight = height
-  local n = math.max(1, math.floor((height - self.headH - self:NoteSpace()) / self.rowH))
+  -- half a pixel of slack: at most UI scales the game reports a height a hair under what was set (85.99 for 86),
+  -- which would otherwise round the last row away
+  local n = math.max(1, math.floor((height + 0.5 - self.headH - self:NoteSpace()) / self.rowH))
   for r = #self.rows + 1, n do
     self:MakeRow(r)
   end

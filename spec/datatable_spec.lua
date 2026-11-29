@@ -100,6 +100,13 @@ describe("DataTable", function()
     assert.are.equal(2, t.visible)
   end)
 
+  it("a height a hair under n rows' (the game's UI scale rounding) still fits n rows", function()
+    local t = new({ rows = 3, fill = true, height = DT.Height(3) - 0.01 })
+    t:SetData({ { id = 1 }, { id = 2 }, { id = 3 } })
+    t:Render()
+    assert.are.equal(3, t.visible)
+  end)
+
   it("a bare table has no header row: its rows start at the top", function()
     local t = new({ rows = 3, fill = true, bare = true, height = 10 * 22 })
     t:SetData({})
