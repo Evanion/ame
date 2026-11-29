@@ -511,6 +511,7 @@ function Help.Articles()
             L["Sharing is a section of the Settings tab."],
             L["Guild members running AME share their full scans automatically, so everyone's prices stay fresh. Players outside your guild can share too: add them under Trusted players; they get a request to approve."],
             L["Sharing happens on its own every 10 minutes. Sync now (on the Sync activity card) does it right away: it sends what you have and asks your guild and trusted players to send theirs, so scans you're missing arrive within a minute or two."],
+            L["In dungeons, raids, battlegrounds and arenas, sharing pauses: nothing is sent or asked for until you're out."],
             H(L["Sync activity"]),
             L["The Sync activity card at the top of Sharing shows when the next announce is due, and what's being sent and received right now, each with a progress bar and the time it has left. A transfer that isn't moving says why and for how long: waiting its turn (the sender is sending other data first, a full day of prices can take half an hour) or stalled (nothing from the sender lately: offline, or they reloaded). Retry asks the sender again for what's missing; Cancel stops it, and it's asked for again later from whoever has it. Missing here lists what the players you share with announced that you don't have yet, per player and auction house: a newer full scan (Their scan says when it was taken), hours and days, its size, how long it takes to arrive (Takes), and whether it's on its way. Sizes are learned from what was sent before, so they are estimates until a transfer starts; players send at the same time, so catching up takes as long as the slowest of them."],
             H(L["Versions"]),
@@ -623,6 +624,7 @@ function Help.Articles()
           body = {
             guideText(8),
             L["Also: /ame who <item> - who in your guild (or of your characters) can make it.   /ame scan runs a detailed or fast full scan, as Settings, Data says."],
+            L["In combat, and in dungeons, raids, battlegrounds, arenas and scenarios, AME's background work - building market data, unpacking its saved data after login - waits until you're out. What you ask for in its window still runs."],
             L["Helping test AME, or is it slowing your game? /amedev on starts measuring what AME costs (and every fight, quietly), until /amedev off. Play a while, then /amedev send: it sends what was measured to AME's developer in the background. /amedev help lists the rest."],
             L["Not getting prices from your guild? /amedev sync shows what decides it here: whether sharing is on, the market AME thinks you're on, who it has heard from, and why anything that came in was turned down. /amedev send sends that to AME's developer too."],
           },

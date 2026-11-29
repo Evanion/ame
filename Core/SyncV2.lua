@@ -32,6 +32,7 @@ local PRIORITY = { s = 1, h = 2, d = 3 }
 
 V2.PREFIX = "AME2"
 V2.PACE = 1.05 -- seconds between messages
+V2.QUIET_WAIT = 5 -- while quiet (o.quiet: in an instance): sending waits, checking again this often
 V2.BLOCK = 230 -- bytes per block message (with its header, under the 255-byte limit)
 V2.ANSWER_DELAY = 3 -- a holder answers a request after a random 0..3 s
 V2.NACK_DELAY = 2 -- a receiver asks for missing blocks after a random 0..2 s
@@ -253,6 +254,9 @@ function V2.New(o)
     now = o.now,
     after = o.after,
     random = o.random or math.random,
+    quiet = o.quiet or function()
+      return false
+    end,
     host = o.host,
     control = {}, -- small messages, sent before blocks
     order = {}, -- outgoing objects with blocks to send, in turn
@@ -288,8 +292,14 @@ function V2:wake()
   end)
 end
 
--- send one message, and come back in PACE while there's more
+-- send one message, and come back in PACE while there's more (while quiet, nothing goes out: QUIET_WAIT, then again)
 function V2:tick()
+  if self.quiet() then
+    self.after(V2.QUIET_WAIT, function()
+      self:tick()
+    end)
+    return
+  end
   local msg = table.remove(self.control, 1)
   if not msg then
     local o = self.order[1]
@@ -474,7 +484,7 @@ function V2:OnMessage(msg, sender)
     end
     self.after(self.random() * V2.REQUEST_DELAY, function()
       local t = self.now()
-      local asked = 0
+      local asked = self.quiet() and V2.MAX_REQUESTS or 0 -- quiet: ask for nothing (a later manifest asks again)
       for _, w in ipairs(list) do
         self.asking[w.k] = nil
         local last = self.requested[w.k]
@@ -502,7 +512,7 @@ function V2:OnMessage(msg, sender)
     self.answering[k] = true
     self.after(self.random() * V2.ANSWER_DELAY, function()
       self.answering[k] = nil
-      if not self:inProgress(k) then
+      if not self:inProgress(k) and not self.quiet() then
         self:answer(m.shard, m.kind, m.ref)
       end
     end)

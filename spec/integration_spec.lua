@@ -1221,6 +1221,36 @@ describe("addon in a stubbed client", function()
       assert.are.equal(ns.AME.JOB_BUDGET, ns.AME.jobs.budgetMs)
     end)
 
+    it("in a dungeon, raid, battleground or arena, background work waits", function()
+      seeded()
+      local kind = "pvp"
+      _G.IsInInstance = function()
+        return kind ~= "none", kind
+      end
+      finally(function()
+        _G.IsInInstance = nil
+      end)
+      local ran = 0
+      ns.AME.jobs:Add("test", function()
+        ran = ran + 1
+      end)
+      env:update(5)
+      assert.are.equal(0, ran)
+      assert.is_true((ns.Quiet()))
+      ns.UI:Toggle() -- the window open: you asked for something, at the full budget (not in combat)
+      env:update(1)
+      assert.are.equal(1, ran)
+      assert.are.equal(ns.AME.JOB_BUDGET, ns.AME.jobs.budgetMs)
+      ns.UI:Toggle()
+      kind = "none" -- the open world
+      assert.is_false((ns.Quiet()))
+      ns.AME.jobs:Add("test", function()
+        ran = ran + 1
+      end)
+      env:update(1)
+      assert.are.equal(2, ran)
+    end)
+
     it("can open AME together with the auction house; it stays open after it only if it was open before", function()
       seeded()
       env:fire("AUCTION_HOUSE_CLOSED")

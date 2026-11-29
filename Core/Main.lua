@@ -40,15 +40,38 @@ end
 
 AME.jobs = ns.Jobs.New({ budgetMs = 8, clock = debugprofilestop })
 AME.JOB_BUDGET, AME.COMBAT_JOB_BUDGET = 8, 2
--- In combat, background work waits (rebuilding market data, storing a scan received from the guild...): every
--- millisecond counts there. With AME's window open you asked for something, so it carries on, on a smaller budget.
+
+-- in a dungeon, a raid, a battleground, an arena or a scenario
+function ns.InInstance()
+  if not _G.IsInInstance then
+    return false
+  end
+  local inside, kind = _G.IsInInstance()
+  return inside and kind ~= "none" or false
+end
+
+-- In combat or an instance, AME's own work waits: every millisecond counts there. Returns true and why ("combat" or
+-- "instance"), or false.
+function ns.Quiet()
+  if InCombatLockdown and InCombatLockdown() then
+    return true, "combat"
+  end
+  if ns.InInstance() then
+    return true, "instance"
+  end
+  return false
+end
+
+-- Background work (rebuilding market data, storing a scan received from the guild...) waits while ns.Quiet(). With
+-- AME's window open you asked for something, so it carries on: on a smaller budget in combat.
 function AME:JobsMayRun()
-  if not (InCombatLockdown and InCombatLockdown()) then
+  local quiet, why = ns.Quiet()
+  if not quiet then
     self.jobs.budgetMs = AME.JOB_BUDGET
     return true
   end
   if ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
-    self.jobs.budgetMs = AME.COMBAT_JOB_BUDGET
+    self.jobs.budgetMs = why == "combat" and AME.COMBAT_JOB_BUDGET or AME.JOB_BUDGET
     return true
   end
   return false
@@ -597,10 +620,10 @@ function handlers.PLAYER_LOGIN()
   if ns.Baganator then
     ns.Baganator:Install() -- Baganator's icon corners and junk plugin, when it's installed
   end
-  -- load history shortly after login (not during it, nor in combat) so tooltips have market data; anything that
-  -- needs it sooner loads it then (LoadHistory)
+  -- load history shortly after login (not during it, nor in combat or an instance) so tooltips have market data;
+  -- anything that needs it sooner loads it then (LoadHistory)
   local function loadHistory()
-    if InCombatLockdown and InCombatLockdown() and not AME:HistoryLoaded() then
+    if ns.Quiet() and not AME:HistoryLoaded() then
       C_Timer.After(2, loadHistory)
       return
     end
