@@ -825,7 +825,7 @@ local function gatherCarry(index, AME)
       local other = AME:CachedIndex(ns.ShardKey(realm, house))
       if other then
         out[#out + 1] = {
-          to = ns.ShardLabel and ns.ShardLabel(ns.ShardKey(realm, house)) or house,
+          to = ns.HOUSE_LABEL[house] or house, -- this realm's other house: its name alone ("Goblin AH")
           rows = ns.Arbitrage.Find(index, other, {
             cut = ns.Quote.Cut(house),
             today = ns.Today(GetServerTime()),
