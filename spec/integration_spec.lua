@@ -3738,6 +3738,9 @@ describe("addon in a stubbed client", function()
       end
       env:fire("MAIL_INBOX_UPDATE")
       env:fire("BAG_UPDATE_DELAYED")
+      -- the soulbound copy isn't stock, but it is yours (a tool counts it): kept apart
+      local held = ns.Trading.BoundHeld(2589)
+      assert.are.equal(1, held.total)
       -- at the Horde AH: 2 auctions of Linen, 5 at 2s each and 1 at 3s
       local owned = {
         { itemKey = { itemID = 2589 }, quantity = 5, buyoutAmount = 200, status = 0 },

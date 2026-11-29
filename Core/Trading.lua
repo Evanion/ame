@@ -65,13 +65,14 @@ local function isBound(bag, slot, flag)
   return false
 end
 
--- item counts in container bags first..last (soulbound items left out: only what you could sell counts)
+-- item counts in container bags first..last (soulbound items left out: only what you could sell counts), and the
+-- soulbound ones apart (a tool such as the Philosopher's Stone: yours to use, not stock)
 local function countBags(first, last)
   local numSlots, itemInfo = api("GetContainerNumSlots"), api("GetContainerItemInfo")
   if not (numSlots and itemInfo) then
     return nil
   end
-  local out = {}
+  local out, kept = {}, {}
   for bag = first, last do
     for slot = 1, numSlots(bag) or 0 do
       local a, b, _, _, _, _, link, _, _, id, bound = itemInfo(bag, slot)
@@ -88,12 +89,13 @@ local function countBags(first, last)
         local key = location and ns.ItemCache.KeyAt(location) or (link and ns.ItemCache.Learn(link))
         itemID = key and ns.BaseID(key) == itemID and key or itemID
       end
-      if itemID and not isBound(bag, slot, bound) then
-        out[itemID] = (out[itemID] or 0) + (count or 1)
+      if itemID then
+        local into = isBound(bag, slot, bound) and kept or out
+        into[itemID] = (into[itemID] or 0) + (count or 1)
       end
     end
   end
-  return out
+  return out, kept
 end
 
 -- the old table when the new one holds the same counts: a table is only replaced when what it holds changed (Home
@@ -127,10 +129,11 @@ end
 
 function Trading:ScanBags()
   local reagent = (Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag) or 5
-  local bags = countBags(0, math.max(NUM_BAG_SLOTS or 4, reagent))
+  local bags, bound = countBags(0, math.max(NUM_BAG_SLOTS or 4, reagent))
   local h = mine() -- (and the character's faction, noted at login)
   if bags then
     h.bags, h.t = Trading.Same(h.bags, bags), GetServerTime()
+    h.bound = Trading.Same(h.bound, bound)
   end
   Trading:ScanMoney()
 end
@@ -198,14 +201,19 @@ function Trading.BankBags(bagIndex)
 end
 
 function Trading:ScanBank()
-  local main = {}
+  local main, bound = {}, {}
   for _, bag in ipairs(Trading.BankBags()) do
-    for id, n in pairs(countBags(bag, bag) or {}) do
+    local free, mineBound = countBags(bag, bag)
+    for id, n in pairs(free or {}) do
       main[id] = (main[id] or 0) + n
+    end
+    for id, n in pairs(mineBound or {}) do
+      bound[id] = (bound[id] or 0) + n
     end
   end
   local h = mine()
   h.bank, h.bankAt = Trading.Same(h.bank, main), GetServerTime()
+  h.bankBound = Trading.Same(h.bankBound, bound)
 end
 
 -- The guild bank: what's in it, per tab, as last seen. The game only hands addons a tab's items once it has been
@@ -271,6 +279,24 @@ function Trading.Held(itemID, holdings, guildBanks, market, me)
   return ns.Holdings.Count(holdings or AME_DB.holdings, guildBanks or AME_DB.guildBanks, itemID, function(key)
     return key:sub(1, #prefix) == prefix
   end, me or charKey())
+end
+
+-- Soulbound ones your characters on this market keep in bags and bank (tools: the Philosopher's Stone), which Held
+-- leaves out as they can't be sold: { total, chars = { [name] = n } }. holdings / market: for specs.
+function Trading.BoundHeld(itemID, holdings, market)
+  local prefix = (market or ns.AME:MarketRealmName()) .. ":"
+  local out = { total = 0, chars = {} }
+  for key, h in pairs(holdings or AME_DB.holdings or {}) do
+    if type(key) == "string" and key:sub(1, #prefix) == prefix and type(h) == "table" then
+      local n = (h.bound and h.bound[itemID] or 0) + (h.bankBound and h.bankBound[itemID] or 0)
+      if n > 0 then
+        local name = key:sub(#prefix + 1)
+        out.total = out.total + n
+        out.chars[name] = (out.chars[name] or 0) + n
+      end
+    end
+  end
+  return out
 end
 
 -- Won an auction ("You won an auction for Murloc Eye (x40)"): it waits in your mailbox until you take it, so it
