@@ -86,6 +86,20 @@ describe("DataTable", function()
     assert.are.equal(3, t.visible)
   end)
 
+  it("fits the rows to its container's height when given one, not its own frame's (which can lag behind)", function()
+    local t = new({
+      rows = 3,
+      fill = true,
+      height = 42, -- the frame still at its old size: one row
+      heightOf = function()
+        return DT.Height(2)
+      end,
+    })
+    t:SetData({ { id = 1 }, { id = 2 } })
+    t:Render()
+    assert.are.equal(2, t.visible)
+  end)
+
   it("a bare table has no header row: its rows start at the top", function()
     local t = new({ rows = 3, fill = true, bare = true, height = 10 * 22 })
     t:SetData({})

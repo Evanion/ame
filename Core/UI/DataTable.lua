@@ -765,7 +765,9 @@ function DataTable:Render()
   -- the size can change while the table is hidden (another tab or mode, the window closed) without a size event
   -- reaching it: check its height and width on every draw
   if self.opts.fill then
-    local height = self.frame:GetHeight()
+    -- opts.heightOf: the height the layout gave the table's container. An anchored frame's own height can lag a
+    -- layout pass behind (a table sized to its rows then fitted one row and kept a scroll bar)
+    local height = self.opts.heightOf and self.opts.heightOf() or self.frame:GetHeight()
     if type(height) == "number" and height > 0 and height ~= self.fitHeight then
       self:Fit(height) -- draws again with the new row count
       return
