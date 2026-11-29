@@ -87,6 +87,18 @@ describe("Home", function()
     end)
   end)
 
+  it("ReadyCrafter: the first character who can make a recipe now; on a cooldown for all, when it's back", function()
+    local chars = {
+      ["R:Tyken"] = { professions = { Alchemy = { cooldowns = { [17187] = 2000 } } } },
+      ["R:Alt"] = { professions = { Alchemy = { cooldowns = { [17187] = 1500 } } } },
+      ["R:New"] = { professions = { Alchemy = {} } }, -- nothing recorded: can make it
+    }
+    assert.are.same({ nil, 1500 }, { Home.ReadyCrafter(chars, { "R:Tyken", "R:Alt" }, "Alchemy", 17187, 1000) })
+    assert.are.equal("R:Alt", Home.ReadyCrafter(chars, { "R:Tyken", "R:Alt" }, "Alchemy", 17187, 1600))
+    assert.are.equal("R:New", Home.ReadyCrafter(chars, { "R:Tyken", "R:New" }, "Alchemy", 17187, 1000))
+    assert.are.equal("R:Tyken", Home.ReadyCrafter(chars, { "R:Tyken" }, "Alchemy", 11111, 1000)) -- another recipe
+  end)
+
   it("Worth lists the best of each kind it found", function()
     local rows = Home.Worth(facts, false)
     assert.equals("craft:1", rows[1].key)

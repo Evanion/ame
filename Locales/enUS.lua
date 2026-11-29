@@ -803,6 +803,7 @@ L["Holdings value"] = true
 L["Holdings: bags, bank, mailbox and guild banks as last seen"] = true
 L["Home"] = true
 L["Home is where AME opens: four headline numbers (your net worth, what you have on the auction house, the week's profit and the market), To do now on the left, Worth doing today on the right, and under them your gold and what waits in your mail. At the auction house, To do now starts with what you came there to do."] = true
+L["Home's Worth doing today suggests only crafts a character can make now: a recipe on a cooldown for everyone who knows it (a transmute used today) comes back there when it's ready."] = true
 L["Horde AH"] = true
 L["Horde red"] = true
 L["Hours"] = true
