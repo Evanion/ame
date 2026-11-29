@@ -221,6 +221,37 @@ describe("Sync v2 (engine)", function()
       assert.are.equal(11, count(g.log, "B")) -- each block once, for everyone
     end)
 
+    it("sends nothing and asks for nothing while quiet (in an instance), and carries on after", function()
+      local g = guild({ "Ann", "Bob" })
+      local data = payload(5 * V2.BLOCK)
+      g.Ann.have[V2.ObjKey(SHARD, "s", 500)] = data
+      local quiet = true
+      g.Ann.engine.quiet = function()
+        return quiet
+      end
+      g.Ann.engine:Push(SHARD, "s", 500)
+      g:run(60)
+      assert.are.equal(0, #g.Ann.sent)
+      assert.is_nil(g.Bob.have[V2.ObjKey(SHARD, "s", 500)])
+      quiet = false
+      g:run(60)
+      assert.is_true(g.Bob.have[V2.ObjKey(SHARD, "s", 500)] == data) -- Ann's push went out once she could
+      -- Bob, quiet, hears Ann's manifest with an hour he's missing: he doesn't ask for it
+      g.Ann.have[V2.ObjKey(SHARD, "h", 990)] = payload(100)
+      local bobQuiet = true
+      g.Bob.engine.quiet = function()
+        return bobQuiet
+      end
+      g.Ann.engine:Announce()
+      g:run(60)
+      assert.are.equal(0, count(g.log, "R", "Bob"))
+      bobQuiet = false -- out again: the next manifest he hears, he asks
+      g.Ann.engine:Announce()
+      g:run(60)
+      assert.are.equal(1, count(g.log, "R", "Bob"))
+      assert.is_not_nil(g.Bob.have[V2.ObjKey(SHARD, "h", 990)])
+    end)
+
     it("sends one message per PACE, never a burst", function()
       local g = guild({ "Ann", "Bob" })
       g.Ann.have[V2.ObjKey(SHARD, "s", 500)] = payload(30 * V2.BLOCK)

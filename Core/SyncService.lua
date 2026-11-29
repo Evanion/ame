@@ -623,7 +623,7 @@ function Service:OnMessage(msg, distribution, sender)
   if m.type == "query" then
     -- someone pressed Sync now: announce what we hold (once for several askers)
     local t = GetServerTime()
-    if not self.answeredAt or t - self.answeredAt >= Service.ANSWER_EVERY then
+    if not ns.InInstance() and (not self.answeredAt or t - self.answeredAt >= Service.ANSWER_EVERY) then
       self.answeredAt = t
       self.outcomesAt = nil
       self:Announce()
@@ -753,7 +753,9 @@ function Service:Start()
     return
   end
   local function loop()
-    self:Announce()
+    if not ns.InInstance() then -- in an instance, this one is skipped: the next comes in ANNOUNCE_EVERY
+      self:Announce()
+    end
     self.nextAnnounceAt = GetServerTime() + Service.ANNOUNCE_EVERY
     C_Timer.After(Service.ANNOUNCE_EVERY, loop)
     self:Changed() -- the Sharing status counts down to the next one

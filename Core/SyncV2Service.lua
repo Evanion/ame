@@ -65,6 +65,7 @@ function Service:InitV2()
       C_Timer.After(seconds, fn)
     end,
     random = math.random,
+    quiet = ns.InInstance, -- in an instance: nothing sent, nothing asked for (in combat they flow; storing waits)
     host = self:V2Host(),
     sizes = AME_DB.sync.v2Sizes, -- how big each kind of object usually is, learned (the Sharing page's estimates)
   })
