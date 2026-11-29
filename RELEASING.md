@@ -42,8 +42,10 @@ CurseForge.
 
 ## Cutting a release line
 
-Actions > **Cut release branch** > Run workflow, with the line (`0.6`). It creates `release/0.6` from `main` with an
-empty commit whose `Release-As` footer makes the first proposal `0.6.0-beta.1` (or the version given in "first").
+Actions > **Cut release branch** > Run workflow, with the line (`0.6`). It creates `release/0.6` from `main` with a
+commit that writes the line to `.release-line` and whose `Release-As` footer makes the first proposal `0.6.0-beta.1`
+(or the version given in "first"). The commit must change a file: release-please skips a commit that touches nothing
+outside `exclude-paths`, and an empty one counts as that, footer and all.
 
 ## Releasing
 
