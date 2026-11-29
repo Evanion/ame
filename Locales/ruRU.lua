@@ -1,4 +1,4 @@
--- Russian. Keys are the English texts (Locales/enUS.lua);
+-- Russian. Keys are the English texts (the L["..."] calls in Core);
 -- anything not translated here falls back to English.
 -- Translations are AI-made: native speakers, please review (CurseForge's translation tool, or a pull request).
 local ADDON = ...

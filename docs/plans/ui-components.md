@@ -419,7 +419,7 @@ Per page:
 ## (c) Commits, in order
 
 Every step is one commit to main. It ends with `busted`, `luacheck Core spec`, `stylua` and
-`lua5.1 scripts/locale-keys.lua` passing, all run in WSL; the locale script is run to write, then committed with the
+`lua5.1 scripts/locale-keys.lua --check` passing, all run in WSL; if it lists stale translations, the script is run to drop them, then committed with the
 step. Widget steps add or extend `spec/widgets_spec.lua` (pure helpers) or a new `spec/ui_widgets_spec.lua` (frame
 widgets, on `spec/helpers/wow.lua`'s frame stubs; extend the stubs where a widget needs `SetHyperlinksEnabled`,
 `OnHyperlinkEnter` or `SetColorTexture` on new kinds). View steps keep the integration handles from finding 10 and

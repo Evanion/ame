@@ -345,7 +345,7 @@ and the extra `BAG_UPDATE_DELAYED` frames.
 ## Migration order
 
 Every step is one commit, ends with `busted` (541 specs), `luacheck Core spec`, `stylua` and
-`lua5.1 scripts/locale-keys.lua` passing, and ships nothing half-moved: a new module goes in with its spec, callers
+`lua5.1 scripts/locale-keys.lua --check` passing, and ships nothing half-moved: a new module goes in with its spec, callers
 switch, then the old copy is deleted in the same or the next step. Steps 1-7 are **behaviour-preserving** (no spec
 expectation changes; if one has to change, the step is wrong). Steps 8-12 **change numbers on purpose**; each names
 the specs whose expectations move, and those are updated in the same commit with the reason in the message.
@@ -392,7 +392,7 @@ the specs whose expectations move, and those are updated in the same commit with
     tooltip rows read `q:ListingNet` / `q:Worth`; DE values all from `q:Disenchant`; Portfolio worth after the cut;
     `Arbitrage.Find` takes quotes (capped sell price, deposit and net inside). Moves: `market_index_spec` (fields,
     version), `portfolio_spec`, `arbitrage_spec`, `tooltip_spec`, `integration_spec` value checks. Help texts and
-    locale keys for "Sales/day" may need a word (run `locale-keys.lua`). (~-60)
+    translations of "Sales/day" may need a word (`locale-keys.lua --check` lists stale ones). (~-60)
 12. **Cleanup.** Delete the delegates (`Crafting:SalesPerDay`/`Price`, `MarketStats.SoldPerDay`, `Trading.Held`'s
     body, `Portfolio.Merge`, `UI:CraftingEnv`, `PB.Recipe`, `producerMap`, `recipeFor`), move specs that still call
     them to the new modules, and add a `spec/toolchain_spec.lua` guard: no `Settings:AuctionCut`, `Arbitrage.Deposit`
