@@ -731,20 +731,19 @@ local function gatherCrafting(index)
   if not m then
     return nil
   end
+  -- more than are shown: one on a cooldown for every character who knows it gives way to the next (applyCrafting)
   local crafts = {}
   for _, e in ipairs(m.craft:TopEarners(m.entries, m.heldSet)) do
     if e.eval and (e.eval.profit or 0) > 0 then
-      local char = e.crafters and e.crafters[1]
       crafts[#crafts + 1] = {
         recipe = e.recipe.id,
         product = e.recipe.product,
         profit = e.eval.profit,
-        sub = char and L["%s · sells about %s"]:format(
-          tostring(char):match(":(.+)$") or char,
-          ns.Widgets.Rate(e.eval.sellRate)
-        ) or nil,
+        sellRate = e.eval.sellRate,
+        crafters = e.crafters or {},
+        profession = e.profession,
       }
-      if #crafts >= Home.PER_KIND then
+      if #crafts >= Home.PER_KIND * 4 then
         break
       end
     end
@@ -770,9 +769,44 @@ local function gatherCrafting(index)
   return out
 end
 
--- the crafting rows into the facts, the recipes to buy filtered to what this character's gold covers
+-- Pure: the first of crafters (character keys) who can make recipeID now - no cooldown recorded, or one that's over -
+-- or nil and when the soonest is ready. chars: Professions:Characters().
+function Home.ReadyCrafter(chars, crafters, profession, recipeID, now)
+  local soonest
+  for _, key in ipairs(crafters) do
+    local p = chars[key] and chars[key].professions and chars[key].professions[profession]
+    local readyAt = p and p.cooldowns and p.cooldowns[recipeID]
+    if not readyAt or readyAt <= now then
+      return key
+    end
+    soonest = math.min(soonest or readyAt, readyAt)
+  end
+  return nil, soonest
+end
+
+-- the crafting rows into the facts: the best ones a character can make now (not on a cooldown: a transmute used
+-- today comes back when it's ready), and the recipes to buy filtered to what this character's gold covers
 local function applyCrafting(f, c)
-  f.crafts, f.bestCraft = c.crafts, c.crafts[1]
+  local chars = ns.Professions and ns.Professions:Characters() or {}
+  local crafts = {}
+  for _, e in ipairs(c.crafts) do
+    local char, readyAt = Home.ReadyCrafter(chars, e.crafters, e.profession, e.recipe, f.now or 0)
+    Home.Until(f, readyAt)
+    if char or #e.crafters == 0 then
+      crafts[#crafts + 1] = {
+        recipe = e.recipe,
+        product = e.product,
+        profit = e.profit,
+        sub = char
+            and L["%s · sells about %s"]:format(tostring(char):match(":(.+)$") or char, ns.Widgets.Rate(e.sellRate))
+          or nil,
+      }
+      if #crafts >= Home.PER_KIND then
+        break
+      end
+    end
+  end
+  f.crafts, f.bestCraft = crafts, crafts[1]
   f.refines = c.refines
   f.bestRefine = f.refines[1]
   if c.toBuy then

@@ -531,6 +531,51 @@ describe("addon in a stubbed client", function()
       assert.are.equal("Goblin AH", facts.carries[1].to)
     end)
 
+    it("Home's craft rows skip a recipe on a cooldown for everyone who knows it, until it's ready", function()
+      seeded()
+      local build, refines, chars = ns.CraftModel.Build, ns.Home.Refines, ns.Professions.Characters
+      finally(function()
+        ns.CraftModel.Build, ns.Home.Refines, ns.Professions.Characters = build, refines, chars
+      end)
+      local function entry(id, profit)
+        return {
+          recipe = { id = id, product = id + 1 },
+          crafters = { "R:Tyken" },
+          profession = "Alchemy",
+          eval = { profit = profit, sellRate = 100 },
+        }
+      end
+      ns.CraftModel.Build = function()
+        return {
+          craft = {
+            TopEarners = function()
+              return { entry(17187, 280000), entry(11111, 650) }
+            end,
+            RecipesToBuy = function()
+              return {}
+            end,
+          },
+          entries = {},
+          chars = {},
+        }
+      end
+      ns.Home.Refines = function()
+        return {}
+      end
+      local readyAt = env.now + 3600
+      ns.Professions.Characters = function()
+        return { ["R:Tyken"] = { professions = { Alchemy = { cooldowns = { [17187] = readyAt } } } } }
+      end
+      ns.Home.Forget()
+      local facts = ns.Home.Gather(true)
+      assert.are.equal(11111, facts.crafts[1].recipe) -- the transmute used today isn't suggested
+      assert.are.equal(1, #facts.crafts)
+      assert.truthy(facts["until"] <= readyAt) -- Home looks again when it's ready
+      env.now = readyAt
+      facts = ns.Home.Gather()
+      assert.are.equal(17187, facts.crafts[1].recipe)
+    end)
+
     it("Home gathers again only the pieces that read what changed: gold reruns none of the costly ones", function()
       seeded()
       local money = _G.GetMoney

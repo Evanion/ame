@@ -430,6 +430,7 @@ function Help.Articles()
             H(L["Your professions"]),
             L["Every profession your characters have recorded: skill, recipes known, cooldowns, and the recipe that earns the most at today's prices. Click a row and the button plans leveling that profession."],
             L["Faded rows are what isn't recorded yet: a profession a character has whose window hasn't been opened there (open it once), and a character AME has seen on this realm with nothing recorded (log in there and open each profession once)."],
+            L["Home's Worth doing today suggests only crafts a character can make now: a recipe on a cooldown for everyone who knows it (a transmute used today) comes back there when it's ready."],
             H(L["Find a crafter"]),
             L["Search an item or an enchant to see what makes it: one row per recipe, with how many can make it. Click a recipe for everyone who can make it, online first, and under them the recipe item that teaches it with its price on the auction house; Whisper on a crafter's row opens a chat to them with the recipe linked. Only players who run AME share what they craft."],
             H(L["Craft queue"]),
