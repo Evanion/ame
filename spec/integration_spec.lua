@@ -513,6 +513,24 @@ describe("addon in a stubbed client", function()
       assert.truthy(trees >= 1)
     end)
 
+    it("Home's carry routes name the other auction house alone, not the realm you're on", function()
+      seeded()
+      local AME, find = ns.AME, ns.Arbitrage.Find
+      local cached = AME.CachedIndex
+      finally(function()
+        AME.CachedIndex, ns.Arbitrage.Find = cached, find
+      end)
+      AME.CachedIndex = function(self, shard)
+        return select(2, ns.SplitShard(shard)) == "Neutral" and {} or cached(self, shard)
+      end
+      ns.Arbitrage.Find = function()
+        return { { itemID = 2589, profit = 50000, buy = 1 } }
+      end
+      ns.Home.Forget()
+      local facts = ns.Home.Gather(true)
+      assert.are.equal("Goblin AH", facts.carries[1].to)
+    end)
+
     it("Home gathers again only the pieces that read what changed: gold reruns none of the costly ones", function()
       seeded()
       local money = _G.GetMoney
