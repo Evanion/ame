@@ -1343,7 +1343,12 @@ local function toolWays(q)
     for _, c in ipairs(h.chars or {}) do
       chars[c.name] = (c.bags or 0) + (c.bank or 0) + (c.mail or 0)
     end
-    return { total = h.total, chars = chars }
+    -- a tool is usually soulbound: kept, though it isn't stock
+    local b = ns.Trading.BoundHeld and ns.Trading.BoundHeld(id) or { total = 0, chars = {} }
+    for name, n in pairs(b.chars) do
+      chars[name] = (chars[name] or 0) + n
+    end
+    return { total = (h.total or 0) + b.total, chars = chars }
   end
   local ok, t = pcall(UI.CraftTools, { tools = { q.name }, toolIDs = { [q.name] = q.id } }, env)
   return ok and t and CP.WaysLine(t.tools[1]) or nil
@@ -1367,8 +1372,10 @@ function CP.Gather()
   f.keyByName = function(name)
     return ns.ItemCache and ns.ItemCache.KeyByName and ns.ItemCache.KeyByName(name) or nil
   end
+  -- a tool or deployable: soulbound ones count too (the Philosopher's Stone binds when picked up)
   f.heldOf = function(id)
-    return f.held[id] or 0
+    local b = ns.Trading and ns.Trading.BoundHeld and ns.Trading.BoundHeld(id)
+    return (f.held[id] or 0) + (b and b.total or 0)
   end
   f.toolWays = toolWays
   f.live = try(CP.Live, _G.C_TradeSkillUI)
