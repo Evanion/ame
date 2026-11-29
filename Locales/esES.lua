@@ -1,4 +1,4 @@
--- Spanish (Spain and Latin America). Keys are the English texts (see Locales/enUS.lua); anything not translated
+-- Spanish (Spain and Latin America). Keys are the English texts (the L["..."] calls in Core); anything not translated
 -- here falls back to English. Translations are AI-made: native speakers, please review.
 local ADDON = ...
 local AceLocale = LibStub and LibStub("AceLocale-3.0", true)
