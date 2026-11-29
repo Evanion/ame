@@ -14,7 +14,7 @@
 
 embeds.xml
 
-Locales\enUS.lua
+Core\Locale.lua
 Locales\deDE.lua
 Locales\frFR.lua
 Locales\esES.lua
@@ -24,7 +24,6 @@ Locales\itIT.lua
 Locales\koKR.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
-Core\Locale.lua
 Core\Init.lua
 Core\Events.lua
 Core\Quote.lua
