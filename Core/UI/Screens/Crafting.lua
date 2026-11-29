@@ -272,9 +272,19 @@ local function detail(app, f, r, filter, profession, count)
       mine = true
     end
   end
+  -- the character you are on is waiting on the recipe's cooldown: no Create until it's ready
+  local wait = me and r.waits and r.waits[me]
+  if wait then
+    can = false
+  end
   if mine or profession then
     buttons = {
-      { key = "create", label = L["Create"], variant = mine and "primary" or "disabled", call = "create" },
+      {
+        key = "create",
+        label = L["Create"],
+        variant = (mine and not wait) and "primary" or "disabled",
+        call = "create",
+      },
       { key = "createAll", label = L["Create all"], variant = not can and "disabled" or nil, call = "createAll" },
       { key = "queue", label = L["Queue"] },
     }
@@ -282,7 +292,9 @@ local function detail(app, f, r, filter, profession, count)
       buttons[4] = { key = "sellRaw", label = L["Sell the %s raw"]:format(f.itemName(d.raw.item) or "?") }
     end
     local _, profName = ns.CraftingUI.ProfessionOf(r.id)
-    if can then
+    if wait then
+      text = L["%s can make it again in %s; Queue lines it up for later."]:format(CP.CharName(me), CP.Wait(wait))
+    elseif can then
       text =
         L["Create makes them now; Queue lines them up for later. Missing reagents: at the auction house Buy missing searches and buys; away from it, they go on a shopping list."]
     elseif mine then
@@ -334,7 +346,7 @@ local function listBody(app, f, params, filter, profession, state)
   for _, r in ipairs(all) do
     if not profession or r.profession == profession then
       counts.total = counts.total + 1
-      counts.ready = counts.ready + ((r.n > 0 and r.short == 0) and 1 or 0)
+      counts.ready = counts.ready + ((r.n > 0 and r.short == 0 and not r.cooldown) and 1 or 0)
       counts.queued = counts.queued + (r.queued and 1 or 0)
     end
   end

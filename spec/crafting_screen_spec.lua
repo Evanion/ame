@@ -308,6 +308,46 @@ describe("Crafting", function()
       assert.equals(450000, d.tools[1].price)
     end)
 
+    it("a recipe on cooldown for everyone who knows it: Ready says how long, Ready now leaves it out", function()
+      facts.now = 1000
+      facts.chars["R:Zakzu"].professions[164].cooldowns[103] = 1000 + 40 * 3600 -- 1 d 16 h
+      local rows = CP.Rows(facts)
+      local r
+      for _, row in ipairs(rows) do
+        if row.id == 103 then
+          r = row
+        end
+      end
+      assert.equals(40 * 3600, r.cooldown)
+      assert.same({ text = "on cooldown · 1 d 16 h", color = "warn" }, r.ready)
+      for _, row in ipairs(CP.Filter(rows, "ready")) do
+        assert.is_not.equals(103, row.id)
+      end
+      local d = CP.Detail(facts, r, 1)
+      assert.same({ label = "Cooldown", text = "ready in 1 d 16 h", tone = "warn" }, d.sell[#d.sell])
+      assert.is_nil(d.subtitle:find("ready ×", 1, true))
+
+      -- once it's over: Ready as any other, and the card says it's ready
+      facts.now = 1000 + 41 * 3600
+      r = nil
+      for _, row in ipairs(CP.Rows(facts)) do
+        if row.id == 103 then
+          r = row
+        end
+      end
+      assert.is_nil(r.cooldown)
+      assert.equals("ready ×10 · loses money", r.ready.text)
+      d = CP.Detail(facts, r, 1)
+      assert.same({ label = "Cooldown", text = "ready", tone = "good" }, d.sell[#d.sell])
+    end)
+
+    it("cooldown waits in days and hours", function()
+      assert.equals("1 d 16 h", CP.Wait(40 * 3600))
+      assert.equals("2 d", CP.Wait(48 * 3600 + 60))
+      assert.equals("5 h", CP.Wait(5 * 3600))
+      assert.equals("20 min", CP.Wait(20 * 60))
+    end)
+
     it("raw or refined: the reagent you hold most of, sold as it is or made into this", function()
       local d = CP.Detail(facts, CP.Rows(facts)[3], 1) -- recipe 103, from 2001 (10 held)
       assert.equals(2001, d.raw.item)
@@ -640,6 +680,32 @@ describe("Crafting", function()
         AME_DB.crafting.catalog = catalog
       end
     )
+
+    it("on cooldown on the character you are on: no Create, the line says when; Queue still works", function()
+      _G.C_TradeSkillUI = {
+        GetRecipeInfo = function()
+          return { learned = true, numAvailable = 3 }
+        end,
+      }
+      local trading = ns.Trading
+      ns.Trading = {
+        CharKey = function()
+          return facts.me
+        end,
+      }
+      facts.now = 1000
+      facts.chars["R:Kke"].professions[171].cooldowns = { [101] = 1000 + 5 * 3600 }
+      valid("crafting", { filter = "all", profession = 171, selected = "r:101", count = 1 })
+      local bar = App.renderer:Frame("craft.d.make")
+      assert.equals("disabled", bar.buttons[1].def.variant)
+      assert.equals("disabled", bar.buttons[2].def.variant)
+      assert.equals("Queue", bar.buttons[3].def.label)
+      assert.equals(
+        "Kke can make it again in 5 h; Queue lines it up for later.",
+        ns.Layout.Find(App:Tree(), "craft.d.hint").props.text
+      )
+      _G.C_TradeSkillUI, ns.Trading = nil, trading
+    end)
 
     it("Queue adds to the queue; the filters and search are remembered", function()
       valid("crafting", { filter = "ready" })

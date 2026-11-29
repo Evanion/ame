@@ -118,6 +118,9 @@ end
 
 -- the Ready column: { text, color }
 function CP.ReadyText(r)
+  if r.cooldown then
+    return { text = L["on cooldown · %s"]:format(CP.Wait(r.cooldown)), color = "warn" }
+  end
   local unmet
   for _, q in ipairs(r.needs or {}) do
     if q.met == false then
@@ -198,6 +201,21 @@ function CP.Rows(f)
       diff = CP.Difficulty(skill, recipe.yellow, recipe.grey)
     end
     local eval = e.eval or {}
+    -- a cooldown (a transmute): who can make it now, and how long the rest wait (seconds)
+    local now = f.now or (GetServerTime and GetServerTime()) or 0
+    local readyKey, waits, soonest, hasCooldown = nil, {}, nil, false
+    for _, key in ipairs(e.crafters or {}) do
+      local c = f.chars and f.chars[key]
+      local p = c and c.professions and c.professions[e.profession]
+      local at = p and p.cooldowns and p.cooldowns[id]
+      hasCooldown = hasCooldown or at ~= nil
+      if at and at > now then
+        waits[key] = at - now
+        soonest = math.min(soonest or math.huge, at - now)
+      elseif not readyKey then
+        readyKey = key
+      end
+    end
     local r = {
       key = "r:" .. id,
       id = id,
@@ -206,7 +224,10 @@ function CP.Rows(f)
       name = f.recipeName and f.recipeName(id) or tostring(id),
       profession = e.profession,
       crafters = e.crafters,
-      crafter = charName(e.crafters and e.crafters[1]),
+      crafter = charName(readyKey or (e.crafters and e.crafters[1])),
+      waits = waits,
+      cooldown = not readyKey and soonest or nil, -- nobody who knows it can make it yet: seconds to the soonest
+      hasCooldown = hasCooldown,
       eval = eval,
       profit = eval.profit,
       n = n,
@@ -269,7 +290,7 @@ function CP.Filter(rows, filter, opts)
     if opts.profession and r.profession ~= opts.profession then
       keep = false
     elseif filter == "ready" then
-      keep = r.n > 0 and r.short == 0
+      keep = r.n > 0 and r.short == 0 and not r.cooldown
     elseif filter == "missing" then
       -- one thing short of a craft (a reagent or a requirement), or of the crafts you queued (one reagent)
       keep = r.short == 1 or (r.short == 0 and r.queuedMissing ~= nil and #r.queuedMissing == 1)
@@ -477,7 +498,7 @@ function CP.Detail(f, r, count)
     r.crafter,
     L["makes %s"]:format(made == math.floor(made) and tostring(made) or ("%.1f"):format(made)),
   }
-  if r.short == 0 and r.n > 0 then
+  if r.short == 0 and r.n > 0 and not r.cooldown then
     sub[#sub + 1] = L["ready ×%d"]:format(r.n)
   end
   for _, q in ipairs(r.needs or {}) do
@@ -501,6 +522,11 @@ function CP.Detail(f, r, count)
     sell[#sell + 1] = { label = L["Skill"], text = L["a skill-up"], tone = "warn" }
   elseif e.sellRate then
     sell[#sell + 1] = { label = L["Sells"], text = CP.RateWords(e.sellRate), tone = "dim" }
+  end
+  if r.cooldown then
+    sell[#sell + 1] = { label = L["Cooldown"], text = L["ready in %s"]:format(CP.Wait(r.cooldown)), tone = "warn" }
+  elseif r.hasCooldown then
+    sell[#sell + 1] = { label = L["Cooldown"], text = L["ready"], tone = "good" }
   end
   local tools = {}
   for _, q in ipairs(r.needs or {}) do
@@ -959,6 +985,18 @@ function CP.ProfessionRows(chars, earners, now, unrecorded)
     return pa < pb
   end)
   return rows
+end
+
+-- how long a cooldown has left: "1 d 16 h", "5 h", "20 min"
+function CP.Wait(s)
+  if s >= 86400 then
+    local d, h = math.floor(s / 86400), math.floor((s % 86400) / 3600 + 0.5)
+    if h == 24 then
+      d, h = d + 1, 0
+    end
+    return h > 0 and L["%d d %d h"]:format(d, h) or L["%d d"]:format(d)
+  end
+  return CP.Duration(s)
 end
 
 function CP.Duration(s)

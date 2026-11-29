@@ -421,6 +421,7 @@ function Help.Articles()
           label = L["Crafting"],
           body = {
             L["The Crafting tab is everything about professions: your characters' professions, who can make what, the craft queue, what your recipes earn at today's prices, and how to level up. Pick a page in the sidebar; the character, profession and search filters on the toolbar stay as you switch pages. AME learns your recipes from your profession windows: open each profession once on every character. Recipe data comes with AME in the AME Crafting Data addon, loaded only when you use the tab; Recipes to buy and Leveling need it."],
+            L["A recipe on a cooldown (a transmute, Mooncloth) that none of your characters who know it can make yet says on cooldown under Ready, with how long is left, and Ready now leaves it out. Its card says when it's ready, and Create waits until the character you're on can make it again."],
             H(L["Your professions"]),
             L["Every profession your characters have recorded: skill, recipes known, cooldowns, and the recipe that earns the most at today's prices. Click a row and the button plans leveling that profession."],
             L["Faded rows are what isn't recorded yet: a profession a character has whose window hasn't been opened there (open it once), and a character AME has seen on this realm with nothing recorded (log in there and open each profession once)."],
