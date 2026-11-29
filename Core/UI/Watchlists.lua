@@ -261,6 +261,13 @@ function UI:WatchChanged()
     self:RefreshMarket(true)
   end
   self:UpdateWatchControls()
+  -- the new window: the screener's rows (a shown watchlist's items) worked out again, the stars drawn again
+  if ns.MarketScreen then
+    ns.MarketScreen.cache = {}
+  end
+  if ns.App and ns.App.Redraw then
+    ns.App:Redraw()
+  end
 end
 
 function UI:UpdateWatchControls(keepInputs)

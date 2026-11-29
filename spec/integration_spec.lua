@@ -2406,6 +2406,28 @@ describe("addon in a stubbed client", function()
       _G.ChatFrame_OpenChat = nil
     end)
 
+    it("the redesigned Market: watching an item from its menu stars its row at once", function()
+      seeded()
+      env:fire("AUCTION_HOUSE_CLOSED")
+      ns.Settings:Set("oldWindow", false)
+      SlashCmdList.AZEROTHMERCANTILEEXCHANGE("")
+      ns.App:Go("market", { mode = "screener" })
+      drainJobs()
+      env:advance(1)
+      local dt = ns.App.renderer:Frame("market.table").dt
+      local row = dt.rows[1]
+      local id = row.itemID
+      assert.truthy(id)
+      assert.is_falsy(row.star.watched)
+      -- the item menu's Add to watchlist (one list): the list changes, then the windows are told
+      ns.AME.watch:Toggle(1, id)
+      ns.UI:WatchChanged()
+      env:advance(1)
+      row = ns.App.renderer:Frame("market.table").dt.rows[1]
+      assert.are.equal(id, row.itemID)
+      assert.is_true(row.star.watched)
+    end)
+
     it("stars items into a watchlist, shows the list and fires alerts after a scan", function()
       seeded()
       ns.UI:Toggle()
