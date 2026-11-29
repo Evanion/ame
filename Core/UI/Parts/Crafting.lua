@@ -282,6 +282,9 @@ local function build(f, p, ctx)
   f.dt = ns.DataTable.New(f, {
     columns = columnsFor(f, p.columns, ctx, p.sorted),
     fill = true,
+    heightOf = function()
+      return f:GetHeight() -- sized by the layout (meta.h): the table's own frame only follows it
+    end,
     bare = p.bare,
     note = p.note,
     flex = p.flex,
