@@ -749,5 +749,39 @@ describe("Crafting", function()
       Side.UseGameWindow()
       _G.C_TradeSkillUI, _G.ProfessionsFrame = nil, nil
     end)
+
+    it("a profession opened in combat leaves the game's window alone, and takes over once combat ends", function()
+      local Side = ns.CraftingSidecar
+      AME_DB.settings.oldWindow = false
+      _G.C_TradeSkillUI = {
+        GetBaseProfessionInfo = function()
+          return { professionID = 171 }
+        end,
+      }
+      local fighting = true
+      _G.InCombatLockdown = function()
+        return fighting
+      end
+      local pf = CreateFrame("Frame")
+      local moved = 0
+      pf.ClearAllPoints = function()
+        moved = moved + 1
+      end
+      pf.IsShown = function()
+        return true
+      end
+      _G.ProfessionsFrame = pf
+      App:Go("home")
+      Side.Opened()
+      assert.equals(0, moved) -- protected in combat: not touched
+      assert.is_false(Side.TookOver())
+      fighting = false
+      Side.CombatOver()
+      assert.is_true(Side.TookOver())
+      assert.equals(1, moved)
+      assert.equals("crafting", (App:Current()))
+      Side.UseGameWindow()
+      _G.C_TradeSkillUI, _G.ProfessionsFrame, _G.InCombatLockdown = nil, nil, nil
+    end)
   end)
 end)

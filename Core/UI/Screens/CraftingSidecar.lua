@@ -46,10 +46,17 @@ end
 
 -- ------------------------------------------------------------------------------------------------ takeover
 
+-- In combat the game's window is protected: moving it is blocked (ADDON_ACTION_BLOCKED). What would move it waits
+-- for the end of combat (Side.afterCombat: "takeover" or "show"); meanwhile the window stays where the game put it.
+local function locked()
+  return _G.InCombatLockdown and _G.InCombatLockdown() and true or false
+end
+Side.Locked = locked
+
 -- out of sight but open: invisible and off the screen, put back where it was when it's wanted again
 function Side.HideGame()
   local pf = gameFrame()
-  if not pf or Side.hidden then
+  if not pf or Side.hidden or locked() then
     return
   end
   local h = { alpha = pf.GetAlpha and pf:GetAlpha() or 1, points = {} }
@@ -67,6 +74,10 @@ function Side.ShowGame()
   if not (pf and h) then
     return
   end
+  if locked() then
+    Side.afterCombat = "show"
+    return
+  end
   Side.hidden = nil
   pf:SetAlpha(h.alpha or 1)
   pf:ClearAllPoints()
@@ -79,6 +90,12 @@ function Side.ShowGame()
 end
 
 function Side.TakeOver()
+  if locked() then
+    -- opened in combat: the game's window, with AME's frame beside it, until combat ends
+    Side.afterCombat = "takeover"
+    Side.ShowFrame()
+    return
+  end
   Side.took = true
   Side.HideGame()
   if Side.frame then
@@ -111,7 +128,7 @@ function Side.HookApp()
     end
     Side.took = false
     local pf = gameFrame()
-    if pf and pf:IsShown() and _G.HideUIPanel then
+    if pf and pf:IsShown() and _G.HideUIPanel and not locked() then
       pcall(_G.HideUIPanel, pf)
     elseif api() and api().CloseTradeSkill then
       pcall(api().CloseTradeSkill)
@@ -619,8 +636,11 @@ function Side.Start()
   pcall(f.RegisterEvent, f, "ADDON_LOADED")
   pcall(f.RegisterEvent, f, "TRADE_SKILL_LIST_UPDATE")
   pcall(f.RegisterEvent, f, "BAG_UPDATE_DELAYED")
+  pcall(f.RegisterEvent, f, "PLAYER_REGEN_ENABLED")
   f:SetScript("OnEvent", function(_, event, name)
-    if event == "ADDON_LOADED" then
+    if event == "PLAYER_REGEN_ENABLED" then
+      Side.CombatOver()
+    elseif event == "ADDON_LOADED" then
       if name == "Blizzard_Professions" then
         hookPB()
         hookGame()
@@ -632,6 +652,18 @@ function Side.Start()
   hookPB()
   hookGame()
   Side.HideOldBar()
+end
+
+-- combat is over: what it held back. The takeover only if the game's window is still open (and AME still wanted)
+function Side.CombatOver()
+  local what = Side.afterCombat
+  Side.afterCombat = nil
+  local pf = gameFrame()
+  if what == "takeover" and pf and pf:IsShown() and Side.Mode() == "takeover" then
+    Side.TakeOver()
+  elseif what == "show" then
+    Side.ShowGame()
+  end
 end
 
 -- after every file has loaded (ProfessionBar comes later in the TOC)
