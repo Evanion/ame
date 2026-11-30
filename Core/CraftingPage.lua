@@ -188,14 +188,18 @@ function CP.Rows(f)
     local id = recipe.id
     local n, missing = CP.Ready(recipe, f.held)
     local lr = live and live.recipes and live.recipes[id]
-    local skill
+    -- the skill-up colour is the logged-in character's, when it knows the recipe; else the best of yours
+    local skill, mine
     for _, key in ipairs(e.crafters or {}) do
       local c = f.chars and f.chars[key]
       local p = c and c.professions and c.professions[e.profession]
-      if p and (not skill or (p.skill or 0) > skill) then
+      if p and key == f.me then
+        mine = p.skill or 0
+      elseif p and (not skill or (p.skill or 0) > skill) then
         skill = p.skill or 0
       end
     end
+    skill = mine or skill
     local diff = lr and lr.diff
     if not lr then
       diff = CP.Difficulty(skill, recipe.yellow, recipe.grey)
@@ -212,8 +216,8 @@ function CP.Rows(f)
       if at and at > now then
         waits[key] = at - now
         soonest = math.min(soonest or math.huge, at - now)
-      elseif not readyKey then
-        readyKey = key
+      elseif not readyKey or key == f.me then
+        readyKey = key -- you, when you can make it
       end
     end
     local r = {
@@ -368,15 +372,17 @@ function CP.Sectioned(rows, cats, folds, skillLine)
 end
 
 -- the professions sidebar: All professions, then each character's professions under its name (a profession two of
--- yours have shows once, under the one with the higher skill)
-function CP.Professions(chars)
+-- yours have shows once: under the logged-in character (me) when it has it, else under the one with the higher skill)
+function CP.Professions(chars, me)
   local best = {}
   for key, c in pairs(chars or {}) do
     for skillLine, p in pairs(c.professions or {}) do
       -- a gathering profession with recipes (Forever) counts
       if not CP.GATHERING[skillLine] or next(p.learned or {}) then
         local b = best[skillLine]
-        if not b or (p.skill or 0) > (b.skill or 0) or ((p.skill or 0) == (b.skill or 0) and key < b.key) then
+        local mine, skill = key == me, p.skill or 0
+        local better = b and (skill > (b.skill or 0) or (skill == (b.skill or 0) and key < b.key))
+        if not b or mine or (b.key ~= me and better) then
           best[skillLine] =
             { key = key, skillLine = skillLine, name = p.name or tostring(skillLine), skill = p.skill, max = p.max }
         end
@@ -406,7 +412,7 @@ function CP.Sidebar(f, selected)
   local entries = {
     { key = "all", label = L["All professions"], count = #(f.entries or {}), selected = selected == nil },
   }
-  for _, g in ipairs(CP.Professions(f.chars)) do
+  for _, g in ipairs(CP.Professions(f.chars, f.me)) do
     entries[#entries + 1] = { heading = true, label = charName(g.char) }
     for _, p in ipairs(g.list) do
       entries[#entries + 1] = {
@@ -424,7 +430,7 @@ end
 
 -- the profession a skill line is, by name, and the character the sidebar shows it under
 function CP.ProfessionOf(f, skillLine)
-  for _, g in ipairs(CP.Professions(f.chars)) do
+  for _, g in ipairs(CP.Professions(f.chars, f.me)) do
     for _, p in ipairs(g.list) do
       if p.skillLine == skillLine then
         return p
@@ -1172,7 +1178,7 @@ function CP.Status(f, filter, profession, counts)
     return table.concat(parts, " · ")
   end
   local profs = 0
-  for _, g in ipairs(CP.Professions(f.chars)) do
+  for _, g in ipairs(CP.Professions(f.chars, f.me)) do
     profs = profs + #g.list
   end
   return L["%d recipes across %d professions · %d ready now"]:format(counts.total or 0, profs, counts.ready or 0)

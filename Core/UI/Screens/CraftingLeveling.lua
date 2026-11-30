@@ -13,8 +13,16 @@ local Screen = ns.CraftingScreen
 local Lv = {}
 ns.CraftingLevelingScreen = Lv
 
-local function pick(choices, params)
+-- the asked-for character and profession; else the logged-in character's (me), at its own skill
+local function pick(choices, params, me)
   local who, prof = params.who, tonumber(params.profession)
+  if not who and me then
+    for _, c in ipairs(choices) do
+      if c.key == me and (not prof or c.profession == prof) then
+        return c
+      end
+    end
+  end
   for _, c in ipairs(choices) do
     if (not who or c.key == who) and (not prof or c.profession == prof) then
       return c
@@ -79,7 +87,7 @@ end
 function Lv.Build(app, params)
   local f = Screen.Facts()
   local choices = CP.LevelingChoices(f.chars)
-  local choice = pick(choices, params)
+  local choice = pick(choices, params, f.me)
   local target = choice and targetFor(choice, params) or 300
   local goal = params.goal or "recovery"
   local plans = choice and f.m and Lv.Plans(f, choice, target)
