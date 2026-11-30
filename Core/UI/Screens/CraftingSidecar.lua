@@ -160,6 +160,11 @@ end
 
 -- the game's window opened (a profession, on any character)
 function Side.Opened()
+  if ns.Professions and ns.Professions.scanning then
+    Side.HideGame() -- AME reading a profession it hasn't recorded: out of sight, closed again in a moment
+    Side.scanHid = true
+    return
+  end
   if not Side.On() then
     return
   end
@@ -176,6 +181,10 @@ end
 
 -- the game's window closed: put it back for next time, and let the screen know Create is gone
 function Side.Closed()
+  if Side.scanHid then
+    Side.scanHid = false
+    Side.ShowGame() -- back where the game puts it, for the next time you open it
+  end
   if Side.frame then
     Side.frame:Hide()
   end

@@ -249,6 +249,36 @@ function Professions:Record()
     ns.RecipeSources.CatalogChanged()
   end
   ns.Events.Fire("RecipesChanged", snap.skillLine)
+  if self.scanning and self.scanning.line == snap.skillLine then
+    self:ScanDone()
+  end
+end
+
+-- Pure: a character's recorded professions take the spellbook's skill (skill gained with no window open: gathering,
+-- a skill book, a trainer's new rank). -> true when one changed
+function Professions.SyncSkills(char)
+  local changed = false
+  for _, s in ipairs(char.spellbook or {}) do
+    local p = s.skillLine and char.professions and char.professions[s.skillLine]
+    if p and s.skill and (p.skill ~= s.skill or (s.max and p.max ~= s.max)) then
+      p.skill, p.max = s.skill, s.max or p.max
+      changed = true
+    end
+  end
+  return changed
+end
+
+-- Pure: the spellbook's professions AME hasn't recorded on a character, nor tried this session (tried: { [line] })
+-- -> { skillLine, ... } in the spellbook's order
+function Professions.ToScan(char, tried)
+  local out = {}
+  for _, s in ipairs(char and char.spellbook or {}) do
+    local line = s.skillLine
+    if line and line ~= 0 and not (char.professions and char.professions[line]) and not (tried and tried[line]) then
+      out[#out + 1] = line
+    end
+  end
+  return out
 end
 
 function Professions:RecordSpellbook()
@@ -257,7 +287,82 @@ function Professions:RecordSpellbook()
   AME_DB.crafting.chars = chars
   local key = ns.Trading.CharKey()
   chars[key] = chars[key] or {}
+  local function lines(book)
+    local t = {}
+    for _, e in ipairs(book or {}) do
+      t[#t + 1] = tostring(e.skillLine)
+    end
+    return table.concat(t, ",")
+  end
+  local before = lines(chars[key].spellbook)
   chars[key].spellbook = Professions.Spellbook(_G.GetProfessions, _G.GetProfessionInfo)
+  if Professions.SyncSkills(chars[key]) or lines(chars[key].spellbook) ~= before then
+    ns.Events.Fire("RecipesChanged") -- a skill changed, or a profession learned: Record counts it
+  end
+end
+
+-- ------------------------------------------------------------------------------------------------ recording
+-- The game lists a profession's recipes only while its window is open, and opens one for an addon only on a click.
+-- So Your professions has a Record button while the character you're on has professions AME hasn't read: each click
+-- opens the next one, out of sight (CraftingSidecar hides the window while Professions.scanning is set); AME reads
+-- it and closes it. Never over a window you have open; one that lists nothing within SCAN_TIMEOUT (no window, or
+-- still loading) is closed and skipped this session.
+Professions.SCAN_TIMEOUT = 4
+
+local function windowOpen()
+  local pf = _G.ProfessionsFrame
+  return pf and pf.IsShown and pf:IsShown() or false
+end
+
+-- the professions in the spellbook of the character you're on that AME hasn't recorded: { skillLine, ... }
+function Professions:Unread()
+  local db = AME_DB and AME_DB.crafting
+  local char = db and db.chars and db.chars[ns.Trading.CharKey()]
+  local out = {}
+  for _, line in ipairs(Professions.ToScan(char, self.tried)) do
+    if not (ns.CraftModel and ns.CraftModel.GATHERING[line]) then -- Herbalism, Skinning, Fishing: no window
+      out[#out + 1] = line
+    end
+  end
+  return out
+end
+
+-- On a click: open the next unread profession for AME to read. -> true when one opened
+function Professions:RecordNext()
+  local api = _G.C_TradeSkillUI
+  local combat = _G.InCombatLockdown and _G.InCombatLockdown()
+  if self.scanning or combat or windowOpen() or not (api and api.OpenTradeSkill) then
+    return false
+  end
+  local line = self:Unread()[1]
+  if not line then
+    return false
+  end
+  local scan = { line = line }
+  self.scanning = scan
+  if not pcall(api.OpenTradeSkill, line) then
+    self.scanning = nil
+    return false
+  end
+  if C_Timer and C_Timer.After then
+    C_Timer.After(Professions.SCAN_TIMEOUT, function()
+      if self.scanning == scan then
+        self.tried = self.tried or {}
+        self.tried[line] = true
+        self:ScanDone()
+      end
+    end)
+  end
+  return true
+end
+
+function Professions:ScanDone()
+  self.scanning = nil
+  local api = _G.C_TradeSkillUI
+  if api and api.CloseTradeSkill then
+    pcall(api.CloseTradeSkill)
+  end
+  ns.Events.Fire("RecipesChanged")
 end
 
 -- A recipe learned (from a recipe item, say) with no profession window open, which Record can't read: marked as
@@ -266,9 +371,10 @@ function Professions:Learned(recipeID)
   recipeID = plain(recipeID)
   local db = AME_DB.crafting
   local char = db and db.chars and db.chars[ns.Trading.CharKey()]
-  if not (type(recipeID) == "number" and char and char.professions) then
+  if not (type(recipeID) == "number" and char) then
     return
   end
+  char.professions = char.professions or {}
   local skillLine
   for line, c in pairs(db.catalog or {}) do
     if c.recipes and c.recipes[recipeID] then
@@ -281,7 +387,7 @@ function Professions:Learned(recipeID)
   end
   local p = skillLine and char.professions[skillLine]
   if not p then
-    return
+    return -- a profession not recorded yet: Record reads it
   end
   p.learned = p.learned or {}
   p.learned[recipeID] = true
