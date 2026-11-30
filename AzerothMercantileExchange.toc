@@ -62,6 +62,7 @@ Core\SyncV2.lua
 Core\SyncV2Service.lua
 Core\Trading.lua
 Core\Professions.lua
+Core\Legacy.lua
 Core\Recipes.lua
 Core\CraftModel.lua
 Core\CraftingData.lua

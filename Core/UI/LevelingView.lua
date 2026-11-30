@@ -124,6 +124,7 @@ function UI:LevelingPlans(m)
       held = held,
       deValue = deValue,
       buyCost = buyCost,
+      chanceBonus = ns.Legacy and ns.Legacy.ChanceBonus(choice.key) or 0, -- Working Overtime
     })
   end
   return { choice = choice, target = target, plans = plans, enchanter = enchanter }
