@@ -202,8 +202,12 @@ function Quote:CraftEnv(producers)
       return self:Summary(id)
     end,
     vendorBuy = function(id)
-      return ns.CraftingData:VendorPrice(id)
+      local price = ns.CraftingData:VendorPrice(id)
+      return ns.Legacy and ns.Legacy.VendorPrice(price) or price -- Bartering
     end,
+    made = ns.Legacy and function(recipe)
+      return ns.Legacy.Made(recipe) -- Master Chef
+    end or nil,
     vendorSell = function(id)
       return ns.ItemCache.Get(id).sellPrice
     end,
