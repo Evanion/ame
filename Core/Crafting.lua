@@ -9,6 +9,7 @@
 --   env.sellable(itemID)   -> false for items that can't be sold (bind on pickup), optional
 --   env.producers(itemID)  -> recipes that make the item: { recipe, ... } (for chains: ore -> bar -> belt), optional
 --   env.factor             -> outlier factor: prices are capped at factor x their 30-day average (fantasy listings)
+--   env.made(recipe)       -> what one craft is expected to make (perks that add results), optional: recipe.made
 --
 -- A recipe here is { id, product, made, reagents = { {itemID, n}, ... } } (CraftingData:Recipe or a recorded one).
 --
@@ -28,6 +29,12 @@ Crafting.MAX_DEPTH = 3 -- chains deeper than this aren't followed (ore -> bar ->
 
 function Crafting.New(env)
   return setmetatable({ env = env, memo = {} }, Crafting)
+end
+
+-- what one craft of a recipe is expected to make
+function Crafting:Made(recipe)
+  local made = self.env.made and self.env.made(recipe)
+  return made or recipe.made or 1
 end
 
 -- Units of an item that sell a day (Quote.UnitsPerDay: its sell rate, never more than is listed). nil without a rate.
@@ -87,7 +94,7 @@ function Crafting:InputCost(itemID, held, depth, seen)
       for _, r in ipairs(self.env.producers(itemID) or {}) do
         local cost = self:CraftCost(r, depth + 1, seen)
         if cost then
-          options[#options + 1] = { cost / math.max(1, r.made or 1), "craft", r }
+          options[#options + 1] = { cost / math.max(1, self:Made(r)), "craft", r }
         end
       end
       seen[itemID] = nil
@@ -128,7 +135,7 @@ end
 -- perDay (gold a day the whole market absorbs), canPerDay (crafts a day its cooldown allows you, or nil),
 -- reagents (breakdown), why (nil, or "unsellable" / "unpriced" / "enchant") }
 function Crafting:Evaluate(recipe, heldSet)
-  local out = { recipe = recipe, made = recipe.made or 1, reagents = {} }
+  local out = { recipe = recipe, made = self:Made(recipe), reagents = {} }
   out.cost = self:CraftCost(recipe, 0, nil, heldSet, out.reagents)
   if not recipe.product then
     out.why = "enchant" -- enchants make no item to sell (valued later)
@@ -216,7 +223,7 @@ function Crafting:SellOrRefine(itemID, qty, recipes)
       end
       local crafts = math.floor(qty / need)
       if ok and crafts > 0 then
-        local made = recipe.made or 1
+        local made = self:Made(recipe)
         local sold = { n = crafts * made, copper = crafts * made * productNet }
         local net = sold.copper
         for _, o in ipairs(others) do
