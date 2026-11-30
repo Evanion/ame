@@ -769,6 +769,25 @@ describe("Crafting", function()
       local tree = valid("professions", {})
       assert.is_not_nil(ns.Layout.Find(tree, "prof.d.cooldown"))
       assert.equals("crafting", App.screens.professions.tab)
+      assert.is_nil(ns.Layout.Find(tree, "prof.record")) -- everything read
+    end)
+
+    it("Your professions: Record while the character you're on has professions not read, each click one", function()
+      local clicks = 0
+      ns.Professions = {
+        Unread = function()
+          return { 185, 129 }
+        end,
+        RecordNext = function()
+          clicks = clicks + 1
+          return true
+        end,
+      }
+      local tree = valid("professions", {})
+      local b = ns.Layout.Find(tree, "prof.record")
+      assert.equals("Record 2 professions", b.props.label)
+      App.ctx:Dispatch("record", {})
+      assert.equals(1, clicks)
     end)
 
     it("the frame beside the game's window: a valid tree, with a recipe picked and the queue", function()
