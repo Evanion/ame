@@ -335,6 +335,11 @@ App.Screen("home", {
     goCrafting = function(app)
       app:Go("crafting")
     end,
+    recordProfessions = function(app)
+      if not (ns.Professions and ns.Professions:RecordNext()) then
+        app:Go("professions") -- all read (or a window open): where they're listed
+      end
+    end,
     goSharing = function(app)
       app:Go("sharing")
     end,

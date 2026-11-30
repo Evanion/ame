@@ -366,7 +366,7 @@ local function listBody(app, f, params, filter, profession, state)
   local picked = find(list, params.selected) or firstRow(shown)
   app:Source("craft.rows", tableRows(shown))
   local empty = f.loading and L["Crafting needs prices: scan the auction house once."]
-    or #all == 0 and L["Open each of your professions once, so AME knows your recipes."]
+    or #all == 0 and L["No recipes recorded yet: Your professions has a Record button that reads them."]
     or L["Nothing here with these filters."]
   local center = {
     id = "craft.center",
