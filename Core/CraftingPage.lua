@@ -12,7 +12,7 @@
 --   CP.Queue(facts) -> {...}                      the queue page: steps, to do, materials, totals
 --   CP.Strip(facts, atAH) -> props                the queue as one line
 --   CP.Learn(facts) -> rows                       recipes one of your characters could learn
---   CP.ProfessionRows(chars, rows, now, unrecorded), CP.LevelingChoices(chars), CP.LevelingRows(plan)
+--   CP.ProfessionRows(chars, rows, now, unrecorded, me), CP.LevelingChoices(chars), CP.LevelingRows(plan)
 -- A row's key says what it is: "r:<recipeID>", "sec:<skillLine>:<categoryID>", "step:<recipeID>",
 -- "learn:<item>:<spell>".
 local _, ns = ...
@@ -915,9 +915,10 @@ end
 
 -- ------------------------------------------------------------------------------------------------ your professions
 
--- one row per character and profession: skill, recipes known, cooldowns; what isn't recorded yet, faded.
+-- one row per character and profession: skill, recipes known, cooldowns; what isn't recorded yet, faded (me: the
+-- character you're on, whose Record button reads its own; another character's, log in there).
 -- earners: CP.Rows' rows (their crafters and profit). unrecorded: Professions.Unrecorded's list.
-function CP.ProfessionRows(chars, earners, now, unrecorded)
+function CP.ProfessionRows(chars, earners, now, unrecorded, me)
   local best = {}
   for _, r in ipairs(earners or {}) do
     for _, key in ipairs(r.crafters or {}) do
@@ -970,7 +971,7 @@ function CP.ProfessionRows(chars, earners, now, unrecorded)
         skillLine = u.skillLine,
         profession = { text = u.none and L["nothing recorded"] or (u.name or "?"), color = "dim" },
         skillText = { text = L["not recorded"], color = "dim" },
-        cooldown = { text = u.none and L["log in there once"] or L["open it once"], color = "dim" },
+        cooldown = { text = u.key == me and L["Record above"] or L["log in there"], color = "dim" },
         faded = true,
         unrecorded = true,
         earners = {},

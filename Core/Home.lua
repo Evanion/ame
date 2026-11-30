@@ -476,10 +476,10 @@ function Home.Steps(f)
       key = "step:professions",
       pill = "2",
       tone = #notYet == 0 and #read > 0 and "good" or nil,
-      title = L["Open each of your professions once"],
+      title = L["Record your professions"],
       sub = profSub,
-      button = L["Open"],
-      action = "goCrafting",
+      button = L["Record"],
+      action = "recordProfessions", -- each click reads the next one not read yet (the game opens one only on a click)
     },
     {
       key = "step:bank",

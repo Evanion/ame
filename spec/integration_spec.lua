@@ -2712,6 +2712,103 @@ describe("addon in a stubbed client", function()
       assert.is_true(opts.houses[1].mine)
     end)
 
+    it("Record reads the professions not recorded yet, one a click, and follows the spellbook", function()
+      -- the game: Cooking 120 and First Aid 40 in the spellbook, each lists one recipe while its window is open
+      local book = { { "Cooking", nil, 120, 150, nil, nil, 185 }, { "First Aid", nil, 40, 75, nil, nil, 129 } }
+      local open, opened, closed, frame = nil, {}, 0, nil
+      local function client()
+        frame = CreateFrame("Frame")
+        frame:Hide()
+        rawset(_G, "ProfessionsFrame", frame)
+        rawset(_G, "GetProfessions", function()
+          return nil, nil, nil, book[2] and 2 or nil, book[1] and 1 or nil
+        end)
+        rawset(_G, "GetProfessionInfo", function(i)
+          return unpack(book[i])
+        end)
+        rawset(_G, "C_TradeSkillUI", {
+          IsTradeSkillReady = function()
+            return open ~= nil
+          end,
+          GetBaseProfessionInfo = function()
+            local names = { [185] = "Cooking", [129] = "First Aid", [171] = "Alchemy" }
+            return open and { professionID = open, professionName = names[open], skillLevel = 1, maxSkillLevel = 75 }
+              or { professionID = 0 }
+          end,
+          GetAllRecipeIDs = function()
+            return open and { open * 10 } or {}
+          end,
+          GetRecipeSchematic = function(id)
+            return { outputItemID = id + 1, quantityMin = 1, quantityMax = 1, reagentSlotSchematics = {} }
+          end,
+          GetRecipeInfo = function(id)
+            return { recipeID = id, learned = true }
+          end,
+          OpenTradeSkill = function(line)
+            open = line
+            opened[#opened + 1] = line
+            frame:Show()
+            env:fire("TRADE_SKILL_SHOW")
+            env:fire("TRADE_SKILL_LIST_UPDATE")
+          end,
+          CloseTradeSkill = function()
+            open = nil
+            closed = closed + 1
+            frame:Hide()
+            env:fire("TRADE_SKILL_CLOSE")
+          end,
+        })
+      end
+      finally(function()
+        for _, k in ipairs({ "C_TradeSkillUI", "ProfessionsFrame", "GetProfessions", "GetProfessionInfo" }) do
+          rawset(_G, k, nil)
+        end
+      end)
+      boot({ pre = client })
+      local function wait() -- a second at a time: each step's timers start the next
+        for _ = 1, 12 do
+          env:advance(1)
+        end
+      end
+      wait()
+      local P = ns.Professions
+      local me = AME_DB.crafting.chars[ns.Trading.CharKey()]
+      -- nothing opens by itself (the game opens a profession for an addon only on a click)
+      assert.are.same({}, opened)
+      assert.are.same({ 129, 185 }, P:Unread()) -- in the spellbook's order
+      -- each click reads one: opened, recorded, closed
+      assert.is_true(P:RecordNext())
+      assert.is_false(P:RecordNext()) -- one at a time
+      wait()
+      assert.are.same({ 129 }, opened)
+      assert.are.equal(1, closed)
+      assert.is_nil(open)
+      assert.is_true(me.professions[129].learned[1290])
+      assert.are.same({ 185 }, P:Unread())
+      assert.is_true(P:RecordNext())
+      wait()
+      assert.is_true(me.professions[185].learned[1850])
+      assert.are.same({}, P:Unread())
+      assert.is_false(P:RecordNext())
+      -- a profession learned (a new character's first): Record counts it
+      book[2] = { "Alchemy", nil, 1, 75, nil, nil, 171 }
+      env:fire("SKILL_LINES_CHANGED")
+      assert.are.same({ 171 }, P:Unread())
+      -- skill gained with no window open: the record follows the spellbook
+      book[1][3] = 125
+      env:fire("SKILL_LINES_CHANGED")
+      assert.are.equal(125, me.professions[185].skill)
+      -- a window you opened yourself is left alone
+      frame:Show()
+      assert.is_false(P:RecordNext())
+      frame:Hide()
+      -- and the next one learned
+      assert.is_true(P:RecordNext())
+      wait()
+      assert.is_true(me.professions[171].learned[1710])
+      assert.are.equal(3, #opened)
+    end)
+
     it("the profession window: profit on each recipe, the bar for the picked one, and the craft queue", function()
       boot()
       env.npcFaction = "Horde"

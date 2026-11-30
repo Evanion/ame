@@ -42,12 +42,15 @@ function Prof.Rows(f)
     local ok, list = pcall(ns.Professions.Unrecorded, f.chars, others(), CP.GATHERING)
     unrecorded = ok and list or {}
   end
-  return CP.ProfessionRows(f.chars, CP.Rows(f), GetServerTime and GetServerTime() or 0, unrecorded)
+  return CP.ProfessionRows(f.chars, CP.Rows(f), GetServerTime and GetServerTime() or 0, unrecorded, f.me)
 end
 
 function Prof.Build(app, params)
   local f = Screen.Facts()
   local rows = Prof.Rows(f)
+  -- professions of the character you're on that AME hasn't read: the game opens one for an addon only on a click
+  local unread = ns.Professions and ns.Professions.Unread and #ns.Professions:Unread() or 0
+  Prof.unread = unread
   local data, picked, first = {}, nil, nil
   for i, r in ipairs(rows) do
     data[i] = {
@@ -102,7 +105,9 @@ function Prof.Build(app, params)
       id = "prof.d.none",
       type = "text",
       props = {
-        text = L["Open this profession once on that character, so AME knows its recipes."],
+        text = picked.charKey == f.me
+            and L["Record above reads it: AME opens it for a moment, out of sight, and closes it."]
+          or L["Log in on that character and click Record here, so AME knows its recipes."],
         color = "dim",
         wrap = true,
       },
@@ -163,6 +168,18 @@ function Prof.Build(app, params)
             },
             meta = { grow = 1 },
           },
+          unread > 0
+              and {
+                id = "prof.record",
+                type = "button",
+                props = {
+                  label = unread == 1 and L["Record 1 profession"] or L["Record %d professions"]:format(unread),
+                  variant = "primary",
+                  action = "record",
+                },
+                meta = { h = 24 },
+              }
+            or nil,
         },
       },
       {
@@ -181,7 +198,7 @@ function Prof.Build(app, params)
               action = "row",
               selected = picked and picked.key,
               note = L["Click a row for its recipes on the right. A profession counts once its window has been opened on that character."],
-              empty = L["Open each of your professions once, so AME knows them."],
+              empty = L["No professions recorded yet."],
               flex = "cooldown",
             },
             meta = { grow = 1 },
@@ -226,6 +243,10 @@ Prof.actions = {
   offers = function(app)
     app:Go("offers")
   end,
+  -- in the click: the game opens a profession for an addon only then; AME reads it and closes it, then redraws
+  record = function()
+    ns.Professions:RecordNext()
+  end,
 }
 
 App.Screen("professions", {
@@ -233,13 +254,19 @@ App.Screen("professions", {
   sub = true,
   Build = Prof.Build,
   Status = function()
-    local chars, recorded, hint = {}, 0, nil
+    local chars, recorded, hint, mine = {}, 0, nil, {}
+    local me = ns.Trading and ns.Trading.CharKey and ns.Trading.CharKey()
     for _, r in ipairs(Prof.rows or {}) do
       chars[r.charKey] = true
       if r.unrecorded then
         local name = type(r.char) == "table" and r.char.text or r.char
         local what = type(r.profession) == "table" and r.profession.text or r.profession
-        hint = hint or L["%s: open %s once to include it"]:format(name, what)
+        if r.charKey == me then
+          mine.name = name
+          mine[#mine + 1] = what
+        else
+          hint = hint or L["%s: log in there to record %s"]:format(name, what)
+        end
       else
         recorded = recorded + 1
       end
@@ -249,6 +276,10 @@ App.Screen("professions", {
       n = n + 1
     end
     local s = L["%d characters · %d professions recorded"]:format(n, recorded)
+    if #mine > 0 then
+      local list = #mine == 1 and mine[1] or L["%s and %s"]:format(table.concat(mine, ", ", 1, #mine - 1), mine[#mine])
+      hint = L["%s: Record reads %s, one a click"]:format(mine.name, list)
+    end
     return hint and (s .. " · " .. hint) or s
   end,
   Title = function()
