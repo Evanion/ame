@@ -293,6 +293,25 @@ describe("Crafting", function()
       assert.equals("book", e[#e].key) -- the game's profession book, always (unlearning a profession)
       assert.equals(6, #e) -- no Herbalism: it has no recipes here
     end)
+
+    it("an alt with more skill: the logged-in character's profession, skill and skill-up colours still", function()
+      facts.chars["R:Zakzu"].professions[171] = { name = "Alchemy", skill = 140, max = 150, learned = { [101] = true } }
+      facts.entries[1].crafters = { "R:Zakzu", "R:Kke" }
+      facts.live = nil
+      local list = CP.Professions(facts.chars, facts.me)
+      assert.equals("R:Kke", list[1].char)
+      assert.equals(110, list[1].list[1].skill)
+      local e = CP.Sidebar(facts, 171, true)
+      assert.equals("110 / 150", e[3].count)
+      local row
+      for _, r in ipairs(CP.Rows(facts)) do
+        row = r.id == 101 and r or row
+      end
+      assert.equals("yellow", row.diff) -- Kke's 110, not Zakzu's 140 (grey)
+      assert.equals("Kke", row.crafter)
+      -- another character logged in: the best of yours
+      assert.equals("R:Zakzu", CP.Professions(facts.chars, "R:Other")[1].char)
+    end)
   end)
 
   describe("the right column", function()
@@ -721,6 +740,11 @@ describe("Crafting", function()
 
     it("Leveling draws, with and without a plan", function()
       valid("leveling", {})
+      assert.equals("R:Kke", ns.CraftingLevelingScreen.choice.key)
+      facts.me = "R:Zakzu" -- the logged-in character's profession, at its skill
+      valid("leveling", {})
+      assert.equals("R:Zakzu", ns.CraftingLevelingScreen.choice.key)
+      facts.me = "R:Kke"
       facts.m = {}
       local entry =
         { recipe = { id = 101, product = 1001, reagents = { { 2001, 2 } } }, known = true, yellow = 100, grey = 140 }
