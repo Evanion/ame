@@ -498,7 +498,7 @@ function CP.Detail(f, r, count)
   end
   count = math.max(1, count or 1)
   local recipe, e = r.recipe, r.eval or {}
-  local made = recipe.made or 1
+  local made = e.made or recipe.made or 1 -- with Master Chef's extra results
   local sub = {
     f.profName and f.profName(r.profession) or "",
     r.crafter,
@@ -1514,6 +1514,7 @@ function CP.LevelingPlans(f, choice, target)
       held = held,
       deValue = deValue,
       buyCost = buyCost,
+      chanceBonus = ns.Legacy and ns.Legacy.ChanceBonus(choice.key) or 0, -- Working Overtime
     })
   end
   return plans

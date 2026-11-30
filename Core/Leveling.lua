@@ -8,7 +8,7 @@
 -- HORIZON days), the rest to a vendor or disenchanted (opts.deValue), or kept for a later step that needs them.
 --
 -- Skill-up chance (community formula, classic): 100% below yellow; (grey - skill) / (grey - yellow) from yellow to
--- grey; 0 at grey.
+-- grey; 0 at grey. A bonus (Working Overtime, opts.chanceBonus) is added to it from yellow to grey.
 local _, ns = ...
 
 local Leveling = {}
@@ -19,8 +19,8 @@ Leveling.RANKS = { 75, 150, 225, 300 } -- Apprentice, Journeyman, Expert, Artisa
 Leveling.RANK_NAMES = { "Apprentice", "Journeyman", "Expert", "Artisan" }
 Leveling.GOALS = { "cheapest", "recovery", "fewest", "materials" }
 
--- the chance a craft at `skill` raises it (nil yellow / grey: always)
-function Leveling.Chance(skill, yellow, grey)
+-- the chance a craft at `skill` raises it (nil yellow / grey: always); bonus: added from yellow to grey (0.04)
+function Leveling.Chance(skill, yellow, grey, bonus)
   if not yellow or not grey or grey <= yellow then
     return skill < (grey or math.huge) and 1 or 0
   end
@@ -29,7 +29,7 @@ function Leveling.Chance(skill, yellow, grey)
   elseif skill >= grey then
     return 0
   end
-  return (grey - skill) / (grey - yellow)
+  return math.min(1, (grey - skill) / (grey - yellow) + (bonus or 0))
 end
 
 local function nextCap(cap)
@@ -89,6 +89,7 @@ end
 --   held        { [itemID] = qty } materials you hold (used first, valued at what selling them would net)
 --   deValue     fn(itemID) -> what disenchanting one is worth (nil: can't / no enchanter)
 --   buyCost     fn(itemID, units) -> what buying that many costs along the listings (nil: market price each)
+--   chanceBonus added to the skill-up chance from yellow to grey (Working Overtime), optional
 -- -> { steps = { { from, to, entry, crafts, cost, back, net, chance = {start, finish}, results = { sell, vendor,
 --      de, keep }, learn = price or nil, train = rank name (a train step) }, ... }, cost, back, net, crafts,
 --      complete (reached the target), stuck (skill where no recipe was usable) }
@@ -140,11 +141,11 @@ function Leveling.Plan(opts)
     for _, c in ipairs(opts.recipes) do
       -- a recipe on a cooldown (transmutes) can't carry a path: one craft a day or two
       local usable = not (c.recipe.cooldown and c.recipe.cooldown > 0) and (c.known or (c.learnAt or 1) <= s)
-      local p = usable and Leveling.Chance(s, c.yellow, c.grey) or 0
+      local p = usable and Leveling.Chance(s, c.yellow, c.grey, opts.chanceBonus) or 0
       if p > 0 then
         local cost = craft:CraftCost(c.recipe, 0, nil, heldSet)
         if cost then
-          local back = c.recipe.product and (c.recipe.made or 1) * unitValue(c.recipe.product) or 0
+          local back = c.recipe.product and craft:Made(c.recipe) * unitValue(c.recipe.product) or 0
           local learn = 0
           if c.itemPrice and not c.known and not bought[c] then
             local span = math.max(5, math.floor((c.yellow + c.grey) / 2) - math.max(s, c.learnAt or 1))
@@ -174,7 +175,7 @@ function Leveling.Plan(opts)
       bought[c] = true
     end
     if c.recipe.product then
-      sold[c.recipe.product] = (sold[c.recipe.product] or 0) + best.e * (c.recipe.made or 1)
+      sold[c.recipe.product] = (sold[c.recipe.product] or 0) + best.e * craft:Made(c.recipe)
     end
     if heldSet then
       for _, r in ipairs(c.recipe.reagents) do
@@ -254,7 +255,7 @@ function Leveling.Plan(opts)
       local back = 0
       local product = recipe.product
       if product then
-        local units = st.crafts * (recipe.made or 1)
+        local units = math.floor(st.crafts * craft:Made(recipe))
         local keep = math.max(0, math.min(units, need[product] or 0))
         results.keep = keep
         kept[product] = (kept[product] or 0) + keep

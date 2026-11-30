@@ -642,6 +642,9 @@ function handlers.PLAYER_LOGIN()
     end
   end)
   ns.Professions:Start()
+  if ns.Legacy then
+    ns.Legacy:Start()
+  end
   if ns.ProfessionBar then
     ns.ProfessionBar:Start()
   end
