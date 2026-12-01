@@ -285,3 +285,143 @@ function Crafters:Search(text)
   end)
   return out
 end
+
+-- every recipe id a character list knows in a profession, with yours: { [recipeID] = true }
+local function idsIn(db, mine, skillLine)
+  local ids = {}
+  for _, list in ipairs({ db, mine or {} }) do
+    for _, c in pairs(list) do
+      local p = c.profs and c.profs[skillLine]
+      for id in pairs(p and p.ids or {}) do
+        ids[id] = true
+      end
+    end
+  end
+  return ids
+end
+
+-- The professions anyone you share with (and your own characters) has recorded, most crafters first:
+-- { { skillLine, crafters = characters with it, recipes = distinct recipes known, best = the highest skill } }
+-- mine: Crafters.Mine() (passed in, so it's pure)
+function Crafters:Professions(mine)
+  local by = {}
+  local function add(name, profs, isMine)
+    for skillLine, p in pairs(profs or {}) do
+      local ids = p.ids or {}
+      if next(ids) then
+        local e = by[skillLine] or { skillLine = skillLine, crafters = 0, recipes = 0, best = 0, seen = {}, names = {} }
+        by[skillLine] = e
+        local key = (isMine and "me:" or "") .. name
+        if not e.names[key] then
+          e.names[key], e.crafters = true, e.crafters + 1
+        end
+        e.best = math.max(e.best, p.skill or 0)
+        for id in pairs(ids) do
+          if not e.seen[id] then
+            e.seen[id], e.recipes = true, e.recipes + 1
+          end
+        end
+      end
+    end
+  end
+  local seen = {}
+  for name, c in pairs(mine or {}) do
+    add(name, c.profs, true)
+    seen[name] = true
+  end
+  for name, c in pairs(self.db) do
+    if not seen[name] then
+      add(name, c.profs)
+    end
+  end
+  local out = {}
+  for _, e in pairs(by) do
+    e.seen, e.names = nil, nil
+    out[#out + 1] = e
+  end
+  table.sort(out, function(a, b)
+    if a.crafters ~= b.crafters then
+      return a.crafters > b.crafters
+    end
+    return a.skillLine < b.skillLine
+  end)
+  return out
+end
+
+-- One row per character whose recipes you have: yours first, then online, then latest heard.
+-- { { name, owner?, mine?, online, t?, profs = { { skillLine, skill } } (best skill first), recipes = n } }
+function Crafters:Characters(mine, isOnline)
+  local out, seen = {}, {}
+  local function row(name, c, isMine)
+    local profs, ids, n = {}, {}, 0
+    for skillLine, p in pairs(c.profs or {}) do
+      if p.ids and next(p.ids) then
+        profs[#profs + 1] = { skillLine = skillLine, skill = p.skill or 0 }
+        for id in pairs(p.ids) do
+          if not ids[id] then
+            ids[id], n = true, n + 1
+          end
+        end
+      end
+    end
+    table.sort(profs, function(a, b)
+      if a.skill ~= b.skill then
+        return a.skill > b.skill
+      end
+      return a.skillLine < b.skillLine
+    end)
+    return {
+      name = name,
+      owner = c.owner,
+      mine = isMine or nil,
+      online = isMine or (isOnline and isOnline(name)) or false,
+      t = c.t,
+      profs = profs,
+      recipes = n,
+    }
+  end
+  for name, c in pairs(mine or {}) do
+    out[#out + 1], seen[name] = row(name, c, true), true
+  end
+  for name, c in pairs(self.db) do
+    if not seen[name] then
+      out[#out + 1] = row(name, c)
+    end
+  end
+  table.sort(out, function(a, b)
+    if (a.mine or false) ~= (b.mine or false) then
+      return a.mine or false
+    end
+    if a.online ~= b.online then
+      return a.online
+    end
+    if (a.t or 0) ~= (b.t or 0) then
+      return (a.t or 0) > (b.t or 0)
+    end
+    return a.name < b.name
+  end)
+  return out
+end
+
+-- the recipes one profession's crafters know, with the text in their name (all of them when text is ""), with who
+-- knows each: as Search
+function Crafters:InProfession(skillLine, text)
+  text = tostring(text or ""):lower()
+  local out = {}
+  for id in pairs(idsIn(self.db, Crafters.Mine(), skillLine)) do
+    local n = recipeName(id)
+    if n and (text == "" or n:lower():find(text, 1, true)) then
+      out[#out + 1] = { recipe = id, name = n, who = self:WhoKnows(id) }
+    end
+  end
+  table.sort(out, function(a, b)
+    if #a.who ~= #b.who then
+      return #a.who > #b.who
+    end
+    return a.name < b.name
+  end)
+  return out
+end
+
+-- guildmates online right now (the guild roster), for the screens
+Crafters.Online = online

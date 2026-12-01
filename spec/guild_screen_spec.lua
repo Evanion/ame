@@ -56,10 +56,97 @@ describe("Guild", function()
       local e = GuildPage.Nav("requests", { requests = 2, lists = 0 })
       assert.is_true(e[1].heading)
       assert.equals("guild", e[2].key)
-      assert.equals(2, e[3].count)
-      assert.is_true(e[3].selected)
-      assert.is_nil(e[6].count)
-      assert.equals("sharing", e[7].key)
+      assert.equals("guildmates", e[3].key)
+      assert.equals(2, e[4].count)
+      assert.is_true(e[4].selected)
+      assert.is_nil(e[7].count)
+      assert.equals("sharing", e[8].key)
+    end)
+
+    it("on Crafters the nav opens into the professions shared, A-Z, the one picked lit", function()
+      local profs =
+        { { skillLine = 333, name = "Enchanting", crafters = 8 }, { skillLine = 171, name = "Alchemy", crafters = 9 } }
+      local e = GuildPage.Nav("guild", {}, profs)
+      assert.is_true(e[2].selected)
+      assert.equals("prof:171", e[3].key)
+      assert.equals("   Alchemy", e[3].label)
+      assert.equals(9, e[3].count)
+      assert.equals("dim", e[3].tone)
+      assert.equals("prof:333", e[4].key)
+      assert.equals("guildmates", e[5].key)
+      e = GuildPage.Nav("guild", {}, profs, 333)
+      assert.is_false(e[2].selected)
+      assert.is_true(e[4].selected)
+      assert.is_nil(e[4].tone)
+      e = GuildPage.Nav("requests", {}, profs) -- elsewhere, Crafters stays closed
+      assert.equals("guildmates", e[3].key)
+    end)
+
+    it("the shared recipes by profession and by character", function()
+      local c = ns.Crafters.New({
+        Sela = { owner = "sela", t = 200, profs = { [333] = { skill = 300, ids = { [1] = true, [2] = true } } } },
+        Roach = {
+          owner = "roach",
+          t = 100,
+          profs = {
+            [333] = { skill = 275, ids = { [2] = true, [3] = true } },
+            [197] = { skill = 250, ids = { [9] = true } },
+          },
+        },
+      })
+      local mine =
+        { Kke = { profs = { [185] = { skill = 300, ids = { [5] = true } }, [333] = { skill = 100, ids = {} } } } }
+      local p = c:Professions(mine)
+      assert.same({ skillLine = 333, crafters = 2, recipes = 3, best = 300 }, p[1])
+      assert.equals(3, #p) -- an empty profession of yours doesn't count
+      local rows = c:Characters(mine, function(name)
+        return name == "Roach"
+      end)
+      assert.same({ "Kke", "Roach", "Sela" }, { rows[1].name, rows[2].name, rows[3].name })
+      assert.is_true(rows[1].mine)
+      assert.equals(3, rows[2].recipes)
+      assert.same({ skillLine = 333, skill = 275 }, rows[2].profs[1]) -- best skill first
+    end)
+
+    it("guildmates: yours without Ask, the online with it until asked, AME users without recipes too", function()
+      local chars = {
+        { name = "Kke", mine = true, online = true, profs = { { skillLine = 185, skill = 300 } }, recipes = 5 },
+        {
+          name = "Sela",
+          owner = "sela",
+          online = true,
+          t = 90,
+          profs = { { skillLine = 333, skill = 300 } },
+          recipes = 2,
+        },
+        { name = "Gromm", owner = "gromm", online = false, t = 50, profs = {}, recipes = 1 },
+      }
+      local asked = {}
+      local opts = {
+        name = function(line)
+          return ({ [185] = "Cooking", [333] = "Enchanting" })[line]
+        end,
+        online = function(name)
+          return name == "Brakka"
+        end,
+        asked = function(name)
+          return asked[name]
+        end,
+      }
+      local peers = { { name = "Sela", at = 90 }, { name = "Brakka-Forever", at = 80 } }
+      local rows = GuildPage.GuildmateRows(chars, peers, 100, opts)
+      assert.equals(4, #rows)
+      assert.equals("● Kke (yours)", rows[1].who.text)
+      assert.is_false(rows[1].ask)
+      assert.equals("Cooking 300", rows[1].profs)
+      assert.equals("Ask", rows[2].ask)
+      assert.equals("Brakka-Forever", rows[3].key) -- online, no recipes yet
+      assert.equals("● Brakka", rows[3].who.text)
+      assert.equals("Ask", rows[3].ask)
+      assert.is_false(rows[4].ask) -- Gromm is offline
+      asked["Brakka-Forever"] = 95
+      rows = GuildPage.GuildmateRows(chars, peers, 100, opts)
+      assert.is_false(rows[3].ask)
     end)
 
     it("crafter rows: yours without Ask, trusted marked, online in green", function()
@@ -189,6 +276,8 @@ describe("Guild", function()
         "Core/UI/App.lua",
         "Core/UI/Requests.lua",
         "Core/UI/Screens/Guild.lua",
+        "Core/UI/Screens/GuildMates.lua",
+        "Core/RecipeAsk.lua",
         "Core/UI/Screens/GuildRequests.lua",
         "Core/UI/Screens/GuildOffers.lua",
         "Core/UI/Screens/GuildLists.lua",
@@ -275,6 +364,51 @@ describe("Guild", function()
       assert.is_false(rows[1].ask) -- Kke is yours
       assert.equals("Ask", rows[2].ask)
       assert.equals("guild", App:TabScreen("guild"))
+    end)
+
+    it("Crafters opens on the professions; picking one lists its recipes, a recipe who makes it", function()
+      local tree = draws("guild")
+      assert.is_not_nil(ns.Layout.Find(tree, "guild.profs"))
+      local profs = App.ctx.sources["guild.profs"]
+      assert.equals(1, #profs)
+      assert.equals("171", profs[1].key)
+      assert.equals(2, profs[1].crafters) -- Kke and Sela
+      App.ctx:Dispatch("pickProf", { key = "171" })
+      tree = App:Tree()
+      assert.same({}, ns.Layout.Validate(tree))
+      assert.is_nil(ns.Layout.Find(tree, "guild.profs"))
+      assert.equals(1, #App.ctx.sources["guild.recipes"])
+      assert.equals(2, #App.ctx.sources["guild.crafters"])
+      local nav = ns.Layout.Find(tree, "guild.nav").props.entries
+      assert.equals("prof:171", nav[3].key)
+      assert.is_true(nav[3].selected)
+      App.ctx:Dispatch("guildNav", { key = "guild" }) -- back to the professions
+      assert.is_not_nil(ns.Layout.Find(App:Tree(), "guild.profs"))
+      App.ctx:Dispatch("guildNav", { key = "prof:171" })
+      assert.equals(171, select(2, App:Current()).prof)
+    end)
+
+    it("Guildmates lists the characters; Ask whispers the player", function()
+      local tree = draws("guildmates")
+      assert.is_not_nil(ns.Layout.Find(tree, "guild.mates"))
+      local rows = App.ctx.sources["guild.mates"]
+      assert.equals(2, #rows)
+      assert.is_true(rows[1].mine)
+      local asked
+      ns.RecipeAsk.Ask = function(who)
+        asked = who
+      end
+      ns.Crafters.Online = function()
+        return true
+      end
+      ns.CraftRequests.InGuild = function()
+        return true
+      end
+      App:Render()
+      App.ctx:Dispatch("askRecipes", { key = "Sela" })
+      assert.equals("Sela", asked)
+      draws("guildmates", { search = "zzz" })
+      assert.equals(0, #App.ctx.sources["guild.mates"])
     end)
 
     it("Ask opens the request form, and it draws", function()
