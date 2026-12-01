@@ -5605,6 +5605,47 @@ describe("addon in a stubbed client", function()
       end
     )
 
+    it(
+      "asking for recipes: a guildmate's Ask shows the popup, Send whispers ours, theirs come back by whisper",
+      function()
+        bootSync()
+        local me = ns.Trading.CharKey()
+        AME_DB.crafting = {
+          chars = { [me] = { professions = { [164] = { skill = 230, learned = { [100] = true } } } } },
+        }
+        rawset(_G, "GetNumGuildMembers", function()
+          return 1
+        end)
+        rawset(_G, "GetGuildRosterInfo", function()
+          return "Sela-TestRealm", "", 0, 60, "", "", "", "", true
+        end)
+        finally(function()
+          rawset(_G, "GetNumGuildMembers", nil)
+          rawset(_G, "GetGuildRosterInfo", nil)
+        end)
+        local shown
+        ns.Widgets.Confirm = function(_, _, _, onAccept)
+          shown = onAccept
+        end
+        deliver(ns.Sync.EncodeAskRecipes("TestRealm|Horde"), "WHISPER", "Sela")
+        assert.truthy(shown)
+        local before = #sent
+        shown()
+        local m = ns.Sync.Decode(sent[before + 1].msg)
+        assert.are.equal("recipes", m.type)
+        assert.are.equal("WHISPER", sent[before + 1].distribution)
+        assert.are.equal("Sela", sent[before + 1].target)
+        -- asking them: a whisper; their recipes, whispered back, are taken (a stranger's are not)
+        ns.RecipeAsk.Ask("Sela")
+        assert.are.equal("askRecipes", ns.Sync.Decode(sent[#sent].msg).type)
+        local body = ns.Crafters.Encode({ [333] = { skill = 300, ids = { [7] = true } } })
+        deliver(ns.Sync.EncodeRecipes("TestRealm|Horde", env.now, "Sela", body), "WHISPER", "Sela")
+        deliver(ns.Sync.EncodeRecipes("TestRealm|Horde", env.now, "Faker", body), "WHISPER", "Stranger")
+        assert.truthy(AME_DB.crafters.Sela)
+        assert.is_nil(AME_DB.crafters.Faker)
+      end
+    )
+
     it("recipe sources: a merchant's patterns are recorded, shown on the recipe's tooltip and shared", function()
       bootSync()
       local RS = ns.RecipeSources

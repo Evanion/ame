@@ -87,6 +87,7 @@ Core\Market.lua
 Core\ItemPage.lua
 Core\Overview.lua
 Core\GuildPage.lua
+Core\RecipeAsk.lua
 Core\CraftingPage.lua
 Core\UI\Tokens.lua
 Core\UI\Kit.lua
@@ -117,6 +118,7 @@ Core\UI\Screens\Settings.lua
 Core\UI\Screens\Notifications.lua
 Core\UI\Requests.lua
 Core\UI\Screens\Guild.lua
+Core\UI\Screens\GuildMates.lua
 Core\UI\Screens\GuildRequests.lua
 Core\UI\Screens\GuildOffers.lua
 Core\UI\Screens\GuildLists.lua

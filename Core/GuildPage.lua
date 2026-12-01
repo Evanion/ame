@@ -34,22 +34,138 @@ GuildPage.Dot = dot
 
 -- ------------------------------------------------------------------------------------------------ the nav
 
-GuildPage.PAGES = { "guild", "requests", "offers", "guildlists", "sharing" }
+GuildPage.PAGES = { "guild", "guildmates", "requests", "offers", "guildlists", "sharing" }
 
-function GuildPage.Nav(active, counts)
+-- On Crafters, its entry opens into the professions your guild has shared (profs: { { skillLine, name, crafters } },
+-- shown A-Z), as the AH's categories open; picked is the profession picked (a skill line), its entry lit instead.
+function GuildPage.Nav(active, counts, profs, picked)
   counts = counts or {}
   local function page(key, label, count)
     return { key = key, label = label, count = count and count > 0 and count or nil, selected = active == key }
   end
-  return {
+  local out = {
     { heading = true, label = L["Crafting together"] },
     page("guild", L["Crafters"]),
+  }
+  if active == "guild" then
+    out[2].selected = not picked
+    local sorted = {}
+    for _, p in ipairs(profs or {}) do
+      sorted[#sorted + 1] = p
+    end
+    table.sort(sorted, function(a, b)
+      return tostring(a.name) < tostring(b.name)
+    end)
+    for _, p in ipairs(sorted) do
+      out[#out + 1] = {
+        key = "prof:" .. p.skillLine,
+        label = "   " .. tostring(p.name),
+        count = p.crafters,
+        tone = picked ~= p.skillLine and "dim" or nil,
+        selected = picked == p.skillLine,
+      }
+    end
+  end
+  for _, e in ipairs({
+    page("guildmates", L["Guildmates"], counts.guildmates),
     page("requests", L["Requests"], counts.requests),
     page("offers", L["Your crafts"]),
     { heading = true, label = L["Shared"] },
     page("guildlists", L["Guild lists"], counts.lists),
     page("sharing", L["Sharing prices"]),
-  }
+  }) do
+    out[#out + 1] = e
+  end
+  return out
+end
+
+-- The Guildmates page's rows: chars from Crafters:Characters(), peers: the players running AME heard from (Trust's
+-- peer list) - those whose characters' recipes haven't arrived get a row of their own.
+-- env = { name = fn(skillLine) -> text, online = fn(name) -> bool, asked = fn(name) -> t?, trusted = fn(owner) -> bool,
+--         canAsk = fn(name) -> bool (a guildmate or trusted player) }
+-- -> rows { key, who, profs, recipes, heard, ask, ... }
+function GuildPage.GuildmateRows(chars, peers, now, env)
+  env = env or {}
+  local rows, owners = {}, {}
+  local function askable(name, online)
+    return online and not (env.asked and env.asked(name)) and (not env.canAsk or env.canAsk(name))
+  end
+  local function heard(name, t, online)
+    local at = env.asked and env.asked(name)
+    if at then
+      return { text = L["asked %s"]:format(ago(at, now)), color = "dim" }
+    end
+    if t then
+      return { text = ago(t, now), color = "dim" }
+    end
+    return { text = online and L["online now"] or "", color = "dim" }
+  end
+  for _, c in ipairs(chars or {}) do
+    local parts = {}
+    for _, p in ipairs(c.profs or {}) do
+      parts[#parts + 1] = (env.name and env.name(p.skillLine) or tostring(p.skillLine)) .. " " .. p.skill
+    end
+    local name = c.name
+    if c.mine then
+      name = L["%s (yours)"]:format(c.name)
+    elseif env.trusted and c.owner and env.trusted(c.owner) then
+      name = L["%s (trusted)"]:format(c.name)
+    end
+    -- Ask goes to the player who shared the character: the character itself when that's who's online
+    local to = not c.mine and c.name or nil
+    rows[#rows + 1] = {
+      key = c.name,
+      to = to,
+      who = dot(name, c.online),
+      profs = table.concat(parts, " · "),
+      recipes = c.recipes,
+      heard = c.mine and { text = L["you"], color = "dim" } or heard(c.name, c.t, c.online),
+      ask = (to and askable(to, c.online)) and L["Ask"] or false,
+      online = c.online,
+      mine = c.mine,
+    }
+    if c.owner then
+      owners[c.owner] = true
+    end
+    owners[c.name:lower()] = true
+  end
+  -- players running AME whose recipes you don't have
+  local extra = {}
+  for _, p in ipairs(peers or {}) do
+    local short = tostring(p.name):gsub("%-.*$", "")
+    if not owners[tostring(p.name):lower()] and not owners[short:lower()] then
+      owners[tostring(p.name):lower()] = true
+      local online = env.online and env.online(short) or false
+      extra[#extra + 1] = {
+        key = p.name,
+        to = p.name,
+        who = dot(short, online),
+        profs = { text = L["no recipes shared yet"], color = "dim" },
+        heard = heard(p.name, nil, online),
+        ask = askable(p.name, online) and L["Ask"] or false,
+        online = online,
+        at = p.at,
+      }
+    end
+  end
+  for _, r in ipairs(extra) do
+    rows[#rows + 1] = r
+  end
+  -- yours first, then online, then the order they came in (latest heard first)
+  local order = {}
+  for i, r in ipairs(rows) do
+    order[r] = i
+  end
+  table.sort(rows, function(a, b)
+    if (a.mine or false) ~= (b.mine or false) then
+      return a.mine or false
+    end
+    if a.online ~= b.online then
+      return a.online
+    end
+    return order[a] < order[b]
+  end)
+  return rows
 end
 
 -- ------------------------------------------------------------------------------------------------ professions
@@ -93,6 +209,21 @@ function GuildPage.RecipeRows(results, info)
       name = r.name,
       prof = { text = i.profession or "", color = "dim" },
       n = #(r.who or {}),
+    }
+  end
+  return rows
+end
+
+-- Crafters' professions (Crafters:Professions(), each with its name) as rows { key, name, crafters, recipes, best }
+function GuildPage.ProfessionRows(profs)
+  local rows = {}
+  for _, p in ipairs(profs or {}) do
+    rows[#rows + 1] = {
+      key = tostring(p.skillLine),
+      name = p.name,
+      crafters = p.crafters,
+      recipes = p.recipes,
+      best = { text = p.best and p.best > 0 and tostring(p.best) or "", color = "dim" },
     }
   end
   return rows
