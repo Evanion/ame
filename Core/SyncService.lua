@@ -440,6 +440,28 @@ function Service:ShareRecipes(targets)
   end
 end
 
+-- Guildmates' Ask: whisper a player "please send me your recipes"
+function Service:AskRecipes(who)
+  self.transport:Send(Service.PREFIX, Sync.EncodeAskRecipes(self.AME:FactionShard()), "WHISPER", who)
+end
+
+-- The answer to an Ask, once you agreed: what your characters on this market can craft, whispered to that player
+-- alone (whether or not Share my recipes is on)
+function Service:SendRecipesTo(who)
+  if not ns.Crafters then
+    return 0
+  end
+  local t, shard, n = GetServerTime(), self.AME:FactionShard(), 0
+  for name, c in pairs(ns.Crafters.Mine()) do
+    local body = ns.Crafters.Encode(c.profs)
+    if body ~= "" then
+      self.transport:Send(Service.PREFIX, Sync.EncodeRecipes(shard, t, name, body), "WHISPER", who)
+      n = n + 1
+    end
+  end
+  return n
+end
+
 Service.SHARE_OUTCOMES_EVERY = 3600 -- seconds: your auction outcomes go out at most this often unless they changed
 
 -- Your auction outcomes per item (sold / expired / cancelled, and what they taught your posting model), for every
@@ -541,13 +563,17 @@ function Service:Allowed(m, distribution, sender)
     local guild = self:GuildActive() and ns.CraftRequests and ns.CraftRequests.InGuild(sender)
     return (trusted or guild) and true or false
   end
+  if m.type == "askRecipes" or m.type == "recipes" then
+    -- asking for recipes, and the answer: whispered between guild members, or with a trusted player
+    local guild = self:GuildActive() and ns.CraftRequests and ns.CraftRequests.InGuild(sender)
+    return (trusted or guild) and true or false
+  end
   if m.type == "request" then
     return trusted or self:GuildActive()
   elseif
     m.type == "announce"
     or m.type == "outcomes"
     or m.type == "query"
-    or m.type == "recipes"
     or m.type == "sources"
     or m.type == "version"
   then
@@ -595,6 +621,12 @@ function Service:OnMessage(msg, distribution, sender)
   if m.type == "craft" then
     if distribution == "WHISPER" and ns.CraftRequests then
       ns.CraftRequests.OnMessage(m.body, sender)
+    end
+    return
+  end
+  if m.type == "askRecipes" then
+    if distribution == "WHISPER" and ns.RecipeAsk then
+      ns.RecipeAsk.Incoming(sender)
     end
     return
   end

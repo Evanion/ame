@@ -24,14 +24,16 @@ function G.Counts()
 end
 
 -- a Guild page: the nav, the page, and its right-hand column (optional)
-function G.Page(active, main, right, rightW)
+-- nav: { profs, picked } for Crafters' professions under its entry
+function G.Page(active, main, right, rightW, nav)
   main.meta = main.meta or {}
   main.meta.grow = 1
+  nav = nav or {}
   local kids = {
     {
       id = "guild.nav",
       type = "sidebar",
-      props = { entries = GuildPage.Nav(active, G.Counts()), action = "guildNav" },
+      props = { entries = GuildPage.Nav(active, G.Counts(), nav.profs, nav.picked), action = "guildNav" },
       meta = { w = 190 },
     },
     main,
@@ -69,9 +71,23 @@ end
 function G.Actions(own)
   local out = {
     guildNav = function(app, p)
-      if p.key then
-        app:Go(p.key)
+      local key = p.key
+      if not key then
+        return
       end
+      local prof = tonumber(tostring(key):match("^prof:(%d+)$"))
+      local here = app:Current()
+      if prof or key == "guild" then
+        -- a profession of Crafters' (or Crafters itself): its recipes, a fresh pick
+        local params = { prof = prof or false, search = "", item = false, recipe = false, crafter = false }
+        if here == "guild" then
+          app:Set(params)
+        else
+          app:Go("guild", params)
+        end
+        return
+      end
+      app:Go(key)
     end,
   }
   for k, v in pairs(own or {}) do
@@ -85,6 +101,12 @@ end
 local RECIPE_COLUMNS = {
   { key = "item", label = L["Makes"], width = 260, item = true, fallback = "name" },
   { key = "prof", label = L["Profession"], width = 110 },
+  { key = "n", label = L["Can make it"], width = 80, format = "count" },
+}
+
+-- a profession picked: what its recipes make, and how many can (the profession is the page's)
+local RECIPE_COLUMNS_PROF = {
+  { key = "item", label = L["Makes"], width = 300, item = true, fallback = "name" },
   { key = "n", label = L["Can make it"], width = 80, format = "count" },
 }
 
@@ -102,8 +124,29 @@ function G.CraftersData(params)
     search = ns.ItemCache.Name(params.item) or ""
   end
   search = search or ""
-  local results = crafters and search ~= "" and crafters:Search(search) or {}
-  local d = { search = search, results = results, players = crafters and crafters:Players() or 0 }
+  local prof = params.prof or nil
+  local results
+  if crafters and prof then
+    results = crafters:InProfession(prof, search)
+  else
+    results = crafters and search ~= "" and crafters:Search(search) or {}
+  end
+  local d = { search = search, results = results, players = crafters and crafters:Players() or 0, prof = prof }
+  -- the professions anyone has shared: the nav's entries, and the table before one is picked
+  d.profs = {}
+  for _, p in ipairs(crafters and crafters:Professions(ns.Crafters.Mine()) or {}) do
+    p.name = GuildPage.ProfessionName(p.skillLine)
+    if p.name == "" then
+      p.name = tostring(p.skillLine)
+    end
+    d.profs[#d.profs + 1] = p
+    if p.skillLine == prof then
+      d.profName = p.name
+    end
+  end
+  d.profName = d.profName or (prof and GuildPage.ProfessionName(prof)) or nil
+  d.landing = not prof and search == ""
+  d.profRows = GuildPage.ProfessionRows(d.profs)
   d.rows = GuildPage.RecipeRows(results, GuildPage.RecipeInfo)
   for _, r in ipairs(results) do
     if r.recipe == params.recipe then
@@ -127,28 +170,91 @@ function G.CraftersData(params)
   return d
 end
 
-local function crafters(app, params)
-  local d = G.CraftersData(params)
-  app:Source("guild.recipes", d.rows)
-  app:Source("guild.crafters", d.crafterRows or {})
-  local picked = d.picked
+local PROF_COLUMNS = {
+  { key = "name", label = L["Profession"], width = 200 },
+  { key = "crafters", label = L["Crafters"], width = 80, format = "count" },
+  { key = "recipes", label = L["Recipes"], width = 80, format = "count" },
+  { key = "best", label = L["Best skill"], width = 80 },
+}
+
+-- Crafters before a profession is picked (and nothing typed): the professions, a row picks one
+local function landing(app, d)
+  app:Source("guild.profs", d.profRows)
   local main = {
     id = "guild.main",
     type = "column",
     props = { gap = 8 },
     children = {
-      G.Heading("guild.h", L["Crafters"], L["who can make it: type an item or enchant above, pick what makes it"]),
+      G.Heading(
+        "guild.h",
+        L["Crafters"],
+        L["every profession your guild has shared: pick one to see its recipes, or type above"]
+      ),
+      {
+        id = "guild.profs",
+        type = "table",
+        props = {
+          source = "guild.profs",
+          columns = PROF_COLUMNS,
+          action = "pickProf",
+          note = L["Your guild, trusted players and your own characters, as their profession windows recorded them."],
+          empty = L["No recipes shared yet. Your guildmates' recipes arrive with sync; Guildmates asks for them."],
+        },
+        meta = { grow = 1 },
+      },
+    },
+  }
+  local right = {
+    id = "guild.right",
+    type = "column",
+    props = { gap = 8 },
+    children = {
+      G.Text(
+        "guild.none",
+        L["Pick a profession to list the recipes your guild knows in it, then a recipe to see who makes it."],
+        { wrap = true, meta = { h = 30 } }
+      ),
+      G.Text(
+        "guild.missing",
+        L["Someone missing? Guildmates lists whose recipes you have, and asks the others for theirs."],
+        { wrap = true, meta = { h = 30 } }
+      ),
+    },
+  }
+  return main, right
+end
+
+local function crafters(app, params)
+  local d = G.CraftersData(params)
+  app:Source("guild.recipes", d.rows)
+  app:Source("guild.crafters", d.crafterRows or {})
+  local picked = d.picked
+  local title, note = L["Crafters"], L["who can make it: type an item or enchant above, pick what makes it"]
+  if d.prof then
+    title = d.profName or title
+    note = (#d.results == 1 and L["1 recipe your guild knows"] or L["%d recipes your guild knows"]:format(#d.results))
+      .. ": "
+      .. L["pick one to see who makes it, or type above to narrow them"]
+  end
+  local main = {
+    id = "guild.main",
+    type = "column",
+    props = { gap = 8 },
+    children = {
+      G.Heading("guild.h", title, note),
       {
         id = "guild.recipes",
         type = "table",
         props = {
           source = "guild.recipes",
-          columns = RECIPE_COLUMNS,
+          columns = d.prof and RECIPE_COLUMNS_PROF or RECIPE_COLUMNS,
           action = "pickRecipe",
           selected = picked and tostring(picked.recipe) or nil,
           note = L["Your guild, trusted players and your own characters, as their profession windows recorded them."],
-          empty = d.search == ""
-              and L["Type part of an item or enchant name. Your guildmates' recipes arrive with sync; open each of your professions once so yours count too."]
+          empty = d.prof
+              and d.search ~= ""
+              and L["Nobody in %s knows a recipe by that name yet."]:format(d.profName or "")
+            or d.search == "" and L["Type part of an item or enchant name, or pick a profession on the left."]
             or L["Nobody you share with knows a recipe by that name yet."],
         },
         meta = { grow = 1 },
@@ -220,6 +326,10 @@ local function crafters(app, params)
     rightKids[1] = G.Text("guild.none", L["Pick a recipe to see who makes it."], { wrap = true, meta = { h = 30 } })
   end
   local right = { id = "guild.right", type = "column", props = { gap = 8 }, children = rightKids }
+  if d.landing then
+    main, right = landing(app, d)
+  end
+  local hint = d.prof and L["Search %s: crusader"]:format(d.profName or "") or L["An item or enchant: crusader"]
   return {
     id = "guild.screen",
     type = "column",
@@ -234,13 +344,13 @@ local function crafters(app, params)
           {
             id = "guild.search",
             type = "input",
-            props = { value = d.search, hint = L["An item or enchant: crusader"], action = "search" },
+            props = { value = d.search, hint = hint, action = "search" },
             meta = { w = 320 },
           },
         },
       },
       (function()
-        local page = G.Page("guild", main, right, 300)
+        local page = G.Page("guild", main, right, 300, { profs = d.profs, picked = d.prof })
         page.meta = { grow = 1 }
         return page
       end)(),
@@ -272,6 +382,9 @@ App.Screen("guild", {
   actions = G.Actions({
     search = function(app, p)
       app:Set({ search = p.text or "", recipe = false, item = false, crafter = false })
+    end,
+    pickProf = function(app, p)
+      app:Set({ prof = tonumber(p.key), search = "", item = false, recipe = false, crafter = false })
     end,
     pickRecipe = function(app, p)
       app:Set({ recipe = tonumber(p.key), crafter = false })
