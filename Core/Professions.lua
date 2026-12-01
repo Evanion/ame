@@ -358,11 +358,16 @@ end
 
 function Professions:ScanDone()
   self.scanning = nil
+  local after = self.afterScan -- what waited on this read (an Ask for your recipes)
+  self.afterScan = nil
   local api = _G.C_TradeSkillUI
   if api and api.CloseTradeSkill then
     pcall(api.CloseTradeSkill)
   end
   ns.Events.Fire("RecipesChanged")
+  if after then
+    after()
+  end
 end
 
 -- A recipe learned (from a recipe item, say) with no profession window open, which Record can't read: marked as

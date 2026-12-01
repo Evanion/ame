@@ -14,6 +14,8 @@
 --   version   "1|U|<shard>|<version>"                           guild (and trusted): the AME version I run
 --   craft     "1|X|<shard>|<CraftRequests.Encode>"            whisper: a craft request, an answer to one, or an
 --             acknowledgement (guild members and trusted players)
+--   ask       "1|P|<shard>"                                   whisper: "please send me your recipes" (a guildmate or
+--             trusted player asked from Guildmates; the answer is a recipes message per character, whispered back)
 --
 -- Transport (chunking + pacing at BULK priority) is AceComm/ChatThrottleLib in the WoW glue. Received scans are
 -- merged with Store:AddScan, whose dedupe makes repeats harmless; announcements repeat, so dropped whispers retry
@@ -142,6 +144,11 @@ function Sync.EncodeVersion(shard, version)
   return table.concat({ Sync.PROTO, "U", shard, (tostring(version or ""):gsub("[|;]", "")) }, "|")
 end
 
+-- "please send me your recipes" (Guildmates' Ask)
+function Sync.EncodeAskRecipes(shard)
+  return table.concat({ Sync.PROTO, "P", shard }, "|")
+end
+
 -- a craft request, its answer or an acknowledgement (Core/CraftRequests.lua: Encode, EncodeAck)
 function Sync.EncodeCraft(shard, body)
   return table.concat({ Sync.PROTO, "X", shard, body }, "|")
@@ -236,6 +243,8 @@ function Sync.Decode(msg)
       return { type = "version", shard = shard, version = f[5] }
     elseif kind == "X" and #f >= 5 then
       return { type = "craft", shard = shard, body = table.concat(f, "|", 5) }
+    elseif kind == "P" and #f == 4 then
+      return { type = "askRecipes", shard = shard }
     elseif kind == "Q" and #f == 4 then
       return { type = "query", shard = shard }
     elseif kind == "H" and #f == 4 then
