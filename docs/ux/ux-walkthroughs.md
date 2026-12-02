@@ -168,13 +168,13 @@ first thing a new player sees.
 
 | Finding | Answer | State |
 |---|---|---|
-| Compare | Screens that differ at the auction house must be seen side by side | Done: canvas page "Away vs at the AH", in pairs (Home, Market, Item, Portfolio) |
+| Compare | Screens that differ at the auction house must be seen side by side | Done: side by side in one row on the Home, Market, Item and Portfolio pages of the canvas |
 | Open on Sell | Rejected as proposed: players always have something sellable, so the rule would always pick Sell | Changed: at the AH the window opens where you last were at the AH (Buy the first time) |
 | F1 bottom tabs | Asked for | Drawn |
 | F2 | Don't sell on the Item page: it confuses, and it cost the page its stats when they matter most. "On sale now" becomes a sidebar card called Buy. The only difference at the AH: Item gains that card | Redrawn: Item at the AH is the full Item page plus a Buy card; "Sell 120" goes to Sell |
-| F3 lists | Reconsider, then: try A | Drawn: Lists is a fourth mode of Market (away and at the AH, on the compare page) |
+| F3 lists | Reconsider, then: try A | Drawn: Lists is a fourth mode of Market (away and at the AH, on the Market page) |
 | F4 | The proposal wasn't findable | Drawn so it can be seen: Market at the AH, right-hand panel (the picked row's listings and the same Buy card) |
-| F5 | Why several screens: one screen with the recipes and whether each is ready to craft; then: sketch it out | Sketched in three states: All, Ready now, To learn (New screens). The Crafting tab opens it |
+| F5 | Why several screens: one screen with the recipes and whether each is ready to craft; then: sketch it out | Sketched in three states: All, Ready now, To learn (Crafting page). The Crafting tab opens it |
 | F6-F13 | OK | To draw: requests' states, Sell's Craft/DE buttons, first run, alerts list, bell panel, Back/Forward. F9/F10 drawn (Home at the AH; greyed "At the AH" buttons on Home and Item) |
 | F14 | "Social" in code, "Guild" in translation strings | Decided: the tab reads Guild; its code name (module, keys, slash word) is `social` |
 
@@ -193,7 +193,7 @@ Whichever is picked: "Reagents to a list" adds without changing tab, and says wh
 
 ### F5: Crafting as one screen
 
-Drawn (New screens, "Proposal · Crafting as one screen"): one table of every recipe your characters can make, with a
+Drawn (Crafting page, "Proposal · Crafting as one screen"): one table of every recipe your characters can make, with a
 **Ready** column: "ready ×3", "1 now · missing 6 Mountain Silversage", "needs a tool", "cooldown: 14 h", "learn it:
 recipe 72g on the AH". Filters: All · Ready now · Queued · Missing something · To learn. The picked recipe's needs are
 on the right with Queue and "Buy what's missing"; the queue is one line under the table. Top earners, Sell or refine,
@@ -218,7 +218,7 @@ supply).
 | None uses one long list as its main view; flat lists serve "who can make X" and "what pays" | Sections by default; All professions as a view |
 | TSM's setup is the standing complaint; the Skillet price plugin is stale; GuildCrafts (129K) is abandoned | Profit with no setup, and the guild's crafters, are where to win (inferred) |
 
-Redrawn (New screens): the professions your characters have are listed on the left with their skill; a profession
+Redrawn (Crafting page): the professions your characters have are listed on the left with their skill; a profession
 shows its recipes in the game's sections, foldable, with Collapse all, the skill-up arrows and the Ready column.
 "All professions" is the flat list across characters (drawn on Ready now and To learn).
 
