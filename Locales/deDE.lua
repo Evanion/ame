@@ -562,8 +562,6 @@ L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts wha
   "Wähle ein Ziel: Günstigste zählt nur, was du ausgibst; Bester Rückfluss zieht ab, wofür sich die Ergebnisse verkaufen (nur so viele, wie der Markt in etwa drei Tagen aufnimmt; der Rest geht an einen Händler oder wird entzaubert, wenn einer deiner Charaktere Verzauberkunst hat); Wenigste Herst. spart Zeit; Meine Materialien nutzt zuerst, was der Charakter besitzt. Ergebnisse, die ein späterer Schritt braucht, werden dafür behalten, und große Reagenzienkäufe werden entlang der Angebote berechnet, wenn AME sie erfasst hat."
 L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
   "Wähle links einen Bereich: Allgemein (Fenster und Benachrichtigungen), Tooltips & Charts, Verkaufen, Teilen und Daten (Import aus Auctionator, Marktdaten neu aufbauen, Selbsttest und wie absurde Preise ignoriert werden)."
-L["Pick a signal to see only those items. Active filters show as chips under the toolbar: click one to remove it, or Clear all."] =
-  "Wähle ein Signal, um nur diese Gegenstände zu sehen. Aktive Filter erscheinen als Chips unter der Werkzeugleiste: Klicke auf einen, um ihn zu entfernen, oder auf Alle entfernen."
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "Wähle einen Gegenstand: suche oben, Shift-Klick irgendwo auf einen oder klicke auf eine Zeile im Markt-Reiter."
 L["Pick two different auction houses."] = "Wähle zwei verschiedene Auktionshäuser."
