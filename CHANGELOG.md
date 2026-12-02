@@ -1,0 +1,49 @@
+# Changelog
+
+## [0.6.0-beta.1](https://github.com/Evanion/ame/compare/v0.5.0-beta.1...v0.6.0-beta.1) (2026-12-02)
+
+
+### New
+
+* a shopping list at the auction house searches itself and buys from a bar you can't miss ([adc50d5](https://github.com/Evanion/ame/commit/adc50d5fde94f0ba3a4e92064d953d1b016863c6))
+* AME learns which consumables each character uses up ([7156d9c](https://github.com/Evanion/ame/commit/7156d9cfee13b517ceefc881268bde772bc9dbee))
+* AME's background work waits in dungeons, raids, battlegrounds and arenas ([d44fd82](https://github.com/Evanion/ame/commit/d44fd8244020a1e5203968870b93a947e60d535c))
+* Auctions (was Screener) filters by required level, item level and usable by you ([205a094](https://github.com/Evanion/ame/commit/205a094a5e8ee56fb947d01c809f972291b68610))
+* Baganator's AME: worth sort sorts the bank too ([8aa791a](https://github.com/Evanion/ame/commit/8aa791aea0f6af4a26b052f386d76509f955a2e9))
+* Home suggests stocking up on the consumables you use while they're cheap ([e255dc7](https://github.com/Evanion/ame/commit/e255dc7af061ad15c66048a8cbbdc6d2b9036cd2))
+* Home's gold line adapts to the history: hourly 1D and 2D, then 7D and 30D ([550c47f](https://github.com/Evanion/ame/commit/550c47ffbd3240ff42e82bf5dad58b779ea28e63))
+* searches through Auctionator's classic auction house window are recorded too ([a9c1823](https://github.com/Evanion/ame/commit/a9c18231cf3945fe43b7d7e3ac071fa73734944a)), closes [#7](https://github.com/Evanion/ame/issues/7)
+* the new window is the default; /ame old swaps to the previous one ([a7beead](https://github.com/Evanion/ame/commit/a7beead467f0e80ce78e894ffad35ac1939c6cf6))
+* the title bar's scan button stands out, and after a scan says "Rescan in" ([15acda4](https://github.com/Evanion/ame/commit/15acda4e0a2e2b4de935c3e90e021058a4162806))
+* watchlists ignore the filters; double-click the search box to clear everything ([e7c6a08](https://github.com/Evanion/ame/commit/e7c6a088135c98cead2b6f2c9746f69b451cb35d))
+
+
+### Fixes
+
+* a profession opened in combat no longer trips the game's blocked-action error ([7db3a3d](https://github.com/Evanion/ame/commit/7db3a3d90f87d2be5ee7cf2d26a95708e9f17989))
+* a soulbound tool you have counts as yours ([a938412](https://github.com/Evanion/ame/commit/a938412eae9dd33fe3ac9bea20fdd1078eda9217))
+* a table sized to its rows fits the last one at any UI scale ([5fb3bf3](https://github.com/Evanion/ame/commit/5fb3bf3a605ac171613693dde5430353b797aa5d))
+* clear every luacheck warning so CI's lint gate can pass ([a0f7df5](https://github.com/Evanion/ame/commit/a0f7df5794a864bbae716d6c7bc7e2858789d465))
+* closing the auction house mid-scan no longer breaks its window or blocks the scan button ([6a85eb7](https://github.com/Evanion/ame/commit/6a85eb7a7625a5cf58e5620887c5c482a88d6029))
+* Create all opens a closed profession window first, as Create does ([c0e5de0](https://github.com/Evanion/ame/commit/c0e5de0a39868a9a2a02a148bead0f27f9531beb))
+* Home's carry routes name the other auction house alone ("to the Goblin AH") ([a5a4c83](https://github.com/Evanion/ame/commit/a5a4c83ec0f33a3592ee4ca363463e883ef1071e))
+* Home's craft suggestions skip a recipe on a cooldown until it's ready ([3d7216d](https://github.com/Evanion/ame/commit/3d7216d5fbc3d88589084bfe8d388acb6856030e))
+* Missing here no longer reads like an hour-long wait ([f32e470](https://github.com/Evanion/ame/commit/f32e4707bba24d91a74cabbf9b15d146f715b839))
+* reagent and material tables show every row without a scroll bar ([6f94d48](https://github.com/Evanion/ame/commit/6f94d48824ceeeb1c3c9b4eb5e0c76ee731fa268))
+* sold auctions stay on the Auctions screen until their gold arrives by mail ([fdba829](https://github.com/Evanion/ame/commit/fdba8295fff9003ffc5150987d8722bad8d9670d))
+* the Crafting tab shows when a recipe is on cooldown ([64cb665](https://github.com/Evanion/ame/commit/64cb665c1899d94ed56c3898f62585dd24b2e5b6))
+* the game's AH window opens without border errors after a scan in AME's window ([9f0e237](https://github.com/Evanion/ame/commit/9f0e2370c6b0816c1a9891dbab83ed85f24c1d89))
+* the Market overview's risers and fallers show only items that trade ([996229d](https://github.com/Evanion/ame/commit/996229dc96b33713c28f628e78f689575c82ee75))
+* the Portfolio's status line says only what changes ([f4b4c21](https://github.com/Evanion/ame/commit/f4b4c21b8fe2d39184233315908f1d6f5eec2889))
+* the recipe's reagent table shows every reagent, not one with a scroll bar ([ff2fb52](https://github.com/Evanion/ame/commit/ff2fb524257287ac10f6be399876ae453d86e7d5))
+* watching an item stars its row in the new Market window at once ([06b5c65](https://github.com/Evanion/ame/commit/06b5c65b8eabb555f476e5ff7fa2d9ff0175b720))
+
+
+### Faster
+
+* item charts with a long history open faster, and reopen or refresh after a scan at once ([a328127](https://github.com/Evanion/ame/commit/a32812711351de0662a9918b9ca22e5a9cd1a99e))
+
+
+### CI
+
+* start the 0.6 line at 0.6.0-beta.1 ([1f8e06d](https://github.com/Evanion/ame/commit/1f8e06d090502254547781ef83314dfc84499e78))
