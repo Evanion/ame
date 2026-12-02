@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0-beta.2](https://github.com/Evanion/ame/compare/v0.6.0-beta.1...v0.6.0-beta.2) (2026-12-02)
+
+
+### New
+
+* crafting profits and Leveling count your Professions Legacy Tree perks ([7cc091f](https://github.com/Evanion/ame/commit/7cc091f3252c66d3c7076c9286240f18f9f4e2a5))
+* Guild Crafters opens by profession, and Guildmates asks players for their recipes ([012e160](https://github.com/Evanion/ame/commit/012e160bb823eab36dd87709ae53fa7f6d9fd86e))
+* Record reads the professions AME hasn't, one a click, from Your professions and Home ([e4e332d](https://github.com/Evanion/ame/commit/e4e332d079f88e1b95ac6e7d1072e9d7ea63018f))
+
+
+### Fixes
+
+* Crafting and Leveling show your professions at the skill of the character you're on ([c4e7715](https://github.com/Evanion/ame/commit/c4e7715bbf4d40f62ed013e98f32d45798760e50))
+
 ## [0.6.0-beta.1](https://github.com/Evanion/ame/compare/v0.5.0-beta.1...v0.6.0-beta.1) (2026-12-02)
 
 
