@@ -565,8 +565,6 @@ L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts wha
   "목표를 고르세요: 최저 비용은 쓰는 금액만 계산합니다; 최대 회수는 결과물 판매액을 뺍니다 (시장이 약 3일 안에 소화하는 만큼만, 나머지는 상인에게 팔거나 캐릭터 중 마법부여가 있으면 마력 추출); 최소 제작은 시간을 아낍니다; 내 재료는 캐릭터가 가진 것을 먼저 씁니다. 다음 단계에 필요한 결과물은 그 단계를 위해 보관되며, 대량 재료 구매는 AME가 기록한 등록 목록을 따라 가격을 계산합니다."
 L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
   "왼쪽에서 섹션을 고르세요: 일반(창과 알림), 툴팁 및 차트, 판매, 공유, 데이터(Auctionator에서 가져오기, 시장 데이터 재구축, 자가 진단, 터무니없는 가격을 무시하는 방식)."
-L["Pick a signal to see only those items. Active filters show as chips under the toolbar: click one to remove it, or Clear all."] =
-  "신호를 고르면 해당 아이템만 보입니다. 활성 필터는 도구 모음 아래에 칩으로 표시됩니다: 하나를 클릭해 제거하거나 모두 지우기를 누르세요."
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "아이템을 고르세요: 위에서 검색하거나, 아무 곳에서나 Shift-클릭하거나, 시장 탭에서 행을 클릭하세요."
 L["Pick two different auction houses."] = "서로 다른 경매장 두 곳을 고르세요."

@@ -255,6 +255,14 @@ local function resolveList(q, f)
   end
 end
 
+-- a signal as the toolbar and its chip name it: icon and word in its tone; none: "Any signal"
+local function signalName(signal)
+  if not signal then
+    return L["Any signal"]
+  end
+  return W().SignalGlyph and W().SignalGlyph(signal) or signal
+end
+
 local function chipNames(q, f)
   local out = {}
   if type(q.list) == "number" and f.lists[q.list] then
@@ -386,12 +394,9 @@ local function screenerToolbar(app, params, hidden, ah)
   local qb = btn("market.quality", Market.QualityLabel(quality) .. arrow(), "quality")
   qb.props.color = Market.QualityColor(quality)
   kids[#kids + 1] = qb
+  -- the signal: one button and its menu, as quality; its label is the picked signal's icon and word in its tone
+  kids[#kids + 1] = btn("market.signal", signalName(q.signal) .. arrow(), "signalMenu")
   if app.compact then
-    kids[#kids + 1] = {
-      id = "market.signals",
-      type = "signalfilter",
-      props = { selected = q.signal or "all", signals = { "all", "buy", "hold", "sell" }, action = "signal" },
-    }
     kids[#kids + 1] = btn("market.more", L["More"] .. arrow(), "more")
   else
     kids[#kids + 1] = input("market.min", gold(q.minPrice), L["min g"], "minPrice", 60, true)
@@ -403,22 +408,26 @@ local function screenerToolbar(app, params, hidden, ah)
   return { id = "market.bar", type = "row", props = { gap = 6, align = "center" }, meta = { h = 24 }, children = kids }
 end
 
+-- the chips under the toolbar: what's filtering the table. Nothing set: no row (nil), and the table starts there
 local function filterRow(_app, params, ah)
   local q = S.q
   local names = chipNames(q, S.side or { lists = {}, guild = {} })
   names.ahText = ah and S.ah.text or nil
+  names.signalName = q.signal and signalName(q.signal) or nil
+  local chips = Market.Chips(q, names, params.view)
+  if #chips == 0 then
+    return nil
+  end
   return {
     id = "market.filters",
     type = "row",
     props = { gap = 6, align = "center" },
     meta = { h = 24 },
     children = {
-      { id = "market.signal", type = "signalfilter", props = { selected = q.signal or "all", action = "signal" } },
-      gap("market.gap3", 6),
       {
         id = "market.chips",
         type = "chips",
-        props = { chips = Market.Chips(q, names, params.view), action = "chip", clearAction = "clearAll" },
+        props = { chips = chips, action = "chip", clearAction = "clearAll" },
         meta = { grow = 1, h = 20 },
       },
     },
@@ -1367,6 +1376,22 @@ A.signal = function(app, p)
   changed(app)
 end
 
+-- the signal button's menu: Any signal, then each signal with its icon in its tone
+A.signalMenu = function(app)
+  local entries = {}
+  for _, key in ipairs(W().SIGNAL_ORDER or { "all" }) do
+    local signal = key ~= "all" and key or nil
+    entries[#entries + 1] = {
+      text = signalName(signal),
+      checked = S.q.signal == signal,
+      func = function()
+        A.signal(app, { key = key })
+      end,
+    }
+  end
+  menu(app, entries)
+end
+
 A.chip = function(app, p)
   if p.key == "alerts" then
     app:Set({ view = false })
@@ -1531,16 +1556,6 @@ end
 
 A.more = function(app)
   local q = S.q
-  local function signal(key)
-    return {
-      text = W().SignalGlyph and W().SignalGlyph(key) or key,
-      checked = q.signal == key,
-      func = function()
-        q.signal = q.signal ~= key and key or nil
-        changed(app)
-      end,
-    }
-  end
   local function price(field, label, ask)
     return {
       text = label .. (q[field] and ("  " .. money(q[field])) or ""),
@@ -1553,9 +1568,6 @@ A.more = function(app)
     }
   end
   menu(app, {
-    signal("wait"),
-    signal("vendor"),
-    signal("disenchant"),
     price("minPrice", L["Minimum price..."], L["Minimum price, e.g. 12 or 9s 50c (empty: none):"]),
     price("maxPrice", L["Maximum price..."], L["Maximum price, e.g. 12 or 9s 50c (empty: none):"]),
     {
