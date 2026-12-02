@@ -1,7 +1,6 @@
--- The Market screen's own widgets (canvas components SignalFilter and the filter chips, and the bar for buying down
+-- The Market screen's own widgets (the filter chips, and the bar for buying down
 -- a shopping list at the auction house). Each takes plain data and reports clicks as named actions.
 --
---   signalfilter { selected?, signals?, short?, action? }   one button per signal; action gets { key = }
 --   chips        { chips = { {key, label}, ... }, action?, clearAction? }   each chip's ✕ dispatches action { key };
 --                "Clear all" (a link) dispatches clearAction
 --   buybar       { key?, item?, count?, copper?, note?, after?, qty?, commodity?, empty?, action?, skipAction?,
@@ -17,45 +16,6 @@ local Layout, Kit, W = ns.Layout, ns.Kit, ns.Widgets
 local function width(fs)
   return math.ceil(fs:GetStringWidth() or 0)
 end
-
--- ------------------------------------------------------------------------------------------------ signal filter
-
-Layout.Register("signalfilter", {
-  props = { selected = "string?", signals = "table?", short = "boolean?", action = "string?" },
-  create = function(parent)
-    return CreateFrame("Frame", nil, parent)
-  end,
-  update = function(f, p, ctx)
-    f.props = p
-    local list = p.signals or W.SIGNAL_ORDER
-    local sig = table.concat(list, ",") .. (p.short and ":short" or "")
-    if f.sig ~= sig then
-      if f.seg then
-        f.seg:Hide()
-      end
-      f.seg = W.SignalFilter(f, {
-        signals = list,
-        short = p.short,
-        height = 24,
-        onSelect = function(key)
-          if f.props and f.props.action then
-            ctx:Dispatch(f.props.action, { key = key })
-          end
-        end,
-      })
-      f.seg:ClearAllPoints()
-      f.seg:SetPoint("LEFT", f, "LEFT", 0, 0)
-      f.sig = sig
-    end
-    f.seg:Show()
-    if f.seg.Select then
-      f.seg:Select(p.selected or "all", true)
-    end
-  end,
-  size = function(f)
-    return f.seg and f.seg:GetWidth() or 0, 24
-  end,
-})
 
 -- ------------------------------------------------------------------------------------------------ chips
 

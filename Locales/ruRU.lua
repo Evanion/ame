@@ -581,8 +581,6 @@ L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts wha
   "Выберите цель: «Дешевле всего» учитывает только расходы; «Лучший возврат» вычитает выручку за результаты (только столько, сколько рынок поглотит примерно за три дня; остальное - торговцу или на распыление, если у кого-то из ваших персонажей есть Наложение чар); «Меньше созданий» экономит время; «Мои материалы» сначала использует то, что есть у персонажа. Результаты, нужные на следующем шаге, оставляются для него, а крупные закупки реагентов считаются по лотам, если AME их записал."
 L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
   "Выберите раздел слева: «Общие» (окно и уведомления), «Подсказки и графики», «Продажа», «Обмен» и «Данные» (импорт из Auctionator, перестройка рыночных данных, самопроверка и отбрасывание нелепых цен)."
-L["Pick a signal to see only those items. Active filters show as chips under the toolbar: click one to remove it, or Clear all."] =
-  "Выберите сигнал, чтобы видеть только такие предметы. Активные фильтры показаны метками под панелью инструментов: нажмите на метку, чтобы убрать её, или «Сбросить всё»."
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "Выберите предмет: найдите выше, Shift-клик по нему где угодно или нажмите на строку на вкладке «Рынок»."
 L["Pick two different auction houses."] = "Выберите два разных аукциона."

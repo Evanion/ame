@@ -560,8 +560,6 @@ L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts wha
   "Escolha uma meta: Mais barato conta só o que você gasta; Melhor retorno desconta quanto os resultados rendem na venda (só quantos o mercado absorve em uns três dias; o resto vai para um vendedor, ou é desencantado se um dos seus personagens tiver Encantamento); Menos criações economiza tempo; Meus materiais usa primeiro o que o personagem tem. Resultados que uma etapa posterior precisa são guardados para ela, e grandes compras de reagentes são calculadas ao longo dos leilões quando o AME os registrou."
 L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
   "Escolha uma seção à esquerda: Geral (a janela e as notificações), Dicas e gráficos, Venda, Compartilhamento e Dados (importar do Auctionator, reconstruir os dados de mercado, o autoteste e como preços absurdos são ignorados)."
-L["Pick a signal to see only those items. Active filters show as chips under the toolbar: click one to remove it, or Clear all."] =
-  "Escolha um sinal para ver só esses itens. Os filtros ativos aparecem como etiquetas sob a barra de ferramentas: clique numa para removê-la, ou em Limpar tudo."
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "Escolha um item: pesquise acima, Shift-clique num item em qualquer lugar ou clique numa linha da aba Mercado."
 L["Pick two different auction houses."] = "Escolha duas casas de leilões diferentes."
