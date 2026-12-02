@@ -154,7 +154,7 @@ local function columns(sectioned)
   if sectioned then
     return {
       { key = "item", label = L["Recipe"], width = 210, item = true },
-      { key = "skill", label = L["Skill"], width = 44 },
+      { key = "skill", label = L["Skill"], width = 44, sortKey = "skillRank" },
       { key = "profit", label = L["Profit"], width = 80, format = "signedMoney" },
       { key = "ready", label = L["Ready"], width = 190, align = "LEFT" },
       { key = "queued", label = L["Queued"], width = 50 },
@@ -170,6 +170,9 @@ local function columns(sectioned)
   }
 end
 
+-- the Skill column sorts by how likely a skill-up is, not by the arrows' text: orange first
+local SKILL_RANK = { orange = 4, yellow = 3, green = 2, grey = 1 }
+
 -- the table's rows (plain data) from the model's
 local function tableRows(list)
   local out = {}
@@ -182,6 +185,7 @@ local function tableRows(list)
         item = r.item,
         label = not r.item and r.name or nil,
         skill = ns.CraftingUI.Arrows(r.diff),
+        skillRank = SKILL_RANK[r.diff],
         crafter = r.crafter,
         profit = r.profit,
         ready = r.ready,

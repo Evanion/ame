@@ -33,6 +33,7 @@
 --                                                   -- otherwise the table sorts its rows itself on header clicks
 --     offset = { get = fn, set = fn },              -- optional: owner keeps the scroll position
 --     onClick = function(d, button) end, tooltip = function(tip, d) end,
+--     isHeader = function(d) return bool end,       -- section rows: they keep their place when the table sorts
 --     selected = function(d) return bool end,       -- highlight the selected row
 --     rowAlpha = function(d) return 0.5 end,        -- fade rows (stale data)
 --     status = true,                                -- t.status: the status line at the bottom of parent
@@ -663,12 +664,12 @@ function DataTable:Resort()
     self.data = src
     return
   end
-  local data = {}
-  for i, d in ipairs(src) do
-    data[i] = d
-  end
   local key, asc = self.sort.key, self.sort.ascending
-  local cache = {}
+  local isHeader = self.opts.isHeader
+  local cache, pos = {}, {}
+  for i, d in ipairs(src) do
+    pos[d] = i
+  end
   local function value(d)
     local v = cache[d]
     if v == nil then
@@ -677,7 +678,8 @@ function DataTable:Resort()
     end
     return v ~= false and v or nil
   end
-  table.sort(data, function(a, b)
+  -- equal values keep the order they came in, so a list that is set again with the same rows does not move
+  local function before(a, b)
     local x, y = value(a), value(b)
     if x == nil or y == nil or type(x) ~= type(y) then
       if x == nil and y ~= nil then
@@ -685,16 +687,34 @@ function DataTable:Resort()
       elseif y == nil and x ~= nil then
         return true
       end
-      return tostring(a) < tostring(b)
+      return pos[a] < pos[b]
     end
     if x == y then
-      return tostring(a) < tostring(b)
+      return pos[a] < pos[b]
     end
     if asc then
       return x < y
     end
     return x > y
-  end)
+  end
+  -- section rows (opts.isHeader) stay where they are: the rows under each are sorted among themselves
+  local data, run = {}, {}
+  local function flush()
+    table.sort(run, before)
+    for _, d in ipairs(run) do
+      data[#data + 1] = d
+    end
+    run = {}
+  end
+  for _, d in ipairs(src) do
+    if isHeader and isHeader(d) then
+      flush()
+      data[#data + 1] = d
+    else
+      run[#run + 1] = d
+    end
+  end
+  flush()
   self.data = data
 end
 
