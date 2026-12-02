@@ -38,7 +38,10 @@ local function newObject(kind)
         error("Attempt to register unknown event " .. e)
       end
       self.events[e] = true
-      M.frames[self] = true
+      if not M.frames[self] then -- in the order frames first register, as the game delivers events (env:fire)
+        M.frames[self] = true
+        M.frameOrder[#M.frameOrder + 1] = self
+      end
     end,
     UnregisterEvent = function(self, e)
       self.events[e] = nil
@@ -272,6 +275,7 @@ function M.install(opts)
   end
 
   M.frames = {}
+  M.frameOrder = {}
   M.unknownEvents = opts.unknownEvents
   local env = { chat = {}, timers = {}, now = opts.now or 1794825000, clock = 0, reloads = 0, loaded = {} }
   env.ah = newAuctionHouse()
@@ -458,7 +462,13 @@ function M.install(opts)
   end
 
   function env:fire(event, ...)
-    for f in pairs(M.frames) do
+    -- in a fixed order: pairs over table keys runs in memory-address order, which changes from run to run, so a
+    -- test that hangs on two frames' order would pass or fail by chance
+    local frames = {}
+    for i, f in ipairs(M.frameOrder) do -- a copy: a handler may register another frame
+      frames[i] = f
+    end
+    for _, f in ipairs(frames) do
       if f.events[event] and f.scripts.OnEvent then
         f.scripts.OnEvent(f, event, ...)
       end
@@ -476,7 +486,7 @@ function M.install(opts)
 
   function env.updaters()
     local list = {}
-    for f in pairs(env.allFrames) do
+    for _, f in ipairs(env.frameList) do -- creation order (as env:fire)
       if f.scripts.OnUpdate then
         list[#list + 1] = f
       end
@@ -516,10 +526,12 @@ function M.install(opts)
 
   -- track every frame created (for OnUpdate drivers)
   env.allFrames = {}
+  env.frameList = {}
   local create = _G.CreateFrame
   _G.CreateFrame = function(...)
     local f = create(...)
     env.allFrames[f] = true
+    env.frameList[#env.frameList + 1] = f
     return f
   end
 
