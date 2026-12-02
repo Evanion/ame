@@ -387,7 +387,10 @@ None open: see Decisions so far.
 
 ## Progress on the canvas
 
-Canvas pages: **Existing screens** (every current screen, re-skinned, some redesigned in place) and **New screens**.
+Canvas pages: one per tab of the addon (**Home**, **Market**, **Item**, **Crafting**, **Guild**, **Portfolio**, **Guide and
+Settings**), then **Outside the window** (tooltips, vendor, trackers, the game's AH window), **Components**, and
+**Replaced** (boards a newer one took over from). A screen's away, at-the-AH and narrow boards share a row on its tab's
+page.
 
 | Screen | State | What changed |
 |---|---|---|
@@ -575,7 +578,7 @@ PriceLadder, QueueStrip, SettingsCard (content); Button, Input, Field, Check, Ke
 SignalBadge, Tag (primitives). Wrapping chrome is in `ame.css`: the window (`.ame`), a panel, a card, the AH
 backdrop.
 
-Not done, and why: the Existing screens page (the released addon's boards) is left as it is, since it records what
+Not done, and why: the released addon's boards are left as they are, since they record what
 ships today. Portfolio's views (Positions, Sell, Auctions) are separate files for separate views.
 
 Guide is one screen with an `article` prop (Item, At the auction house); the at-the-AH article's board is an
