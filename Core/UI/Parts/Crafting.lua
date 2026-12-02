@@ -4,7 +4,7 @@
 --
 --   crafttable { source,
 --                columns = { { key, label, width, format?, align?, item?, button = { label, action, variant? }? } },
---                action?, selected?, note?, empty?, flex?, bare?, sorted? }
+--                action?, selected?, note?, empty?, flex?, bare? }
 --     rows: { key, item?, label? (text where there's no item: an enchant, a section header), suffix?, faded?, header? }
 --   crafthead  { item?, title?, subtitle? }                  a recipe's card: the item as a link, a line under it
 --   toolscard  { title?, tools = { { item?, place?, have?, tone?, line?, price? } } }
@@ -189,10 +189,10 @@ local function rows(ctx, source)
   return type(s) == "table" and s or {}
 end
 
-local function signature(columns, sorted)
-  local parts = { tostring(sorted) }
+local function signature(columns)
+  local parts = {}
   for i, c in ipairs(columns) do
-    parts[i + 1] = tostring(c.key)
+    parts[i] = tostring(c.key)
       .. ":"
       .. tostring(c.format)
       .. ":"
@@ -205,7 +205,7 @@ local function signature(columns, sorted)
   return table.concat(parts, ",")
 end
 
-local function columnsFor(_f, specs, ctx, sorted)
+local function columnsFor(_f, specs, ctx)
   local out = {}
   for i, spec in ipairs(specs) do
     local col = {
@@ -214,7 +214,7 @@ local function columnsFor(_f, specs, ctx, sorted)
       width = spec.width or 80,
       format = spec.format,
       align = spec.align,
-      sortKey = not (sorted and not spec.item) and false or nil,
+      sortKey = spec.sortKey,
     }
     if spec.item then
       col.item = true
@@ -280,7 +280,7 @@ local function build(f, p, ctx)
     f.dt.frame:Hide()
   end
   f.dt = ns.DataTable.New(f, {
-    columns = columnsFor(f, p.columns, ctx, p.sorted),
+    columns = columnsFor(f, p.columns, ctx),
     fill = true,
     heightOf = function()
       return f:GetHeight() -- sized by the layout (meta.h): the table's own frame only follows it
@@ -290,6 +290,9 @@ local function build(f, p, ctx)
     flex = p.flex,
     itemID = function(d)
       return d.item
+    end,
+    isHeader = function(d)
+      return d.header == true
     end,
     rowAlpha = function(d)
       return d.faded and 0.5 or 1
@@ -305,7 +308,7 @@ local function build(f, p, ctx)
   })
   f.dt.frame:SetPoint("TOPLEFT", 0, 0)
   f.dt.frame:SetPoint("BOTTOMRIGHT", 0, 0)
-  f.sig = signature(p.columns, p.sorted)
+  f.sig = signature(p.columns)
 end
 
 Layout.Register("crafttable", {
@@ -318,7 +321,6 @@ Layout.Register("crafttable", {
     empty = "string?",
     flex = "string?",
     bare = "boolean?",
-    sorted = "boolean?",
   },
   create = function(parent)
     local f = CreateFrame("Frame", nil, parent)
@@ -331,7 +333,7 @@ Layout.Register("crafttable", {
   end,
   update = function(f, p, ctx)
     f.props = p
-    if not f.dt or f.sig ~= signature(p.columns, p.sorted) then
+    if not f.dt or f.sig ~= signature(p.columns) then
       build(f, p, ctx)
     end
     if p.note then

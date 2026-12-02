@@ -602,6 +602,29 @@ describe("Crafting", function()
       assert.equals(2, #App.ctx.sources["craft.rows"] - 2) -- Healing folded: its recipe left out
     end)
 
+    it("the Skill column sorts by the skill-up colour, orange first, not by the arrows' text", function()
+      local tree = valid("crafting", { filter = "all", profession = 171 })
+      local skill
+      for _, c in ipairs(ns.Layout.Find(tree, "craft.table").props.columns) do
+        skill = c.key == "skill" and c or skill
+      end
+      assert.equals("skillRank", skill.sortKey)
+      local diffs = {}
+      for _, r in ipairs(CP.Rows(Screen.Facts())) do
+        diffs["r:" .. tostring(r.recipe)] = r.diff
+        diffs[r.key] = r.diff
+      end
+      local rank = { orange = 4, yellow = 3, green = 2, grey = 1 }
+      local seen = 0
+      for _, r in ipairs(App.ctx.sources["craft.rows"]) do
+        if not r.header then
+          assert.equals(rank[diffs[r.key]], r.skillRank)
+          seen = seen + (r.skillRank and 1 or 0)
+        end
+      end
+      assert.is_true(seen > 0)
+    end)
+
     it("Create crafts from the click, through the game's own call", function()
       local crafted
       _G.C_TradeSkillUI = {
