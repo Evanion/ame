@@ -394,7 +394,7 @@ function Help.Articles()
             L["With the Market overview switched on (Settings, General), the toolbar's first buttons switch the Market tab between Auctions (this list) and the Overview: indexes and totals for the whole auction house (see Market overview)."],
             H(L["Filtering by signal"]),
             EX("signalFilter"),
-            L["Pick a signal to see only those items. Active filters show as chips under the toolbar: click one to remove it, or Clear all."],
+            L["The signal button on the toolbar opens the list of signals: pick one to see only those items, or Any signal for all of them. The button then shows the signal you picked. Active filters show as chips under the toolbar: click one to remove it, or Clear all."],
             H(L["Views and columns"]),
             L["Views saves the filters you use often and brings them back in one click. Columns picks which columns show; the button says how many are hidden."],
             H(L["Shift-clicks"]),
@@ -994,16 +994,12 @@ Help.EXAMPLES = {
     pair(f, -86, L["You net"], W.Color("good", "+" .. W.Plain(W.Money(-0 + 9225))))
     return f
   end,
+  -- the toolbar's signal button as it reads with Buy picked
   signalFilter = function(parent)
     local f = CreateFrame("Frame", nil, parent)
     f:SetHeight(24)
-    local items = { { "all", L["All"] } }
-    for _, key in ipairs({ "buy", "hold", "sell", "wait", "vendor", "disenchant" }) do
-      items[#items + 1] = { key, W.SignalGlyph(key), W.SignalTone(key) }
-    end
-    local seg = W.Segmented(f, items, { minWidth = 40 })
-    seg:SetPoint("LEFT", 0, 0)
-    seg:Select("buy", true)
+    local btn = W.Button(f, W.SignalGlyph("buy") .. (W.ARROW_DOWN or " v"), 80, 24)
+    btn:SetPoint("LEFT", 0, 0)
     return f
   end,
 }

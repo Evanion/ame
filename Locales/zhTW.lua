@@ -558,8 +558,6 @@ L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts wha
   "選擇一個目標：「最便宜」只計算你的花費；「回收最多」會扣除成品的售價（僅依市場約三天能消化的數量計算；其餘賣給商人，或在你的某個角色會附魔時分解）；「製作最少」節省時間；「我的材料」優先使用角色已有的材料。後續步驟需要的成品會保留給它，大量購買材料時，若 AME 記錄過上架，會沿著上架逐檔計價。"
 L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
   "在左側選擇一個分區：一般（視窗和通知）、滑鼠提示與圖表、出售、分享和資料（從 Auctionator 匯入、重建市場資料、自我檢測，以及如何忽略離譜的價格）。"
-L["Pick a signal to see only those items. Active filters show as chips under the toolbar: click one to remove it, or Clear all."] =
-  "選擇一個訊號，只查看這些物品。生效的篩選會以標籤形式顯示在工具列下方：點擊標籤即可移除，或點擊「全部清除」。"
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "選擇一件物品：在上方搜尋、在任意位置 Shift-點擊物品，或在市場分頁點擊某列。"
 L["Pick two different auction houses."] = "請選擇兩個不同的拍賣場。"

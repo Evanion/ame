@@ -377,6 +377,9 @@ function Market.Chips(q, f, view)
   if q.maxPrice and not listed then
     add("max", L["up to %s"]:format(money(q.maxPrice)))
   end
+  if q.signal and not listed then
+    add("signal", f.signalName or q.signal)
+  end
   if filters then
     local level = Market.RangeText(q.minLevel, q.maxLevel)
     if level then
@@ -410,6 +413,8 @@ function Market.ClearChip(q, key)
     q.minPrice = nil
   elseif key == "max" then
     q.maxPrice = nil
+  elseif key == "signal" then
+    q.signal = nil
   elseif key == "level" then
     q.minLevel, q.maxLevel = nil, nil
   elseif key == "ilvl" then
