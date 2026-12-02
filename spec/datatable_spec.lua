@@ -66,6 +66,49 @@ describe("DataTable", function()
     assert.are.same({ 100, 200, 300 }, { t.data[1].price, t.data[2].price, t.data[3].price })
   end)
 
+  it("rows with the same value keep the order they came in, also when the list is set again", function()
+    local t = new({ rows = 5 })
+    local function ids()
+      local out = {}
+      for i, d in ipairs(t.data) do
+        out[i] = d.id
+      end
+      return out
+    end
+    local function list() -- new tables each time, as a screen that builds its rows on every draw
+      return { { id = 1, price = 100 }, { id = 2, price = 300 }, { id = 3, price = 100 }, { id = 4, price = 100 } }
+    end
+    t.sort = { key = "price", ascending = false }
+    for _ = 1, 5 do
+      t:SetData(list())
+      assert.are.same({ 2, 1, 3, 4 }, ids())
+    end
+  end)
+
+  it("section rows keep their place: the rows under each sort among themselves", function()
+    local t = new({
+      rows = 8,
+      isHeader = function(d)
+        return d.header == true
+      end,
+    })
+    t.sort = { key = "price", ascending = false }
+    t:SetData({
+      { id = "A", header = true },
+      { id = 1, price = 100 },
+      { id = 2, price = 300 },
+      { id = "B", header = true },
+      { id = 3, price = 50 },
+      { id = 4 },
+      { id = 5, price = 900 },
+    })
+    local ids = {}
+    for i, d in ipairs(t.data) do
+      ids[i] = d.id
+    end
+    assert.are.same({ "A", 2, 1, "B", 5, 3, 4 }, ids)
+  end)
+
   it("fills its height with rows: as many as fit under the header", function()
     local t = new({ rows = 3, fill = true, height = 20 + 10 * 22 })
     t:SetData({})
