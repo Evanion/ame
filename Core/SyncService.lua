@@ -422,6 +422,7 @@ function Service:ShareRecipes(targets)
     return
   end
   self.recipesAt = t
+  self.recipesSent = { chars = 0, guild = self:GuildActive() and true or false } -- for /amedev sync
   if ns.Professions then
     ns.Professions.changed = false
   end
@@ -436,6 +437,7 @@ function Service:ShareRecipes(targets)
       for _, who in ipairs(targets or {}) do
         self.transport:Send(Service.PREFIX, msg, "WHISPER", who)
       end
+      self.recipesSent.chars = self.recipesSent.chars + 1
     end
   end
 end
@@ -891,6 +893,47 @@ local function prefixRegistered(prefix)
   return ok and on or false
 end
 
+-- What Share my recipes has to send, and whether it went: your characters on this market with what each holds (and
+-- how long its message is), and the characters recorded under another market's name, which are never shared.
+function Service:RecipeDiagnostics(now)
+  local r = {
+    setting = ns.Settings:Get("shareRecipes") and true or false,
+    sentAgo = self.recipesAt and (now - self.recipesAt) or nil,
+    sent = self.recipesSent,
+    chars = {},
+    elsewhere = {},
+  }
+  if not ns.Crafters then
+    return r
+  end
+  local ok, err = pcall(function()
+    for name, c in pairs(ns.Crafters.Mine()) do
+      local profs, ids = 0, 0
+      for _, p in pairs(c.profs) do
+        profs = profs + 1
+        for _ in pairs(p.ids or {}) do
+          ids = ids + 1
+        end
+      end
+      r.chars[#r.chars + 1] = { name = name, profs = profs, ids = ids, bytes = #ns.Crafters.Encode(c.profs) }
+    end
+    table.sort(r.chars, function(a, b)
+      return a.name < b.name
+    end)
+    local prefix = self.AME:MarketRealmName() .. ":"
+    for key in pairs(AME_DB.crafting and AME_DB.crafting.chars or {}) do
+      if key:sub(1, #prefix) ~= prefix then
+        r.elsewhere[#r.elsewhere + 1] = key
+      end
+    end
+    table.sort(r.elsewhere)
+  end)
+  if not ok then
+    r.error = tostring(err)
+  end
+  return r
+end
+
 function Service:Diagnostics()
   local AME = self.AME
   local now = GetServerTime()
@@ -927,6 +970,7 @@ function Service:Diagnostics()
       blocked = self.stats.syncBlocked,
     },
     v2stats = self.v2 and self.v2.stats or nil,
+    recipes = self:RecipeDiagnostics(now),
     trace = self.trace,
     blocks = self.traceBlocks,
     shards = {},
@@ -1011,6 +1055,36 @@ function Service:DiagnosticLines()
       d.stats.lastError and (" (" .. tostring(d.stats.lastError) .. ")") or ""
     ),
   }
+  -- your recipes: whether they go out, when they last did, and what each character has to send
+  local r = d.recipes
+  lines[#lines + 1] = ("recipes: sharing %s · %s"):format(
+    yes(r.setting),
+    r.sentAgo
+        and ("last sent %d s ago (%d characters, %s)"):format(
+          r.sentAgo,
+          r.sent and r.sent.chars or 0,
+          r.sent and r.sent.guild and "to the guild" or "NOT to the guild"
+        )
+      or "not sent since you logged in"
+  )
+  for _, c in ipairs(r.chars) do
+    lines[#lines + 1] = ("  %s: %d professions, %d recipes, %d bytes%s"):format(
+      c.name,
+      c.profs,
+      c.ids,
+      c.bytes,
+      c.ids == 0 and " (nothing to send: open each profession window once)" or ""
+    )
+  end
+  if #r.chars == 0 then
+    lines[#lines + 1] = "  no professions recorded on this market: open each profession window once"
+  end
+  if #r.elsewhere > 0 then
+    lines[#lines + 1] = "  recorded under another market, not shared: " .. table.concat(r.elsewhere, ", ")
+  end
+  if r.error then
+    lines[#lines + 1] = "  recipes could not be read: " .. r.error
+  end
   local heard = {}
   for i, p in ipairs(d.peers) do
     if i <= 6 then
