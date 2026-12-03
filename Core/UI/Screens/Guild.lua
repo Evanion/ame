@@ -116,6 +116,14 @@ local CRAFTER_COLUMNS = {
   { key = "ask", label = "", width = 56, button = { label = L["Ask"], action = "ask" } },
 }
 
+-- a recipe with a cooldown (a transmute): who can make it now, and how long the others wait
+local CRAFTER_COLUMNS_COOLDOWN = {
+  { key = "crafter", label = L["Crafter"], width = 124 },
+  { key = "skill", label = L["Skill"], width = 36 },
+  { key = "cooldown", label = L["Cooldown"], width = 62 },
+  { key = "ask", label = "", width = 50, button = { label = L["Ask"], action = "ask" } },
+}
+
 -- what Crafters shows: { search, results, rows, picked = result?, crafterRows, formula = { item, price }? }
 function G.CraftersData(params)
   local crafters = ns.Crafters and ns.Crafters.Shared()
@@ -156,11 +164,19 @@ function G.CraftersData(params)
   d.picked = d.picked or results[1]
   if d.picked then
     local svc = ns.SyncService
+    local now = GetServerTime()
     d.crafterRows = GuildPage.CrafterRows(d.picked.who, {
       trusted = function(owner)
         return svc and svc.trust and svc.trust:IsTrusted(owner) or false
       end,
+      now = now,
     })
+    -- the Cooldown column: for a recipe the data says has one, or that someone is waiting on
+    d.cooldown = (ns.CraftingData and ns.CraftingData.data and ns.CraftingData:Cooldown(d.picked.recipe)) and true
+      or false
+    for _, c in ipairs(d.picked.who) do
+      d.cooldown = d.cooldown or (c.readyAt or 0) > now
+    end
     d.info = GuildPage.RecipeInfo(d.picked.recipe)
     local taught = ns.Recipes.TaughtBy and ns.Recipes.TaughtBy(d.picked.recipe) or {}
     if taught[1] then
@@ -291,7 +307,7 @@ local function crafters(app, params)
       type = "table",
       props = {
         source = "guild.crafters",
-        columns = CRAFTER_COLUMNS,
+        columns = d.cooldown and CRAFTER_COLUMNS_COOLDOWN or CRAFTER_COLUMNS,
         action = "pickCrafter",
         selected = params.crafter,
       },
