@@ -155,6 +155,53 @@ describe("Guild", function()
       assert.is_false(rows[3].ask)
     end)
 
+    it("cooldowns travel with the recipes: those still running, and an older AME's message reads as before", function()
+      local C = ns.Crafters
+      local profs = {
+        [171] = { skill = 300, ids = { [10] = true, [11] = true }, cooldowns = { [10] = 5000, [11] = 900 } },
+        [333] = { skill = 250, ids = { [20] = true } },
+      }
+      assert.is_nil(C.Encode(profs):find("!", 1, true)) -- without a time: recipes only
+      local body = C.Encode(profs, 1000)
+      local back, cds = C.Decode(body)
+      assert.same({ [171] = { skill = 300, ids = { [10] = true, [11] = true } }, [333] = profs[333] }, back)
+      assert.same({ [10] = 5000 }, cds) -- 11's has ended
+      -- nothing running: the part is there, empty, so "ready" is known
+      local _, none = C.Decode(C.Encode({ [333] = profs[333] }, 1000))
+      assert.same({}, none)
+      -- an older AME's message: no cooldowns known
+      local old, unknown = C.Decode(C.Encode(profs))
+      assert.same(back, old)
+      assert.is_nil(unknown)
+      assert.equals("", C.Encode({}, 1000))
+    end)
+
+    it("who knows a recipe says when each can make it again; rows word it", function()
+      local c = ns.Crafters.New({})
+      c:Set("sela", "Sela", 100, { [171] = { skill = 300, ids = { [10] = true } } }, { [10] = 5000 })
+      c:Set("gromm", "Gromm", 100, { [171] = { skill = 300, ids = { [10] = true } } }, {})
+      c:Set("roach", "Roach", 100, { [171] = { skill = 290, ids = { [10] = true } } })
+      local who = c:Who(10, { Kke = { skill = 300, readyAt = 0 } })
+      local at = {}
+      for _, w in ipairs(who) do
+        at[w.name] = w.readyAt or "?"
+      end
+      assert.same({ Kke = 0, Sela = 5000, Gromm = 0, Roach = "?" }, at)
+      ns.CraftingPage = {
+        Wait = function(s)
+          return s .. " s"
+        end,
+      }
+      local rows = {}
+      for _, r in ipairs(GuildPage.CrafterRows(who, { now = 1400 })) do
+        rows[r.key] = r.cooldown
+      end
+      assert.same({ text = "3600 s", color = "warn" }, rows.Sela)
+      assert.same({ text = "ready", color = "good" }, rows.Gromm)
+      assert.same({ text = "ready", color = "good" }, rows.Kke)
+      assert.equals("", rows.Roach) -- an older AME: nothing known
+    end)
+
     it("crafter rows: yours without Ask, trusted marked, online in green", function()
       local rows = GuildPage.CrafterRows({
         { name = "Tyken", mine = true, online = true, skill = 300 },
@@ -370,6 +417,36 @@ describe("Guild", function()
       assert.is_false(rows[1].ask) -- Kke is yours
       assert.equals("Ask", rows[2].ask)
       assert.equals("guild", App:TabScreen("guild"))
+    end)
+
+    it("Crafters: the Cooldown column is there only for a recipe someone waits on, or that has one", function()
+      local function cols(tree)
+        local keys = {}
+        for _, c in ipairs(ns.Layout.Find(tree, "guild.crafters").props.columns) do
+          keys[#keys + 1] = c.key
+        end
+        return table.concat(keys, " ")
+      end
+      assert.equals("crafter skill ask", cols(draws("guild", { search = "mana" })))
+      ns.CraftingPage = ns.CraftingPage or {
+        Wait = function(s)
+          return s .. " s"
+        end,
+      }
+      for _, c in pairs(AME_DB.crafters) do
+        c.cds = {}
+        for _, p in pairs(c.profs) do
+          for id in pairs(p.ids) do
+            c.cds[id] = GetServerTime() + 7200
+          end
+        end
+      end
+      assert.equals("crafter skill cooldown ask", cols(draws("guild", { search = "mana" })))
+      local waits = 0
+      for _, r in ipairs(App.ctx.sources["guild.crafters"]) do
+        waits = waits + ((type(r.cooldown) == "table" and r.cooldown.color == "warn") and 1 or 0)
+      end
+      assert.is_true(waits > 0)
     end)
 
     it("Crafters opens on the professions; picking one lists its recipes, a recipe who makes it", function()

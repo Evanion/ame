@@ -2,7 +2,11 @@
 -- characters' (recorded when their profession windows open). Recipe IDs only - names come from the client.
 --
 --   AME_DB.crafters = { [charName] = { owner = sender, t,
---                       profs = { [skillLine] = { skill, ids = { [recipeID] = true } } } } }
+--                       profs = { [skillLine] = { skill, ids = { [recipeID] = true } } },
+--                       cds = { [recipeID] = readyAt }? } }
+--
+-- cds: the cooldowns still running when it was sent (server time). A character whose AME shares cooldowns always
+-- has the table, empty when nothing is running; without it (an older AME) nothing is known about its cooldowns.
 --
 -- Crafters.Encode / Decode are the message body (pure); Crafters.New(db) keeps what arrived. Who knows a recipe:
 -- Crafters:Who(recipeID, mine) -> { { name, owner, skill, t, mine, online } } (yours first, then online, then latest).
@@ -16,9 +20,13 @@ ns.Crafters = Crafters
 
 Crafters.MAX_AGE = 30 * 86400 -- a crafter not heard from in 30 days drops off
 Crafters.MAX_IDS = 2000 -- per character, all professions (a sanity cap on what's taken in)
+Crafters.MAX_COOLDOWNS = 100 -- per character
 
--- one character's professions as text: "<skillLine36>.<skill36>.<id36>,<id36>,...;..." (ids sorted)
-function Crafters.Encode(profs)
+-- one character's professions as text: "<skillLine36>.<skill36>.<id36>,<id36>,...;..." (ids sorted).
+-- With now (server time), a last part "!<id36>.<readyAt36>,..." carries the cooldowns still running, from each
+-- profession's cooldowns = { [recipeID] = readyAt }; "!" alone says none is. An AME that doesn't know the part
+-- skips it: it isn't a profession line.
+function Crafters.Encode(profs, now)
   local lines, order = {}, {}
   for skillLine in pairs(profs or {}) do
     order[#order + 1] = skillLine
@@ -42,14 +50,42 @@ function Crafters.Encode(profs)
         .. table.concat(ids, ",")
     end
   end
+  if now and #lines > 0 then
+    local at, cds = {}, {}
+    for _, skillLine in ipairs(order) do
+      local p = profs[skillLine]
+      for id, readyAt in pairs(p.cooldowns or {}) do
+        if readyAt > now and p.ids and p.ids[id] and not at[id] then
+          at[id] = readyAt
+          cds[#cds + 1] = id
+        end
+      end
+    end
+    table.sort(cds)
+    for i, id in ipairs(cds) do
+      cds[i] = Codec.ToBase36(id) .. "." .. Codec.ToBase36(at[id])
+    end
+    lines[#lines + 1] = "!" .. table.concat(cds, ",")
+  end
   return table.concat(lines, ";")
 end
 
+-- -> profs, cds (cds: { [recipeID] = readyAt }, or nil when the sender's AME doesn't share cooldowns)
 function Crafters.Decode(text)
-  local profs, n = {}, 0
+  local profs, n, cds = {}, 0, nil
   for line in tostring(text or ""):gmatch("[^;]+") do
     local skillLine, skill, ids = line:match("^(%w+)%.(%w+)%.([%w,]+)$")
-    if skillLine then
+    if line:sub(1, 1) == "!" then
+      cds = cds or {}
+      local m = 0
+      for id, at in line:gmatch("(%w+)%.(%w+)") do
+        m = m + 1
+        if m > Crafters.MAX_COOLDOWNS then
+          break
+        end
+        cds[Codec.FromBase36(id)] = Codec.FromBase36(at)
+      end
+    elseif skillLine then
       local p = { skill = Codec.FromBase36(skill), ids = {} }
       for id in ids:gmatch("[^,]+") do
         n = n + 1
@@ -61,7 +97,7 @@ function Crafters.Decode(text)
       profs[Codec.FromBase36(skillLine)] = p
     end
   end
-  return profs
+  return profs, cds
 end
 
 function Crafters.New(db)
@@ -82,7 +118,7 @@ function Crafters.Shared()
 end
 
 -- what a sender says one of their characters knows (newer replaces older)
-function Crafters:Set(owner, char, t, profs)
+function Crafters:Set(owner, char, t, profs, cds)
   local cur = self.db[char]
   if cur and cur.owner ~= owner and cur.t and t and cur.t > t then
     return false -- someone else claimed this name more recently
@@ -90,7 +126,7 @@ function Crafters:Set(owner, char, t, profs)
   if cur and cur.owner == owner and cur.t and t and cur.t >= t then
     return false
   end
-  self.db[char] = { owner = owner, t = t, profs = profs }
+  self.db[char] = { owner = owner, t = t, profs = profs, cds = cds }
   return true
 end
 
@@ -102,19 +138,27 @@ function Crafters:Prune(now)
   end
 end
 
--- who knows a recipe. mine: { [charName] = { skill } } your own characters that know it; online(name) -> true/false
+-- who knows a recipe. mine: { [charName] = { skill, readyAt } } your own characters that know it;
+-- online(name) -> true/false. readyAt: when the recipe's cooldown ends (server time; 0: none running), or nil when
+-- the crafter's AME doesn't share cooldowns
 function Crafters:Who(recipeID, mine, online)
   local out, seen = {}, {}
   for name, m in pairs(mine or {}) do
-    out[#out + 1] = { name = name, skill = m.skill, mine = true, online = true }
+    out[#out + 1] = { name = name, skill = m.skill, mine = true, online = true, readyAt = m.readyAt }
     seen[name] = true
   end
   for name, c in pairs(self.db) do
     if not seen[name] then
       for _, p in pairs(c.profs or {}) do
         if p.ids and p.ids[recipeID] then
-          out[#out + 1] =
-            { name = name, owner = c.owner, skill = p.skill, t = c.t, online = online and online(name) or false }
+          out[#out + 1] = {
+            name = name,
+            owner = c.owner,
+            skill = p.skill,
+            t = c.t,
+            online = online and online(name) or false,
+            readyAt = c.cds and (c.cds[recipeID] or 0) or nil,
+          }
           break
         end
       end
@@ -167,14 +211,15 @@ local function market()
   return ns.AME:MarketRealmName() .. ":"
 end
 
--- your characters on this market and what they know: { [charName] = { profs = { [skillLine] = { skill, ids } } } }
+-- your characters on this market and what they know:
+-- { [charName] = { profs = { [skillLine] = { skill, ids, cooldowns } } } }
 function Crafters.Mine()
   local out, prefix = {}, market()
   for key, ch in pairs(AME_DB.crafting and AME_DB.crafting.chars or {}) do
     if key:sub(1, #prefix) == prefix then
       local profs = {}
       for skillLine, p in pairs(ch.professions or {}) do
-        profs[skillLine] = { skill = p.skill, ids = p.learned or {} }
+        profs[skillLine] = { skill = p.skill, ids = p.learned or {}, cooldowns = p.cooldowns }
       end
       out[key:sub(#prefix + 1)] = { profs = profs }
     end
@@ -187,7 +232,7 @@ local function mineFor(recipeID)
   for name, c in pairs(Crafters.Mine()) do
     for _, p in pairs(c.profs) do
       if p.ids[recipeID] then
-        out[name] = { skill = p.skill }
+        out[name] = { skill = p.skill, readyAt = p.cooldowns and p.cooldowns[recipeID] or 0 }
       end
     end
   end
