@@ -52,6 +52,12 @@ describe("Guild", function()
   end
 
   describe("the model", function()
+    it("names the gathering professions too, with nothing recorded for them", function()
+      assert.equals("Skinning", GuildPage.ProfessionName(393))
+      assert.equals("Herbalism", GuildPage.ProfessionName(182))
+      assert.equals("Fishing", GuildPage.ProfessionName(356))
+    end)
+
     it("the nav lists the pages, the requests waiting on you counted", function()
       local e = GuildPage.Nav("requests", { requests = 2, lists = 0 })
       assert.is_true(e[1].heading)
