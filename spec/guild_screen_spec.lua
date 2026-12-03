@@ -158,7 +158,7 @@ describe("Guild", function()
     it("cooldowns travel with the recipes: those still running, and an older AME's message reads as before", function()
       local C = ns.Crafters
       local profs = {
-        [171] = { skill = 300, ids = { [10] = true, [11] = true }, cooldowns = { [10] = 5000, [11] = 900 } },
+        [171] = { skill = 300, ids = { [10] = true, [11] = true }, cooldowns = { [10] = 4999.26, [11] = 900 } },
         [333] = { skill = 250, ids = { [20] = true } },
       }
       assert.is_nil(C.Encode(profs):find("!", 1, true)) -- without a time: recipes only
