@@ -233,7 +233,8 @@ function GuildPage.ProfessionRows(profs)
 end
 
 -- the crafters of one recipe: yours first, then online; Ask on everyone but your own characters.
--- opts = { trusted = fn(owner) -> bool } -> rows { key, crafter, skill, ask }
+-- opts = { trusted = fn(owner) -> bool, now } -> rows { key, crafter, skill, cooldown, ask }
+-- cooldown: "ready", or how long the recipe's cooldown has left; empty for a crafter whose AME doesn't share it
 function GuildPage.CrafterRows(who, opts)
   opts = opts or {}
   local rows = {}
@@ -244,10 +245,17 @@ function GuildPage.CrafterRows(who, opts)
     elseif opts.trusted and c.owner and opts.trusted(c.owner) then
       name = L["%s (trusted)"]:format(c.name)
     end
+    local cooldown = ""
+    if c.readyAt then
+      local left = c.readyAt - (opts.now or 0)
+      cooldown = left > 0 and { text = ns.CraftingPage.Wait(left), color = "warn" }
+        or { text = L["ready"], color = "good" }
+    end
     rows[#rows + 1] = {
       key = c.name,
       crafter = dot(name, c.online),
       skill = c.skill and tostring(c.skill) or "",
+      cooldown = cooldown,
       ask = not c.mine and L["Ask"] or false,
       mine = c.mine,
     }
