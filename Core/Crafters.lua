@@ -62,8 +62,9 @@ function Crafters.Encode(profs, now)
       end
     end
     table.sort(cds)
+    -- the game gives a cooldown's end with a fraction of a second: sent as the whole second after it
     for i, id in ipairs(cds) do
-      cds[i] = Codec.ToBase36(id) .. "." .. Codec.ToBase36(at[id])
+      cds[i] = Codec.ToBase36(id) .. "." .. Codec.ToBase36(math.ceil(at[id]))
     end
     lines[#lines + 1] = "!" .. table.concat(cds, ",")
   end
