@@ -177,10 +177,13 @@ GuildPage.PROFESSIONS = {
   [333] = L["Enchanting"],
   [202] = L["Engineering"],
   [129] = L["First Aid"],
+  [356] = L["Fishing"],
+  [182] = L["Herbalism"],
   [755] = L["Jewelcrafting"],
   [773] = L["Inscription"],
   [165] = L["Leatherworking"],
   [186] = L["Mining"],
+  [393] = L["Skinning"],
   [197] = L["Tailoring"],
 }
 
