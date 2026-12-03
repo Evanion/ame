@@ -427,7 +427,7 @@ function Service:ShareRecipes(targets)
   end
   local shard = self.AME:FactionShard()
   for name, c in pairs(ns.Crafters.Mine()) do
-    local body = ns.Crafters.Encode(c.profs)
+    local body = ns.Crafters.Encode(c.profs, t)
     if body ~= "" then
       local msg = Sync.EncodeRecipes(shard, t, name, body)
       if self:GuildActive() then
@@ -453,7 +453,7 @@ function Service:SendRecipesTo(who)
   end
   local t, shard, n = GetServerTime(), self.AME:FactionShard(), 0
   for name, c in pairs(ns.Crafters.Mine()) do
-    local body = ns.Crafters.Encode(c.profs)
+    local body = ns.Crafters.Encode(c.profs, t)
     if body ~= "" then
       self.transport:Send(Service.PREFIX, Sync.EncodeRecipes(shard, t, name, body), "WHISPER", who)
       n = n + 1
