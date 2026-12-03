@@ -5864,6 +5864,35 @@ describe("addon in a stubbed client", function()
       assert.are.equal("TestRealm", back.syncDiag.market) -- it travels
     end)
 
+    it(
+      "/amedev sync says what recipes you have to share, whether they went out, and which characters don't count",
+      function()
+        bootSync()
+        local function lines()
+          return table.concat(ns.SyncService:DiagnosticLines(), "\n")
+        end
+        assert.truthy(lines():find("no professions recorded on this market", 1, true), lines())
+        local me = ns.Trading.CharKey()
+        AME_DB.crafting = {
+          chars = {
+            [me] = { professions = { [129] = { skill = 150, learned = { [7928] = true, [7929] = true } } } },
+            ["OtherRealm:Alt"] = { professions = { [171] = { skill = 300, learned = { [10] = true } } } },
+          },
+        }
+        local all = lines()
+        assert.truthy(all:find("recipes: sharing yes · not sent since you logged in", 1, true), all)
+        assert.truthy(all:find(": 1 professions, 2 recipes, ", 1, true), all)
+        assert.truthy(all:find("recorded under another market, not shared: OtherRealm:Alt", 1, true), all)
+        ns.Professions.changed = true
+        ns.SyncService:ShareRecipes()
+        all = lines()
+        assert.truthy(all:find("last sent 0 s ago (1 characters, to the guild)", 1, true), all)
+        -- and it travels in the report
+        local back = ns.Dev.Report.Deserialize(ns.Dev.Report.Serialize(ns.Dev.Report.Build()))
+        assert.are.equal(2, back.syncDiag.recipes.chars[1].ids)
+      end
+    )
+
     it("tells everyone its version, and says once when someone has a newer one", function()
       local saved = ns.VERSION
       finally(function()
