@@ -44,6 +44,22 @@ function Side.OpenProfession()
   return ok and type(p) == "table" and p.professionID ~= 0 and p.professionID or nil
 end
 
+-- Someone else's recipes in the game's window: a profession link from chat, a guildmate's, a crafting NPC's. AME
+-- has nothing to say about those (its Crafting is your own professions), so the game's window is left as it is.
+function Side.SomeoneElses()
+  local a = api()
+  for _, name in ipairs({ "IsTradeSkillLinked", "IsTradeSkillGuild", "IsNPCCrafting" }) do
+    local f = a and a[name]
+    if f then
+      local ok, yes = pcall(f)
+      if ok and yes then
+        return true
+      end
+    end
+  end
+  return false
+end
+
 -- ------------------------------------------------------------------------------------------------ takeover
 
 -- In combat the game's window is protected: moving it is blocked (ADDON_ACTION_BLOCKED). What would move it waits
@@ -168,6 +184,10 @@ function Side.Opened()
   if not Side.On() then
     return
   end
+  if Side.SomeoneElses() then
+    Side.Release()
+    return
+  end
   if Screen then
     Screen.Dirty()
   end
@@ -177,6 +197,24 @@ function Side.Opened()
   else
     Side.ShowFrame()
   end
+end
+
+-- The game's window now shows someone else's recipes: it comes back into sight and AME's frame beside it goes.
+-- (A link clicked while your own profession was open in AME changes what the window shows without reopening it.)
+function Side.Release()
+  if Side.frame then
+    Side.frame:Hide()
+  end
+  if Side.took then
+    Side.took = false
+    if Screen then
+      Screen.Dirty()
+    end
+    if ns.App and ns.App.Redraw then
+      ns.App:Redraw()
+    end
+  end
+  Side.ShowGame()
 end
 
 -- the game's window closed: put it back for next time, and let the screen know Create is gone
@@ -644,6 +682,7 @@ function Side.Start()
   Side.events = f
   pcall(f.RegisterEvent, f, "ADDON_LOADED")
   pcall(f.RegisterEvent, f, "TRADE_SKILL_LIST_UPDATE")
+  pcall(f.RegisterEvent, f, "TRADE_SKILL_DATA_SOURCE_CHANGED")
   pcall(f.RegisterEvent, f, "BAG_UPDATE_DELAYED")
   pcall(f.RegisterEvent, f, "PLAYER_REGEN_ENABLED")
   f:SetScript("OnEvent", function(_, event, name)
@@ -654,6 +693,17 @@ function Side.Start()
         hookPB()
         hookGame()
       end
+    elseif event == "TRADE_SKILL_DATA_SOURCE_CHANGED" then
+      -- the open window changed whose recipes it shows
+      local pf = gameFrame()
+      if pf and pf:IsShown() and Side.On() and not (ns.Professions and ns.Professions.scanning) then
+        if Side.SomeoneElses() then
+          Side.Release()
+        elseif not Side.took and not (Side.frame and Side.frame:IsShown()) then
+          Side.Opened() -- back to your own, from a link
+        end
+      end
+      changed()
     else
       changed()
     end

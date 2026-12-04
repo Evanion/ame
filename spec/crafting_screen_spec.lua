@@ -882,6 +882,36 @@ describe("Crafting", function()
       _G.C_TradeSkillUI, _G.ProfessionsFrame = nil, nil
     end)
 
+    it("someone else's recipes (a profession link) stay in the game's window", function()
+      local Side = ns.CraftingSidecar
+      AME_DB.settings.oldWindow = false
+      local linked = true
+      _G.C_TradeSkillUI = {
+        GetBaseProfessionInfo = function()
+          return { professionID = 171 }
+        end,
+        IsTradeSkillLinked = function()
+          return linked
+        end,
+      }
+      _G.ProfessionsFrame = CreateFrame("Frame")
+      App:Go("home")
+      Side.Opened()
+      assert.is_false(Side.TookOver())
+      assert.equals("home", (App:Current()))
+      assert.is_nil(Side.hidden) -- the game's window is in sight
+      -- your own: AME takes it; a link clicked then gives the game's window back
+      linked = false
+      Side.Opened()
+      assert.is_true(Side.TookOver())
+      assert.is_truthy(Side.hidden)
+      linked = true
+      Side.Opened()
+      assert.is_false(Side.TookOver())
+      assert.is_nil(Side.hidden)
+      _G.C_TradeSkillUI, _G.ProfessionsFrame = nil, nil
+    end)
+
     it("a profession opened in combat leaves the game's window alone, and takes over once combat ends", function()
       local Side = ns.CraftingSidecar
       AME_DB.settings.oldWindow = false
