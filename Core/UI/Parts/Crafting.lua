@@ -92,7 +92,15 @@ function Calls.craftNext()
   if not (PB and PB.CraftNext) then
     return false
   end
-  return pcall(PB.CraftNext, PB) and true or false
+  local ok, err = pcall(PB.CraftNext, PB)
+  if not ok then
+    -- an error in it is shown like any other (the click would otherwise do nothing, with no word why)
+    local handler = _G.geterrorhandler and _G.geterrorhandler()
+    if handler then
+      handler(err)
+    end
+  end
+  return ok and true or false
 end
 
 local function run(call, payload)

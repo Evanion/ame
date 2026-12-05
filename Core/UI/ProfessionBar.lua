@@ -309,6 +309,52 @@ function PB:CraftNext()
   end
 end
 
+-- /amedev craft: what Craft next sees for each step of the queue, for when a click on it makes nothing
+function PB.CraftDiagnostics()
+  local lines = {}
+  local function yes(v)
+    return v == nil and "?" or tostring(v)
+  end
+  local ui = C_TradeSkillUI
+  local function ask(fn, ...)
+    if not (ui and ui[fn]) then
+      return nil
+    end
+    local ok, v = pcall(ui[fn], ...)
+    return ok and v or ("error: " .. tostring(v))
+  end
+  local pf = _G.ProfessionsFrame
+  local base = ask("GetBaseProfessionInfo")
+  lines[#lines + 1] = ("window: shown %s · ready %s · linked %s · profession %s"):format(
+    yes(pf and pf:IsShown() or false),
+    yes(ask("IsTradeSkillReady")),
+    yes(ask("IsTradeSkillLinked")),
+    type(base) == "table" and tostring(base.professionID) or yes(base)
+  )
+  local plan = PB.Plan()
+  local h = AME_DB and AME_DB.holdings and AME_DB.holdings[ns.Trading.CharKey()]
+  for i, s in ipairs(plan.steps) do
+    local info = ask("GetRecipeInfo", s.recipe)
+    local known = type(info) == "table"
+    lines[#lines + 1] = ("%d. recipe %s x%s · mine %s · game: learned %s, craftable %s, can make %s · bags make %d"):format(
+      i,
+      tostring(s.recipe),
+      tostring(s.count),
+      yes(s.mine),
+      known and yes(info.learned) or yes(info),
+      known and yes(info.craftable) or "?",
+      known and yes(info.numAvailable) or "?",
+      PB.CraftsFromBags(recipeOf(s.recipe), h and h.bags or {})
+    )
+  end
+  if #plan.steps == 0 then
+    lines[#lines + 1] = "the queue has no steps"
+  end
+  local nextStep = PB:NextStep(plan)
+  lines[#lines + 1] = "Craft next would make: " .. (nextStep and tostring(nextStep.recipe) or "nothing")
+  return lines
+end
+
 -- a finished craft (the recipe's spell went off): count it off the queue
 function PB:OnCrafted(spellID)
   if queue():Crafted(spellID, 1) then
