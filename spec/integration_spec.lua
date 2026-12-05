@@ -2909,6 +2909,14 @@ describe("addon in a stubbed client", function()
         end
       end
       assert.are.equal(2, list.items[2880].need) -- a vendor's reagent too: the vendor panel buys it
+      -- the list follows the queue: emptied, it asks for nothing; queued again, for the same again
+      local saved = AME_DB.craftQueue.items
+      PB.Queue():Clear()
+      env:advance(1)
+      assert.is_nil(next(list.items))
+      PB.Queue():Add(saved[1].recipe, saved[1].count)
+      env:advance(1)
+      assert.are.equal(6, list.items[3860].need)
       -- the Crafting tab's queue page: the side menu counts the step; the step's card, then the materials
       ns.UI:Toggle()
       ns.UI:ShowTab("crafting")
