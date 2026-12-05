@@ -2,9 +2,9 @@ name: Release
 
 # Releases run only from release branches (release/0.5, release/0.6, ... cut from main by "Cut release branch").
 #   1. Every push to a release branch runs release-please. It keeps one release pull request open on that branch:
-#      the next version (0.5.0-beta.2, -beta.3, ... from the conventional commits since the last release) and the
+#      the next version (0.6.1, 0.6.2, ... from the conventional commits since the last release) and the
 #      CHANGELOG.md entry.
-#   2. Merging that pull request is the release: release-please tags it (v0.5.0-beta.2) and makes the GitHub release.
+#   2. Merging that pull request is the release: release-please tags it (v0.6.1) and makes the GitHub release.
 #   3. publish then checks the tagged commit (luacheck, busted), builds the zip (scripts/package.sh, which generates
 #      Locales/enUS.lua into it from the code's L["..."] calls - the repo has none), uploads it to CurseForge with the
 #      release notes as its changelog, attaches the zip to the GitHub release and opens an issue to archive the files
