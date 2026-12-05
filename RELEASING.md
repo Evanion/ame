@@ -14,7 +14,7 @@ or a `release/*` branch directly.
 
 - **`main`** is where work lands, by pull request.
 - **`release/<major>.<minor>`** (`release/0.5`, `release/0.6`, ...) is one per release line, cut from `main` when the
-  line is ready. Every release of that line, betas included, is a tag on it (`v0.5.0-beta.2`).
+  line is ready. Every release of that line is a tag on it (`v0.6.1`).
 - A fix for a released line goes to its release branch by pull request, and to `main` too (cherry-pick, or a second
   pull request), so the next line has it.
 
@@ -31,10 +31,10 @@ interactive rebase before it merges; a "wip" or "fix typo" commit fails the chec
 
 | Commit | Changelog | Version |
 |---|---|---|
-| `feat: ...` | New | next beta |
-| `fix: ...` | Fixes | next beta |
-| `perf: ...` | Faster | next beta |
-| `revert: ...` | Reverted | next beta |
+| `feat: ...` | New | next patch |
+| `fix: ...` | Fixes | next patch |
+| `perf: ...` | Faster | next patch |
+| `revert: ...` | Reverted | next patch |
 | `docs:`, `style:`, `refactor:`, `test:`, `build:`, `ci:`, `chore:` | not listed | none |
 
 Write the subject of a `feat`, `fix` or `perf` commit for players: it is a line they read in the changelog on
@@ -43,7 +43,7 @@ CurseForge.
 ## Cutting a release line
 
 Actions > **Cut release branch** > Run workflow, with the line (`0.6`). It creates `release/0.6` from `main` with a
-commit that writes the line to `.release-line` and whose `Release-As` footer makes the first proposal `0.6.0-beta.1`
+commit that writes the line to `.release-line` and whose `Release-As` footer makes the first proposal `0.6.0`
 (or the version given in "first"). The commit must change a file: release-please skips a commit that touches nothing
 outside `exclude-paths`, and an empty one counts as that, footer and all.
 
@@ -58,9 +58,10 @@ outside `exclude-paths`, and an empty one counts as that, footer and all.
    GitHub release, and opens an issue to archive the files it replaces.
 4. Archive those files in the CurseForge authors dashboard and close the issue. CurseForge has no API for archiving.
 
-Betas: the line releases `x.y.0-beta.N` while `prerelease` is `true` in `release-please-config.json`. To release the
-line as stable, set `"prerelease": false` on its release branch by pull request; the next release pull request
-proposes `x.y.0`.
+Versions carry no `-beta` suffix: a 0.x version already says the addon may change in breaking ways. `prerelease` is
+`false` in `release-please-config.json`, so a line that last released a beta (`0.6.0-beta.3`) proposes `0.6.0` next,
+and the upload to CurseForge is marked a release. A beta is still possible when one is wanted: give the version in
+"first" when cutting the line, or set `"prerelease": true` on its release branch by pull request.
 
 Before 1.0 there is no major bump: a breaking change (`feat!:`, or a `BREAKING CHANGE:` footer) raises the minor
 version, and a `feat` on a released line the patch (`0.5.0` -> `0.5.1`), so a line stays on its branch
