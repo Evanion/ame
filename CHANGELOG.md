@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0-beta.3](https://github.com/Evanion/ame/compare/v0.6.0-beta.2...v0.6.0-beta.3) (2026-12-05)
+
+
+### New
+
+* /amedev sync says what recipes you share and whether they went out ([1b7e858](https://github.com/Evanion/ame/commit/1b7e858aff5d7a33bb4169e293842aa6d3bede71))
+* Guild Crafters shows each crafter's cooldown on recipes that have one ([f9ef17c](https://github.com/Evanion/ame/commit/f9ef17cac296b3be0400b6bf7684cbbdd824033e))
+* the Market's signal filter is one dropdown beside quality ([921f140](https://github.com/Evanion/ame/commit/921f1400569487c96183595f53657e9fa2d52f08))
+
+
+### Fixes
+
+* a profession link from chat opens in the game's window, not an empty AME one ([09dd5d0](https://github.com/Evanion/ame/commit/09dd5d032fded83a4a33fa5b329163687f229b8d))
+* an error in Craft next is shown, and /amedev craft says what it sees ([96155ec](https://github.com/Evanion/ame/commit/96155ec5f83618fd299b7cb22beaf90a9a395e2e))
+* Craft next, Create and Create all open the profession first when its window is closed ([0da12aa](https://github.com/Evanion/ame/commit/0da12aaea613673592f502fc087eac4288fee7ef))
+* Create all makes what the recipe's row says is ready when the game gives no count ([77da50b](https://github.com/Evanion/ame/commit/77da50bcd9bc6dc5da520c57d7be3d10f86e4876))
+* Guild Crafters names Skinning, Herbalism and Fishing ([9a7c7c1](https://github.com/Evanion/ame/commit/9a7c7c180fda9292a8f0c6e5a19f8817b1930647))
+* Home's lists no longer spill over the cards under them while AME updates ([c0bad89](https://github.com/Evanion/ame/commit/c0bad8998b11f6b6b580fe94bc9f8ff60f0e08f8))
+* sharing recipes no longer fails on a cooldown that ends on a fraction of a second ([fe845af](https://github.com/Evanion/ame/commit/fe845afeda679b2113b9fe1d98dd95548759cc60))
+* sorting Crafting by Skill puts orange first, and sorted lists stop reshuffling ([102b0e4](https://github.com/Evanion/ame/commit/102b0e4e70cc8a89e1ad4f91d229552816cd95c1))
+* the Craft queue shopping list follows the queue ([ed70076](https://github.com/Evanion/ame/commit/ed7007634b500aaa8345ab176d14d76c32b3b0bd))
+
 ## [0.6.0-beta.2](https://github.com/Evanion/ame/compare/v0.6.0-beta.1...v0.6.0-beta.2) (2026-12-02)
 
 
