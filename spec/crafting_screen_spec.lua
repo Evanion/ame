@@ -643,6 +643,18 @@ describe("Crafting", function()
       local all = bar.buttons[2]
       all:GetScript("OnClick")(all)
       assert.same({ 101, 3 }, crafted)
+      -- where the game gives no count of its own, Create all makes what the recipe's row says is ready
+      _G.C_TradeSkillUI.GetRecipeInfo = function()
+        return { learned = true, numAvailable = 0 }
+      end
+      crafted = nil
+      bar.props.all = 7
+      all:GetScript("OnClick")(all)
+      assert.same({ 101, 7 }, crafted)
+      crafted = nil
+      bar.props.all = 0
+      all:GetScript("OnClick")(all)
+      assert.is_nil(crafted) -- nothing ready: nothing asked of the game
       _G.C_TradeSkillUI = nil
     end)
 
