@@ -198,9 +198,11 @@ local function drawRow(r, d)
   end
 end
 
--- only whole rows: those past the list's height are hidden, not drawn over what is under it
+-- only whole rows: those past the list's height are hidden, not drawn over what is under it. The height is the
+-- list's own, which the layout sets, less its title: the body's comes from its anchors, and the game hasn't worked
+-- that out yet when the rows are drawn.
 local function fitRows(f)
-  local h = f.body:GetHeight() or 0
+  local h = (f:GetHeight() or 0) - (f.top or 0)
   for i = 1, f.shown or 0 do
     f.rows[i]:SetShown(h <= 0 or i * ROW_H <= h + 1)
   end
@@ -214,7 +216,10 @@ Layout.Register("actionlist", {
     f.title:SetPoint("TOPLEFT", 12, -9)
     f.rule = Kit.Line(f, "TOP", "line")
     f.body = CreateFrame("Frame", nil, f)
-    f.body:SetScript("OnSizeChanged", function()
+    if f.body.SetClipsChildren then
+      f.body:SetClipsChildren(true)
+    end
+    f:SetScript("OnSizeChanged", function()
       fitRows(f)
     end)
     f.rows = {}
@@ -234,6 +239,7 @@ Layout.Register("actionlist", {
     f.body:ClearAllPoints()
     f.body:SetPoint("TOPLEFT", 0, hasTitle and -32 or 0)
     f.body:SetPoint("BOTTOMRIGHT")
+    f.top = hasTitle and 32 or 0
     for i, d in ipairs(p.rows) do
       local r = f.rows[i] or newRow(f, ctx)
       f.rows[i] = r

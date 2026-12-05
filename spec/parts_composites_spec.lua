@@ -145,5 +145,23 @@ describe("composite widgets", function()
       assert.is_false(f.rows[2]:IsShown())
       assert.equals(32 + 46, select(2, Layout.widgets.actionlist.size(f, { rows = { rows[1] } })))
     end)
+
+    it("shows only the rows that fit whole under its title, also when it is drawn again at the same size", function()
+      local tree = {
+        id = "c",
+        type = "column",
+        children = {
+          { id = "l", type = "actionlist", props = { title = "x", rows = rows }, meta = { h = 32 + 2 * 46 + 20 } },
+        },
+      }
+      r:Render(tree)
+      local f = r:Frame("l")
+      f.scripts.OnSizeChanged(f) -- the game calls this when the layout sizes the list
+      assert.is_true(f.rows[2]:IsShown())
+      assert.is_false(f.rows[3]:IsShown())
+      r:Render(tree) -- drawn again (fresh prices): the size is the same, so nothing but the draw itself fits the rows
+      assert.is_true(f.rows[2]:IsShown())
+      assert.is_false(f.rows[3]:IsShown())
+    end)
   end)
 end)
