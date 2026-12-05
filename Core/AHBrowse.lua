@@ -3,7 +3,8 @@
 --
 --   filters = { category (AuctionCategories path "3" / "3.2"), minLevel, maxLevel (required level),
 --               minItemLevel, maxItemLevel, quality (lowest: 0 poor .. 5 legendary), maxPrice (copper, each),
---               exact, usable }
+--               exact, usable, classID, subClassID (an item class to search in when no category is picked: the
+--               Market sidebar's) }
 -- The game filters the name, category, required level, quality, exact name and "usable by you"; item level and price
 -- are filtered here, on what comes back. Query and Rows are pure (the enums and categories are passed in).
 local _, ns = ...
@@ -75,11 +76,17 @@ function B.Query(text, f, filterEnum, sortEnum, categories)
     filters[#filters + 1] = filterEnum.ExactMatch
   end
   local category = B.Category(categories, f.category)
+  -- no category of the game's picked: the item class asked for, so the game searches in it. Without it the game
+  -- answers with its cheapest items of every kind, and the ones wanted may not be among them.
+  local classes = category and category.filters
+  if not classes and f.classID then
+    classes = { { classID = f.classID, subClassID = f.subClassID } }
+  end
   return {
     searchString = text or "",
     sorts = { { sortOrder = sortEnum and sortEnum.Price or 0, reverseSort = false } },
     filters = filters,
-    itemClassFilters = category and category.filters or {},
+    itemClassFilters = classes or {},
     minLevel = f.minLevel,
     maxLevel = f.maxLevel,
   }
