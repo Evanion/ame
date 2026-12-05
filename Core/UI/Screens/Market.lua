@@ -352,7 +352,8 @@ local function filterCount(ah)
   return n
 end
 
--- what goes with an auction house search: its own filters (category, Exact name) and the level filters
+-- what goes with an auction house search: its own filters (category, Exact name), the level filters, and the
+-- sidebar's category when the search has none of its own
 local function ahFilters()
   local f, q = {}, S.q
   for k, v in pairs(S.ah.filters) do
@@ -360,6 +361,9 @@ local function ahFilters()
   end
   f.minLevel, f.maxLevel, f.minItemLevel, f.maxItemLevel = q.minLevel, q.maxLevel, q.minItemLevel, q.maxItemLevel
   f.usable = q.usable or nil
+  if not f.category then
+    f.classID, f.subClassID = q.classID, q.subClassID
+  end
   return f
 end
 
