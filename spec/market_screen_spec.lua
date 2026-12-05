@@ -608,6 +608,24 @@ describe("Market", function()
         assert.truthy(App.screens.market.Status(App):find("2 found", 1, true))
       end)
 
+      it("a search sends the sidebar's category to the game, unless the search has a category of its own", function()
+        local sent = {}
+        ns.AHBrowse.Search = function(_, _, f)
+          sent[#sent + 1] = f
+          return true
+        end
+        App:Go("market", { mode = "screener" })
+        ns.MarketScreen.q.classID, ns.MarketScreen.q.subClassID, ns.MarketScreen.q.usable = 9, 6, true
+        App.ctx:Dispatch("ahSearch")
+        assert.equals(9, sent[1].classID)
+        assert.equals(6, sent[1].subClassID)
+        assert.is_true(sent[1].usable)
+        ns.MarketScreen.ah.filters.category = "2"
+        App.ctx:Dispatch("ahSearch")
+        assert.is_nil(sent[2].classID)
+        ns.MarketScreen.ah.filters.category = nil
+      end)
+
       it("draws narrow at the auction house", function()
         App.compact = true
         App:Go("market", { mode = "screener" })

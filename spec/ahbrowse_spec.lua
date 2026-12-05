@@ -47,6 +47,16 @@ describe("AHBrowse (the Shopping tab's search)", function()
     assert.are.equal(50, q.maxLevel)
   end)
 
+  it("searches in an item class when one is asked for and no category of the game's is picked", function()
+    local q = B.Query("", { usable = true, classID = 9, subClassID = 6 }, FILTER, { Price = 0 }, CATS)
+    assert.are.same({ { classID = 9, subClassID = 6 } }, q.itemClassFilters)
+    q = B.Query("", { classID = 9 }, FILTER, { Price = 0 }, CATS)
+    assert.are.same({ { classID = 9 } }, q.itemClassFilters)
+    -- the game's own category wins
+    q = B.Query("", { category = "2", classID = 9, subClassID = 6 }, FILTER, { Price = 0 }, CATS)
+    assert.are.same({ { classID = 7 } }, q.itemClassFilters)
+  end)
+
   it("lists the categories two levels deep for the dropdown", function()
     assert.are.same(
       { { "1", "Weapons" }, { "1.1", "Weapons - One-Handed Swords" }, { "2", "Trade Goods" } },
