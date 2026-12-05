@@ -81,7 +81,15 @@ function Calls.createAll(p)
   if p and p.recipe and not can then
     return CraftingUI.OpenFor(p.recipe) -- as Create: its window opens, the next click makes them
   end
-  if not (can and n > 0 and api and api.CraftRecipe) then
+  -- how many: the game's own count, and where it gives none, AME's (p.all: what the recipe's row says is ready).
+  -- The game stops by itself when the reagents run out.
+  if n <= 0 then
+    n = math.floor(tonumber(p.all) or 0)
+  end
+  if n <= 0 then
+    return "none"
+  end
+  if not (api and api.CraftRecipe) then
     return false
   end
   return pcall(api.CraftRecipe, p.recipe, n) and true or false
@@ -581,6 +589,7 @@ Layout.Register("makebar", {
     count = "number?",
     label = "string?",
     recipe = "number?",
+    all = "number?", -- how many Create all makes when the game gives no count of its own
     buttons = "table",
     action = "string?",
     noCount = "boolean?",
@@ -622,7 +631,7 @@ Layout.Register("makebar", {
             return
           end
           local d = self.def
-          local payload = { key = d.key, count = f.count(), recipe = f.props.recipe }
+          local payload = { key = d.key, count = f.count(), recipe = f.props.recipe, all = f.props.all }
           payload.ran = run(d.call, payload)
           dispatch(f.ctx, f.props.action, payload)
         end)

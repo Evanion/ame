@@ -320,7 +320,7 @@ local function detail(app, f, r, filter, profession, count)
   kids[#kids + 1] = {
     id = "craft.d.make",
     type = "makebar",
-    props = { count = count, recipe = r.id, buttons = buttons, action = "make" },
+    props = { count = count, recipe = r.id, all = r.n, buttons = buttons, action = "make" },
     meta = { h = 24 },
   }
   return kids
@@ -868,6 +868,8 @@ Screen.actions = {
       if p.ran == "opened" then
         local _, name = ns.CraftingUI.ProfessionOf(p.recipe)
         say(L["opening %s: click Create again to make it"], name or L["its profession"])
+      elseif p.ran == "none" then
+        say(L["nothing to create: the reagents for one aren't at hand"])
       elseif not p.ran then
         say(L["open its profession on a character who knows it to create it"])
       end
