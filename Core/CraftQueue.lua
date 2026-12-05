@@ -266,22 +266,32 @@ function CraftQueue.New(db)
   return setmetatable({ db = db }, { __index = CraftQueue })
 end
 
+-- the queue changed: what follows it hears (QueueChanged: the Craft queue shopping list, ProfessionBar)
+local function changed()
+  if ns.Events then
+    ns.Events.Fire("QueueChanged")
+  end
+end
+
 -- add crafts of a recipe (merged with any already queued)
 function CraftQueue:Add(recipeID, count)
   count = math.max(1, math.floor(count or 1))
   for _, q in ipairs(self.db.items) do
     if q.recipe == recipeID then
       q.count = q.count + count
+      changed()
       return
     end
   end
   self.db.items[#self.db.items + 1] = { recipe = recipeID, count = count }
+  changed()
 end
 
 function CraftQueue:Remove(recipeID)
   for k, q in ipairs(self.db.items) do
     if q.recipe == recipeID then
       table.remove(self.db.items, k)
+      changed()
       return true
     end
   end
@@ -296,6 +306,7 @@ function CraftQueue:Crafted(recipeID, crafts)
       if q.count <= 0 then
         table.remove(self.db.items, k)
       end
+      changed()
       return true
     end
   end
@@ -304,10 +315,12 @@ end
 
 function CraftQueue:SetChoice(itemID, choice)
   self.db.choice[itemID] = choice
+  changed()
 end
 
 function CraftQueue:Clear()
   self.db.items = {}
+  changed()
 end
 
 function CraftQueue:Empty()
