@@ -695,6 +695,26 @@ describe("Crafting", function()
         all:GetScript("OnClick")(all)
         assert.equals(171, opened)
         assert.is_nil(crafted)
+        -- the game says a recipe is learned with no window open (as WoW Forever does): still opened, not crafted
+        local open = 0
+        _G.C_TradeSkillUI.GetRecipeInfo = function()
+          return { learned = true, craftable = true }
+        end
+        _G.C_TradeSkillUI.GetBaseProfessionInfo = function()
+          return { professionID = open }
+        end
+        opened = nil
+        create:GetScript("OnClick")(create)
+        assert.equals(171, opened)
+        assert.is_nil(crafted)
+        open = 129 -- another profession's window: the same
+        opened = nil
+        create:GetScript("OnClick")(create)
+        assert.equals(171, opened)
+        assert.is_nil(crafted)
+        open = 171 -- its own: crafted
+        create:GetScript("OnClick")(create)
+        assert.same({ 101, 2 }, crafted)
         _G.C_TradeSkillUI, ns.ProfessionBar, ns.Trading = nil, pb, trading
         AME_DB.crafting.catalog = catalog
       end

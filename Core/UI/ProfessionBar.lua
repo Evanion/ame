@@ -282,7 +282,9 @@ function PB:CraftNext()
   local n = math.min(step.count, available(step))
   -- the game crafts only from the profession window that's open: another one is, say which to open
   local info = C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo and C_TradeSkillUI.GetRecipeInfo(step.recipe)
-  if not (info and info.learned) then
+  -- (the game says a recipe is learned with no window open: the window has to be on its profession too)
+  local here = not ns.CraftingUI or ns.CraftingUI.WindowHas(step.recipe)
+  if not (info and info.learned and here) then
     local profession, line
     for skillLine, c in pairs(AME_DB.crafting and AME_DB.crafting.catalog or {}) do
       if c.recipes and c.recipes[step.recipe] then
@@ -321,14 +323,17 @@ function PB.CraftDiagnostics()
       return nil
     end
     local ok, v = pcall(ui[fn], ...)
-    return ok and v or ("error: " .. tostring(v))
+    if not ok then
+      return "error: " .. tostring(v)
+    end
+    return v
   end
   local pf = _G.ProfessionsFrame
   local base = ask("GetBaseProfessionInfo")
   lines[#lines + 1] = ("window: shown %s · ready %s · linked %s · profession %s"):format(
     yes(pf and pf:IsShown() or false),
-    yes(ask("IsTradeSkillReady")),
-    yes(ask("IsTradeSkillLinked")),
+    tostring(ask("IsTradeSkillReady")),
+    tostring(ask("IsTradeSkillLinked")),
     type(base) == "table" and tostring(base.professionID) or yes(base)
   )
   local plan = PB.Plan()
