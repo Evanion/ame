@@ -117,8 +117,8 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- actions
 
--- the shopping list the queue (or a recipe) fills: one named "Craft queue", made when missing
-local function craftList()
+-- the shopping list the queue (or a recipe) fills: one named "Craft queue", made when missing (unless existing)
+local function craftList(existing)
   local shop = ns.AME.shopping
   if not shop then
     return nil
@@ -129,14 +129,44 @@ local function craftList()
       return i, shop
     end
   end
+  if existing then
+    return nil
+  end
   return shop:AddList(listName), shop
 end
 
 -- the queue's auction house buys, as the "Craft queue" shopping list (replacing what it held)
 function PB:QueueToShopping()
-  local i, shop = craftList()
-  if not i then
+  if PB.FillQueueList(false) then
+    ns.AME.Say(L["the craft queue's missing materials are on the %s shopping list"], L["Craft queue"])
+  end
+end
+
+-- The Craft queue shopping list follows the queue: once it exists (Missing to shopping list made it), every change
+-- to the queue - a craft queued, taken off, made, the queue cleared - fills it again, so it never lists what an
+-- earlier queue needed. Changes come in bursts (Clear, then Add): filled once they settle.
+function PB.QueueChanged()
+  if PB.fillPending then
     return
+  end
+  PB.fillPending = true
+  local function fill()
+    PB.fillPending = false
+    PB.FillQueueList(true)
+  end
+  if C_Timer and C_Timer.After then
+    C_Timer.After(0, fill)
+  else
+    fill()
+  end
+end
+ns.Events.On("QueueChanged", PB.QueueChanged)
+
+-- existing: only a list that is there already (never makes one) -> true when a list was filled
+function PB.FillQueueList(existing)
+  local i, shop = craftList(existing)
+  if not i then
+    return false
   end
   local plan = PB.Plan()
   for key in pairs(shop:Lists()[i].items) do
@@ -158,7 +188,7 @@ function PB:QueueToShopping()
   if ns.UI.ShoppingChanged then
     ns.UI:ShoppingChanged(i)
   end
-  ns.AME.Say(L["the craft queue's missing materials are on the %s shopping list"], L["Craft queue"])
+  return true
 end
 
 -- the selected recipe's reagents (for count crafts) onto a shopping list (picked from a menu, or a new one)
