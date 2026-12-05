@@ -36,10 +36,28 @@ local function recipeInfo(id)
   return ok and type(info) == "table" and info or nil
 end
 
+-- Is the profession window open on the recipe's profession? The game crafts only from there, and it says a recipe
+-- is learned with no window open at all, so "learned" alone doesn't tell. A client that can't say which profession
+-- is open (no GetBaseProfessionInfo) is taken at its word.
+function CraftingUI.WindowHas(recipeID)
+  local api = _G.C_TradeSkillUI
+  if not (api and api.GetBaseProfessionInfo) then
+    return true
+  end
+  local ok, p = pcall(api.GetBaseProfessionInfo)
+  local open = ok and type(p) == "table" and p.professionID or 0
+  if not open or open == 0 then
+    return false
+  end
+  local line = CraftingUI.ProfessionOf(recipeID)
+  return line == nil or line == open
+end
+
 -- can this character create the recipe here (its window is open and it knows it)?
 function CraftingUI.CanCreate(recipeID)
   local info = recipeID and recipeInfo(recipeID)
-  return info and info.learned and true or false, info and info.numAvailable or 0
+  local can = info and info.learned and CraftingUI.WindowHas(recipeID) and true or false
+  return can, can and info.numAvailable or 0
 end
 
 -- the profession that teaches a recipe, from the recorded catalog: skillLine, its name
