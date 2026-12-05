@@ -398,6 +398,16 @@ SlashCmdList.AMEDEV = function(msg)
     return Dev.Report.Send(rest:match("^(.-)%s*$"))
   elseif cmd == "receive" then
     return Dev.Report.Receive()
+  elseif cmd == "craft" then
+    -- what Craft next sees for each step of the queue
+    local PB = ns.ProfessionBar
+    if not (PB and PB.CraftDiagnostics) then
+      return say("the craft queue isn't loaded")
+    end
+    for _, line in ipairs(PB.CraftDiagnostics()) do
+      say(line)
+    end
+    return
   elseif cmd == "sync" then
     -- sharing's state here, in a few lines; /amedev send sends it all (with the last messages in and out)
     local svc = ns.SyncService
