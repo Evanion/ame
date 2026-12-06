@@ -944,6 +944,48 @@ describe("Crafting", function()
       _G.C_TradeSkillUI, _G.ProfessionsFrame = nil, nil
     end)
 
+    it("someone else's recipes come in front of AME's window while it is open, and go back after", function()
+      local Side = ns.CraftingSidecar
+      AME_DB.settings.oldWindow = false
+      _G.C_TradeSkillUI = {
+        GetBaseProfessionInfo = function()
+          return { professionID = 171 }
+        end,
+        IsTradeSkillLinked = function()
+          return true
+        end,
+      }
+      local pf = CreateFrame("Frame")
+      local strata, raised = "MEDIUM", 0
+      pf.GetFrameStrata = function()
+        return strata
+      end
+      pf.SetFrameStrata = function(_, s)
+        strata = s
+      end
+      pf.Raise = function()
+        raised = raised + 1
+      end
+      _G.ProfessionsFrame = pf
+      App:Go("home")
+      local win = App:Create()
+      win.GetFrameStrata = function()
+        return "HIGH"
+      end
+      win:Show()
+      Side.Opened()
+      assert.equals("HIGH", strata)
+      assert.equals(1, raised)
+      Side.Closed()
+      assert.equals("MEDIUM", strata)
+      -- AME's window closed: the game's window is left where the game draws it
+      win:Hide()
+      Side.Opened()
+      assert.equals("MEDIUM", strata)
+      win.GetFrameStrata = nil
+      _G.C_TradeSkillUI, _G.ProfessionsFrame = nil, nil
+    end)
+
     it("a profession opened in combat leaves the game's window alone, and takes over once combat ends", function()
       local Side = ns.CraftingSidecar
       AME_DB.settings.oldWindow = false
