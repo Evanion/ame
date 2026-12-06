@@ -188,6 +188,7 @@ function Side.Opened()
     Side.Release()
     return
   end
+  Side.Back() -- your own again
   if Screen then
     Screen.Dirty()
   end
@@ -215,10 +216,35 @@ function Side.Release()
     end
   end
   Side.ShowGame()
+  Side.Front()
+end
+
+-- AME's window is drawn over the game's windows. With AME open, the game's window showing someone else's recipes
+-- would open underneath it, as if the click did nothing: it is lifted over AME until it closes or shows your own.
+function Side.Front()
+  local pf, app = gameFrame(), ns.App and ns.App.frame
+  if not (pf and pf.SetFrameStrata and app and app:IsShown()) or locked() then
+    return
+  end
+  Side.strata = Side.strata or (pf.GetFrameStrata and pf:GetFrameStrata()) or "MEDIUM"
+  pf:SetFrameStrata(app.GetFrameStrata and app:GetFrameStrata() or "HIGH")
+  if pf.Raise then
+    pf:Raise()
+  end
+end
+
+function Side.Back()
+  local pf = gameFrame()
+  if not (pf and Side.strata) or locked() then
+    return -- in combat the window can't be touched: it goes back the next time it opens or closes
+  end
+  pf:SetFrameStrata(Side.strata)
+  Side.strata = nil
 end
 
 -- the game's window closed: put it back for next time, and let the screen know Create is gone
 function Side.Closed()
+  Side.Back()
   if Side.scanHid then
     Side.scanHid = false
     Side.ShowGame() -- back where the game puts it, for the next time you open it
