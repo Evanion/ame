@@ -70,7 +70,8 @@ function AME:JobsMayRun()
     self.jobs.budgetMs = AME.JOB_BUDGET
     return true
   end
-  if ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
+  local old, new = ns.UI and ns.UI.frame, ns.App and ns.App.frame -- either of AME's windows
+  if (old and old:IsShown()) or (new and new:IsShown()) then
     self.jobs.budgetMs = why == "combat" and AME.COMBAT_JOB_BUDGET or AME.JOB_BUDGET
     return true
   end
