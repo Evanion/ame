@@ -343,7 +343,7 @@ end
 
 -- ------------------------------------------------------------------------------------------------ toolbars
 
--- the Filters button's count: the level filters, and at the auction house its own (category, Exact name)
+-- the Filters button's count: the level filters, and at the auction house Exact name
 local function filterCount(ah)
   local n = Market.FilterCount(S.q)
   if ah and ns.AHBrowse and ns.AHBrowse.Count then
@@ -352,8 +352,8 @@ local function filterCount(ah)
   return n
 end
 
--- what goes with an auction house search: its own filters (category, Exact name), the level filters, and the
--- sidebar's category when the search has none of its own
+-- what goes with an auction house search: Exact name, the level filters, and the category picked in the sidebar
+-- (the one place a category is picked: the game searches in it)
 local function ahFilters()
   local f, q = {}, S.q
   for k, v in pairs(S.ah.filters) do
@@ -361,9 +361,7 @@ local function ahFilters()
   end
   f.minLevel, f.maxLevel, f.minItemLevel, f.maxItemLevel = q.minLevel, q.maxLevel, q.minItemLevel, q.maxItemLevel
   f.usable = q.usable or nil
-  if not f.category then
-    f.classID, f.subClassID = q.classID, q.subClassID
-  end
+  f.classID, f.subClassID = q.classID, q.subClassID
   return f
 end
 
@@ -1407,8 +1405,7 @@ A.chip = function(app, p)
   changed(app)
 end
 
--- Clear all (the chips' link, a double-click on the search box): the search and every filter, the auction house's
--- category and Exact name too
+-- Clear all (the chips' link, a double-click on the search box): the search and every filter, Exact name too
 A.clearAll = function(app)
   Market.ClearAll(S.q)
   S.ah.text, S.ah.at, S.ah.last = "", nil, nil
@@ -1641,7 +1638,7 @@ end
 
 local ahFilterEntries -- below
 
--- Filters: required level, item level, Usable by you; at the auction house also its category and Exact name
+-- Filters: required level, item level, Usable by you; at the auction house also Exact name
 A.filters = function(app)
   local q = S.q
   local function range(lo, hi, label, ask, id)
@@ -1689,41 +1686,19 @@ A.filters = function(app)
   menu(app, entries)
 end
 
--- the auction house's own filters: its category, Exact name
+-- the auction house's own filter: Exact name. (No category here: the sidebar is where one is picked.)
 ahFilterEntries = function()
   local f = S.ah.filters
-  local entries = {
-    { text = L["At the auction house"], disabled = true },
+  return {
     {
-      text = L["Any category"],
-      checked = f.category == nil,
+      text = L["Exact name"],
+      checked = f.exact or false,
       func = function()
-        f.category = nil
+        f.exact = not f.exact or nil
+        redraw()
       end,
     },
   }
-  for i, c in ipairs(_G.AuctionCategories or {}) do
-    if c.name then
-      entries[#entries + 1] = {
-        text = c.name,
-        checked = f.category == tostring(i),
-        func = function()
-          f.category = tostring(i)
-          redraw()
-        end,
-      }
-    end
-  end
-  entries[#entries + 1] = { separator = true }
-  entries[#entries + 1] = {
-    text = L["Exact name"],
-    checked = f.exact or false,
-    func = function()
-      f.exact = not f.exact or nil
-      redraw()
-    end,
-  }
-  return entries
 end
 
 -- "Add to a shopping list": your lists (ticked when it's on one), then a new one; asks how many
