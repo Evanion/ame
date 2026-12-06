@@ -112,6 +112,25 @@ describe("profession bar pieces", function()
     PB:CraftNext()
     assert.is_nil(opened)
     assert.truthy(said[2]:find("open Alchemy", 1, true), said[2])
+    -- nothing can be crafted: the first thing to fetch is named
+    PB.NextStep = function()
+      return nil
+    end
+    PB.Plan = function()
+      return { todo = { { kind = "craft", item = 118, qty = 1 }, { kind = "mail", item = 3356, qty = 8 } } }
+    end
+    local todoText = PB.TodoText
+    PB.TodoText = function(t)
+      return t.kind == "mail" and "Take 8 Wintersbite from the mailbox" or nil
+    end
+    PB:CraftNext()
+    PB.TodoText = todoText
+    assert.truthy(said[3]:find("First: Take 8 Wintersbite from the mailbox", 1, true), said[3])
+    PB.Plan = function()
+      return { todo = {} }
+    end
+    PB:CraftNext()
+    assert.are.equal("nothing in the queue can be crafted here yet", said[4])
     rawset(_G, "C_TradeSkillUI", nil)
     rawset(_G, "AME_DB", nil)
   end)
