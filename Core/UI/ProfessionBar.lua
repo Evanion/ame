@@ -306,6 +306,15 @@ function PB:CraftNext()
   local plan = PB.Plan()
   local step = self:NextStep(plan)
   if not step then
+    -- what stands in the way: the first thing to fetch or buy (materials in the mailbox or bank don't count as held)
+    local me = ns.Trading.CharKey()
+    for _, t in ipairs(plan.todo or {}) do
+      local text = t.kind ~= "craft" and PB.TodoText(t, me)
+      if text then
+        ns.AME.Say(L["nothing in the queue can be crafted here yet. First: %s"], text)
+        return
+      end
+    end
     ns.AME.Say(L["nothing in the queue can be crafted here yet"])
     return
   end
