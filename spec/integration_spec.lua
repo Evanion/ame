@@ -1315,6 +1315,28 @@ describe("addon in a stubbed client", function()
       assert.are.equal(ns.AME.JOB_BUDGET, ns.AME.jobs.budgetMs)
     end)
 
+    it("background work runs in combat with the new window open too", function()
+      seeded()
+      _G.InCombatLockdown = function()
+        return true
+      end
+      finally(function()
+        _G.InCombatLockdown = nil
+        ns.App:Hide()
+      end)
+      local ran = 0
+      ns.AME.jobs:Add("test", function()
+        ran = ran + 1
+      end)
+      env:update(5)
+      assert.are.equal(0, ran)
+      ns.App:Show()
+      assert.is_true(not ns.UI.frame or not ns.UI.frame:IsShown())
+      env:update(1)
+      assert.are.equal(1, ran)
+      assert.are.equal(ns.AME.COMBAT_JOB_BUDGET, ns.AME.jobs.budgetMs)
+    end)
+
     it("in a dungeon, raid, battleground or arena, background work waits", function()
       seeded()
       local kind = "pvp"
