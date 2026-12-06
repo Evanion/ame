@@ -608,7 +608,7 @@ describe("Market", function()
         assert.truthy(App.screens.market.Status(App):find("2 found", 1, true))
       end)
 
-      it("a search sends the sidebar's category to the game, unless the search has a category of its own", function()
+      it("a search sends the sidebar's category to the game", function()
         local sent = {}
         ns.AHBrowse.Search = function(_, _, f)
           sent[#sent + 1] = f
@@ -620,10 +620,23 @@ describe("Market", function()
         assert.equals(9, sent[1].classID)
         assert.equals(6, sent[1].subClassID)
         assert.is_true(sent[1].usable)
-        ns.MarketScreen.ah.filters.category = "2"
-        App.ctx:Dispatch("ahSearch")
-        assert.is_nil(sent[2].classID)
-        ns.MarketScreen.ah.filters.category = nil
+      end)
+
+      it("Filters at the auction house adds Exact name and no category list: the sidebar is the category", function()
+        local shown
+        local real = ns.Widgets.Menu
+        ns.Widgets.Menu = function(_, entries)
+          shown = entries
+        end
+        App:Go("market", { mode = "screener" })
+        App.ctx:Dispatch("filters")
+        ns.Widgets.Menu = real
+        local texts = {}
+        for _, e in ipairs(shown or {}) do
+          texts[#texts + 1] = e.text
+        end
+        assert.equals("Exact name", texts[#texts])
+        assert.equals(5, #shown) -- three filters, a separator, Exact name
       end)
 
       it("draws narrow at the auction house", function()
