@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/Evanion/ame/compare/v0.6.0-beta.3...v0.6.0) (2026-12-06)
+
+
+### Fixes
+
+* a profession link clicked with AME open shows the game's window in front of AME ([b235359](https://github.com/Evanion/ame/commit/b23535986a979c2026c250449e1def982c2a932d))
+* a search at the auction house looks in the category picked on the left ([c75d1e7](https://github.com/Evanion/ame/commit/c75d1e720f140ba6c9bf39190032344ca0ea7688))
+* Craft next says what to fetch first when nothing in the queue can be crafted yet ([c9a99a9](https://github.com/Evanion/ame/commit/c9a99a9b44a471325ac1f3d49d9b9c952771d9d2))
+* Filters at the auction house has no category list of its own, the sidebar is the category ([3c66cfc](https://github.com/Evanion/ame/commit/3c66cfc61bafd78f68f6332f14f0c6a312ac1fc3))
+* what you open in AME's window loads in combat and in instances again ([2d4baff](https://github.com/Evanion/ame/commit/2d4baffc68f07df97b0f8b5a1c6d20c07b8bf186))
+
 ## [0.6.0-beta.3](https://github.com/Evanion/ame/compare/v0.6.0-beta.2...v0.6.0-beta.3) (2026-12-05)
 
 
