@@ -259,9 +259,32 @@ describe("Home", function()
       },
     }
     local best = Home.BestRefine(m)
-    assert.are.same({ item = 2770, qty = 40, recipe = 2659, product = 2840, gain = 1200 }, best)
+    assert.are.same({ item = 2770, qty = 40, recipe = 2659, product = 2840, gain = 1200, crafters = {} }, best)
     local rows = Home.Worth({ now = 1, hasPrices = true, bestRefine = best }, false)
     assert.are.equal("refine:2770:2659", rows[#rows].key)
+  end)
+
+  it("a refine on a cooldown gives way to the stack's next way, or the stack is left out until it's ready", function()
+    local chars = { ["R:Tyken"] = { professions = { Alchemy = { cooldowns = { [17187] = 2000 } } } } }
+    local function way(item, recipe, gain, profession)
+      return { item = item, recipe = recipe, gain = gain, crafters = { "R:Tyken" }, profession = profession }
+    end
+    local refines = {
+      way(12363, 17187, 236600, "Alchemy"), -- Arcane Crystal: the transmute only
+      way(12359, 17187, 230400, "Alchemy"), -- Thorium Bar: the transmute, or a craft
+      way(14047, 18630, 6500, "First Aid"),
+      way(12359, 16642, 900, "Blacksmithing"),
+    }
+    local rows, soonest = Home.ReadyRefines(refines, chars, 1000)
+    assert.are.same({ 14047, 12359 }, { rows[1].item, rows[2].item })
+    assert.are.equal(16642, rows[2].recipe)
+    assert.are.equal(2, #rows)
+    assert.are.equal(2000, soonest)
+    rows, soonest = Home.ReadyRefines(refines, chars, 2000) -- ready: one row a stack, its best
+    assert.are.same({ 12363, 12359, 14047 }, { rows[1].item, rows[2].item, rows[3].item })
+    assert.are.equal(17187, rows[2].recipe)
+    assert.is_nil(soonest)
+    assert.are.equal(1, #Home.ReadyRefines(refines, chars, 2000, 1))
   end)
 
   it("the first run's steps tick off what has happened", function()
