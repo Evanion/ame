@@ -794,7 +794,7 @@ function Tooltip.CommerceSection(itemID)
     columns = { L["cost"], L["a rep"] },
     rows = {
       {
-        label = { item = w.item, count = "×1" },
+        label = { item = w.item, count = "×" .. w.n },
         note = w.cost and SOURCES[w.source] or L["none for sale"],
         cells = { w.cost and whole(w.cost) or false, w.each and whole(w.each) or false },
       },
