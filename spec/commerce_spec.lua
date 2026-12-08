@@ -144,6 +144,12 @@ describe("Commerce", function()
     w = Commerce.Writ(WRIT, env({ have = { [WRIT] = 1 }, prices = { [POTION] = false } }))
     assert.is_nil(w.cost)
     assert.is_nil(w.perRep)
+    -- Crafted Solid Shot: the writ asks for the 200 one craft makes
+    local SHOT_WRIT, SHOT = 264037, 8069
+    w = Commerce.Writ(SHOT_WRIT, env({ have = { [SHOT_WRIT] = 1 }, prices = { [SHOT] = 3 } }))
+    assert.same({ 200, 600, 0 }, { w.n, w.cost, w.haveItem })
+    assert.equals(8, w.perRep) -- 600 over a Journeyman writ's 75
+    assert.equals(1, Commerce.Writ(WRIT, env()).n)
   end)
 
   it("lists what you hold or could buy, the cheapest first and the ones without a figure last", function()

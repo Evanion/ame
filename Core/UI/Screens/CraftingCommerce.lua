@@ -120,7 +120,7 @@ function Cm.Rows(list, kind, profName)
 end
 
 -- what a crate or writ still needs bought: { [item] = count } (the cheapest bundle less what you hold; the writ's
--- item; and the crate or writ itself when you hold none)
+-- item, as many as it asks for; and the crate or writ itself when you hold none)
 function Cm.Needs(e, kind)
   local need = {}
   if kind == "crate" then
@@ -128,8 +128,8 @@ function Cm.Needs(e, kind)
     if b and b.n - b.have > 0 then
       need[b.item] = b.n - b.have
     end
-  elseif e.cost and (e.haveItem or 0) < 1 then
-    need[e.item] = 1
+  elseif e.cost and (e.haveItem or 0) < e.n then
+    need[e.item] = e.n - (e.haveItem or 0)
   end
   if e.have == 0 and e.price then
     need[e.id] = 1
@@ -211,7 +211,7 @@ local function writDetail(app, e, f)
     {
       key = "w:" .. e.item,
       item = e.item,
-      suffix = times(1),
+      suffix = times(e.n),
       from = Cm.From(e, f.profName),
       fill = whole(e.cost),
       faded = e.cost == nil or nil,
@@ -223,7 +223,7 @@ local function writDetail(app, e, f)
   end
   local kv = {}
   if e.cost then
-    kv[#kv + 1] = { item = e.item, count = 1, copper = whole(e.cost) }
+    kv[#kv + 1] = { item = e.item, count = e.n, copper = whole(e.cost) }
   end
   kv[#kv + 1] = e.have > 0 and { label = L["The writ"], text = L["yours"], tone = "dim" }
     or { label = L["The writ"], copper = whole(e.price), text = not e.price and L["none for sale"] or nil }
@@ -233,7 +233,7 @@ local function writDetail(app, e, f)
   end
   local out = {
     { id = "cm.d.head", type = "crafthead", props = { item = e.id, subtitle = sub }, meta = { h = 48 } },
-    title("cm.d.title", L["It asks for one item"]),
+    title("cm.d.title", e.n > 1 and L["It asks for %d of one item"]:format(e.n) or L["It asks for one item"]),
     {
       id = "cm.d.ways",
       type = "crafttable",
@@ -427,7 +427,8 @@ Cm.actions = {
     if step == "buy" then
       Screen.SearchOrOpen(app, e.id)
     elseif step == "queue" and e.via then
-      Screen.AddQueue(app, e.via.id, 1)
+      local short = e.n - (e.haveItem or 0)
+      Screen.AddQueue(app, e.via.id, math.max(1, math.ceil(short / (e.via.made or 1))))
     elseif step == "list" then
       app:Set({ selected = p.key })
       toList(app, e, kind, "cm.table")

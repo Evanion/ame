@@ -1,7 +1,8 @@
 -- Commerce (WoW Forever): Waylaid Crates and Craftsman's Writs, and what each costs to hand in.
 --
 -- A crate takes any one of its bundles (20 Dreamfoil, or 20 Icecap...) and pays Merchant's Favor; a writ starts a
--- quest that takes the writ and one of the item it names, and pays reputation with your side's trade faction. Which
+-- quest that takes the writ and the item it names (one, or as many as one craft makes: 200 Crafted Solid Shot), and
+-- pays reputation with your side's trade faction. Which
 -- bundles, which item and how much they pay ships with AME (Core/CommerceData.lua): the game gives the bundles only
 -- as tooltip text and the rewards not at all.
 --
@@ -14,7 +15,7 @@
 --   Commerce.Kind(item)       -> "crate" | "writ" | nil
 --   Commerce.Crate(id, env)   -> { id, favor, level, have, price, bundles = { { item, n, have, cost, each } ... },
 --                                (cheapest first, unpriced last) best, fill, crate, perFavor, average, perAverage }
---   Commerce.Writ(id, env)    -> { id, quest, item, tier, rep, have, price, haveItem, cost, source, via, each, writ,
+--   Commerce.Writ(id, env)    -> { id, quest, item, n, tier, rep, have, price, haveItem, cost, source, via, each, writ,
 --                                perRep }
 --   Commerce.List(kind, env)  -> the crates or writs you hold or that are for sale, cheapest favor / reputation first
 --
@@ -109,9 +110,9 @@ function Commerce.Writ(id, env)
   if not w then
     return nil
   end
-  local out = { id = id, quest = w[1], item = w[2], tier = w[3], rep = Commerce.REP[w[3]] or 0 }
+  local out = { id = id, quest = w[1], item = w[2], n = w[4] or 1, tier = w[3], rep = Commerce.REP[w[3]] or 0 }
   out.have, out.price, out.writ = itself(env, id)
-  out.cost, out.haveItem, out.source, out.via = costOf(env, out.item, 1)
+  out.cost, out.haveItem, out.source, out.via = costOf(env, out.item, out.n)
   if out.cost and out.rep > 0 then
     out.each = out.cost / out.rep
     out.perRep = out.writ and (out.cost + out.writ) / out.rep or nil
