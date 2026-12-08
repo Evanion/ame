@@ -2157,6 +2157,22 @@ A.arbRow = function(app, p)
   app:Set({ route = p.key })
 end
 
+-- At the auction house: look one item up in this window's own search, with its row picked. Any category picked on
+-- the left is let go: the search is for this item, wherever it is filed. false: no search of its own to use.
+function S.SearchFor(app, key)
+  if not (key and ns.AHBrowse and ns.AHBrowse.Search) then
+    return false
+  end
+  S.q.classID, S.q.subClassID = nil, nil
+  S.ah.text = itemName(key) or ""
+  app:Go("market", { mode = "screener", pick = key })
+  searchAH(app, true, key)
+  if ns.AHSearch and ns.AHSearch.Push then
+    try(ns.AHSearch.Push, ns.AHSearch, key, redraw)
+  end
+  return true
+end
+
 -- search the buy house: in this window's own auction house search, with the item picked
 A.arbSearch = function(app, p)
   local key = type(p) == "table" and (p.key or p.payload) or p
@@ -2167,12 +2183,7 @@ A.arbSearch = function(app, p)
     say(L["Visit the %s to search and buy it there."], houseLabel(arbState().buy))
     return
   end
-  S.ah.text = itemName(key) or ""
-  app:Go("market", { mode = "screener", pick = key })
-  searchAH(app, true, key)
-  if ns.AHSearch and ns.AHSearch.Push then
-    try(ns.AHSearch.Push, ns.AHSearch, key, redraw)
-  end
+  S.SearchFor(app, key)
 end
 
 -- ------------------------------------------------------------------------------------------------ the screen

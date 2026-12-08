@@ -879,6 +879,18 @@ describe("Crafting", function()
         rows[1].per,
       })
       assert.same({ [potion] = 1, [WRIT] = 1 }, Cm.Needs(Cm.list[1], "writ"))
+      -- at the auction house its Buy looks the writ up in this window's own search (the game's is behind AME)
+      local ame, screen, sought = ns.AME, ns.MarketScreen, nil
+      ns.AME = setmetatable({ ahOpen = true }, { __index = ame })
+      ns.MarketScreen = {
+        SearchFor = function(_, item)
+          sought = item
+          return true
+        end,
+      }
+      App.ctx:Dispatch("rowGo", { key = "writ:" .. WRIT })
+      ns.AME, ns.MarketScreen = ame, screen
+      assert.equals(WRIT, sought)
       -- one of yours makes the item and you hold the writ: Queue; both in your bags: nothing left to do
       assert.equals("queue", Cm.Step({ per = 1, have = 1, source = "craft" }, "writ"))
       assert.is_nil(Cm.Step({ per = 1, have = 1, source = "held" }, "writ"))
