@@ -111,10 +111,14 @@ end
 -- there at once (Trading:OnBought; the game's "you won" message for it then isn't counted twice) and the list counts
 -- down by itself.
 function T:Bought(key, qty)
-  if not (key and qty and qty > 0) or self.mode ~= "list" then
+  if not (key and qty and qty > 0) then
     return
   end
+  -- counted as yours (in the mail) whatever this tab shows: AME's window buys down its lists through here too
   ns.Trading:OnBought(key, qty)
+  if self.mode ~= "list" then
+    return
+  end
   local items = self:Items()
   local e = items[key]
   if not e then
