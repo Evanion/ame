@@ -1,0 +1,27 @@
+## Interface: 16001
+## Title: Dibs
+## Notes: A loot roll frame that shows who rolled what and who is still to roll, with main spec / off spec rolls when the whole group runs it. /dibs
+## Author: Evanion
+## Version: 0.0.1
+## OptionalDeps: AzerothMercantileExchange
+## SavedVariables: DibsDB
+## X-License: LGPL-3.0-or-later
+
+Libs\LibStub\LibStub.lua
+Libs\LibEditMode\embed.xml
+
+Core\Log.lua
+Core\Tally.lua
+Core\Decide.lua
+Core\Protocol.lua
+Core\Comm.lua
+Core\Money.lua
+Core\Disenchant.lua
+Core\Price.lua
+Core\View.lua
+Core\UI\Tokens.lua
+Core\UI\Card.lua
+Core\UI\Frame.lua
+Core\UI\Lists.lua
+Core\Materials.lua
+Core\Rolls.lua
