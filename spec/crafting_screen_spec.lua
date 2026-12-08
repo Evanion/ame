@@ -526,6 +526,9 @@ describe("Crafting", function()
         "Core/UI/Parts/Crafting.lua",
         "Core/UI/Screens/Crafting.lua",
         "Core/UI/Screens/CraftingLeveling.lua",
+        "Core/CommerceData.lua",
+        "Core/Commerce.lua",
+        "Core/UI/Screens/CraftingCommerce.lua",
         "Core/UI/Screens/CraftingProfessions.lua",
         "Core/UI/Screens/CraftingSidecar.lua",
       }, ns)
@@ -818,6 +821,76 @@ describe("Crafting", function()
       assert.is_not_nil(ns.Layout.Find(tree, "lv.d.bar"))
       App.ctx:Dispatch("queueSteps", {})
       assert.equals(20, AME_DB.craftQueue.items[1].count)
+    end)
+
+    it("Crates and writs: the crates you hold or could buy, the picked one's bundles, then the writs", function()
+      local Cm, Commerce = ns.CraftingCommerceScreen, ns.Commerce
+      local HERBS, ORE, WRIT = 248696, 248697, 264122
+      local potion = ns.CommerceData.WRITS[WRIT][2]
+      local prices = { [13467] = 100, [13463] = 150, [ORE] = 50, [10620] = 10, [potion] = 14000, [WRIT] = 9000 }
+      local have = { [HERBS] = 1 }
+      Commerce.Env = function()
+        return {
+          craft = {
+            Price = function(_, id)
+              return prices[id]
+            end,
+            InputCost = function(_, id)
+              if prices[id] then
+                return prices[id], "buy"
+              end
+            end,
+          },
+          held = function(id)
+            return have[id]
+          end,
+          bonus = 0.15,
+        }
+      end
+      Commerce.available = true
+      facts.m = facts.m or {}
+      local tree = valid("commerce", {})
+      assert.is_not_nil(ns.Layout.Find(tree, "craft.commerce")) -- the toolbar's way here
+      assert.same({ ORE, HERBS }, { Cm.list[1].id, Cm.list[2].id }) -- 12.5 a favor, then 100
+      assert.equals(ORE, Cm.picked.id)
+      local rows = Cm.Rows(Cm.list, "crate")
+      assert.same({ "Buy", 50, 13, 10620 }, { rows[1].go, rows[1].own, rows[1].per, rows[1].bundle })
+      assert.same({ "List", 1, 2000, 100 }, { rows[2].go, rows[2].have, rows[2].fill, rows[2].per })
+      assert.same({ [10620] = 20, [ORE] = 1 }, Cm.Needs(Cm.list[1], "crate"))
+      App.ctx:Dispatch("row", { key = "crate:" .. HERBS })
+      tree = App:Tree()
+      assert.same({}, ns.Layout.Validate(tree))
+      assert.equals(HERBS, Cm.picked.id)
+      assert.is_not_nil(ns.Layout.Find(tree, "cm.d.bundles"))
+      assert.is_not_nil(ns.Layout.Find(tree, "cm.d.bonus")) -- Performance Bonus: the average favor
+      -- the writs: one for sale, its item bought
+      App.ctx:Dispatch("kind", { key = "writ" })
+      tree = App:Tree()
+      assert.same({}, ns.Layout.Validate(tree))
+      assert.equals(WRIT, Cm.picked.id)
+      assert.is_not_nil(ns.Layout.Find(tree, "cm.d.ways"))
+      rows = Cm.Rows(Cm.list, "writ")
+      assert.same({ "Buy", 200, "AH", 14000, 9000, 115 }, {
+        rows[1].go,
+        rows[1].pays,
+        rows[1].from,
+        rows[1].fill,
+        rows[1].own,
+        rows[1].per,
+      })
+      assert.same({ [potion] = 1, [WRIT] = 1 }, Cm.Needs(Cm.list[1], "writ"))
+      -- one of yours makes the item and you hold the writ: Queue; both in your bags: nothing left to do
+      assert.equals("queue", Cm.Step({ per = 1, have = 1, source = "craft" }, "writ"))
+      assert.is_nil(Cm.Step({ per = 1, have = 1, source = "held" }, "writ"))
+      assert.is_nil(Cm.Step({ have = 1 }, "crate")) -- no bundle for sale
+      -- the toolbar's filters lead back to the recipe list
+      App.ctx:Dispatch("filter", { key = "ready" })
+      assert.equals("crafting", (App:Current()))
+      -- nothing held, nothing for sale: the page says so
+      prices, have = {}, {}
+      tree = valid("commerce", {})
+      assert.equals(0, #Cm.list)
+      assert.is_not_nil(ns.Layout.Find(tree, "cm.d.none"))
     end)
 
     it("Your professions draws", function()
