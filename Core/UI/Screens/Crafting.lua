@@ -728,7 +728,9 @@ local function searchOrOpen(app, item)
   if not item then
     return
   end
-  if app:AtAH() and ns.AME and ns.AME.SearchAuctionHouse then
+  if app:AtAH() and ns.MarketScreen and ns.MarketScreen.SearchFor and ns.MarketScreen.SearchFor(app, item) then
+    return -- this window's own auction house search, with the item picked: its Buy card is right there
+  elseif app:AtAH() and ns.AME and ns.AME.SearchAuctionHouse then
     ns.AME:SearchAuctionHouse(item)
   else
     app:Go("item", { item = item })
