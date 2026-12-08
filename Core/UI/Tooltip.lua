@@ -712,6 +712,98 @@ function Tooltip.RecipeLines(itemID)
   return #rows > 0 and rows or nil
 end
 
+-- A Waylaid Crate or a Craftsman's Writ (WoW Forever; boards TooltipCrate, TooltipWrit): what handing it in costs,
+-- without Shift. A crate: every bundle with what it costs to fill and what that is a favor, the cheapest first. A
+-- writ: the item it asks for, the cheapest way to get it, and what that is a point of reputation. The crate's or
+-- writ's own price is counted in a line under them when you don't hold one. -> a section, or nil for any other item
+local function whole(copper)
+  return math.floor(copper + 0.5)
+end
+
+-- a sentence with values in it ("...at %s: %s a favor"): the words dim, the values as they are
+local function dimmed(fmt, ...)
+  local values, out, i = { ... }, {}, 0
+  local rest = fmt:gsub("(.-)%%s", function(words)
+    i = i + 1
+    out[#out + 1] = (words ~= "" and Dim(words) or "") .. tostring(values[i] or "")
+    return ""
+  end)
+  if rest ~= "" then
+    out[#out + 1] = Dim(rest)
+  end
+  return table.concat(out)
+end
+
+local SOURCES = {
+  buy = L["on the AH"],
+  vendor = L["from a vendor"],
+  craft = L["made by you"],
+  held = L["yours"],
+}
+
+function Tooltip.CommerceSection(itemID)
+  local Commerce = ns.Commerce
+  local kind = Commerce and Commerce.Kind(itemID)
+  local env = kind and Commerce.Env()
+  if not env then
+    return nil
+  end
+  if kind == "crate" then
+    local c = Commerce.Crate(itemID, env)
+    local rows = {}
+    for i, b in ipairs(c.bundles) do
+      local label = { { item = b.item, count = "×" .. b.n } }
+      if i == 1 and b.cost and #c.bundles > 1 then
+        label[2] = { text = L["cheapest"], color = "good" }
+      end
+      rows[i] = {
+        label = label,
+        note = b.have > 0 and L["you hold %d"]:format(b.have) or nil,
+        cells = { b.cost and whole(b.cost) or false, b.each and whole(b.each) or false },
+      }
+    end
+    local lines = {}
+    if c.fill and c.have == 0 and c.price then
+      lines[#lines + 1] = dimmed(L["With the crate bought at %s: %s a favor"], money(c.price), money(whole(c.perFavor)))
+    end
+    if c.perAverage then
+      lines[#lines + 1] = dimmed(
+        L["With your Performance Bonus, %s favor on average: %s a favor"],
+        Dim(("%.4g"):format(c.average)),
+        money(whole(c.perAverage))
+      )
+    end
+    return {
+      heading = L["Fill it"],
+      note = L["%d Merchant's Favor"]:format(c.favor),
+      columns = { L["to fill"], L["a favor"] },
+      rows = rows,
+      lines = lines,
+      wrap = true,
+    }
+  end
+  local w = Commerce.Writ(itemID, env)
+  local faction = Commerce.Faction()
+  local lines = {}
+  if w.cost and w.have == 0 and w.price then
+    lines[1] = dimmed(L["With the writ bought at %s: %s a rep"], money(w.price), money(whole(w.perRep)))
+  end
+  return {
+    heading = L["Do it"],
+    note = faction and L["%d reputation, %s"]:format(w.rep, faction.name) or L["%d reputation"]:format(w.rep),
+    columns = { L["cost"], L["a rep"] },
+    rows = {
+      {
+        label = { item = w.item, count = "×1" },
+        note = w.cost and SOURCES[w.source] or L["none for sale"],
+        cells = { w.cost and whole(w.cost) or false, w.each and whole(w.each) or false },
+      },
+    },
+    lines = lines,
+    wrap = true,
+  }
+end
+
 local function addLines(tooltip, itemID)
   if ns.Settings and not ns.Settings:Get("tooltip") then
     return
@@ -726,6 +818,10 @@ local function addLines(tooltip, itemID)
   local sources = ns.RecipeSources and ns.RecipeSources.TooltipLines(itemID)
   if sources then
     sections[#sections + 1] = { heading = L["Source"], lines = sources, wrap = true }
+  end
+  local commerce = Tooltip.CommerceSection(itemID)
+  if commerce then
+    sections[#sections + 1] = commerce
   end
   local detail = ns.Settings:Get("tooltipDetail") or (IsShiftKeyDown and IsShiftKeyDown())
   local s, opts = Tooltip.Gather(itemID, detail)

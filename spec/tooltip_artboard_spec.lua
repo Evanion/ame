@@ -206,3 +206,81 @@ describe("Tooltip.Gather in a stubbed client", function()
     assert.is_nil(plain.post) -- only with Shift
   end)
 end)
+
+-- Boards TooltipCrate and TooltipWrit: a crate's bundles with what each costs a favor, a writ's item and what a point
+-- of reputation costs, and the line that counts the crate's or writ's own price when you don't hold one.
+describe("Tooltip: Waylaid Crates and Craftsman's Writs", function()
+  local ns, T
+  local CRATE, WRIT = 248696, 264122
+  local prices, have, bonus
+
+  before_each(function()
+    ns = addon.load({
+      "Core/Init.lua",
+      "Core/UI/Widgets.lua",
+      "Core/CommerceData.lua",
+      "Core/Commerce.lua",
+      "Core/UI/Tooltip.lua",
+    })
+    ns.ItemCache = { -- no names in a spec: every item reads "item"
+      Info = function()
+        return "item", nil, 1
+      end,
+    }
+    T = ns.Tooltip
+    prices, have, bonus = { [13467] = 100, [13463] = 150, [13466] = 120 }, { [CRATE] = 1, [13463] = 8 }, 0.15
+    ns.Commerce.Env = function()
+      return {
+        craft = {
+          Price = function(_, id)
+            return prices[id]
+          end,
+          InputCost = function(_, id, held)
+            if prices[id] then
+              return held and prices[id] - 10 or prices[id], held and "held" or "buy"
+            end
+          end,
+        },
+        held = function(id)
+          return have[id]
+        end,
+        bonus = bonus,
+      }
+    end
+  end)
+
+  it("a crate: every bundle, the cheapest first, and the average with Performance Bonus", function()
+    local t = text(T.SectionRows(T.CommerceSection(CRATE)))
+    assert.truthy(t:find("FILL IT  ·  20 Merchant's Favor = to fill | a favor", 1, true), t)
+    assert.truthy(t:find("×20 cheapest = 20s | 1s", 1, true), t) -- Icecap: 20 at 1s
+    assert.truthy(t:find("×20 you hold 8 = 29s 20c | 1s 46c", 1, true), t) -- Dreamfoil: 8 of yours, 12 bought
+    assert.truthy(t:find("= · | ·", 1, true), t) -- Mountain Silversage: none for sale
+    assert.truthy(t:find("With your Performance Bonus, 23 favor on average: 87c a favor", 1, true), t)
+    assert.is_nil(t:find("With the crate bought", 1, true)) -- you hold it
+    -- not held: its own price counts in a line of its own
+    have, prices[CRATE], bonus = {}, 500, 0
+    t = text(T.SectionRows(T.CommerceSection(CRATE)))
+    assert.truthy(t:find("With the crate bought at 5s: 1s 25c a favor", 1, true), t)
+    assert.is_nil(t:find("Performance Bonus", 1, true))
+  end)
+
+  it("a writ: the item it asks for and what a point of reputation costs", function()
+    local potion = ns.CommerceData.WRITS[WRIT][2]
+    prices[potion], prices[WRIT], have = 14000, 9000, {}
+    local t = text(T.SectionRows(T.CommerceSection(WRIT)))
+    assert.truthy(t:find("DO IT  ·  200 reputation = cost | a rep", 1, true), t)
+    assert.truthy(t:find("×1 on the AH = 1g 40s | 70c", 1, true), t)
+    assert.truthy(t:find("With the writ bought at 90s: 1s 15c a rep", 1, true), t)
+    prices[potion] = nil
+    t = text(T.SectionRows(T.CommerceSection(WRIT)))
+    assert.truthy(t:find("×1 none for sale = · | ·", 1, true), t)
+  end)
+
+  it("says nothing for any other item, or before there are prices", function()
+    assert.is_nil(T.CommerceSection(13467))
+    ns.Commerce.Env = function()
+      return nil
+    end
+    assert.is_nil(T.CommerceSection(CRATE))
+  end)
+end)

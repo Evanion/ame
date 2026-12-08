@@ -6,6 +6,7 @@
 --   Master Chef       cooking recipes: 10% per rank to make an extra result -> expected yield x (1 + 0.10 x rank)
 --   Working Overtime  skill-up chance +4 points per rank (added to the chance while a recipe is yellow or green)
 --   Bartering         vendor prices -5% per rank (what reagents from a vendor cost)
+--   Performance Bonus a chance of double Merchant's Favor from a Waylaid Crate (Core/Commerce.lua): favor, favorMax
 --
 -- Read is pure (the client's C_Traits is passed in), tested with a fake.
 local _, ns = ...
@@ -15,7 +16,7 @@ ns.Legacy = Legacy
 
 Legacy.TREE = 1187 -- the Professions Legacy Tree (Constants.LegacyConsts.LEGACY_TREE_PROFESSIONS_ID when there)
 Legacy.COOKING = 185
-Legacy.PERKS = { [1225457] = "chef", [1225451] = "overtime", [1225459] = "bartering" } -- by the perk's spell
+Legacy.PERKS = { [1225457] = "chef", [1225451] = "overtime", [1225459] = "bartering", [1225456] = "favor" } -- by spell
 Legacy.PER_RANK = { chef = 0.10, overtime = 0.04, bartering = 0.05 }
 
 local function call(api, name, ...)
@@ -48,7 +49,7 @@ function Legacy.Read(api, treeID)
   if type(nodes) ~= "table" then
     return nil
   end
-  local out = { chef = 0, overtime = 0, bartering = 0 }
+  local out = { chef = 0, overtime = 0, bartering = 0, favor = 0 }
   for _, nodeID in ipairs(nodes) do
     local info = call(api, "GetNodeInfo", config, nodeID)
     if type(info) == "table" then
@@ -59,6 +60,9 @@ function Legacy.Read(api, treeID)
       local perk = type(def) == "table" and Legacy.PERKS[plain(def.spellID)]
       if perk then
         out[perk] = plain(info.activeRank) or plain(info.currentRank) or 0
+        if perk == "favor" then
+          out.favorMax = plain(info.maxRanks) -- its chance is a share of the full perk's (Core/Commerce.lua)
+        end
       end
     end
   end
@@ -137,7 +141,12 @@ function Legacy:Record()
   local old = c.legacy or {}
   ranks.at = _G.GetServerTime and _G.GetServerTime() or 0
   c.legacy = ranks
-  if old.chef ~= ranks.chef or old.overtime ~= ranks.overtime or old.bartering ~= ranks.bartering then
+  if
+    old.chef ~= ranks.chef
+    or old.overtime ~= ranks.overtime
+    or old.bartering ~= ranks.bartering
+    or old.favor ~= ranks.favor
+  then
     ns.Events.Fire("RecipesChanged") -- profits and plans are worked out again
   end
 end
