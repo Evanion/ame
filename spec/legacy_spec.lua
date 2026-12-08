@@ -17,14 +17,15 @@ describe("Legacy", function()
       [2] = { activeRank = 2, activeEntry = { entryID = 12 }, entryIDs = { 12 } },
       [3] = { activeRank = 0, entryIDs = { 13 } }, -- unspent: no active entry
       [4] = { activeRank = 1, activeEntry = { entryID = 14 }, entryIDs = { 14 } },
+      [5] = { activeRank = 2, maxRanks = 3, activeEntry = { entryID = 15 }, entryIDs = { 15 } }, -- Performance Bonus
     }
-    local spells = { [11] = 1225457, [12] = 1225459, [13] = 1225451, [14] = 99 }
+    local spells = { [11] = 1225457, [12] = 1225459, [13] = 1225451, [14] = 99, [15] = 1225456 }
     return {
       GetConfigIDByTreeID = function(tree)
         return tree == 1187 and 7 or nil
       end,
       GetTreeNodes = function()
-        return { 1, 2, 3, 4 }
+        return { 1, 2, 3, 4, 5 }
       end,
       GetNodeInfo = function(config, id)
         assert.equals(7, config)
@@ -40,7 +41,7 @@ describe("Legacy", function()
   end
 
   it("reads the perks specced in the Professions tree, by their spells", function()
-    assert.same({ chef = 3, overtime = 0, bartering = 2 }, Legacy.Read(traits(), 1187))
+    assert.same({ chef = 3, overtime = 0, bartering = 2, favor = 2, favorMax = 3 }, Legacy.Read(traits(), 1187))
     assert.is_nil(Legacy.Read(traits(), 1188)) -- no such tree here
     assert.is_nil(Legacy.Read({}, 1187)) -- a flavour without C_Traits' calls
   end)

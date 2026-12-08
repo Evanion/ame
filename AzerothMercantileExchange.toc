@@ -66,6 +66,8 @@ Core\Legacy.lua
 Core\Recipes.lua
 Core\CraftModel.lua
 Core\CraftingData.lua
+Core\CommerceData.lua
+Core\Commerce.lua
 Core\Crafting.lua
 Core\CraftQueue.lua
 Core\AHSearch.lua
@@ -129,6 +131,7 @@ Core\UI\Screens\Sell.lua
 Core\UI\Screens\Auctions.lua
 Core\UI\Screens\Crafting.lua
 Core\UI\Screens\CraftingLeveling.lua
+Core\UI\Screens\CraftingCommerce.lua
 Core\UI\Screens\CraftingProfessions.lua
 Core\UI\Screens\CraftingSidecar.lua
 Core\UI\Watchlists.lua

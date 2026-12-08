@@ -250,7 +250,16 @@ local function columnsFor(_f, specs, ctx)
       align = spec.align,
       sortKey = spec.sortKey,
     }
-    if spec.item then
+    if type(spec.item) == "string" then
+      -- a second item in the row, from another field (a crate's cheapest bundle): its suffix is <field>Suffix
+      local field = spec.item
+      col.item = function(d)
+        return d[field]
+      end
+      col.suffix = function(d)
+        return d[field .. "Suffix"] or ""
+      end
+    elseif spec.item then
       col.item = true
       col.fallback = function(d)
         return d.label

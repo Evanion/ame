@@ -45,15 +45,15 @@ end
 
 -- ------------------------------------------------------------------------------------------------ shared pieces
 
--- the toolbar (board CraftingFilters): search, the five filters, Leveling and Professions; one profession picked:
--- Collapse all and the game's Filter menu
+-- the toolbar (board CraftingFilters): search, the five filters, Crates and writs, Leveling and Professions;
+-- one profession picked: Collapse all and the game's Filter menu
 function Screen.Filters(filter, sections, state, allFolded)
   local kids = {
     {
       id = "craft.search",
       type = "input",
       props = { value = state.search or "", hint = L["Search recipes or items"], action = "search" },
-      meta = { w = 180, h = 24 },
+      meta = { w = sections and 130 or 180, h = 24 }, -- narrower beside Collapse all and Filter
     },
     {
       id = "craft.filter",
@@ -78,6 +78,15 @@ function Screen.Filters(filter, sections, state, allFolded)
     }
   end
   kids[#kids + 1] = { id = "craft.filters.gap", type = "spacer", meta = { grow = 1 } }
+  -- Waylaid crates and Craftsman's writs (WoW Forever): a page of their own
+  if ns.Commerce and ns.Commerce.Available() then
+    kids[#kids + 1] = {
+      id = "craft.commerce",
+      type = "button",
+      props = { label = L["Crates and writs"], action = "commerce" },
+      meta = { h = 24 },
+    }
+  end
   kids[#kids + 1] = {
     id = "craft.leveling",
     type = "button",
@@ -762,6 +771,7 @@ local function addQueue(app, recipe, count)
   say(L["Queued: %s"], ns.Crafters and ns.Crafters.RecipeName and ns.Crafters.RecipeName(recipe) or recipe)
   app:Render()
 end
+Screen.SearchOrOpen, Screen.ListMenu, Screen.AddQueue = searchOrOpen, listMenu, addQueue
 
 local function buyMissing(app)
   local PB = ns.ProfessionBar
@@ -859,6 +869,9 @@ Screen.actions = {
   end,
   professions = function(app)
     app:Go("professions")
+  end,
+  commerce = function(app)
+    app:Go("commerce")
   end,
   queueRow = function(app, p)
     addQueue(app, tonumber(tostring(p.key):match("^r:(%d+)$")), 1)
