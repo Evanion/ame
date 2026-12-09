@@ -148,9 +148,6 @@ local function isBusy()
 end
 
 function T.Observe()
-  if not (ns.App and ns.App.Enabled and ns.App.Enabled()) then
-    return
-  end
   local bags = T.ReadBags()
   local s = session()
   if not s:Active(now()) then
@@ -175,11 +172,7 @@ local handlers = {
     T.NewSession()
   end,
   openAME = function()
-    if ns.App and ns.App.Enabled and ns.App.Enabled() then
-      ns.App:Show()
-    elseif ns.UI and ns.UI.Toggle then
-      ns.UI:Toggle()
-    end
+    ns.App:Show()
   end,
 }
 
@@ -300,14 +293,7 @@ if CreateFrame then
       end
     elseif event == "PLAYER_ENTERING_WORLD" then
       T.Observe()
-      if
-        AME_DB
-        and AME_DB.sessionTracker
-        and AME_DB.sessionTracker.shown
-        and ns.App
-        and ns.App.Enabled
-        and ns.App.Enabled()
-      then
+      if AME_DB and AME_DB.sessionTracker and AME_DB.sessionTracker.shown then
         T.Show()
       end
     else

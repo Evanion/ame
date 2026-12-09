@@ -70,17 +70,6 @@ describe("Crafting tools", function()
     assert.are.equal(125000, make.patterns[1].price)
     assert.are.equal("Xizzer Fizzbolt", make.patterns[1].source.npc)
     assert.are.same({ kind = "ah", price = 450000 }, ah)
-    -- drawn: the tool a link, the pattern a link with its price, then where it's sold
-    local blocks = UI.CraftToolBlocks(t)
-    assert.are.equal("Tools", blocks[1].heading)
-    local card = blocks[2].card
-    assert.are.equal(SHAKER, card.item)
-    assert.truthy(card.subtitle:find("none of yours has one", 1, true))
-    assert.truthy(card.rows[1].label:find("Make it: Engineering 250", 1, true), card.rows[1].label)
-    assert.are.equal(SCHEMATIC, card.rows[2].item)
-    assert.are.equal(125000, card.rows[2].copper)
-    assert.truthy(card.rows[3].label:find("Sold by Xizzer Fizzbolt, Winterspring", 1, true))
-    assert.are.equal("On the auction house", card.rows[4].label)
   end)
 
   it("one of yours has it, or knows how to make it", function()
@@ -98,9 +87,6 @@ describe("Crafting tools", function()
     local tool = t.tools[1]
     assert.are.same({ "Tyken" }, tool.held.chars)
     assert.are.same({ kind = "known", who = "Zakzu", profession = "Engineering" }, tool.ways[1])
-    local card = UI.CraftToolBlocks(t)[2].card
-    assert.truthy(card.subtitle:find("Tyken has one", 1, true))
-    assert.truthy(card.rows[1].label:find("Make it: Zakzu knows it", 1, true))
   end)
 
   it("reads who holds a tool from Trading.Held's list of characters", function()
@@ -120,8 +106,5 @@ describe("Crafting tools", function()
     local tool = t.tools[1]
     assert.are.equal(HAMMER, tool.id) -- looked up by its name
     assert.are.same({ { kind = "vendors", price = 1800 } }, tool.ways)
-    local blocks = UI.CraftToolBlocks(t)
-    assert.are.equal("Sold by vendors", blocks[2].card.rows[1].label)
-    assert.are.equal("Requires Anvil", blocks[3].card.title)
   end)
 end)

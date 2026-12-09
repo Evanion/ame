@@ -147,33 +147,13 @@ describe("Who can make it pieces", function()
     assert.are.equal(2, c:Players())
   end)
 
-  it("puts the recipe item that teaches a recipe under it, with its price", function()
-    local ns = addon.load({ "Core/Init.lua", "Core/UI/Widgets.lua" })
-    ns.UI = {}
+  it("Whisper: the game's own 'whisper this player' with the whole name, then the link", function()
+    local ns = addon.load({ "Core/Init.lua", "Core/Codec.lua", "Core/Crafters.lua" })
     ns.Recipes = {
       Get = function()
         return nil
       end,
-      TaughtBy = function(spell)
-        return spell == 100 and { { item = 7975, rank = 200 } } or {}
-      end,
     }
-    addon.load({ "Core/UI/CraftersView.lua" }, ns)
-    local V = ns.CraftersView
-    local lines = V.Lines({
-      { recipe = 100, name = "Enchant Weapon - Crusader", who = { { name = "Sela", online = true, skill = 300 } } },
-    }, function(id)
-      return id == 7975 and 520000 or nil
-    end)
-    assert.are.equal("recipe", lines[1].kind)
-    assert.are.equal("formula", lines[2].kind)
-    assert.are.equal(7975, lines[2].item)
-    assert.are.equal(520000, lines[2].price)
-    assert.are.equal(7975, V.ItemOf(lines[2])) -- an item link row
-    assert.are.equal("crafter", lines[3].kind)
-    assert.are.equal("", V.Meta(0))
-    assert.are.equal("recipes from 38 players · guild and trusted", V.Meta(38))
-
     -- Whisper: the game's own "whisper this player", with the whole name (Forever's names have two words), then the
     -- link; never "/w First Last", which whispers First with Last as the message
     local told, typed, linked
@@ -191,20 +171,19 @@ describe("Who can make it pieces", function()
       rawset(_G, "ChatFrame_OpenChat", nil)
       rawset(_G, "ChatEdit_InsertLink", nil)
     end)
-    ns.Crafters = ns.Crafters or {}
     ns.Crafters.RecipeName = function()
       return "Enchant Weapon - Crusader"
     end
-    V.Whisper("Roach Earthshaker", 100)
+    ns.Crafters.Whisper("Roach Earthshaker", 100)
     assert.are.equal("Roach Earthshaker", told)
     assert.is_nil(typed)
     assert.is_not_nil(linked)
     -- an old client without it: "/w" for a one-word name, nothing for two words
     rawset(_G, "ChatFrame_SendTell", nil)
-    V.Whisper("Sela", 100)
+    ns.Crafters.Whisper("Sela", 100)
     assert.are.equal("/w Sela ", typed)
     typed = nil
-    V.Whisper("Roach Earthshaker", 100)
+    ns.Crafters.Whisper("Roach Earthshaker", 100)
     assert.is_nil(typed)
   end)
 end)
@@ -223,7 +202,6 @@ describe("profession bar and Who can make it in a stubbed client", function()
     env = wow.install()
     ns = wow.loadAddon("AzerothMercantileExchange.toc", "AzerothMercantileExchange")
     env:fire("ADDON_LOADED", "AzerothMercantileExchange")
-    AME_DB.settings.oldWindow = true -- these drive the previous window (ns.UI)
     env:fire("PLAYER_LOGIN")
   end
 
@@ -340,29 +318,5 @@ describe("profession bar and Who can make it in a stubbed client", function()
     assert.is_not_false(PB.RowTip(tip, pricedRow))
     assert.truthy(lines[1]:find("^Cost to craft="), lines[1])
     assert.truthy(lines[4]:find("^Sells/day="), lines[4])
-  end)
-
-  it("who can make it: the recipe item on the AH with its price, and how many players the recipes came from", function()
-    boot()
-    fullScan({ { 7975, 520000, 1 } })
-    rawset(_G, "GetSpellInfo", function(id)
-      return ({ [100] = "Enchant Weapon - Crusader" })[id]
-    end)
-    finally(function()
-      rawset(_G, "GetSpellInfo", nil)
-    end)
-    ns.CraftingData.data = { vendor = {}, recipes = {}, items = { [7975] = { 333, 290, 100 } } }
-    local body = ns.Crafters.Encode({ [333] = { skill = 300, ids = { [100] = true } } })
-    AME_DB.crafters = {
-      Sela = { owner = "Sela", t = GetServerTime(), profs = ns.Crafters.Decode(body) },
-      Gromm = { owner = "Gromm", t = GetServerTime(), profs = ns.Crafters.Decode(body) },
-    }
-    ns.CraftersView:Open("crusader")
-    local v = ns.CraftersView.frame
-    assert.are.equal("recipes from 2 players · guild and trusted", v.meta:GetText())
-    local formula = v.lines[2]
-    assert.are.equal("formula", formula.kind)
-    assert.are.equal(7975, formula.item)
-    assert.are.equal(520000, formula.price)
   end)
 end)

@@ -151,6 +151,42 @@ function Tooltip.SectionRows(sec)
   return rows
 end
 
+-- a crafter's dot: green online (your own characters count as online), dim otherwise
+local function dot(online)
+  return W.Swatch(W.RGB(online and "good" or "dim"))
+end
+
+Tooltip.MADE_BY_NAMES = 3 -- names the tooltip lists; the rest are counted
+
+-- The tooltip's Shift section: who can make this item, a line each (yours first, then online), with a dot for
+-- online. -> a tooltip section (Tooltip.SectionRows), or nil when nobody you know can
+function Tooltip.MadeBy(itemID)
+  local crafters = ns.Crafters and ns.Crafters.Shared()
+  if not (crafters and itemID) then
+    return nil
+  end
+  local lines, n = {}, 0
+  local seen = {}
+  for _, recipe in ipairs(ns.Crafters.RecipesFor(itemID)) do
+    for _, c in ipairs(crafters:WhoKnows(recipe)) do
+      if not seen[c.name] then
+        seen[c.name] = true
+        n = n + 1
+        if #lines < Tooltip.MADE_BY_NAMES then
+          lines[#lines + 1] = dot(c.online) .. " " .. c.name .. (c.mine and W.Dim(" " .. L["(you)"]) or "")
+        end
+      end
+    end
+  end
+  if n == 0 then
+    return nil
+  end
+  if n > #lines then
+    lines[#lines + 1] = W.Dim(L["+%d more"]:format(n - #lines))
+  end
+  return { heading = L["Made by"], note = L["with Shift"], lines = lines }
+end
+
 local function addSections(rows, sections, detail)
   for _, sec in ipairs(sections or {}) do
     if detail or not sec.detail then
@@ -706,7 +742,7 @@ local function addLines(tooltip, itemID)
     end
   end
   -- with Shift: who among your guild, trusted players and your characters can make it
-  local madeBy = detail and ns.CraftersView and ns.CraftersView.MadeBy(itemID)
+  local madeBy = detail and Tooltip.MadeBy(itemID)
   if madeBy then
     rows[#rows + 1] = { section = madeBy } -- its own section: a line per crafter
   end
@@ -879,11 +915,23 @@ function Tooltip:Install()
       if link and ns.Settings:ClickModifierDown() then
         local id = ns.ItemCache.Learn(link)
         if id then
-          ns.UI:ShowItem(id)
+          ns.App:Go("item", { item = id })
         end
-      elseif link and IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown() then
-        ns.UI:OnItemLinkClicked(link)
+      elseif link and IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown() and ns.AHShopping then
+        ns.AHShopping:OnItemLink(link) -- the auction house's Shopping tab is up: search it
       end
     end)
+  end
+  -- older clients send a Shift-clicked link to the chat's insert only: the Shopping tab hears of it there
+  local function onInsert(link)
+    if ns.AHShopping then
+      ns.AHShopping:OnItemLink(link)
+    end
+  end
+  if ChatFrameUtil and ChatFrameUtil.InsertLink then
+    pcall(hooksecurefunc, ChatFrameUtil, "InsertLink", onInsert)
+  end
+  if ChatEdit_InsertLink then
+    pcall(hooksecurefunc, "ChatEdit_InsertLink", onInsert)
   end
 end

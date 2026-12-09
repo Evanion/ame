@@ -11,6 +11,52 @@ local W = ns.Widgets
 local S = { offset = 0 }
 ns.AHSelling = S
 
+-- how a recipe is made, in a few words and the game's own ("Requires"): "Leatherworking: Refined Deeprock Salt,
+-- requires [Salt Shaker]"; "Blacksmithing: Thorium Bar, requires Anvil"
+
+local function recipeHow(r)
+  local db = AME_DB and AME_DB.crafting
+  local prof = r.profession and db and db.catalog and db.catalog[r.profession] and db.catalog[r.profession].name
+  local recipe = ns.Crafters and ns.Crafters.RecipeName and ns.Crafters.RecipeName(r.id)
+  if not (prof or recipe) then
+    return nil
+  end
+  local out = prof and recipe and L["%s: %s"]:format(prof, recipe) or prof or recipe
+
+  -- what it requires: the tools - items, so links (quality colour, tooltip, Shift-click) when their IDs are known,
+  -- recorded with the profession window or the client's item by that name - then the places to make it
+  local needs = {}
+  for _, name in ipairs(r.tools or {}) do
+    local id = r.toolIDs and r.toolIDs[name] or (ns.ItemCache.KeyByName and ns.ItemCache.KeyByName(name))
+    needs[#needs + 1] = id and W.LinkText(id) or name
+  end
+  for _, place in ipairs(r.at or {}) do
+    needs[#needs + 1] = place
+  end
+  if #needs > 0 then
+    out = out .. ", " .. L["requires %s"]:format(table.concat(needs, ", "))
+  end
+  return out
+end
+
+-- "Better: make Silk Bandage and vendor it (Tyken) - ~2s per item instead of 1s 50c." The product is an item link
+-- (it works as one where the text's frame has links switched on: W.EnableLinks).
+-- "Better: make X and sell it - ~Y per item ... Leatherworking: Refined Deeprock Salt, needs a Salt Shaker (Tyken)."
+-- - what to make and what it pays, then how: the profession and the recipe, the tool it needs, and who knows it
+local function craftInsteadText(c)
+  local name = W.LinkText(c.product)
+  local text = c.where == "vendor" and L["Better: make %s and vendor it - ~%s per item instead of %s."]
+    or L["Better: make %s and sell it - ~%s per item after the cut, instead of %s."]
+  text = text:format(name, W.Money(c.each), W.Money(c.raw))
+  local r = c.recipe
+  local how = r and recipeHow(r)
+  local who = c.crafter and W.Dim("(" .. c.crafter .. ")") or nil
+  if how then
+    return text .. " " .. how .. (who and (" " .. who) or "") .. "."
+  end
+  return text .. (who and (" " .. who) or "")
+end
+
 S.LIST_W = 300
 S.FORM_W = 260 -- the form's controls (its panel is 20 wider)
 
@@ -142,10 +188,10 @@ function S:Refresh()
     end
     return q:BestSale(k)
   end)
-  -- a VENDOR item: a recipe you know may make it worth more (UI:CraftInstead)
+  -- a VENDOR item: a recipe you know may make it worth more (CraftModel.Instead)
   for _, e in ipairs(self.items) do
-    if e.signal == "vendor" and ns.UI.CraftInstead then
-      e.craft = ns.UI:CraftInstead(e.key)
+    if e.signal == "vendor" then
+      e.craft = ns.CraftModel.Instead(e.key)
     end
     e.tip = S.TipOrder(e)
   end
@@ -410,10 +456,6 @@ function S:Select(entry)
     ns.AHSearch:Push(entry.key, function() -- ahead of a running search, which goes on after it
       S:Suggest()
     end)
-    -- the AME window beside the auction house shows the item (its chart), as it does for a search
-    if ns.UI.FollowAuctionItem then
-      ns.UI:FollowAuctionItem(entry.key)
-    end
   end
   self:Suggest()
 end
@@ -610,7 +652,7 @@ function S:RenderForm()
   p.netRow:SetShown(self.price ~= nil)
   p.net:SetText(self.price and money(self.price * (e.commodity and qty or 1) * (1 - c)) or "")
   if e.craft then
-    p.hint:SetText(W.Color("warn", ns.UI.CraftInsteadText(e.craft)))
+    p.hint:SetText(W.Color("warn", craftInsteadText(e.craft)))
   elseif e.where == "vendor" then
     p.hint:SetText(W.Color("bad", L["Vendor it: a vendor pays %s"]:format(money(e.each))))
   elseif a and a.hold then

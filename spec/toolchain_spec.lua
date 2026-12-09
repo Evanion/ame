@@ -154,7 +154,7 @@ describe("UI rules", function()
       {},
       offenders(function(code)
         return code:find("rowSelected", 1, true) ~= nil
-      end, { Shell = true, DataTable = true, Widgets = true })
+      end, { Common = true, DataTable = true, Widgets = true })
     )
   end)
 end)

@@ -1,4 +1,4 @@
--- At the auction house with the new window on (Settings: At the auction house). "ame": AME's window is the auction
+-- At the auction house (Settings: At the auction house). "ame": AME's window is the auction
 -- house: the game's window is put out of sight (not closed: closing it ends the visit) and AME's opens. "game": the
 -- game's window, with AME's beside it when "open AME beside it" is on. "Use the game's AH" in AME's title bar and
 -- "Open in AME" on the game's window swap between them, and the last one used is remembered (ahMode).
@@ -19,11 +19,6 @@ end
 
 local function app()
   return ns.App
-end
-
-local function on()
-  local a = app()
-  return a and a.Enabled and a.Enabled() or false
 end
 
 -- out of sight: invisible, a speck, and off the screen (its buttons can't catch a click); the visit stays open
@@ -112,9 +107,6 @@ function T.UseAME()
 end
 
 function T.OnShow()
-  if not on() then
-    return false
-  end
   local a = app()
   T.openBefore = a.frame and a.frame:IsShown() or false
   -- the game's window may build itself after the event: once it's there (next frame), place both
@@ -137,9 +129,6 @@ function T.OnShow()
 end
 
 function T.OnClosed()
-  if not on() then
-    return false
-  end
   local a = app()
   untuck(game()) -- the game's window as the game left it, for the next visit
   if not T.openBefore and a.frame and a.frame:IsShown() then
@@ -154,7 +143,7 @@ end
 -- AME's window closed while it is the auction house (its close button, Escape): the visit ends too, as closing the
 -- game's window would end it
 function T.WindowHidden()
-  if T.swapping or not (on() and ns.AME and ns.AME.ahOpen) then
+  if T.swapping or not (ns.AME and ns.AME.ahOpen) then
     return
   end
   local f = game()

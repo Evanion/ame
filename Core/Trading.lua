@@ -606,8 +606,8 @@ function Trading:OnSystemMessage(msg)
     end
   end
   -- the game already announces it in chat; AME only records the sale until its mail arrives
-  if (sold or expired) and ns.UI and ns.UI.RefreshPortfolio then
-    ns.UI:RefreshPortfolio()
+  if (sold or expired) and ns.App and ns.App.DataChanged then
+    ns.App:DataChanged()
   end
 end
 
@@ -800,8 +800,8 @@ function Trading:ScanMail()
       self:ExpiredMail(i, now, expiredClaimed)
     end
   end
-  if (added > 0 or self:ResolveLedger() > 0) and ns.UI and ns.UI.RefreshPortfolio then
-    ns.UI:RefreshPortfolio()
+  if (added > 0 or self:ResolveLedger() > 0) and ns.App and ns.App.DataChanged then
+    ns.App:DataChanged()
   end
   return added
 end

@@ -849,9 +849,6 @@ function Service:HeardVersion(sender, version)
     end
   end
   self:Changed()
-  if ns.UI and ns.UI.UpdateFooter then
-    ns.UI:UpdateFooter()
-  end
 end
 
 -- the version a player runs (heard within VERSION_FORGET), or nil

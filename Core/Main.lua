@@ -70,8 +70,8 @@ function AME:JobsMayRun()
     self.jobs.budgetMs = AME.JOB_BUDGET
     return true
   end
-  local old, new = ns.UI and ns.UI.frame, ns.App and ns.App.frame -- either of AME's windows
-  if (old and old:IsShown()) or (new and new:IsShown()) then
+  local window = ns.App and ns.App.frame
+  if window and window:IsShown() then
     self.jobs.budgetMs = why == "combat" and AME.COMBAT_JOB_BUDGET or AME.JOB_BUDGET
     return true
   end
@@ -278,14 +278,8 @@ function AME:OnSnapshot(snap, t, kind, info)
       -- a search or browse: fold it into the index once searching quiets down, not after every search
       self:InvalidateIndexLater(shard)
     end
-    if ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
-      ns.UI:RefreshViewOptions()
-    end
-    if kind == "partial" and ns.UI and ns.UI.OnItemListings then
-      ns.UI:OnItemListings(snap.ids) -- fresh listings: the posting price for those items can update
-      if ns.UI.current == "crafting" and ns.UI.frame and ns.UI.frame:IsShown() then
-        ns.UI:RefreshCrafting() -- searched items are priced at their listings right away
-      end
+    if kind == "partial" and ns.SellAssist and ns.SellAssist.Invalidate then
+      ns.SellAssist:Invalidate() -- fresh listings: the posting price for those items can update
     end
     if kind == "full" then
       local ms = started and math.floor(debugprofilestop() - started) or nil
@@ -559,8 +553,6 @@ function handlers.PLAYER_LOGIN()
   if C_AuctionHouse and C_AuctionHouse.SendBrowseQuery then
     hooksecurefunc(C_AuctionHouse, "SendBrowseQuery", function(query)
       AME.ingest:OnBrowseQuery(query)
-      local text = type(query) == "table" and query.searchString
-      AME.browseText = text and text:match("^%s*(.-)%s*$") ~= "" and text:match("^%s*(.-)%s*$") or nil
       if AME.ingest.browseRequested then
         AME.scanRequestedAt = debugprofilestop()
         local d = AME:ScanDiag()
@@ -636,11 +628,12 @@ function handlers.PLAYER_LOGIN()
     end
   end
   C_Timer.After(3, loadHistory)
-  -- build the AME window in idle moments, so opening it the first time doesn't stutter
+  -- in an idle moment: the accent of AME's widgets on the game's windows, and the item facts the Market filters on
   C_Timer.After(6, function()
-    if ns.UI and ns.UI.Prebuild then
-      ns.UI:Prebuild()
+    if ns.UI and ns.UI.ApplyTheme then
+      ns.UI.ApplyTheme()
     end
+    AME:WarmItemFacts()
   end)
   ns.Professions:Start()
   if ns.Legacy then
@@ -664,74 +657,13 @@ function handlers.PLAYER_LOGIN()
   end
 end
 
--- The AH searched one item (you picked it to sell or buy - in the game's window or an addon's, like Auctionator's
--- sell tab): the Item tab shows it right away. Debounced, so a shopping list searching item after item doesn't flick
--- through them all.
-local followGen = 0
-local function followSearch(itemID)
-  if not (itemID and ns.UI and ns.UI.FollowAuctionItem) then
-    return
-  end
-  if ns.AHSearch and ns.AHSearch:Busy() then
-    return -- AME's own searches (the shopping tab) don't pull the window along
-  end
-  followGen = followGen + 1
-  local gen = followGen
-  C_Timer.After(0.25, function()
-    if gen == followGen then
-      ns.UI:FollowAuctionItem(itemID)
-    end
-  end)
-end
-
--- the game's sell tabs: an item put in the sell slot (dragged, or right-clicked from the bags) is followed even when
--- the game runs no search for it
-local sellHooked = false
-local function hookSellSlots()
-  local ah = AuctionHouseFrame
-  if sellHooked or not ah then
-    return
-  end
-  sellHooked = true
-  for _, key in ipairs({ "CommoditiesSellFrame", "ItemSellFrame" }) do
-    local f = rawget(ah, key)
-    if type(f) == "table" and f.SetItem then
-      hooksecurefunc(f, "SetItem", function(_, location)
-        local id = location and C_Item and C_Item.GetItemID and select(2, pcall(C_Item.GetItemID, location))
-        if type(id) == "number" then
-          followSearch(id)
-        end
-      end)
-    end
-  end
-end
-
 function handlers.AUCTION_HOUSE_SHOW()
   AME.ahOpen = true
-  -- the window stays open after the auction house closes only when it was open before it opened
-  AME.openBeforeAH = ns.UI and ns.UI.frame and ns.UI.frame:IsShown() or false
-  hookSellSlots()
-  C_Timer.After(0.5, hookSellSlots) -- the game's window may load after this event reaches AME
   AME.house = UnitFactionGroup("npc") or "Neutral"
   AME_DB.lastHouse = AME.house
-  if ns.UI then
-    ns.UI.viewHouse = nil -- follow the auction house you're at (also when the window opens later)
-  end
-  if ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
-    ns.UI:ViewChanged()
-    ns.UI:ApplyTheme()
-  end
-  -- the new window (/ame new) takes over the auction house, or sits beside the game's (Core/UI/AHTakeover.lua)
-  local tookOver = ns.AHTakeover and ns.AHTakeover.OnShow()
-  -- once the auction house window is up (next frame): an open AME window docks beside it, or takes its "with the
-  -- auction house" place
-  C_Timer.After(0, function()
-    if ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
-      ns.UI:ApplyPlacement()
-    end
-  end)
-  if not tookOver and ns.Settings:Get("openWithAH") and ns.UI and not (ns.UI.frame and ns.UI.frame:IsShown()) then
-    ns.UI:Toggle()
+  -- AME's window takes over the auction house, or sits beside the game's (Core/UI/AHTakeover.lua)
+  if ns.AHTakeover then
+    ns.AHTakeover.OnShow()
   end
   if AME:LoadHistory() then
     AME:Backfill(false)
@@ -772,7 +704,7 @@ function handlers.CHAT_MSG_SYSTEM(msg)
   end
 end
 
--- the new window: drawn again if what its screen shows changed (App:DataChanged)
+-- AME's window: drawn again if what its screen shows changed (App:DataChanged)
 local function dataChanged()
   if ns.App and ns.App.DataChanged then
     ns.App:DataChanged()
@@ -795,11 +727,6 @@ function handlers.BAG_UPDATE_DELAYED()
   ns.Trading:ScanBags()
   if ns.Trading.bankOpen then -- the bank's tabs can fill in after it opens, and items move to and from it
     ns.Trading:ScanBank()
-  end
-  -- a shopping list on screen counts what you hold
-  local ui = ns.UI
-  if ui and ui.marketView and ui.marketView:IsShown() and ui.ShoppingSelected and ui:ShoppingSelected() then
-    ui:RenderMarket()
   end
   dataChanged()
 end
@@ -849,17 +776,6 @@ function handlers.AUCTION_HOUSE_CLOSED()
   if ns.AHTakeover then
     ns.AHTakeover.OnClosed()
   end
-  -- opened while at the auction house (with it, or by hand): it closes with it
-  if not AME.openBeforeAH and ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
-    ns.UI.frame:Hide()
-  end
-  AME.openBeforeAH = nil
-  if ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
-    ns.UI:ApplyPlacement() -- back to where it sits without the auction house
-  end
-  if ns.UI and ns.UI.RenderArbitrage then
-    ns.UI:RenderArbitrage()
-  end
   local ingest = AME.ingest
   if ingest.reading or ingest.requested then
     -- the scan is over: the button stops saying "Scanning..." and counts down the game's 15 minutes instead
@@ -887,57 +803,16 @@ function handlers.REPLICATE_ITEM_LIST_UPDATE()
   AME.ingest:OnReplicateUpdate()
 end
 
--- A name typed into the auction house's search box (the game's Buy tab): the list it shows names no single item, so
--- the Item tab follows the row named exactly what you typed, or the only item listed. Once per search.
-function AME:FollowBrowseText()
-  local text = self.browseText
-  local api = C_AuctionHouse
-  if not (text and api and api.GetBrowseResults) then
-    return nil
-  end
-  local results = api.GetBrowseResults() or {}
-  local want, only, ids = text:lower(), nil, {}
-  for _, row in ipairs(results) do
-    local key = row.itemKey
-    local id = key and key.itemID
-    if id then
-      local item = ns.ItemKey(id, key.itemSuffix)
-      if not ids[item] then
-        ids[item], only = true, only == nil and item or false
-      end
-      local name = ns.ItemCache.Name(item)
-      if name and name:lower() == want then
-        self.browseText = nil
-        return item
-      end
-    end
-  end
-  if only then
-    self.browseText = nil
-    return only
-  end
-  return nil
-end
-
 function handlers.AUCTION_HOUSE_BROWSE_RESULTS_UPDATED()
   local d = AME:ScanDiag()
   d.events = (d.events or 0) + 1
   d.eventsSinceRequest = (d.eventsSinceRequest or 0) + 1
   AME.ingest:OnBrowseResults()
-  AME.followBrowse()
 end
 handlers.AUCTION_HOUSE_BROWSE_RESULTS_ADDED = handlers.AUCTION_HOUSE_BROWSE_RESULTS_UPDATED
 
-AME.followBrowse = function()
-  local item = AME:FollowBrowseText()
-  if item then
-    followSearch(item)
-  end
-end
-
 function handlers.COMMODITY_SEARCH_RESULTS_UPDATED(itemID)
   AME.ingest:OnCommodityResults(itemID)
-  followSearch(itemID)
 end
 
 -- a page of a legacy search (classic AH window, Auctionator's legacy searches)
@@ -947,7 +822,6 @@ end
 
 function handlers.ITEM_SEARCH_RESULTS_UPDATED(itemKey)
   AME.ingest:OnItemResults(itemKey)
-  followSearch(type(itemKey) == "table" and ns.ItemKey(itemKey.itemID, itemKey.itemSuffix) or nil)
 end
 
 events:SetScript("OnEvent", function(_, event, ...)
