@@ -159,6 +159,10 @@ function Launcher:CreateNoticeFeed()
     text = "",
     icon = "Interface\\Icons\\INV_Misc_Bell_01",
     OnClick = function()
+      if ns.App and ns.App.Enabled() then
+        ns.App:Go("notifications") -- the bell's panel
+        return
+      end
       ns.UI:Create()
       ns.UI.frame:Show()
       if not (ns.UI.noticePanel and ns.UI.noticePanel:IsShown()) then

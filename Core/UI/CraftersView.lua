@@ -276,6 +276,12 @@ function V:Render()
 end
 
 function V:Open(text)
+  -- AME's current window has this as Guild, Crafters
+  local app = ns.App
+  if app and app.Enabled and app.Enabled() then
+    app:Go(app:TabScreen("guild"), { search = text or "" })
+    return
+  end
   local f = self.frame or self:Create()
   if ns.CraftingData and ns.CraftingData.Load then
     ns.CraftingData:Load() -- the recipe items that teach each recipe (the formula row)

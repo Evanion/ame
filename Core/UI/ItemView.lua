@@ -1042,6 +1042,9 @@ function UI:FollowAuctionItem(itemID)
 end
 
 function UI:ShowItem(itemID)
+  if self:Current("item", { item = itemID }) then
+    return
+  end
   self:Create()
   self.frame:Show()
   self:ShowTab("item")

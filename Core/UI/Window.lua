@@ -604,7 +604,36 @@ function UI:LayoutTabs()
   bar:SetWidth(math.max(0, x - gap))
 end
 
+-- With AME's current window on (Core/UI/App.lua), what used to open this window opens the screen that replaced
+-- the tab: a command, a click on an item, the info bar, the game's options. true when it did.
+local SCREENS = {
+  sync = { "sharing" },
+  arbitrage = { "market", { mode = "arbitrage" } },
+}
+function UI:Current(name, params)
+  local app = ns.App
+  if not (app and app.Enabled and app.Enabled()) then
+    return false
+  end
+  local to = SCREENS[name]
+  app:Go(app:TabScreen(to and to[1] or name), params or (to and to[2]))
+  return true
+end
+
+-- open the window on a tab (a command, a button outside the window)
+function UI:OpenTab(name)
+  if self:Current(name) then
+    return
+  end
+  self:Create()
+  self.frame:Show()
+  self:ShowTab(name)
+end
+
 function UI:ShowTab(name)
+  if self:Current(name) then
+    return
+  end
   self:Create()
   local section
   if name == "sync" then -- sharing is a section of Settings
@@ -626,6 +655,15 @@ function UI:ShowTab(name)
 end
 
 function UI:Toggle(itemID)
+  local app = ns.App
+  if app and app.Enabled and app.Enabled() then
+    if itemID then
+      app:Go("item", { item = itemID })
+    else
+      app:Toggle()
+    end
+    return
+  end
   self:Create()
   local opening = not self.frame:IsShown()
   if opening then

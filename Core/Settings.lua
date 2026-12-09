@@ -126,8 +126,6 @@ end
 -- /ame config: the Settings tab of the AME window
 function Settings:Open()
   if ns.UI then
-    ns.UI:Create()
-    ns.UI.frame:Show()
-    ns.UI:ShowTab("settings")
+    ns.UI:OpenTab("settings")
   end
 end

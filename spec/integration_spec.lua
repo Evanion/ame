@@ -445,6 +445,32 @@ describe("addon in a stubbed client", function()
       assert.is_not_nil(ns.App.renderer:Frame("home.kpi1"))
     end)
 
+    it("with the current window on, commands and clicks open its screens, never the previous window", function()
+      seeded()
+      ns.Settings:Set("oldWindow", false)
+      local function oldShown()
+        return ns.UI.frame ~= nil and ns.UI.frame:IsShown()
+      end
+      SlashCmdList.AZEROTHMERCANTILEEXCHANGE("config")
+      assert.equals("settings", ns.App:Current())
+      SlashCmdList.AZEROTHMERCANTILEEXCHANGE("sync")
+      assert.equals("sharing", ns.App:Current())
+      SlashCmdList.AZEROTHMERCANTILEEXCHANGE("who Linen Bandage")
+      assert.equals("guild", ns.App:Current())
+      assert.equals("Linen Bandage", ns.App.state.params.search)
+      ns.UI:ShowItem(2589) -- the chart click, a table row, the item menu's Open chart
+      assert.equals("item", ns.App:Current())
+      assert.equals(2589, ns.App.state.params.item)
+      ns.App:Hide()
+      ns.UI:Toggle(4306) -- the minimap button with an item
+      assert.is_true(ns.App.frame:IsShown())
+      assert.equals(4306, ns.App.state.params.item)
+      ns.UI:ShowTab("arbitrage")
+      assert.equals("market", ns.App:Current())
+      assert.equals("arbitrage", ns.App.state.params.mode)
+      assert.is_false(oldShown())
+    end)
+
     it("the new window is the default; /ame old swaps to the previous one and /ame new back", function()
       seeded()
       AME_DB.settings.oldWindow = nil

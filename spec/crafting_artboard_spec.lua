@@ -128,6 +128,7 @@ describe("crafting artboard: the pages", function()
     env = wow.install()
     ns = wow.loadAddon("AzerothMercantileExchange.toc", "AzerothMercantileExchange")
     env:fire("ADDON_LOADED", "AzerothMercantileExchange")
+    AME_DB.settings.oldWindow = true -- these drive the previous window (ns.UI)
     env:fire("PLAYER_LOGIN")
     env.npcFaction = "Horde"
     env:fire("AUCTION_HOUSE_SHOW")
