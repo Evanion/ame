@@ -266,8 +266,6 @@ L["How much the price jumps from day to day (the spread of daily % changes over 
 L["How much to trust a number"] = "數字有多可信"
 L["How much to trust the numbers: 3 green bars = plenty of recent scans, 2 amber = some, 1 red = few or old. More scans of the item (full scans or searches) raise it."] =
   "數字的可信程度：3 條綠色 = 近期掃描多，2 條琥珀色 = 一些，1 條紅色 = 少或過舊。對該物品更多掃描（完整掃描或搜尋）可提高可信度。"
-L["How old the latest price for this item is. Rows older than 3 days fade: scan again (or let a guildmate's scan arrive) before trusting them."] =
-  "該物品最新價格的時效。超過 3 天的列會變暗：信任之前請重新掃描（或等待公會成員的掃描傳來）。"
 L["How old the older of the two prices is. Fresh data on both sides makes a route trustworthy - scan both auction houses (alts on this account count) before buying."] =
   "兩個價格中較舊那個的時效。兩邊資料都新鮮，路線才可信——買進前請掃描兩個拍賣場（本帳號的分身也算）。"
 L["How prices across the whole auction house moved, as one number: 100 thirty days ago. Each day it moves by the average price change of steadily listed items - listed on most days, at least 3 at a time - so one-off and fantasy listings can't move it. Above 100: things got more expensive."] =

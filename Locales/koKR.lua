@@ -270,8 +270,6 @@ L["How much the price jumps from day to day (the spread of daily % changes over 
 L["How much to trust a number"] = "수치를 얼마나 믿을 수 있나"
 L["How much to trust the numbers: 3 green bars = plenty of recent scans, 2 amber = some, 1 red = few or old. More scans of the item (full scans or searches) raise it."] =
   "숫자를 얼마나 믿을 수 있는지: 초록 막대 3개 = 최근 스캔 많음, 주황 2개 = 일부, 빨강 1개 = 적거나 오래됨. 아이템을 더 스캔하면(전체 스캔이나 검색) 올라갑니다."
-L["How old the latest price for this item is. Rows older than 3 days fade: scan again (or let a guildmate's scan arrive) before trusting them."] =
-  "이 아이템의 최신 가격이 얼마나 오래됐는지입니다. 3일보다 오래된 행은 흐려집니다: 믿기 전에 다시 스캔하세요 (또는 길드원의 스캔을 기다리세요)."
 L["How old the older of the two prices is. Fresh data on both sides makes a route trustworthy - scan both auction houses (alts on this account count) before buying."] =
   "두 가격 중 오래된 쪽의 경과 시간입니다. 양쪽 데이터가 최신이어야 경로를 믿을 수 있습니다 - 사기 전에 두 경매장을 모두 스캔하세요 (이 계정의 부캐릭터도 됩니다)."
 L["How prices across the whole auction house moved, as one number: 100 thirty days ago. Each day it moves by the average price change of steadily listed items - listed on most days, at least 3 at a time - so one-off and fantasy listings can't move it. Above 100: things got more expensive."] =
