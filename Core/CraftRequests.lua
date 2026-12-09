@@ -21,6 +21,7 @@ local L = ns.L
 local R = {}
 ns.CraftRequests = R
 
+R.PRIORITY = "NORMAL" -- ChatThrottleLib's: price data goes as BULK, and would hold a request back for minutes
 R.RESEND = 120 -- seconds between sends of an unacknowledged change
 R.MAX_TRIES = 30 -- then it waits for the counterpart to be online again (a whisper when they are heard)
 R.KEEP = 7 * 86400 -- handed over, declined and withdrawn requests clear after a week
@@ -706,7 +707,9 @@ function R.Flush(now)
       db.outbox[id] = nil
     elseif o.tries < R.MAX_TRIES and now >= (o.next or 0) then
       o.tries, o.next, o.seq = o.tries + 1, now + R.RESEND, r.seq
-      local ok = pcall(t.Send, t, ns.SyncService.PREFIX, ns.Sync.EncodeCraft(s, R.Encode(r)), "WHISPER", o.to)
+      -- ahead of price data: someone is waiting for this
+      local ok =
+        pcall(t.Send, t, ns.SyncService.PREFIX, ns.Sync.EncodeCraft(s, R.Encode(r)), "WHISPER", o.to, R.PRIORITY)
       if ok then
         sent = sent + 1
       end
@@ -773,7 +776,8 @@ function R.OnMessage(body, sender)
       ns.SyncService.PREFIX,
       ns.Sync.EncodeCraft(s, R.EncodeAck(stored.id, stored.seq)),
       "WHISPER",
-      sender
+      sender,
+      R.PRIORITY
     )
   end
   local o = db.outbox[stored.id]
