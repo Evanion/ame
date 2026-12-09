@@ -224,7 +224,6 @@ local function display(env)
     {
       title = L["Charts"],
       rows = {
-        field(L["Style"], "chartStyle", { opt("line", L["Line"]), opt("candles", L["Candles"]) }),
         field(L["Open charts with"], "clickModifier", {
           opt("none", L["Off"]),
           opt("alt", L["Alt-click"]),
@@ -368,7 +367,6 @@ S.TIPS = {
   tooltip = L["Adds AME's prices, signal and what you hold to the game's item tooltips."],
   tooltipAvgDays = L["How many days the average price in tooltips covers."],
   tooltipDetail = L["Shows the tooltip's full block every time. Off: hold Shift to see it."],
-  chartStyle = L["Line draws the market price over time; Candles draws each day's open, close, high and low."],
   clickModifier = L["The modified click that opens an item's chart from your bags, chat links and the auction house."],
   showHidden = L["Lists the items you've hidden, on Market."],
   unhideAll = L["Brings every hidden item back into the Market, Arbitrage and Portfolio lists."],

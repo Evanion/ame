@@ -593,7 +593,6 @@ local function body(app, p)
     else
       app:Source("sell.chart", { points = {}, message = L["Pick an item on the left."] })
     end
-    local style = ns.Settings and ns.Settings:Get("chartStyle") == "candles" and "candles" or "line"
     app:Source("sell.sale", P.SaleRows(key and book(key), GetServerTime and GetServerTime()))
     local b = key and book(key)
     local saleEmpty = not key and L["Pick an item on the left."] or (not b and L["searching..."]) or L["none listed"]
@@ -668,7 +667,6 @@ local function body(app, p)
                   source = "sell.chart",
                   kind = "item",
                   range = range,
-                  style = style,
                   compact = true,
                   bare = true,
                 },

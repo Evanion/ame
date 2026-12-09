@@ -64,40 +64,30 @@ describe("the chart widget", function()
     return r:Frame("ch")
   end
 
-  it(
-    "draws an item's history as lines: market, lowest, the 7-day average, supply; and says so in the legend",
-    function()
-      local f = draw({ kind = "item", range = "30D" }, { points = points(10), now = now })
-      local c = f.charts.item
-      assert.is_not_nil(c.series.market)
-      assert.is_not_nil(c.series.min)
-      assert.is_not_nil(c.series.sma)
-      assert.is_nil(c.series.sma.dash) -- the 7-day average is a solid line (the boards, and the old window)
-      assert.is_not_nil(c.series.qty)
-      assert.is_nil(c.series.candles)
-      local labels = {}
-      for _, e in ipairs(f.legend) do
-        labels[#labels + 1] = e[2] or e.note
-      end
-      assert.equals("Market", labels[1])
-      assert.equals("Lowest", labels[2])
-      assert.is_true(f.legendBox:IsShown())
-    end
-  )
-
-  it("candles in place of the lines when the style says so", function()
-    local f = draw({ kind = "item", style = "candles" }, { points = points(10), now = now })
+  it("draws an item's history as candles, with the 7-day average and supply; and says so in the legend", function()
+    local f = draw({ kind = "item", range = "30D" }, { points = points(10), now = now })
     local c = f.charts.item
     assert.is_not_nil(c.series.candles)
-    assert.is_nil(c.series.market)
+    assert.is_nil(c.series.market) -- no line style: the price is the candles
+    assert.is_nil(c.series.min)
+    assert.is_not_nil(c.series.sma)
+    assert.is_nil(c.series.sma.dash) -- the 7-day average is a solid line (the boards)
+    assert.is_not_nil(c.series.qty)
     assert.equals("Up", f.legend[1][2])
+    assert.equals("Down", f.legend[2][2])
+    assert.equals("wick = cheapest listing", f.legend[3].note)
+    assert.is_true(f.legendBox:IsShown())
   end)
 
   it("leaves out the layers switched off, and a legend row click reports its layer", function()
-    local f = draw({ kind = "item", hidden = { min = true }, action = "layer" }, { points = points(10), now = now })
-    assert.is_nil(f.charts.item.series.min)
-    f.legendBox.rows[2]:GetScript("OnClick")(f.legendBox.rows[2])
-    assert.same({ key = "min" }, got[1])
+    local f = draw({ kind = "item", hidden = { sma = true }, action = "layer" }, { points = points(10), now = now })
+    assert.is_nil(f.charts.item.series.sma)
+    local at
+    for i, e in ipairs(f.legend) do
+      at = at or (e.key == "sma" and i)
+    end
+    f.legendBox.rows[at]:GetScript("OnClick")(f.legendBox.rows[at])
+    assert.same({ key = "sma" }, got[1])
   end)
 
   it("your trades are dots, a vendor price near the prices a dashed line", function()

@@ -10,7 +10,6 @@ Settings.DEFAULTS = {
   tooltip = true,
   tooltipAvgDays = 7, -- average period shown in tooltips, the screener and the item page: 3 / 7 / 14 / 30
   tooltipDetail = false, -- full tooltip without holding Shift
-  chartStyle = "line", -- "line" | "candles"
   theme = "auto", -- window colours: "auto" (follow the viewed market) | "Horde" | "Alliance" | "Neutral"
   -- open an item's chart with a modified click on items and links: "none" | "alt" | "altshift" | "ctrlalt". Off by
   -- default: loot and raid addons (Gargul, AHDB...) use modified clicks on items and item links.
@@ -61,8 +60,8 @@ function Settings:Init()
   for _, k in ipairs({ "priceCheck", "priceCheckWhisper", "priceCheckCooldown" }) do
     AME_DB.settings[k] = nil
   end
-  -- the previous window was removed: its switch, and the settings only it read
-  for _, k in ipairs({ "oldWindow", "dockToAH", "sellSwitchesTab" }) do
+  -- the previous window was removed: its switch, and the settings only it read; charts draw candles (no style)
+  for _, k in ipairs({ "oldWindow", "dockToAH", "sellSwitchesTab", "chartStyle" }) do
     AME_DB.settings[k] = nil
   end
   AME_DB.window = nil -- where the previous window sat, per character
