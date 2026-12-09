@@ -570,6 +570,22 @@ local function listedUnit(name)
   return unit
 end
 
+-- true for the game's own line about a sold or expired auction, when Settings has AME's toast say it instead (a chat
+-- filter: Core/Main.lua)
+function Trading:HidesChat(msg)
+  local secret = _G.issecretvalue
+  if type(msg) ~= "string" or (secret and secret(msg)) then
+    return false
+  end
+  local s = ns.Settings
+  if not (s and s:Get("toastHideChat") and s:Get("toastEvents") ~= false and ns.Toast) then
+    return false
+  end
+  self.soldPattern = self.soldPattern or pattern(ERR_AUCTION_SOLD_S, "A buyer has been found for your auction of %s.")
+  self.expiredPattern = self.expiredPattern or pattern(ERR_AUCTION_EXPIRED_S, "Your auction of %s has expired.")
+  return (msg:match(self.soldPattern) or msg:match(self.expiredPattern)) ~= nil
+end
+
 -- System chat: your auction sold or expired. The game shows the message; AME records a pending sale in the ledger
 -- (quantity and price come with the auction mail, which settles it).
 function Trading:OnSystemMessage(msg)
@@ -605,7 +621,17 @@ function Trading:OnSystemMessage(msg)
       })
     end
   end
-  -- the game already announces it in chat; AME only records the sale until its mail arrives
+  -- the bell keeps it, and a toast shows it (Core/UI/Screens/Toasts.lua)
+  local notices = (sold or expired) and ns.AME and ns.AME.notices
+  if notices and notices.Add then
+    local name = sold or expired
+    local id = Trading.IDFromName and Trading.IDFromName(name)
+    local what = sold and ns.L["sold"] or ns.L["expired"]
+    notices:Add(
+      { kind = sold and "sold" or "expired", itemID = id, text = id and what or (name .. " " .. what) },
+      GetServerTime()
+    )
+  end
   if (sold or expired) and ns.App and ns.App.DataChanged then
     ns.App:DataChanged()
   end
@@ -805,3 +831,5 @@ function Trading:ScanMail()
   end
   return added
 end
+
+Trading.IDFromName = idFromName

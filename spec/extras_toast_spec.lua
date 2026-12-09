@@ -78,15 +78,16 @@ describe("toasts", function()
   it("a timed toast fades and goes; a sticky one stays", function()
     Toast.Show({ pill = "A", title = "timed" })
     Toast.Show({ pill = "B", title = "sticky", sticky = true })
-    assert.equals(1, Toast.Alpha(Toast.list[1], now))
+    assert.equals(0, Toast.Alpha(Toast.list[1], now)) -- it fades in
+    assert.equals(1, Toast.Alpha(Toast.list[1], now + Toast.ENTER))
     now = now + Toast.LIFE - Toast.FADE / 2
-    assert.is_true(Toast.Tick(now))
+    assert.is_true(Toast.Tick(now, 0))
     assert.is_true(Toast.Alpha(Toast.list[1], now) < 1)
     now = now + 1
     Toast.Tick(now)
     assert.equals(1, #Toast.list)
     assert.equals("B", Toast.list[1].pill)
-    assert.is_false(Toast.Tick(now + 1000))
+    assert.is_false(Toast.Tick(now + 1000, 0))
     assert.equals(1, #Toast.list)
   end)
 
@@ -121,15 +122,58 @@ describe("toasts", function()
     assert.equals(0, #Toast.list)
   end)
 
-  it("a notice that comes in while the window is open becomes a sticky toast", function()
-    App:Create()
-    notices:Add({ kind = "alert", text = "dropped to 62g", itemID = 13468 }, 500)
-    assert.equals(0, #Toast.list) -- the window is closed: the bell and the minimap button have it
-    App.frame:Show()
+  it("a notice becomes a toast, the window open or not: a request stays, a sold auction is timed", function()
+    Toast.Start()
     notices:Add({ kind = "craft", who = "Zakzu", text = "asks for 5", itemID = 13444 }, 600)
     assert.equals(1, #Toast.list)
     assert.equals("REQUEST", Toast.list[1].pill)
     assert.is_nil(Toast.list[1].expires)
     assert.equals("requests", Toast.list[1].screen)
+    notices:Add({ kind = "sold", text = "sold", itemID = 13452 }, 700)
+    local sold = Toast.list[2]
+    assert.equals("SOLD", sold.pill)
+    assert.is_not_nil(sold.expires)
+    assert.equals("auctions", sold.screen)
+    assert.equals("Open auctions", sold.link)
+    notices:Add({ kind = "expired", text = "Linen Cloth expired" }, 800)
+    assert.equals("EXPIRED", Toast.list[3].pill)
+    assert.equals("Linen Cloth expired", Toast.list[3].title)
+  end)
+
+  it("Settings turns off what you do, or what happens", function()
+    AME_DB.settings.toastActions = false
+    assert.is_nil(Toast.Added(1, { { 4233, 2 } }))
+    assert.is_not_nil(Toast.Show({ kind = "event", pill = "A", title = "x" }))
+    AME_DB.settings.toastEvents = false
+    assert.is_nil(Toast.Show({ kind = "event", pill = "B", title = "y" }))
+    assert.equals(1, #Toast.list)
+  end)
+
+  it("the newest sits at the anchor, slides in from the nearer edge, and the others glide to make room", function()
+    Toast.Show({ pill = "1", title = "old" })
+    now = now + 1
+    Toast.Tick(now, 1)
+    Toast.Show({ pill = "2", title = "new" })
+    local slots = Toast.Slots(now, 1)
+    assert.equals(0, slots[1].y) -- the older one is still at the anchor: it has yet to move
+    assert.equals(Toast.SLIDE, slots[2].x) -- the new one starts off to the right
+    assert.equals(0, slots[2].alpha)
+    assert.equals(-Toast.SLIDE, Toast.Slots(now, -1)[2].x) -- on the left half of the screen: from the left
+    now = now + Toast.GLIDE / 2
+    assert.is_true(Toast.Tick(now, Toast.GLIDE / 2))
+    local step = Toast.ROW_H + Toast.GAP
+    assert.is_true(Toast.list[1].y > 0 and Toast.list[1].y < step)
+    now = now + 1
+    Toast.Tick(now, 1)
+    slots = Toast.Slots(now, 1)
+    assert.equals(step, slots[1].y) -- grows down by default: older ones below
+    assert.equals(0, slots[2].y)
+    assert.equals(0, slots[2].x)
+    assert.equals(1, slots[2].alpha)
+    -- growing up: the newest at the bottom of the box
+    Toast.Layout().up = true
+    Toast.Tick(now, 10)
+    assert.equals(Toast.Height() - Toast.ROW_H, Toast.list[2].y)
+    assert.same({}, ns.Layout.Validate(Toast.Tree(now, 1)))
   end)
 end)
