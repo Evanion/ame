@@ -141,7 +141,7 @@ Help.TERMS = {
   },
   age = {
     L["Data age"],
-    L["How old the latest price for this item is. Rows older than 3 days fade: scan again (or let a guildmate's scan arrive) before trusting them."],
+    L["How old the latest price for this item is. A row fades when the item hasn't been seen on the auction house for more than 3 days: what it shows is its last known price."],
   },
   phase = {
     L["Market phase"],
@@ -810,10 +810,14 @@ function Help.Articles()
             }, {
               L["Shift-click"],
               L["with a chat box open, puts its link in chat, as from your bags: every item name in AME is a link."],
-            }, {
-              L["Faded"],
-              L["its data is older than three days."],
             }),
+            H(L["Faded rows"]),
+            L["A faded row is an item nobody has seen on the auction house for more than three days."],
+            UL(
+              L["Its price, signal and score are from the last time it was listed, not from today."],
+              L["A full scan doesn't brighten it unless the item is listed again: an item that sold out keeps its last known price."],
+              L["Open the item to see how old it is: the chart ends at its last price."]
+            ),
             H(L["At the auction house"]),
             L["The search box searches the auction house itself, with the same filters and the category picked in the sidebar. Filters adds Exact name there. See At the auction house for buying."],
             H(L["Hiding items"]),
