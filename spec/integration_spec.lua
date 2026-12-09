@@ -22,10 +22,6 @@ describe("addon in a stubbed client", function()
       opts.pre(ns)
     end
     env:fire("ADDON_LOADED", "AzerothMercantileExchange")
-    -- most of these drive the old window (ns.UI); a test of the new one switches oldWindow off
-    if AME_DB and AME_DB.settings and AME_DB.settings.oldWindow == nil then
-      AME_DB.settings.oldWindow = true
-    end
     env:fire("PLAYER_LOGIN")
   end
 
@@ -428,6 +424,7 @@ describe("addon in a stubbed client", function()
       end
       env:advance(4) -- login timer: load history + build index
       drainJobs()
+      ns.App:Hide() -- (the auction house opened AME's window: these start with it closed)
     end
 
     it("the redesigned window's Home gathers from the real modules and draws", function()
@@ -437,7 +434,6 @@ describe("addon in a stubbed client", function()
       assert.is_true(facts.hasPrices)
       assert.is_table(facts.listed)
       assert.is_number(facts.itemsValue)
-      ns.Settings:Set("oldWindow", false)
       SlashCmdList.AZEROTHMERCANTILEEXCHANGE("")
       assert.is_true(ns.App.frame:IsShown())
       assert.equals("home", ns.App:Current())
@@ -445,12 +441,8 @@ describe("addon in a stubbed client", function()
       assert.is_not_nil(ns.App.renderer:Frame("home.kpi1"))
     end)
 
-    it("with the current window on, commands and clicks open its screens, never the previous window", function()
+    it("commands open the window's screens", function()
       seeded()
-      ns.Settings:Set("oldWindow", false)
-      local function oldShown()
-        return ns.UI.frame ~= nil and ns.UI.frame:IsShown()
-      end
       SlashCmdList.AZEROTHMERCANTILEEXCHANGE("config")
       assert.equals("settings", ns.App:Current())
       SlashCmdList.AZEROTHMERCANTILEEXCHANGE("sync")
@@ -458,35 +450,15 @@ describe("addon in a stubbed client", function()
       SlashCmdList.AZEROTHMERCANTILEEXCHANGE("who Linen Bandage")
       assert.equals("guild", ns.App:Current())
       assert.equals("Linen Bandage", ns.App.state.params.search)
-      ns.UI:ShowItem(2589) -- the chart click, a table row, the item menu's Open chart
+      ns.App:Hide()
+      SlashCmdList.AZEROTHMERCANTILEEXCHANGE("|cffffffff|Hitem:2589::::|h[Linen Cloth]|h|r")
+      assert.is_true(ns.App.frame:IsShown())
       assert.equals("item", ns.App:Current())
       assert.equals(2589, ns.App.state.params.item)
-      ns.App:Hide()
-      ns.UI:Toggle(4306) -- the minimap button with an item
-      assert.is_true(ns.App.frame:IsShown())
-      assert.equals(4306, ns.App.state.params.item)
-      ns.UI:ShowTab("arbitrage")
-      assert.equals("market", ns.App:Current())
-      assert.equals("arbitrage", ns.App.state.params.mode)
-      assert.is_false(oldShown())
-    end)
-
-    it("the new window is the default; /ame old swaps to the previous one and /ame new back", function()
-      seeded()
-      AME_DB.settings.oldWindow = nil
-      assert.is_true(ns.App.Enabled())
-      SlashCmdList.AZEROTHMERCANTILEEXCHANGE("old")
-      assert.is_false(ns.App.Enabled())
-      assert.is_true(ns.UI.frame:IsShown())
-      SlashCmdList.AZEROTHMERCANTILEEXCHANGE("new")
-      assert.is_true(ns.App.Enabled())
-      assert.is_false(ns.UI.frame:IsShown())
-      assert.is_true(ns.App.frame:IsShown())
     end)
 
     it("the redesigned window idles: Home and Market are built again only when what they show changes", function()
       seeded()
-      ns.Settings:Set("oldWindow", false)
       SlashCmdList.AZEROTHMERCANTILEEXCHANGE("")
       env:advance(1)
       local trees, gathers, seen = 0, 0, ns.Home.errors
@@ -872,21 +844,13 @@ describe("addon in a stubbed client", function()
       _G.Baganator = nil
     end)
 
-    it("builds the window in idle steps after login, so the first open doesn't stutter", function()
+    it("after login, item facts for the market index load in the background", function()
       seeded()
-      assert.is_nil(rawget(ns.UI, "frame") or nil) -- not built yet
-      for _ = 1, 40 do -- the login timer starts it; each step schedules the next
+      for _ = 1, 40 do -- the login timer starts it
         env:advance(0.5)
       end
-      assert.is_not_nil(ns.UI.frame)
-      assert.is_false(ns.UI.frame:IsShown()) -- built hidden
-      for _, name in ipairs({ "market", "item", "arbitrage", "portfolio", "settings", "guide" }) do
-        assert.is_not_nil(ns.UI.views[name], name)
-      end
-      drainJobs() -- item facts for the index load in the background
+      drainJobs()
       assert.is_not_nil(rawget(ns.ItemCache.info, 2589))
-      ns.UI:Toggle() -- opening is now just showing
-      assert.is_true(ns.UI.frame:IsShown())
     end)
 
     it("logging in during combat: history and the packed tables wait until it's over", function()
@@ -1051,7 +1015,7 @@ describe("addon in a stubbed client", function()
       end
       assert.is_not_nil(AME:CachedIndex(shard))
       assert.is_true(AME:IndexBusy()) -- the rebuild is under way
-      ns.UI:Toggle()
+      ns.App:Toggle()
       for _ = 1, 40 do
         env:update(1)
         if not AME:IndexBusy() then
@@ -1062,102 +1026,6 @@ describe("addon in a stubbed client", function()
       drainJobs()
       assert.is_false(AME:IndexBusy())
       assert.are_not.equal(restored, AME:CachedIndex(shard)) -- swapped for the fresh one
-    end)
-
-    it("follows the item the auction house searched, and marks your trades on its chart", function()
-      seeded()
-      ns.AME.ledger:Add({ t = env.now - 86400, kind = "buy", itemID = 2589, name = "Item 2589", qty = 5, amount = 5000 })
-      ns.AME.ledger:Add({ t = env.now - 3600, kind = "sale", itemID = 2589, name = "Item 2589", qty = 2, amount = 2400 })
-      ns.UI:ShowItem(4306)
-      drainJobs()
-      -- you pick Linen to sell (any AH window searches it): the Item tab follows
-      env:fire("AUCTION_HOUSE_SHOW")
-      env.ah.commodities[2589] = { { 117, 20 } } -- a little above its usual ~1s
-      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2589)
-      env:advance(2)
-      drainJobs()
-      assert.are.equal(2589, ns.UI.itemID)
-      -- the search's listings were recorded after the page loaded: the cards show them, not the older scans
-      assert.truthy(ns.UI.itemView.cards[2].value.text:find("17"), ns.UI.itemView.cards[2].value.text) -- 1s 17c
-      local trades = ns.UI.chart.series.trades
-      assert.are.equal("points", trades.kind)
-      assert.are.same({ 1000, 1200 }, trades.ys) -- per unit: 5000 / 5 bought, 2400 / 2 sold
-      assert.are.same(ns.UI.TRADE_COLORS.buy, trades.colors[1])
-      assert.are.same(ns.UI.TRADE_COLORS.sale, trades.colors[2])
-      assert.truthy(ns.UI.itemView.legend.text:find("You bought"))
-      -- not on another tab
-      ns.UI:ShowTab("market")
-      env.ah.commodities[4306] = { { 4000, 5 } }
-      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 4306)
-      env:advance(2)
-      drainJobs()
-      assert.are.equal("market", ns.UI.current) -- a search while not selling (buying, browsing) leaves the tab alone
-      -- putting it up for sale (here in Auctionator's selling tab) switches to the Item tab
-      _G.AuctionatorSellingFrame = CreateFrame("Frame")
-      finally(function()
-        _G.AuctionatorSellingFrame = nil
-      end)
-      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 4306)
-      env:advance(2)
-      drainJobs()
-      assert.are.equal("item", ns.UI.current)
-      assert.are.equal(4306, ns.UI.itemID)
-      -- unless that's turned off in Settings
-      ns.Settings:Set("sellSwitchesTab", false)
-      ns.UI:ShowTab("market")
-      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2589)
-      env:advance(2)
-      drainJobs()
-      assert.are.equal("market", ns.UI.current)
-    end)
-
-    it("follows a name typed into the game's search box, and an item put in its sell slot", function()
-      seeded()
-      ns.UI:ShowItem(4306)
-      drainJobs()
-      env:fire("AUCTION_HOUSE_SHOW")
-      -- a typed search lists several items: the one named exactly that is followed
-      C_AuctionHouse.SendBrowseQuery({ searchString = "  item 2589 ", sorts = {}, filters = {} })
-      env.ah.browse = { { 2590, 500, 3 }, { 2589, 120, 40 } }
-      env:fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
-      env:advance(1)
-      drainJobs()
-      assert.are.equal(2589, ns.UI.itemID)
-      -- a search listing several items, none named that: nothing picked
-      ns.UI:ShowItem(4306)
-      drainJobs()
-      C_AuctionHouse.SendBrowseQuery({ searchString = "item", sorts = {}, filters = {} })
-      env:fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
-      env:advance(1)
-      assert.are.equal(4306, ns.UI.itemID)
-      -- one item listed: that one
-      C_AuctionHouse.SendBrowseQuery({ searchString = "linen", sorts = {}, filters = {} })
-      env.ah.browse = { { 2589, 120, 40 } }
-      env:fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
-      env:advance(1)
-      drainJobs()
-      assert.are.equal(2589, ns.UI.itemID)
-      env:fire("AUCTION_HOUSE_CLOSED")
-      -- the game's sell slot
-      local sell = CreateFrame("Frame")
-      function sell.SetItem() end
-      local ah = CreateFrame("Frame")
-      ah.CloseButton = CreateFrame("Button", nil, ah)
-      ah.CommoditiesSellFrame = sell
-      _G.AuctionHouseFrame = ah
-      local getItemID = C_Item.GetItemID
-      rawset(C_Item, "GetItemID", function(location)
-        return location.id
-      end)
-      finally(function()
-        _G.AuctionHouseFrame = nil
-        rawset(C_Item, "GetItemID", getItemID)
-      end)
-      env:fire("AUCTION_HOUSE_SHOW")
-      sell:SetItem({ id = 4306 })
-      env:advance(1)
-      drainJobs()
-      assert.are.equal(4306, ns.UI.itemID)
     end)
 
     it(
@@ -1328,7 +1196,7 @@ describe("addon in a stubbed client", function()
       end)
       env:update(5)
       assert.are.equal(0, ran)
-      ns.UI:Toggle() -- the window open: you asked for something
+      ns.App:Toggle() -- the window open: you asked for something
       env:update(1)
       assert.are.equal(1, ran)
       assert.are.equal(ns.AME.COMBAT_JOB_BUDGET, ns.AME.jobs.budgetMs)
@@ -1339,28 +1207,6 @@ describe("addon in a stubbed client", function()
       env:update(1)
       assert.are.equal(2, ran)
       assert.are.equal(ns.AME.JOB_BUDGET, ns.AME.jobs.budgetMs)
-    end)
-
-    it("background work runs in combat with the new window open too", function()
-      seeded()
-      _G.InCombatLockdown = function()
-        return true
-      end
-      finally(function()
-        _G.InCombatLockdown = nil
-        ns.App:Hide()
-      end)
-      local ran = 0
-      ns.AME.jobs:Add("test", function()
-        ran = ran + 1
-      end)
-      env:update(5)
-      assert.are.equal(0, ran)
-      ns.App:Show()
-      assert.is_true(not ns.UI.frame or not ns.UI.frame:IsShown())
-      env:update(1)
-      assert.are.equal(1, ran)
-      assert.are.equal(ns.AME.COMBAT_JOB_BUDGET, ns.AME.jobs.budgetMs)
     end)
 
     it("in a dungeon, raid, battleground or arena, background work waits", function()
@@ -1379,11 +1225,11 @@ describe("addon in a stubbed client", function()
       env:update(5)
       assert.are.equal(0, ran)
       assert.is_true((ns.Quiet()))
-      ns.UI:Toggle() -- the window open: you asked for something, at the full budget (not in combat)
+      ns.App:Toggle() -- the window open: you asked for something, at the full budget (not in combat)
       env:update(1)
       assert.are.equal(1, ran)
       assert.are.equal(ns.AME.JOB_BUDGET, ns.AME.jobs.budgetMs)
-      ns.UI:Toggle()
+      ns.App:Toggle()
       kind = "none" -- the open world
       assert.is_false((ns.Quiet()))
       ns.AME.jobs:Add("test", function()
@@ -1393,1034 +1239,108 @@ describe("addon in a stubbed client", function()
       assert.are.equal(2, ran)
     end)
 
-    it("can open AME together with the auction house; it stays open after it only if it was open before", function()
+    it("at the auction house AME's window opens; it stays open after it only if it was open before", function()
       seeded()
       env:fire("AUCTION_HOUSE_CLOSED")
-      env:fire("AUCTION_HOUSE_SHOW") -- off by default
-      assert.is_true(not ns.UI.frame or not ns.UI.frame:IsShown())
+      assert.is_false(ns.App.frame:IsShown())
+      env:fire("AUCTION_HOUSE_SHOW")
+      env:advance(0.1)
+      assert.is_true(ns.App.frame:IsShown())
+      env:fire("AUCTION_HOUSE_CLOSED")
+      assert.is_false(ns.App.frame:IsShown()) -- the AH opened it: it closes with it
+      -- "Use the game's AH": the game's window, AME's beside it only when asked for
+      ns.Settings:Set("ahMode", "game")
+      env:fire("AUCTION_HOUSE_SHOW")
+      env:advance(0.1)
+      assert.is_false(ns.App.frame:IsShown())
       env:fire("AUCTION_HOUSE_CLOSED")
       ns.Settings:Set("openWithAH", true)
       env:fire("AUCTION_HOUSE_SHOW")
-      assert.is_true(ns.UI.frame:IsShown())
+      env:advance(0.1)
+      assert.is_true(ns.App.frame:IsShown())
       env:fire("AUCTION_HOUSE_CLOSED")
-      assert.is_false(ns.UI.frame:IsShown()) -- the AH opened it: it closes with it
-      -- opened by hand at the auction house: closes with it too
-      ns.Settings:Set("openWithAH", false)
-      env:fire("AUCTION_HOUSE_SHOW")
-      ns.UI:Toggle()
-      assert.is_true(ns.UI.frame:IsShown())
-      env:fire("AUCTION_HOUSE_CLOSED")
-      assert.is_false(ns.UI.frame:IsShown())
+      assert.is_false(ns.App.frame:IsShown())
       -- open before the auction house: stays open
-      ns.UI:Toggle()
+      ns.App:Show()
       env:fire("AUCTION_HOUSE_SHOW")
+      env:advance(0.1)
       env:fire("AUCTION_HOUSE_CLOSED")
-      assert.is_true(ns.UI.frame:IsShown())
+      assert.is_true(ns.App.frame:IsShown())
     end)
 
-    describe("window", function()
-      local function last(frame)
-        return frame.points[#frame.points]
+    it("Crafting with its data addon installed but not loaded yet (load on demand): offered in Settings", function()
+      -- the client says a load-on-demand addon that isn't loaded "isn't loadable", reason DEMAND_LOADED
+      boot({
+        pre = function()
+          env.addons = { AzerothMercantileExchange_Crafting = "DEMAND_LOADED" }
+        end,
+      })
+      _G.AME_CraftingData = nil
+      ns.CraftingData.data = nil
+      assert.is_true(ns.CraftingData:Installed())
+      -- switched off in the addon list: not installed
+      env.addons.AzerothMercantileExchange_Crafting = "DISABLED"
+      assert.is_false(ns.CraftingData:Installed())
+      env.addons = nil
+    end)
+    it("scroll panes measure their content and scroll only as far as it goes", function()
+      boot()
+      local parent = CreateFrame("Frame")
+      local pane = ns.Widgets.ScrollPane(parent)
+      pane:SetSize(300, 200)
+      local child = CreateFrame("Frame", nil, pane.content)
+      child.GetBottom = function()
+        return -488 -- content top is at 1 in the stub: 489 tall + 12 margin
       end
-
-      it("starts at a size that fits the screen, centred", function()
-        boot()
-        ns.UI:Toggle()
-        local win = ns.UI.frame
-        assert.are.same({ 900, 576 }, { win:GetSize() }) -- 1365x768: 60% wide (min 900), 75% high
-        assert.are.equal("CENTER", last(win)[1])
-        assert.is_false(ns.UI.compact)
-        local screen = _G.UIParent
-        screen.w, screen.h = 2560, 1440 -- a big screen: the full 1100x640
-        ns.UI:ApplyPlacement()
-        assert.are.same({ 1100, 640 }, { win:GetSize() })
-        ns.Settings:Set("windowScale", 0.8)
-        ns.UI:ApplyPlacement()
-        assert.are.equal(0.8, win:GetScale())
-      end)
-
-      it("keeps the size you resize to, and a position with and without the auction house, across sessions", function()
-        boot()
-        ns.UI:Toggle()
-        local win = ns.UI.frame
-        win.GetLeft = function()
-          return 40
-        end
-        win.GetTop = function()
-          return 700
-        end
-        -- resize with the grip: saved while dragging, and on release
-        ns.UI.grip.scripts.OnMouseDown(ns.UI.grip)
-        win:SetSize(1000, 600)
-        win.scripts.OnSizeChanged(win, 1000, 600)
-        assert.are.equal(1000, ns.UI:Placements().w)
-        ns.UI.grip.scripts.OnMouseUp(ns.UI.grip)
-        win.scripts.OnDragStop(win) -- moved without the auction house
-        env:fire("AUCTION_HOUSE_SHOW")
-        env:advance(0)
-        assert.are.same({ 1000, 600 }, { win:GetSize() }) -- one size, with or without the auction house
-        win.GetLeft = function()
-          return 300
-        end
-        win.scripts.OnDragStop(win) -- moved with it open (no AH frame on screen: nothing to dock to)
-        local p = ns.UI:Placements()
-        assert.are.same({ x = 40, y = 700 }, p.free)
-        assert.are.same({ x = 300, y = 700 }, p.ah)
-        assert.are.same({ 1000, 600 }, { p.w, p.h })
-        env:fire("AUCTION_HOUSE_CLOSED") -- back to the free position
-        assert.are.same({ "TOPLEFT", UIParent, "BOTTOMLEFT", 40, 700 }, last(win))
-        -- next session: the saved variables bring it back
-        local saved = AME_DB
-        env:restore()
-        boot({
-          pre = function()
-            _G.AME_DB = saved
-          end,
-        })
-        ns.UI:Toggle()
-        assert.are.same({ 1000, 600 }, { ns.UI.frame:GetSize() })
-        assert.are.same({ "TOPLEFT", UIParent, "BOTTOMLEFT", 40, 700 }, last(ns.UI.frame))
-        -- narrow and never below the minimum
-        win = ns.UI.frame
-        win:SetSize(800, 500)
-        ns.UI:SavePlacement()
-        ns.UI:ApplyPlacement()
-        assert.is_true(ns.UI.compact) -- below 900 wide
-        assert.is_truthy(ns.UI.title:GetText():find("AME|r$"))
-        win:SetSize(500, 300)
-        ns.UI:SavePlacement()
-        ns.UI:ApplyPlacement()
-        assert.are.same({ ns.UI.MIN_W, ns.UI.MIN_H }, { win:GetSize() })
-        -- an oversized saved size (the old resize jump) is capped to the screen at AME's scale
-        p = ns.UI:Placements()
-        p.w, p.h = 99999, 99999
-        ns.UI:ApplyPlacement()
-        assert.are.same({ 1365, 768 }, { win:GetSize() })
-        -- grabbing the corner first anchors the window by its top-left corner (no jump from a centre or dock anchor)
-        win:ClearAllPoints()
-        win:SetPoint("CENTER")
-        ns.UI.grip.scripts.OnMouseDown(ns.UI.grip)
-        assert.are.equal("TOPLEFT", last(win)[1])
-        ns.UI.grip.scripts.OnMouseUp(ns.UI.grip)
-      end)
-
-      it("moves a size saved per position by the previous version over", function()
-        boot({
-          pre = function()
-            _G.AME_DB = { window = { ["Tyken-?"] = { free = { x = 1, y = 2, w = 950, h = 580 } } } }
-          end,
-        })
-        ns.UI:Toggle()
-        assert.are.same({ 950, 580 }, { ns.UI.frame:GetSize() })
-      end)
-
-      it("docks beside the auction house window when there's room", function()
-        boot()
-        local ah = wow.newObject("Frame")
-        ah.GetRight = function()
-          return 400
-        end
-        _G.AuctionHouseFrame = ah
-        ns.UI:Toggle()
-        local win = ns.UI.frame
-        env:fire("AUCTION_HOUSE_SHOW")
-        env:advance(0)
-        assert.are.same({ "TOPLEFT", ah, "TOPRIGHT", 6, 0 }, last(win)) -- 400 + 6 + 900 fits in 1365
-        ah.GetRight = function()
-          return 700
-        end
-        ns.UI:ApplyPlacement()
-        assert.are.equal("CENTER", last(win)[1]) -- no room: its own place
-        ah.GetRight = function()
-          return 400
-        end
-        ns.Settings:Set("dockToAH", false)
-        ns.UI:ApplyPlacement()
-        assert.are.equal("CENTER", last(win)[1]) -- docking off
-        _G.AuctionHouseFrame = nil
-      end)
-
-      it("tables show as many rows as fit and drop low-priority columns when narrow", function()
-        seeded()
-        ns.UI:Toggle()
-        ns.UI:ShowTab("market")
-        local t = ns.UI.marketView.table
-        -- the table grew while no size event reached it (hidden behind another tab, window closed): the next draw
-        -- notices and fits (the note under the rows keeps its own space)
-        t.frame:SetHeight(20 + 30 * t.rowH + t:NoteSpace())
-        t:Render()
-        assert.are.equal(30, t.visible)
-        assert.is_true(#t.rows >= 30)
-        t.frame:SetHeight(20 + 5 * t.rowH + t:NoteSpace())
-        t.frame.scripts.OnShow(t.frame)
-        assert.are.equal(5, t.visible)
-        assert.is_false(t.rows[6]:IsShown())
-        -- a portfolio table that was hidden while the window opened fills its space when its mode is picked
-        ns.UI:ShowTab("portfolio")
-        local pv = ns.UI.pfView
-        pv.ledger.frame:SetHeight(20 + 20 * pv.ledger.rowH)
-        pv.ledgerButton.scripts.OnClick(pv.ledgerButton)
-        assert.are.equal(20, pv.ledger.visible)
-        t:SetUserHidden({}) -- every column on
-        t:Layout(2000)
-        assert.are.same({}, t.hiddenColumns)
-        t:Layout(560)
-        local keys = {}
-        for c in pairs(t.hiddenColumns) do
-          keys[#keys + 1] = t.opts.columns[c].key
-        end
-        assert.is_true(#keys > 0)
-        assert.is_true(t.hiddenColumns[1] == nil) -- the item column stays
-        for c in pairs(t.hiddenColumns) do
-          assert.is_not_nil(t.opts.columns[c].drop) -- only droppable ones go
-        end
-        -- narrower than every column that can't go: the names give way, the row never runs past the edge
-        t:Layout(520)
-        assert.is_true(t.rows[1]:GetWidth() <= 520 - ns.DataTable.BAR_SPACE, t.rows[1]:GetWidth())
-      end)
-
-      it("lays the item page out as chart + sidebar, and a summary + Details panel when narrow", function()
-        seeded()
-        ns.UI:ShowItem(2589)
-        drainJobs()
-        local v = ns.UI.itemView
-        assert.is_true(v.sidebar:IsShown())
-        assert.is_false(v.summaryBar:IsShown())
-        assert.are.same({ "BOTTOMRIGHT", -(ns.UI.ITEM_SIDEBAR + ns.UI.SLOT_GAP), 0 }, v.slots.main.points[2])
-        -- the call, with why in plain words, in the first card; every card sizes itself to its contents
-        assert.truthy(v.call.text:find("HOLD") or v.call.text:find("BUY") or v.call.text:find("SELL"), v.call.text)
-        assert.truthy(v.callWhy.text:find("day average", 1, true), v.callWhy.text)
-        assert.truthy(v.callWhy.text:find("scans"))
-        -- the market card: Now large, how it compares with the average, the confidence as its note
-        assert.are.equal("big", v.marketCard.rows[1].kind)
-        assert.truthy(v.marketCard.rows[2].label.text:find("day average", 1, true))
-        assert.truthy(v.marketCard.parts.note.text:find("scans this week", 1, true))
-        for _, it in ipairs(v.column.items) do
-          assert.is_true(it[1]:GetHeight() > 20)
-        end
-        local _, head, why = ns.UI.Verdict({ days = 3, scans7 = 1, market = 100, avg30 = 100 }, { signal = "none" })
-        assert.are.equal("No call yet", head)
-        assert.truthy(table.concat(why, " "):find("Needs 7 days of history (has 3)", 1, true))
-        local sig, head2 = ns.UI.Verdict(
-          { days = 20, scans7 = 10, day = 5, market = 300, avg30 = 400, phase = "dumping", sellRate = 50 },
-          { signal = "wait", today = 5 }
-        )
-        assert.are.equal("wait", sig)
-        assert.are.equal("Cheap, but still falling", head2)
-        -- legend: one line per series, faded while hovering the plot
-        assert.truthy(v.legend.text:find("Market"))
-        assert.truthy(v.legend.text:find("\n"))
-        ns.UI.chart.frame.scripts.OnEnter(ns.UI.chart.frame) -- faded, still there to click
-        assert.is_true(v.legendBox:IsShown())
-        assert.is_true(v.legendBox:GetAlpha() < 1)
-        ns.UI.chart.frame.scripts.OnLeave(ns.UI.chart.frame)
-        assert.is_true(v.legendBox:IsShown())
-        -- narrow window
-        ns.UI.frame:SetSize(800, 500)
-        ns.UI:OnResize(800)
-        assert.is_false(v.sidebar:IsShown())
-        assert.is_true(v.summaryBar:IsShown())
-        assert.truthy(v.summaryMarket.text:find("Market"))
-        assert.truthy(v.summaryPost.text:find("Post at"))
-        assert.are.same({ "BOTTOMRIGHT", 0, 0 }, v.slots.main.points[2]) -- the chart takes the width
-        local hp = ns.UI.chartHolder.points
-        assert.are.same({ "BOTTOMRIGHT", 0, ns.UI.ITEM_SUMMARY_H + 6 }, hp[#hp]) -- above the summary bar
-        -- the legend folds into a button on the small chart
-        assert.is_true(v.legendToggle:IsShown())
-        assert.is_false(v.legendBox:IsShown())
-        v.legendToggle.scripts.OnClick(v.legendToggle)
-        assert.is_true(v.legendBox:IsShown())
-        v.details.scripts.OnClick(v.details)
-        assert.is_true(v.sidebar:IsShown()) -- over the chart
-        v.details.scripts.OnClick(v.details)
-        assert.is_false(v.sidebar:IsShown())
-        ns.UI:OnResize(1000)
-        assert.is_true(v.sidebar:IsShown())
-        assert.is_false(v.summaryBar:IsShown())
-      end)
-
-      it("the Crafting toolbar shows what each page declares: search, scope, checks, the page's buttons", function()
-        seeded()
-        ns.UI:Toggle()
-        ns.UI:ShowTab("crafting")
-        local v = ns.UI.craftView
-        v.scripts.OnShow(v)
-        local queue = ns.UI.CRAFT_TOOLBAR.queue
-        local clicked, actions = 0, queue.actions
-        queue.actions = {
-          {
-            "Buy all",
-            function()
-              clicked = clicked + 1
-            end,
-            primary = true,
-          },
-        }
-        finally(function()
-          queue.actions = actions
-        end)
-        -- Recipes to buy: search, then who and which profession, then its two checks
-        ns.UI:ShowCraftingPage("recipes")
-        assert.is_true(v.search:IsShown())
-        assert.are.equal(v.search, v.char.points[1][2])
-        assert.are.equal(v.char, v.prof.points[1][2])
-        assert.are.equal(v.prof, v.gaps.points[1][2])
-        assert.are.equal(v.gaps.label, v.learnable.points[1][2]) -- after the first check's label
-        -- the craft queue: its button on the right, made once, primary; gone on another page
-        ns.UI:ShowCraftingPage("queue")
-        assert.is_false(v.gaps:IsShown())
-        local b = v.toolbar.actions.queue[1]
-        assert.is_true(b:IsShown())
-        assert.are.equal("RIGHT", b.points[1][1])
-        assert.is_true(b.primary)
-        b.scripts.OnClick(b)
-        assert.are.equal(1, clicked)
-        ns.UI:ShowCraftingPage("crafters")
-        assert.is_false(b:IsShown())
-        assert.is_false(v.char:IsShown()) -- Find a crafter searches your network: no scope
-        -- the footer's text comes from the page
-        assert.truthy(
-          v.toolbar:StatusText("earners", { recorded = { "Tyken (First Aid)" } }):find("Recorded: Tyken", 1, true)
-        )
-      end)
-
-      it("the Crafting tab: its pages, from recorded professions", function()
-        seeded()
-        ns.UI:Toggle()
-        local tab = ns.UI.tabBar.byKey.crafting
-        assert.is_true(tab:IsShown()) -- always there
-        -- one character's First Aid recorded: Linen Bandage (1 Linen Cloth -> 1 bandage)
-        _G.AME_CraftingData = nil
-        dofile("AzerothMercantileExchange_Crafting/Recipes.lua") -- the data addon, as LoadAddOn would run it
-        ns.CraftingData.data = nil
-        local key = ns.Trading.CharKey()
-        AME_DB.crafting = {
-          catalog = {
-            [129] = {
-              at = 0,
-              name = "First Aid",
-              recipes = { [3275] = { out = 1251, min = 1, max = 1, r = { { 2589, 1 } } } },
-            },
-          },
-          chars = {
-            [key] = {
-              professions = {
-                [129] = { name = "First Aid", skill = 40, max = 75, at = 0, learned = { [3275] = true } },
-              },
-            },
-          },
-        }
-        AME_DB.holdings[key] = { bags = { [2589] = 20 }, bank = {} }
-        ns.UI:ShowTab("crafting")
-        local v = ns.UI.craftView
-        v.scripts.OnShow(v)
-        -- Your professions (the first page): First Aid, 40 of 75, one recipe
-        assert.are.equal("professions", ns.UI.craftMode)
-        local rows = ns.UI.craftRows
-        assert.are.equal(1, #rows)
-        assert.are.equal("First Aid", rows[1].profession)
-        assert.are.equal(40, rows[1].skill)
-        assert.are.equal(1, rows[1].known)
-        -- the search narrows every page
-        ns.UI.craftSearch = "nothing like it"
-        ns.UI:RefreshCrafting()
-        assert.are.equal(0, #ns.UI.craftRows)
-        ns.UI.craftSearch = nil
-        -- its button plans leveling that profession
-        ns.UI:RefreshCrafting()
-        ns.UI.craftSelected = ns.UI.craftRows[1]
-        ns.UI:RenderCraftingDetail()
-        assert.are.equal("Plan leveling", v.action.label.text)
-        -- the sidebar's lines switch pages: Top earners
-        v.pageLinks.earners.scripts.OnClick(v.pageLinks.earners)
-        assert.are.equal("earners", ns.UI.craftMode)
-        assert.is_true(v.pageLinks.earners.sel:IsShown())
-        assert.are.equal("profit", v.tables.earners.sort.key) -- opens on profit per craft, best first
-        assert.is_false(v.tables.earners.sort.ascending)
-        rows = ns.UI.craftRows
-        assert.are.equal(1, #rows)
-        assert.are.equal(1251, rows[1].itemID)
-        assert.are.equal("unpriced", rows[1].eval.why) -- the bandage has no price in this market
-        ns.UI.craftSelected = rows[1]
-        ns.UI:RenderCraftingDetail()
-        assert.truthy(v.note.text:find("Missing a price"), v.note.text)
-        -- the reagents are a table of item links, then the "Selling it" card ends on the profit
-        assert.is_true(v.detail.tables.reagents.holder:IsShown())
-        assert.are.equal(2589, v.detail.tables.reagents.rows[1].itemID)
-        assert.are.equal("Selling it", v.detail.cards[2].parts.title.text)
-        -- the sidebar's button says what it does (its label is AME's own font string)
-        assert.are.equal("Queue", v.action.label.text)
-        assert.are.equal("Reagents to a list", v.second.label.text)
-        -- sell or refine: the linen sells raw (the bandage has no price)
-        ns.UI:ShowCraftingPage("refine")
-        rows = ns.UI.craftRows
-        assert.are.equal(1, #rows)
-        assert.are.equal(2589, rows[1].itemID)
-        assert.are.equal(20, rows[1].qty)
-        assert.is_nil(rows[1].best)
-        assert.truthy(rows[1].raw > 0)
-        -- its card: the material as a link, then what selling it raw nets
-        ns.UI.craftSelected = rows[1]
-        ns.UI:RenderCraftingDetail()
-        assert.are.equal(2589, v.detail.cards[1].parts.item.key)
-        assert.are.equal("Sell it raw", v.detail.cards[2].parts.title.text)
-        -- recipes to buy: none listed in this market; its gaps toggle is on its toolbar only
-        ns.UI:ShowCraftingPage("recipes")
-        assert.are.equal(0, #ns.UI.craftRows)
-        assert.is_true(v.gaps:IsShown())
-        assert.is_true(v.learnable:IsShown())
-        -- find a crafter: nothing searched yet
-        ns.UI:ShowCraftingPage("crafters")
-        assert.is_false(v.gaps:IsShown())
-        assert.is_false(v.learnable:IsShown())
-        assert.is_false(v.char:IsShown())
-        assert.are.equal(0, #ns.UI.craftRows)
-        -- the craft queue: empty
-        ns.UI:ShowCraftingPage("queue")
-        assert.are.equal(0, #ns.UI.craftRows)
-        -- leveling: First Aid from 40 to 75 on linen (the only reagent with a price here)
-        ns.UI.levelTarget = 75
-        ns.UI:ShowCraftingPage("leveling")
-        assert.is_true(v.levelProf:IsShown())
-        assert.is_false(v.char:IsShown())
-        local lv = ns.UI.leveling
-        assert.are.equal(129, lv.choice.profession)
-        local plan = lv.plans.recovery
-        assert.is_true(plan.complete, tostring(plan.stuck))
-        assert.are.equal(40, plan.steps[1].from)
-        assert.truthy(plan.cost > 0)
-        local step
-        for _, r in ipairs(ns.UI.craftRows) do
-          step = step or (not r.note and r)
-        end
-        assert.truthy(v.levelCards.cards[1].value.text:find("-"), v.levelCards.cards[1].value.text) -- a cost, in red
-        -- no step picked: no button; a step picked: the whole path's reagents to a shopping list
-        ns.UI.craftSelected = nil
-        ns.UI:RenderCraftingDetail()
-        assert.is_false(v.action:IsShown())
-        ns.UI.craftSelected = step
-        ns.UI:RenderCraftingDetail()
-        assert.is_true(v.colorBar:IsShown())
-        assert.is_true(v.action:IsShown())
-        assert.are.equal("Queue the steps", v.action.label.text)
-        -- a craft re-records the profession and rebuilds the rows: the same step stays selected
-        ns.UI:RefreshCrafting()
-        assert.is_not_nil(ns.UI.craftSelected)
-        assert.are_not.equal(step, ns.UI.craftSelected) -- a new row...
-        assert.are.equal(ns.UI.CraftRowKey(step), ns.UI.CraftRowKey(ns.UI.craftSelected)) -- ...for the same step
-        -- the right column's cards and tables: what their rows say and which items they link
-        local texts, linked = {}, {}
-        for _, card in ipairs(v.detail.cards) do
-          if card:IsShown() then
-            for _, r in ipairs(card.contentData.rows or {}) do
-              texts[#texts + 1] = r.label or ""
-              linked[r.item or 0] = true
-            end
-          end
-        end
-        for _, t in pairs(v.detail.tables) do
-          if t.holder:IsShown() then
-            for _, d in ipairs(t.data) do
-              linked[d.itemID or 0] = true
-            end
-          end
-        end
-        assert.truthy(table.concat(texts, "|"):find("Skill%-up chance"))
-        assert.is_true(linked[2589]) -- the reagent is an item link
-        assert.are.equal(step.entry.recipe.product, v.detail.cards[1].parts.item.key) -- the title is the product
-        -- a learn / train note selected: its text in the sidebar (built when shown)
-        local noteRow
-        for _, r in ipairs(ns.UI.craftRows) do
-          noteRow = noteRow or (r.note and type(r.text) == "function" and r)
-        end
-        assert.is_not_nil(noteRow)
-        ns.UI.craftSelected = noteRow
-        ns.UI:RenderCraftingDetail()
-        assert.are.equal(noteRow.text(), v.detail.cards[1].parts.subtitle.text)
-        assert.is_false(v.detail.cards[1].parts.item.key) -- a note is about no item
-        -- the whole path's reagents on one shopping list (the second button)
-        ns.UI:CraftingSecondAction()
-        local list = ns.AME.shopping:Lists()[#ns.AME.shopping:Lists()]
-        assert.are.equal("First Aid to 75", list.name)
-        assert.truthy(list.items[2589].need > 0)
-        -- a recipe learned with no profession window open (from a recipe item): marked as known for its profession
-        AME_DB.crafting.catalog[129].recipes[3276] = { out = 2581, min = 1, max = 1, r = { { 2589, 2 } } }
-        ns.Professions:Learned(3276)
-        assert.is_true(AME_DB.crafting.chars[key].professions[129].learned[3276])
-        ns.Professions:Learned(424242) -- a recipe of no recorded profession: nothing to mark
-        _G.AME_CraftingData = nil
-      end)
-
-      it("Crafting without its data addon: the tab is there, the pages that need the data say so", function()
-        seeded()
-        _G.AME_CraftingData = nil
-        ns.CraftingData.data = nil
-        ns.UI:Toggle()
-        assert.is_false(ns.CraftingData:Installed())
-        assert.is_true(ns.UI.tabBar.byKey.crafting:IsShown())
-        ns.UI:ShowTab("crafting")
-        assert.are.equal("crafting", ns.UI.current)
-        local v = ns.UI.craftView
-        v.scripts.OnShow(v)
-        ns.UI:ShowCraftingPage("recipes")
-        assert.is_true(v.message:IsShown())
-        assert.truthy(v.message.text:find("AME Crafting Data", 1, true), v.message.text)
-        ns.UI:ShowCraftingPage("professions") -- works from what profession windows recorded
-        assert.is_false(v.tables.recipes.frame:IsShown())
-        assert.is_true(v.tables.professions.frame:IsShown())
-        local found = false
-        for _, g in ipairs(ns.Help.Articles()) do
-          for _, article in ipairs(g[2]) do
-            found = found or article.key == "crafting"
-          end
-        end
-        assert.is_true(found)
-      end)
-
-      it("Crafting with its data addon installed but not loaded yet (load on demand): offered in Settings", function()
-        -- the client says a load-on-demand addon that isn't loaded "isn't loadable", reason DEMAND_LOADED
-        boot({
-          pre = function()
-            env.addons = { AzerothMercantileExchange_Crafting = "DEMAND_LOADED" }
-          end,
-        })
-        _G.AME_CraftingData = nil
-        ns.CraftingData.data = nil
-        assert.is_true(ns.CraftingData:Installed())
-        -- switched off in the addon list: not installed
-        env.addons.AzerothMercantileExchange_Crafting = "DISABLED"
-        assert.is_false(ns.CraftingData:Installed())
-        env.addons = nil
-      end)
-
-      it("the Market tab's Overview: market statistics, categories into the screener, remembered", function()
-        seeded()
-        ns.UI:Toggle()
-        ns.UI:ShowTab("market")
-        -- off by default: no Screener | Overview switch, no statistics in the index
-        local mv = ns.UI.marketView
-        assert.is_false(mv.mode:IsShown())
-        assert.is_nil(ns.AME.index.stats)
-        ns.Settings:Set("marketMode", "overview") -- a mode remembered from before doesn't bring it back
-        assert.are.equal("screener", ns.UI:MarketMode())
-        -- switched on in Settings: the switch appears and the index is rebuilt with statistics
-        ns.Settings:Set("marketOverview", true)
-        ns.UI:MarketOverviewChanged(true)
-        drainJobs()
-        assert.is_true(mv.mode:IsShown())
-        assert.is_table(ns.AME.index.stats)
-        ns.UI:SetMarketMode("overview")
-        drainJobs()
-        local ov = ns.UI.overviewView
-        assert.is_true(ov:IsShown())
-        assert.is_false(ns.UI.marketView:IsShown())
-        assert.are.equal("overview", ns.Settings:Get("marketMode"))
-        assert.truthy(ns.UI.footerLeft.text:find("totals from the full scan of"), ns.UI.footerLeft.text)
-        assert.are.equal("100.0", ov.cards[1].value.text) -- too few steady items to move it yet
-        assert.truthy(ov.cards[3].value.text:find("%d"), ov.cards[3].value.text) -- listed value
-        assert.truthy(ov.cards[5].value.text:find("^2"), ov.cards[5].value.text) -- 2 auctions at the last scan
-        -- the period changes the cards' comparison
-        ov.period:Select(1)
-        assert.are.equal(1, ns.UI.ovPeriod)
-        assert.are.equal("1 day", ov.sectorTable.headers[4].text.text) -- the categories' change, named by the period
-        assert.is_nil(ov.sectorTable.headers[1].text.text:find("|c", 1, true)) -- a plain header, not hand-coloured
-        -- narrow: smaller cards, Breadth gives way, the chart over the categories
-        ov:SetCompact(true)
-        assert.is_false(ov.cards[6]:IsShown())
-        assert.is_true(ov.mode:IsShown())
-        ov:SetCompact(false)
-        assert.is_true(ov.cards[6]:IsShown())
-        -- a category opens the screener filtered to it
-        local row = ov.sectorRows[1]
-        assert.is_true(row:IsShown())
-        local classID = row.data.classID
-        row.scripts.OnClick(row)
-        assert.are.equal("screener", ns.Settings:Get("marketMode"))
-        assert.is_true(ns.UI.marketView:IsShown())
-        assert.is_false(ov:IsShown())
-        assert.are.equal(classID, ns.UI.mq.classID)
-        -- the statistics are saved with the index at logout
-        ns.AME:SaveIndexes()
-        local _, saved = next(AME_DB.indexCache)
-        assert.is_table(saved.st)
-        assert.is_table(saved.st.days)
-        -- switched off again: back to the screener, statistics dropped
-        ns.UI:SetMarketMode("overview")
-        ns.Settings:Set("marketOverview", false)
-        ns.UI:MarketOverviewChanged(false)
-        assert.is_true(ns.UI.marketView:IsShown())
-        assert.is_false(mv.mode:IsShown())
-        assert.is_nil(ns.AME.index.stats)
-      end)
-
-      it("the Overview names its items once they load, even with no load callback or item data event", function()
-        seeded()
-        local getInfo = C_Item.GetItemInfo
-        local known = false
-        _G.C_Item.GetItemInfo = function(id)
-          if not known then
-            return nil
-          end
-          return getInfo(id)
-        end
-        -- an item load callback that never comes (the client only fires the event)
-        _G.Item = {
-          CreateFromItemID = function()
-            return {
-              IsItemEmpty = function()
-                return false
-              end,
-              ContinueOnItemLoad = function() end,
-            }
-          end,
-        }
-        ns.Settings:Set("marketOverview", true)
-        ns.UI:MarketOverviewChanged(true)
-        ns.UI:Toggle()
-        ns.UI:ShowTab("market")
-        drainJobs()
-        ns.UI:SetMarketMode("overview")
-        drainJobs()
-        local row = ns.UI.overviewView.largestRows[1]
-        assert.is_true(row:IsShown())
-        local id = row.data.id
-        assert.truthy(row.cells[1].text:find("item:" .. id, 1, true), row.cells[1].text)
-        known = true -- the client has it now, and says nothing
-        env:advance(1)
-        assert.truthy(row.cells[1].text:find("Item " .. id, 1, true), row.cells[1].text)
-        -- one that takes longer than a minute: the next hover over it picks the name up
-        known = false
-        ns.UI:RenderOverview()
-        assert.truthy(row.cells[1].text:find("item:" .. id, 1, true), row.cells[1].text)
-        env:advance(61)
-        known = true
-        env:advance(1)
-        assert.truthy(row.cells[1].text:find("item:" .. id, 1, true), "stopped looking after a minute")
-        row.scripts.OnEnter(row)
-        env:advance(1)
-        assert.truthy(row.cells[1].text:find("Item " .. id, 1, true), row.cells[1].text)
-        _G.C_Item.GetItemInfo, _G.Item = getInfo, nil
-        ns.Settings:Set("marketOverview", false)
-        ns.UI:MarketOverviewChanged(false)
-      end)
-
-      it("the footer is the window's: each tab's status text on the left, version on the right", function()
-        seeded()
-        ns.UI:Toggle()
-        -- tabs end above the footer, so no sidebar reaches it
-        local area = ns.UI.views.market
-        assert.are.same({ "BOTTOMRIGHT", -10, 10 + ns.UI.FOOTER_H }, area.points[#area.points])
-        ns.UI:ShowTab("market")
-        ns.UI:RefreshMarket(true)
-        -- where the data comes from in the footer; the table's own counts under the table
-        assert.truthy(ns.UI.footerLeft.text:find("market data from"), ns.UI.footerLeft.text)
-        assert.truthy(ns.UI.marketView.counts.text:find("2 items"))
-        ns.UI:ShowTab("arbitrage")
-        local arb = ns.UI.arbView
-        arb.scripts.OnShow(arb)
-        drainJobs()
-        assert.are.equal(arb.status.text, ns.UI.footerLeft.text) -- the tab's text, shown by the window
-        assert.is_true(ns.UI.tabBar.byKey.arbitrage.primary) -- the open tab is filled with the accent
-        assert.is_false(ns.UI.tabBar.byKey.market.primary)
-        -- Settings is the cog by the bell, not a tab
-        assert.is_nil(ns.UI.tabBar.byKey.settings)
-        local cog = ns.UI.settingsButton
-        cog.scripts.OnClick(cog)
-        assert.are.equal("settings", ns.UI.current)
-        assert.is_true(cog.primary) -- drawn as the open tab
-        assert.truthy(ns.UI.footerLeft.text:find("saved per account"))
-        -- its cards fill the width: columns when wide, one column under each other when not
-        local sv = ns.UI.settingsView
-        local items = sv.sections.general.stack.items
-        sv.w = 1000
-        sv:PlaceSection()
-        local first, second = items[1][1].points[1], items[2][1].points[1]
-        assert.are.same({ "TOPLEFT", sv.sections.general.frame, "TOPLEFT", 0, 0 }, first)
-        assert.are.equal("TOPLEFT", second[1])
-        assert.is_true(second[4] > 400) -- the second column
-        assert.are.equal(math.floor((1000 - 10) / 2), items[1][1].w)
-        sv.w = 600
-        sv:PlaceSection()
-        assert.are.equal(items[1][1], items[2][1].points[1][2]) -- under the first
-        ns.UI:ShowTab("market")
-        assert.is_false(cog.primary)
-        ns.UI:ShowTab("settings")
-        -- sharing is a section of Settings: the old Sync tab opens it
-        assert.is_nil(ns.UI.views.sync)
-        ns.UI:ShowTab("sync")
-        assert.are.equal("settings", ns.UI.current)
-        assert.are.equal("sharing", ns.UI.settingsView.current)
-        assert.is_true(ns.UI.settingsView.sections.sharing.frame:IsShown())
-        assert.is_false(ns.UI.settingsView.sections.general.frame:IsShown())
-        ns.UI:ShowSettingsSection("data")
-        assert.truthy(ns.UI.footerLeft.text:find("saved per account"))
-        assert.truthy(ns.UI.footer.text:find(ns.VERSION, 1, true))
-      end)
-
-      it("scroll panes measure their content and scroll only as far as it goes", function()
-        boot()
-        local parent = CreateFrame("Frame")
-        local pane = ns.Widgets.ScrollPane(parent)
-        pane:SetSize(300, 200)
-        local child = CreateFrame("Frame", nil, pane.content)
-        child.GetBottom = function()
-          return -488 -- content top is at 1 in the stub: 489 tall + 12 margin
-        end
-        pane.content.GetChildren = function()
-          return child
-        end
-        pane:Measure()
-        assert.are.equal(501, pane.content:GetHeight())
-        assert.are.equal(301, pane:Range())
-        pane.scripts.OnMouseWheel(pane, -1)
-        assert.are.equal(40, pane:GetVerticalScroll())
-        pane:SetScroll(9999)
-        assert.are.equal(301, pane:GetVerticalScroll())
-        child:Hide()
-        pane:Measure() -- nothing shown below the top: no scrolling
-        assert.are.equal(0, pane:GetVerticalScroll())
-      end)
+      pane.content.GetChildren = function()
+        return child
+      end
+      pane:Measure()
+      assert.are.equal(501, pane.content:GetHeight())
+      assert.are.equal(301, pane:Range())
+      pane.scripts.OnMouseWheel(pane, -1)
+      assert.are.equal(40, pane:GetVerticalScroll())
+      pane:SetScroll(9999)
+      assert.are.equal(301, pane:GetVerticalScroll())
+      child:Hide()
+      pane:Measure() -- nothing shown below the top: no scrolling
+      assert.are.equal(0, pane:GetVerticalScroll())
     end)
 
     it("builds the market index after scans and feeds the screener", function()
       seeded()
       assert.is_not_nil(ns.AME.index)
       assert.are.equal(2, ns.AME.index.count)
-      env:slash("AZEROTHMERCANTILEEXCHANGE", "")
-      ns.UI:ShowTab("market")
-      local rows = ns.UI.marketView.rows
-      assert.is_not_nil(rows[1].itemID)
-      assert.truthy(rows[1].cells[1].text:find("Item"))
     end)
 
-    it("scrolls without re-filtering and filters by search and category", function()
+    it("the colour-blind palette; how fresh each auction house's data is", function()
       seeded()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      local v = ns.UI.marketView
-      local applies = 0
-      local apply = ns.MarketFilter.Apply
-      ns.MarketFilter.Apply = function(...)
-        applies = applies + 1
-        return apply(...)
-      end
-      for _ = 1, 20 do
-        v.main.scripts.OnMouseWheel(v.main, -1)
-      end
-      assert.are.equal(0, applies) -- scrolling only re-renders rows
-      v.search:SetText("2589")
-      v.search.scripts.OnTextChanged(v.search)
-      assert.are.equal(1, #ns.UI.list)
-      assert.are.equal(2589, v.rows[1].itemID)
-      v.search:SetText("")
-      v.search.scripts.OnTextChanged(v.search)
-      -- category sidebar: All items, watchlists, "+ New list", shopping lists, then classes; clicking a class
-      -- filters to it
-      local classLine
-      for _, line in ipairs(v.side.lines) do
-        if not classLine and line.entry and line.entry.classID then
-          classLine = line
-        end
-      end
-      assert.are.equal(7, classLine.entry.classID)
-      -- "+ New list" is an action written as text (the link colour)
-      for _, line in ipairs(v.side.lines) do
-        if line.entry and line.entry.newList then
-          assert.are.equal("link", line.entry.kind)
-        end
-      end
-      classLine.scripts.OnClick(classLine)
-      assert.are.equal(2, #ns.UI.list)
-      -- sorting by the Item header keeps the category's items (it used to filter everything out)
-      local itemHeader = v.headers[1]
-      itemHeader.scripts.OnClick(itemHeader)
-      assert.are.equal(2, #ns.UI.list)
-      assert.are.equal("__name", ns.UI.mq.sortKey)
-      itemHeader.scripts.OnClick(itemHeader) -- and back the other way
-      assert.are.equal(2, #ns.UI.list)
-      -- quality dropdown: pick "Rare+" from the menu
-      local rare = v.quality.menu.items[4]
-      rare.scripts.OnClick(rare)
-      assert.are.equal(3, ns.UI.mq.minQuality)
-      assert.are.equal(0, #ns.UI.list) -- stub items are common quality
-      assert.truthy(v.quality.label.text:find("Rare+", 1, true))
-      ns.UI:ResetMarketFilters()
-      assert.are.equal(1, ns.UI.mq.minQuality) -- back to the default: Common+ (no grey junk)
-      assert.are.equal(2, v.quality.index)
-      ns.MarketFilter.Apply = apply
-    end)
-
-    it("shopping lists: a goal in the sidebar shows what's still to buy and what it costs", function()
-      seeded()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      local v = ns.UI.marketView
-      local shop = ns.AME.shopping
-      local i = shop:AddList("Linen Robe")
-      shop:SetItem(i, 2589, 12) -- Linen Cloth
-      shop:SetItem(i, 4306, 2) -- Silk Cloth
-      AME_DB.holdings["TestRealm:Altchar"] = { bags = { [2589] = 5, [4306] = 2 } }
-      local entry
-      for _, e in ipairs(ns.UI:CategoryEntries()) do
-        if e.shop == i then
-          entry = e
-        end
-      end
-      assert.are.equal(1, entry.count) -- one item still short
-      ns.UI:SelectCategory(entry)
-      assert.is_true(v.shop:IsShown())
-      assert.is_false(v.table.frame:IsShown())
-      assert.is_false(v.search:IsShown())
-      assert.is_false(v.signalsShort:IsShown()) -- the narrow window's filters give way too
-      assert.is_false(v.more:IsShown())
-      assert.truthy(v.shop.heading.subtitle.text:find("rename, share or delete", 1, true))
-      v:SetCompact(true) -- the window narrowed while the list is shown: the screener's controls stay away
-      assert.is_false(v.signalsShort:IsShown())
-      assert.is_false(v.search:IsShown())
-      v:SetCompact(false)
-      local rows = ns.UI.shopRows
-      assert.are.equal(2589, rows[1].itemID)
-      assert.are.equal(7, rows[1].missing)
-      assert.are.equal(0, rows[2].missing)
-      assert.truthy(v.status:GetText():find("1 of 2 items still to buy", 1, true), v.status:GetText())
-      -- the item menu adds to a list; a list row's menu edits it
-      local row = v.shop.table.rows[1]
-      row.scripts.OnClick(row, "RightButton")
-      local labels = {}
-      for _, it in ipairs(ns.Widgets.menu.items) do
-        if it:IsShown() then
-          labels[#labels + 1] = it.text.text
-        end
-      end
-      local all = table.concat(labels, "|")
-      assert.truthy(all:find("Add to shopping list...", 1, true), all)
-      assert.truthy(all:find("Set quantity...", 1, true), all)
-      -- the menu is headed by the item, as a link with its tooltip; groups are set apart by separators
-      assert.are.equal(2589, ns.Widgets.menu.items[1].itemKey)
-      local seps = 0
-      for _, it in ipairs(ns.Widgets.menu.items) do
-        seps = seps + ((it:IsShown() and it.rule:IsShown()) and 1 or 0)
-      end
-      assert.is_true(seps >= 2)
-      -- covered: done
-      AME_DB.holdings["TestRealm:Altchar"].bags[2589] = 12
-      ns.UI:RenderMarket()
-      assert.truthy(v.status:GetText():find("covered", 1, true), v.status:GetText())
-      -- back to all items: the screener returns
-      ns.UI:SelectCategory({ all = true })
-      assert.is_false(v.shop:IsShown())
-      assert.is_true(v.table.frame:IsShown())
-      assert.is_true(v.search:IsShown())
-      assert.is_true(v.signals:IsShown()) -- each as the window's width has it
-      assert.is_false(v.signalsShort:IsShown())
-    end)
-
-    it("right-click menu on a row: hide an item, find it under Hidden, unhide it", function()
-      seeded()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      local v = ns.UI.marketView
-      local before = #ns.UI.list
-      local row = v.table.rows[1]
-      local key = row.itemID
-      row.scripts.OnClick(row, "RightButton")
-      local function pick(label)
-        for _, it in ipairs(ns.Widgets.menu.items) do
-          if it:IsShown() and (it.text.text or "") == label then
-            it.scripts.OnClick(it)
-            return true
-          end
-        end
-        error("no menu entry " .. label)
-      end
-      assert.are_not.equal("item", ns.UI.current) -- right-click opens the menu, not the chart
-      pick("Hide from lists")
-      assert.is_true(ns.AME.watch:IsHidden(key))
-      assert.are.equal(before - 1, #ns.UI.list)
-      for _, s in ipairs(ns.UI.list) do
-        assert.are_not.equal(key, s.itemID)
-      end
-      -- the sidebar's Hidden list shows it, with Unhide in its menu
-      local hiddenEntry
-      for _, e in ipairs(ns.UI:CategoryEntries()) do
-        if e.hidden then
-          hiddenEntry = e
-        end
-      end
-      assert.are.equal(1, hiddenEntry.count)
-      ns.UI:SelectCategory(hiddenEntry)
-      assert.are.equal(1, #ns.UI.list)
-      assert.are.equal(key, ns.UI.list[1].itemID)
-      row = v.table.rows[1]
-      row.scripts.OnClick(row, "RightButton")
-      pick("Unhide")
-      assert.is_false(ns.AME.watch:IsHidden(key))
-      assert.is_nil(ns.UI.mq.list) -- nothing hidden any more: back to all items
-      assert.are.equal(before, #ns.UI.list)
-    end)
-
-    it("screener: chips for active filters, saved views, a column chooser, stale rows and signal reasons", function()
-      seeded()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      local v = ns.UI.marketView
-      local t = v.table
-      -- default columns: optional ones are off, and the chooser says how many are hidden
-      local hidden = ns.UI:MarketHiddenColumns()
-      assert.is_true(hidden.avg and hidden.phase and hidden.min and true or false)
-      assert.is_nil(hidden.vsAvg)
-      assert.truthy(v.columns.label.text:find("hidden"))
-      ns.UI:ColumnMenu(v.columns)
-      local phase
-      for _, it in ipairs(ns.Widgets.menu.items) do
-        if it:IsShown() and (it.text.text or ""):find("Phase") then
-          phase = it
-        end
-      end
-      phase.scripts.OnClick(phase)
-      assert.is_true(AME_DB.settings.marketColumns.phase) -- saved
-      assert.is_nil(ns.UI:MarketHiddenColumns().phase)
-      -- chips: one per active filter, each removable; Clear all resets
-      v.maxBox:SetText("1")
-      v.maxBox.scripts.OnTextChanged(v.maxBox, true)
-      ns.UI.mq.signal = "hold"
-      ns.UI:RefreshMarket(true)
-      assert.are.equal(1, v.chips.count)
-      assert.truthy(v.chips.pool[1].label.text:find("up to"))
-      assert.are.equal("hold", v.signals:Selected())
-      -- the picked signal is inverted: filled with its colour, its word in near-black
-      local hold = v.signals.byKey.hold
-      assert.truthy(hold.label.text:find("|cff" .. ns.Widgets.INVERTED_TEXT .. "HOLD", 1, true), hold.label.text)
-      assert.truthy(v.signals.byKey.sell.label.text:find("|cff" .. ns.HEX.bad, 1, true)) -- the others: coloured
-      -- save as a view, clear, and bring it back
-      ns.UI:SaveMarketView("Cheap")
-      v.chips.pool[1].scripts.OnClick(v.chips.pool[1])
-      assert.is_nil(ns.UI.mq.maxPrice)
-      assert.are.equal(0, v.chips.count)
-      ns.UI:ApplyMarketView(AME_DB.settings.marketViews[1])
-      assert.are.equal(10000, ns.UI.mq.maxPrice)
-      assert.are.equal("hold", ns.UI.mq.signal)
-      v.chips.clear.scripts.OnClick(v.chips.clear)
-      assert.is_nil(ns.UI.mq.maxPrice)
-      assert.is_nil(ns.UI.mq.signal)
-      -- signal filter includes Wait, with glyphs (never colour alone)
-      assert.truthy(v.signals.byKey.wait.label.text:find("Signals\\Pause", 1, true)) -- an icon, then the word
-      assert.truthy(v.signals.byKey.wait.label.text:find("WAIT", 1, true))
-      -- stale rows fade; row tooltips explain the signal
-      local s = ns.UI.list[1]
-      local day = s.day
-      s.day = ns.UI.index.day - 5
-      t:Render()
-      assert.are.equal(0.5, t.rows[1].alpha)
-      local reasons = table.concat(ns.UI.SignalReasons(s, ns.UI.index.day), "\n")
-      assert.truthy(reasons:find("30%-day average"))
-      assert.truthy(reasons:find("5 days old"))
-      s.day = day
-      t:Render()
-      assert.are.equal(1, t.rows[1].alpha)
-      -- a menu goes away with what opened it: switching tabs, or its button hidden
-      ns.UI:ViewsMenu(v.views)
-      local menu = ns.Widgets.menu
-      assert.is_true(menu:IsShown())
-      ns.UI:ShowTab("item")
-      assert.is_false(menu:IsShown())
-      ns.UI:ShowTab("market")
-      ns.UI:ViewsMenu(v.views)
-      v.views:Hide()
-      menu.scripts.OnUpdate(menu, 0.016)
-      assert.is_false(menu:IsShown())
-      v.views:Show()
-      -- narrow: the category sidebar becomes a dropdown on the toolbar
-      ns.UI:OnResize(800)
-      assert.is_false(v.side:IsShown())
-      assert.is_true(v.category:IsShown())
-      local opt
-      for i, o in ipairs(v.category.entries) do
-        if o.entry.classID == 7 then
-          opt = i
-        end
-      end
-      v.category.menu.items[opt].scripts.OnClick(v.category.menu.items[opt])
-      assert.are.equal(7, ns.UI.mq.classID)
-      -- one toolbar row like the design: no chips row, a short signal filter, the rest under More
-      assert.is_false(v.slots.chips:IsShown())
-      assert.is_true(v.signalsShort:IsShown())
-      assert.is_false(v.columns:IsShown())
-      assert.is_false(v.minBox:IsShown())
-      assert.is_true(t.userHidden.qty and t.userHidden.score) -- Supply and Score give way when narrow
-      assert.truthy(v.side.lines[2].entry.header) -- "Watchlists" heading
-      assert.truthy(v.columns.label.text:find("hidden"))
-      local mp = v.slots.main.points
-      assert.are.equal(-(22 + ns.UI.SLOT_GAP), mp[1][3]) -- the table moves up into the chips row's space
-      v.signalsShort.byKey.sell.scripts.OnClick(v.signalsShort.byKey.sell)
-      assert.are.equal("sell", ns.UI.mq.signal)
-      ns.UI:MarketMoreMenu(v.more)
-      local wait = ns.Widgets.menu.items[1]
-      wait.scripts.OnClick(wait)
-      assert.are.equal("wait", ns.UI.mq.signal)
-      ns.UI:RenderMarket()
-      assert.is_false(v.signalsShort:Selected()) -- Wait isn't on the short filter
-      ns.UI:OnResize(1000)
-      assert.is_true(v.side:IsShown())
-      assert.is_false(v.category:IsShown())
-      assert.is_true(v.slots.chips:IsShown())
-      assert.is_true(v.columns:IsShown())
-    end)
-
-    it("settings: the colour-blind palette, every setting in view; sync: freshness per auction house", function()
-      seeded()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("settings")
-      local s = ns.UI.settingsView
-      s.scripts.OnShow(s)
-      assert.is_true(s.outliers:IsShown()) -- the outlier filter is a row in the Data card (no Advanced mode)
       -- colour-blind palette: gains and BUY turn blue, losses and SELL orange (text and chart colours)
       local green = ns.HEX.good
-      s.colorBlind.scripts.OnClick(s.colorBlind)
+      ns.SettingsScreen.Apply("colorBlind", true)
       assert.is_true(ns.Settings:Get("colorBlind"))
       assert.are.equal("56b4e9", ns.HEX.good)
       assert.truthy(ns.Widgets.Signal("buy"):find("56b4e9"))
       assert.are.equal(0.9, ns.Widgets.COLORS.down[1])
-      s.colorBlind.scripts.OnClick(s.colorBlind)
+      ns.SettingsScreen.Apply("colorBlind", false)
       assert.are.equal(green, ns.HEX.good)
-      -- sync: how fresh each auction house's data is
-      ns.UI:ShowTab("sync")
-      local v = ns.UI.syncView
-      v.scripts.OnShow(v)
-      local horde = v.fresh[1] -- your own faction's auction house first
-      assert.truthy(horde.label.text:find("Horde"))
-      assert.truthy(horde.value.text:find("old"), horde.value.text)
-      assert.truthy(horde.sub.text:find("Full scan by you"), horde.sub.text)
-      assert.truthy(v.fresh[2].label.text:find("Goblin"))
-      assert.truthy(v.fresh[3].value.text:find("No data"))
-      -- lists are only as tall as what they show (an empty list: its wrapped message)
-      local empty = v.trustedList
-      assert.is_true(empty:GetHeight() < 22 * 3)
-      assert.are.equal(empty:GetHeight(), empty.holder:GetHeight())
-      -- settings: the Data buttons wrap onto a second line when the card is narrow
-      ns.UI:ShowTab("settings")
-      s.scripts.OnShow(s)
-      s:FlowActions(150)
-      assert.is_true(s.actionsRow:GetHeight() > 22) -- wrapped
-      s:FlowActions(2000)
-      assert.are.equal(22, s.actionsRow:GetHeight()) -- one line
+      -- sharing: the newest full scan of each auction house, your own faction's first
+      local fresh = ns.UI:Freshness()
+      assert.are.equal("Horde", fresh[1].house)
+      assert.is_number(fresh[1].t)
+      assert.are.equal(UnitName("player"), fresh[1].src)
+      assert.are.equal(2, fresh[1].items)
+      assert.are.equal("Neutral", fresh[2].house)
+      assert.is_nil(fresh[3].t)
     end)
 
-    it("guides: scan progress, empty states, one-time hints, glossary links from explanations", function()
+    it("guides: a scan's progress in the status text, and one-time hints", function()
       seeded()
-      ns.UI:Toggle()
       -- a full scan being read shows its real progress in the status row
       ns.AME.ingest.reading, ns.AME.ingest.progress = true, { done = 12345, total = 60000 }
       assert.truthy(ns.UI:FooterRight():find("12,345 / 60,000", 1, true))
       ns.AME.ingest.reading = false
       assert.is_nil(ns.UI:FooterRight():find("Reading scan", 1, true))
-      assert.truthy(ns.UI.footer.text:find("^v"))
-      -- empty states say what to do next
-      ns.UI:ShowTab("market")
-      ns.UI.mq.text = "nothing like this"
-      ns.UI:RefreshMarket(true)
-      assert.truthy(ns.UI.marketView.table.message.text:find("Nothing matches"))
-      ns.UI:ResetMarketFilters()
       -- one-time hints: shown until "Got it"
       local anchor = CreateFrame("Frame")
       local hint = ns.Widgets.Hint(anchor, "test", "Hello")
@@ -2428,81 +1348,11 @@ describe("addon in a stubbed client", function()
       hint.ok.scripts.OnClick(hint.ok)
       assert.is_true(AME_DB.settings.hintsSeen.test)
       assert.is_nil(ns.Widgets.Hint(anchor, "test", "Hello"))
-      -- right-clicking an explained header opens its glossary entry on the Guide tab
-      local header = ns.UI.marketView.headers[2] -- Market
-      header.scripts.OnMouseUp(header, "RightButton")
-      assert.are.equal("guide", ns.UI.current)
-      assert.are.equal("market", ns.UI.views.guide.term)
-      -- the Guide is a documentation page: sidebar of articles by group, one article at a time, searchable
-      local guide = ns.UI.views.guide
-      -- the side menu's line showing an article (nil when it isn't listed)
-      local function link(key)
-        for _, line in ipairs(guide.nav.lines) do
-          if line:IsShown() and line.entry and line.entry.key == key then
-            return line
-          end
-        end
-      end
-      assert.are.equal("Glossary", guide.crumb.text)
-      assert.truthy(guide.title.text:find("Market price"))
-      assert.is_true(link("market").sel:IsShown()) -- paged into view, and selected
-      local glossary -- the glossary's heading counts its terms
-      for _, e in ipairs(guide.nav.entries) do
-        glossary = glossary or (e.heading == "Glossary" and e)
-      end
-      assert.truthy(glossary.note:find("%d+ terms"), glossary.note)
-      link("selling").scripts.OnClick(link("selling"), "LeftButton")
-      assert.are.equal("Trading", guide.crumb.text)
-      assert.is_true(guide.paras[2]:IsShown()) -- two paragraphs
-      guide.search:SetText("deposit")
-      guide.search.scripts.OnTextChanged(guide.search, true)
-      for _, a in ipairs(guide.matches) do
-        local parts = { a.title }
-        for _, b in ipairs(a.body) do
-          parts[#parts + 1] = ns.Help.BlockText(b)
-        end
-        local text = table.concat(parts, " "):lower()
-        assert.truthy(text:find("deposit"), a.key)
-      end
-      assert.is_nil(link("commands")) -- doesn't mention deposits
-      guide.search:SetText("")
-      guide.search.scripts.OnTextChanged(guide.search, true)
-      assert.truthy(link("commands"))
-      assert.are.equal("Market", link("tabMarket").text.text) -- the sidebar label, not "Market tab"
-      link("tabMarket").scripts.OnClick(link("tabMarket"), "LeftButton")
-      assert.are.equal("Market tab", guide.title.text) -- the article keeps its full title
-      assert.is_true(guide.examples["tabMarket:4"]:IsShown()) -- a live example in the article (the signal filter)
-      -- every article opens, its drawn examples included (the Item article's candles)
-      for key in pairs(guide.byKey) do
-        guide:ShowArticle(key)
-      end
-      guide:ShowArticle("tabItem")
-      local candles = 0
-      for id, e in pairs(guide.examples) do
-        if id:match("^tabItem:") and e:IsShown() then
-          candles = candles + 1
-        end
-      end
-      assert.is_true(candles >= 4) -- verdict, legend, candle anatomy, candle patterns
-      assert.is_true(guide.heads[1]:IsShown()) -- and a section heading
-      -- slash commands are links: a click puts the command in the chat box
-      link("commands").scripts.OnClick(link("commands"), "LeftButton")
-      local text = guide.paras[1].text
-      assert.truthy(text:find("|Hamecmd:/ame status|h", 1, true), text)
-      assert.truthy(text:find("|Hamecmd:/ame|h", 1, true)) -- "/ame <item link>": just /ame
-      local typed
-      _G.ChatFrame_OpenChat = function(t)
-        typed = t
-      end
-      guide.pane.content.scripts.OnHyperlinkClick(guide.pane.content, "amecmd:/ame selftest")
-      assert.are.equal("/ame selftest", typed)
-      _G.ChatFrame_OpenChat = nil
     end)
 
     it("the redesigned Market: watching an item from its menu stars its row at once", function()
       seeded()
       env:fire("AUCTION_HOUSE_CLOSED")
-      ns.Settings:Set("oldWindow", false)
       SlashCmdList.AZEROTHMERCANTILEEXCHANGE("")
       ns.App:Go("market", { mode = "screener" })
       drainJobs()
@@ -2521,38 +1371,21 @@ describe("addon in a stubbed client", function()
       assert.is_true(row.star.watched)
     end)
 
-    it("stars items into a watchlist, shows the list and fires alerts after a scan", function()
+    it("watches an item, and an alert on it fires after a scan: chat, the notifications, the info-bar feed", function()
       seeded()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      local v = ns.UI.marketView
-      local row = v.rows[1]
-      local id = row.itemID
-      row.star.scripts.OnClick(row.star)
+      local id = 2589
+      ns.UI:StarClicked(nil, id)
       assert.is_true(ns.AME.watch:Has(1, id))
-      assert.is_true(row.star.watched) -- drawn as a filled star
-      -- sidebar: line 2 is the watchlist; selecting it shows only watched items
-      local listLine = v.side.lines[3]
-      assert.are.equal(1, listLine.entry.list)
-      listLine.scripts.OnClick(listLine, "LeftButton")
-      assert.are.equal(1, #ns.UI.list)
-      assert.are.equal(id, ns.UI.list[1].itemID)
-      -- alert from the item page: below a price far above the current market
-      ns.UI:ShowItem(id)
-      drainJobs()
-      local below = ns.UI.itemView.alertBelow
-      below:SetText("1000g 50s")
-      below.scripts.OnTextChanged(below, true)
+      -- an alert: below a price far above the current market
+      ns.AME.watch:SetAlert(id, { below = 1000 * 10000 + 5000 })
       assert.are.equal(1000 * 10000 + 5000, ns.AME.watch:Alert(id).below)
-      assert.truthy(ns.UI.itemView.watch.label.text:find("^Watching"))
-      assert.is_false(ns.UI.bell.badge:IsShown())
       fullScan({ { 2589, 900, 10 }, { 4306, 4000, 5 } })
       drainJobs()
       assert.is_true(env:chatContains("Alert:"))
       assert.is_true(env:chatContains("dropped to"))
-      -- the notification center keeps it: a count on the bell, the alert in its panel, a click opens the item
-      assert.is_true(ns.UI.bell.badge:IsShown())
-      assert.are.equal("1", ns.UI.bell.count:GetText())
+      -- the notifications keep it
+      local list = ns.AME.notices:List()
+      assert.truthy(list[1].text:find("dropped to"), list[1].text)
       -- and info bars (Titan Panel and the like) read it from the LibDataBroker feed
       local feed = LibStub("LibDataBroker-1.1"):GetDataObjectByName(ns.Launcher.FEED)
       assert.are.equal("data source", feed.type)
@@ -2564,22 +1397,6 @@ describe("addon in a stubbed client", function()
       end
       feed.OnTooltipShow(tip)
       assert.truthy(said[1] and said[1]:find("dropped to"), tostring(said[1]))
-      ns.UI:ShowTab("market")
-      ns.UI.bell.scripts.OnClick(ns.UI.bell)
-      local first = ns.UI.noticePanel.rows[1]
-      assert.is_true(first:IsShown())
-      assert.truthy(first.text:GetText():find("dropped to"), first.text:GetText())
-      assert.is_true(first.dot:IsShown()) -- new
-      assert.is_false(ns.UI.bell.badge:IsShown()) -- seen now
-      assert.are.equal("", feed.text)
-      first.scripts.OnClick(first)
-      assert.are.equal("item", ns.UI.current)
-      assert.are.equal(id, ns.UI.itemID)
-      assert.is_false(ns.UI.noticePanel:IsShown())
-      -- the Guide tab exists and hover explanations are wired
-      ns.UI:ShowTab("guide")
-      local header = v.headers[#v.headers]
-      header.scripts.OnEnter(header)
     end)
 
     it("ignores an outrageous one-day price in the index and on the item page", function()
@@ -2596,120 +1413,6 @@ describe("addon in a stubbed client", function()
       local s = ns.AME.index.items[2589]
       assert.are.equal(1, s.outliers)
       assert.is_true(s.avg30 < 1500)
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      assert.truthy(ns.UI.itemView.slots.status.text:find("1 outlier price ignored"))
-    end)
-
-    it("finds buy-here-sell-there routes between the faction and goblin AH after the cut", function()
-      boot()
-      -- Horde AH: Linen cheap; goblin AH: Linen dear, Wool cheaper than at Horde
-      env.npcFaction = "Horde"
-      env:fire("AUCTION_HOUSE_SHOW")
-      fullScan({ { 2589, 1000, 10 }, { 2592, 4000, 10 } })
-      env:fire("AUCTION_HOUSE_CLOSED")
-      env.now = env.now + 60
-      env.npcFaction = nil
-      env:fire("AUCTION_HOUSE_SHOW")
-      fullScan({ { 2589, 3000, 10 }, { 2592, 4100, 10 } })
-      env:advance(4)
-      drainJobs()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("arbitrage")
-      local v = ns.UI.arbView
-      assert.are.equal("Horde", ns.UI.arb.buy) -- standing at the goblin AH: default is own faction -> goblin
-      assert.are.equal("Neutral", ns.UI.arb.sell)
-      v.scripts.OnShow(v)
-      drainJobs()
-      local rows = ns.UI.arbRows
-      assert.are.equal(1, #rows) -- Wool's 2.5% gap doesn't survive the 15% cut
-      local r = rows[1]
-      assert.are.equal(2589, r.itemID)
-      assert.are.equal(100, r.buy) -- per unit
-      assert.are.equal(300, r.sell)
-      assert.are.equal(45, r.fee) -- 15% goblin cut
-      assert.are.equal(155, r.profit)
-      assert.are.equal(2589, v.rows[1].itemID)
-      assert.truthy(v.summary.text:find("15%% cut"))
-      -- the first route is selected; the sidebar breaks it down: price, cut, deposit, buy, net
-      local route = v.route
-      assert.are.equal(2589, ns.UI.arbRoute.itemID)
-      assert.are.equal(155, r.net) -- no vendor price known: no deposit
-      assert.truthy(route.cut.label.text:find("15%%"))
-      assert.truthy(route.buyAge.value.text:find("your scan"), route.buyAge.value.text) -- source and age
-      assert.truthy(route.searchHint.text:find("Visit the Horde AH")) -- we're at the goblin AH
-      assert.are.equal(2589, route.title.parts.item.key) -- the card's title is the item as a link
-      assert.are.equal("total", route.net.kind) -- "You net" is the cost card's total, under a rule
-      ns.ItemCache.Get(2589).sellPrice = 1000
-      ns.UI:RefreshArbitrage(true)
-      drainJobs()
-      r = ns.UI.arbRows[1]
-      -- one post of 10 at the goblin AH: 60% x 5 of the vendor price per unit = 3000 per unit
-      assert.are.equal(3000, r.deposit)
-      assert.are.equal(155 - 3000, r.net)
-      assert.truthy(route.deposit.value.text:find("30"))
-      ns.ItemCache.Get(2589).sellPrice = nil
-      r.sellAge = 5
-      ns.UI:RenderRoute()
-      assert.truthy(route.warn.text:find("5 days old"))
-      v.rows[1].scripts.OnClick(v.rows[1]) -- a click selects (the Chart button opens the item)
-      assert.are.equal(2589, ns.UI.arbSelected)
-      -- the other way round finds nothing
-      v.swap.scripts.OnClick(v.swap)
-      drainJobs()
-      assert.are.equal(0, #ns.UI.arbRows)
-      assert.truthy(ns.UI.footer.text:find(ns.VERSION, 1, true))
-    end)
-
-    it("views any auction house of the market from the title bar, with readable labels", function()
-      boot()
-      env.npcFaction = "Horde"
-      env:fire("AUCTION_HOUSE_SHOW")
-      fullScan({ { 2589, 1000, 10 } })
-      env:fire("AUCTION_HOUSE_CLOSED")
-      env.npcFaction = nil
-      env:fire("AUCTION_HOUSE_SHOW")
-      fullScan({ { 2589, 3000, 10 }, { 4306, 5000, 5 } })
-      env:advance(4)
-      drainJobs()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      assert.are.equal("Neutral", ns.UI:ViewHouse()) -- standing at the goblin AH
-      assert.are.equal(2, #ns.UI.list)
-      -- only houses with data are offered (no Alliance scans here); the theme follows the viewed house
-      local offered = {}
-      for _, o in ipairs(ns.UI.viewSelect.values) do
-        offered[#offered + 1] = o[1]
-      end
-      assert.are.same({ "Horde", "Neutral" }, offered)
-      assert.are.equal("Neutral", ns.Widgets.theme)
-      -- pick the Horde AH in the title bar
-      local horde = ns.UI.viewSelect.menu.items[1]
-      horde.scripts.OnClick(horde)
-      drainJobs()
-      assert.are.equal("Horde", ns.UI:ViewHouse())
-      assert.are.equal("Horde", ns.Widgets.theme)
-      assert.are.equal(1, #ns.UI.list)
-      assert.are.equal(1000 / 10, ns.UI.list[1].market)
-      -- the item page follows the viewed house
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      assert.truthy(ns.UI.itemView.sub.text:find("Horde AH", 1, true))
-      -- the auction house you're at is always offered, even before its first scan
-      env:fire("AUCTION_HOUSE_CLOSED") -- opened at the auction house: the window closes with it
-      assert.is_false(ns.UI.frame:IsShown())
-      env.npcFaction = "Alliance"
-      env:fire("AUCTION_HOUSE_SHOW")
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      assert.are.equal("Alliance", ns.UI:ViewHouse())
-      assert.truthy(ns.UI.marketView.table.message.text:find("No price history for the Alliance AH"))
-      assert.are.equal(3, #ns.UI.viewSelect.values)
-      -- no raw shard keys ("|N" is an escape code in WoW text) anywhere in chat
-      for _, line in ipairs(env.chat) do
-        assert.is_nil(line:find("|Neutral", 1, true), line)
-      end
-      assert.are.equal("PvP · Goblin AH", ns.ShardLabel("PvP|Neutral"))
     end)
 
     it("a recipe's tooltip shows what it makes at market, and what a craft earns after reagents", function()
@@ -2965,18 +1668,6 @@ describe("addon in a stubbed client", function()
       PB.Queue():Add(saved[1].recipe, saved[1].count)
       env:advance(1)
       assert.are.equal(6, list.items[3860].need)
-      -- the Crafting tab's queue page: the side menu counts the step; the step's card, then the materials
-      ns.UI:Toggle()
-      ns.UI:ShowTab("crafting")
-      local cv = ns.UI.craftView
-      cv.scripts.OnShow(cv)
-      ns.UI:ShowCraftingPage("queue")
-      assert.are.equal(1, ns.UI.craftCounts.queue)
-      ns.UI.craftSelected = ns.UI.craftRows[1]
-      ns.UI:RenderCraftingDetail()
-      assert.are.equal("Materials", cv.detail.cards[2].parts.title.text)
-      assert.is_true(cv.detail.tables.materials.holder:IsShown())
-      ns.UI:Toggle()
       -- craft next, and the finished craft counts off the queue
       PB.panel.next.scripts.OnClick(PB.panel.next)
       assert.are.same({ { 100, 1 } }, crafted)
@@ -2989,6 +1680,7 @@ describe("addon in a stubbed client", function()
       function()
         boot()
         local ahFrame = CreateFrame("Frame")
+        ahFrame.CloseButton = CreateFrame("Button", nil, ahFrame)
         local firstTab = CreateFrame("Button")
         rawset(ahFrame, "Tabs", { firstTab })
         rawset(ahFrame, "tabsForDisplayMode", {})
@@ -3357,56 +2049,6 @@ describe("addon in a stubbed client", function()
       env:fire("BANKFRAME_CLOSED")
     end)
 
-    it("lets you pick a fixed window theme in Settings, saved with the settings", function()
-      boot()
-      env.npcFaction = "Horde"
-      env:fire("AUCTION_HOUSE_SHOW")
-      ns.UI:Toggle()
-      ns.UI:ShowTab("settings")
-      local s = ns.UI.settingsView
-      s.scripts.OnShow(s)
-      local gold = s.theme.menu.items[4]
-      gold.scripts.OnClick(gold)
-      assert.are.equal("Neutral", AME_DB.settings.theme) -- persisted in the saved variables
-      assert.are.equal("Neutral", ns.Widgets.theme) -- applied right away, though we're at the Horde AH
-      ns.UI:ViewChanged()
-      assert.are.equal("Neutral", ns.Widgets.theme) -- and it sticks when the view changes
-      local follow = s.theme.menu.items[1]
-      follow.scripts.OnClick(follow)
-      assert.are.equal("Horde", ns.Widgets.theme)
-    end)
-
-    it("shows how many units a route stays profitable for, from a search at the buy house", function()
-      boot()
-      env.npcFaction = nil
-      env:fire("AUCTION_HOUSE_SHOW")
-      fullScan({ { 2589, 3000, 10 } }) -- goblin AH: 3s each
-      env:fire("AUCTION_HOUSE_CLOSED")
-      env.npcFaction = "Horde"
-      env:fire("AUCTION_HOUSE_SHOW")
-      fullScan({ { 2589, 1000, 10 } }) -- Horde AH: 1s each
-      -- searching it at the Horde AH shows the listings: 20 at 90c, 30 at 95c, 10 at 4s
-      env.ah.commodities[2589] = { { 90, 20 }, { 95, 30 }, { 400, 10 } }
-      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2589)
-      env:advance(2)
-      env:advance(4)
-      drainJobs()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("arbitrage")
-      local v = ns.UI.arbView
-      v.scripts.OnShow(v)
-      drainJobs()
-      local e = ns.UI.arbRows[1]
-      assert.are.equal(2589, e.itemID)
-      -- sells for 300c at the goblin AH, 255c after its 15% cut: the 90c and 95c tiers pay, the 4s tier doesn't
-      local units, cost, profit = ns.Depth.Route(ns.AME:BookFor("TestRealm|Horde", 2589), 255)
-      assert.are.equal(50, units)
-      assert.are.equal(20 * 90 + 30 * 95, cost)
-      local text = ns.UI:DepthText(e)
-      assert.truthy(text:find("^50 "), text)
-      assert.are.equal(50 * 255 - cost, profit)
-    end)
-
     it("searches the buy auction house from an arbitrage row, via Auctionator or the default AH", function()
       local searched = {}
       boot({
@@ -3429,15 +2071,7 @@ describe("addon in a stubbed client", function()
       fullScan({ { 2589, 1000, 10 } }) -- Horde AH: cheap - and we're standing here
       env:advance(4)
       drainJobs()
-      ns.UI:Toggle()
-      ns.UI:ShowTab("arbitrage")
-      local v = ns.UI.arbView
-      v.scripts.OnShow(v)
-      drainJobs()
-      local row = v.rows[1]
-      assert.are.equal(2589, row.itemID)
-      assert.is_true(row.action:IsShown())
-      row.action.scripts.OnClick(row.action)
+      assert.is_true(ns.AME:SearchAuctionHouse(2589))
       assert.are.same({ caller = "AzerothMercantileExchange", term = "Item 2589" }, searched[1])
       -- a random-suffix item: its full name, suffix included, searched exactly
       local variant = 2589 + 5 * ns.SUFFIX_STEP
@@ -3478,155 +2112,10 @@ describe("addon in a stubbed client", function()
           end,
         },
       }
-      env.shiftDown = true
-      row.scripts.OnClick(row) -- Shift-click the row
-      env.shiftDown = false
+      assert.is_true(ns.AME:SearchAuctionHouse(2589))
       assert.are.equal("Item 2589", text)
       assert.is_true(started)
       _G.AuctionHouseFrame = nil
-      -- away from the auction house the Search buttons stay, but can't be used
-      env:fire("AUCTION_HOUSE_CLOSED")
-      ns.UI:RenderArbitrage()
-      assert.is_true(row.action:IsShown())
-      assert.is_false(row.action.usable)
-    end)
-
-    it("themes the window by auction house faction", function()
-      boot()
-      env.npcFaction = "Horde"
-      env:fire("AUCTION_HOUSE_SHOW")
-      ns.UI:Toggle()
-      assert.truthy(ns.UI.title.text:find("|cffed4033Azeroth", 1, true))
-      env.npcFaction = "Alliance"
-      env:fire("AUCTION_HOUSE_SHOW")
-      assert.truthy(ns.UI.title.text:find("|cff408fff", 1, true))
-      env.npcFaction = nil
-      env:fire("AUCTION_HOUSE_SHOW")
-      assert.are.equal("Neutral", ns.Widgets.theme)
-      local close = ns.UI.closeButton
-      close.scripts.OnEnter(close)
-      close.scripts.OnLeave(close)
-      close.scripts.OnClick(close)
-      assert.is_false(ns.UI.frame:IsShown())
-    end)
-
-    it("shows the last 2 days scan by scan on the 2D range", function()
-      boot()
-      env.npcFaction = "Horde"
-      env:fire("AUCTION_HOUSE_SHOW")
-      local times = {}
-      for h = 1, 5 do
-        env.now = env.now + 3 * 3600
-        times[#times + 1] = env.now
-        fullScan({ { 2589, 1000 + h * 100, 10 } })
-      end
-      env:advance(4)
-      drainJobs()
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      local v = ns.UI.itemView
-      local two = v.rangeButtons[1]
-      assert.are.equal("2D", two.key)
-      two.scripts.OnClick(two)
-      drainJobs()
-      local market = ns.UI.chart.series.market
-      -- the 12 hours there are scans for (the chart shows no more) in 15-minute slots: each scan in its own, at its
-      -- middle
-      assert.are.equal(900, ns.UI.slotSize)
-      local slots = {}
-      for i, t in ipairs(times) do
-        slots[i] = math.floor(t / 900) * 900 + 450
-      end
-      assert.are.same(slots, market.xs)
-      -- every series on the same slots: the 7-day average, MA 20 (over 20 slots) and supply; each line switched off
-      -- and on in the legend
-      assert.are.same(slots, ns.UI.chart.series.sma.xs)
-      assert.are.same(slots, ns.UI.chart.series.qty.xs)
-      assert.are.same({ unpack(slots, 2) }, ns.UI.chart.series.fast.xs)
-      local legendText = ns.UI.itemView.legend.text
-      assert.truthy(legendText:find("7-day average", 1, true), legendText)
-      assert.truthy(legendText:find("MA 20 (5 hours)", 1, true), legendText)
-      assert.truthy(legendText:find("one point per 15 min", 1, true), legendText)
-      assert.is_not_nil(ns.UI.chart.series.fast)
-      local rows = ns.UI.itemView.legendBox.rows
-      local function row(label)
-        for _, r in ipairs(rows) do
-          if r.click and r.click:IsShown() and r.click.label and r.click.label:find(label, 1, true) then
-            return r.click
-          end
-        end
-      end
-      row("MA 20").scripts.OnClick(row("MA 20"))
-      assert.is_nil(ns.UI.chart.series.fast)
-      row("7-day average").scripts.OnClick(row("7-day average"))
-      assert.is_nil(ns.UI.chart.series.sma)
-      assert.is_false(AME_DB.settings.chartLayers.sma) -- remembered
-      row("7-day average").scripts.OnClick(row("7-day average"))
-      assert.is_not_nil(ns.UI.chart.series.sma)
-      -- intraday candles: on the same hour slots
-      v.style.byKey.candles.scripts.OnClick(v.style.byKey.candles)
-      assert.are.same(slots, ns.UI.candles.xs)
-      assert.are.equal(900, ns.UI.candles.period)
-      -- the slots follow the zoom (4 a chart here, so 12 hours make 3-hour slots): zoomed in to 6 hours, 2-hour
-      -- slots, every series merged into them again
-      local target = ns.UI.SLOT_TARGET
-      ns.UI.SLOT_TARGET = 4
-      finally(function()
-        ns.UI.SLOT_TARGET = target
-      end)
-      ns.UI:DrawItemChart()
-      assert.are.equal(3 * 3600, ns.UI.candles.period)
-      ns.UI.chart:SetUserRange(times[1], times[1] + 6 * 3600)
-      assert.are.equal(2 * 3600, ns.UI.slotSize)
-      assert.are.equal(2 * 3600, ns.UI.candles.period)
-      assert.are.same(ns.UI.candles.xs, ns.UI.chart.series.qty.xs)
-      ns.UI.SLOT_TARGET = target
-      v.style.byKey.line.scripts.OnClick(v.style.byKey.line)
-      -- back to daily history
-      local thirty = v.rangeButtons[3]
-      thirty.scripts.OnClick(thirty)
-      assert.is_not_nil(ns.UI.chart.series.sma)
-    end)
-
-    it("finds items by name in the item box, and Shift-clicked links open on the Item tab", function()
-      seeded()
-      ns.UI:ShowItem(4306)
-      drainJobs()
-      assert.are.equal("2D", ns.UI.rangeKey) -- 2 days by default: every recent scan
-      -- no scan of it in two days: 7D, and it stays there as data comes in
-      env:advance(3 * 86400)
-      ns.UI:ShowItem(4306)
-      drainJobs()
-      assert.are.equal("7D", ns.UI.rangeKey)
-      ns.UI:ReloadItem()
-      drainJobs()
-      assert.are.equal("7D", ns.UI.rangeKey)
-      assert.truthy(ns.UI.itemView.cards[3].label.text:find("7%-day average"))
-      local box = ns.UI.searchBox
-      box.scripts.OnEditFocusGained(box)
-      box:SetText("item 25")
-      box.scripts.OnTextChanged(box, true)
-      assert.truthy(ns.Widgets.menu:IsShown()) -- suggestions
-      assert.truthy(ns.Widgets.menu.items[1].text.text:find("Item 2589"))
-      box.scripts.OnEnterPressed(box)
-      assert.are.equal(2589, ns.UI.itemID)
-      -- Shift-click a chat link while the Item tab is up
-      env.shiftDown = true
-      HandleModifiedItemClick("|cffffffff|Hitem:4306::::::::::::|h[Item 4306]|h|r")
-      assert.are.equal(4306, ns.UI.itemID)
-      -- on the Market tab with its search focused, Shift-click searches for the item
-      ns.UI:ShowTab("market")
-      local search = ns.UI.marketView.search
-      search.HasFocus = function()
-        return true
-      end
-      env.now = env.now + 1
-      HandleModifiedItemClick("|cffffffff|Hitem:2589::::::::::::|h[Item 2589]|h|r")
-      assert.are.equal("Item 2589", ns.UI.mq.text)
-      assert.are.equal(1, #ns.UI.list)
-      env.shiftDown = false
-      -- the screener's average column follows the period too
-      assert.truthy(ns.UI.marketView.headers[3].text.text:find("7d avg"))
     end)
 
     it("estimates how fast items sell from supply draining between full scans", function()
@@ -3645,16 +2134,6 @@ describe("addon in a stubbed client", function()
       assert.are.equal(120, s.churnRate)
       assert.are.equal(0.4, s.stPrior)
       assert.are.equal(48, s.sellRate)
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      local v = ns.UI.marketView
-      local col
-      for c, h in ipairs(v.headers) do
-        if h.text.text:find("Sells/day") then
-          col = c
-        end
-      end
-      assert.are.equal("~48/d", v.rows[1].cells[col].text)
     end)
 
     it("counts real auction outcomes: an item that leaves the AH every day but never sells isn't selling", function()
@@ -3813,22 +2292,6 @@ describe("addon in a stubbed client", function()
       assert.is_not_nil(ns.Posting:OnOutcome("Item 2589", true, env.now + 3600))
       assert.are.equal(0, #AME_DB.listings)
       assert.are.equal(2, learned.no)
-
-      -- the item view shows it under the chart
-      ns.UI:Toggle()
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      assert.truthy(ns.UI.itemView.postHead.text:find("Post at"))
-      assert.truthy(ns.UI.itemView.postNet.text:find("% cut", 1, true))
-      -- Normal's time goes with its name, its price large on the right; Quick and Patient the same
-      local post = ns.UI.itemView.post.rows
-      assert.truthy(post[2].label.text:find("sells in", 1, true), post[2].label.text)
-      assert.are.equal("big", post[2].kind)
-      -- Quick when it's a real option (cheaper than Normal), else just Normal and Patient
-      local shown = ns.Posting:Suggest(ns.UI:ViewShard(), 2589, 1, ns.Settings:Get("listingHours"))
-      local next = shown.quickSame and "Patient" or "Quick"
-      assert.truthy(post[4].label.text:find(next, 1, true), post[4].label.text)
-      assert.is_nil(post[4].value.text:find("·", 1, true))
 
       -- the auction house's sell window: a bar under it fills in the price you pick (you still click Post)
       local filled
@@ -4036,28 +2499,6 @@ describe("addon in a stubbed client", function()
       -- the sale used up the 5 bought units (1000 each) and 5 never bought on the AH
       assert.are.equal(30000 - 1500 - 5000, week.profit)
 
-      ns.UI:Toggle()
-      ns.UI:ShowTab("portfolio")
-      local v = ns.UI.pfView
-      v.scripts.OnShow(v)
-      local row = ns.UI.pfRows[1]
-      assert.are.equal(2589, row.itemID)
-      -- worth what selling it nets: after the cut and deposit (data core step 11), not the market price
-      assert.are.equal(row.value, ns.UI.pfTotals.value)
-      local q = ns.Quote.For(ns.AME:FactionShard(), ns.AME:FactionIndex(), { fresh = false })
-      assert.are.equal(q:Worth(2589) * row.qty, row.value)
-      assert.truthy(row.value < row.market * row.qty)
-      assert.truthy(v.cards[1].value.text ~= "")
-      assert.are.equal(2, ns.UI.pfListed.count)
-      assert.are.equal(5 * 200 + 300, ns.UI.pfListed.value)
-      assert.truthy(v.cards[2].sub.text:find("2 auctions"))
-      assert.are.equal(v.cards[2].delta, v.cards[2].sub) -- the count is the KPI card's dim change line
-      assert.is_not_nil(v.positions.rows[1].badges[7]) -- the signal column draws a badge
-      assert.are.equal(46, row.qty) -- 40 in bags + 6 listed
-      -- active auctions view
-      v.auctionsButton.scripts.OnClick(v.auctionsButton)
-      assert.are.equal(2, #ns.UI.pfAuctions)
-      assert.are.equal(1000, ns.UI.pfAuctions[1].total) -- 5 x 2s, sorted by total
       -- the game says one sold: that's the pending sale AME read from the list already, not a second one (the
       -- game's own message is the notification)
       env:fire("CHAT_MSG_SYSTEM", "A buyer has been found for your auction of Item 2589.")
@@ -4071,257 +2512,8 @@ describe("addon in a stubbed client", function()
       assert.are.equal(1, #ledger:Pending()) -- expiries aren't sales
       env:fire("CHAT_MSG_SYSTEM", "Something else entirely.")
       assert.are.equal(1, #ledger:Pending())
-      v.ledgerButton.scripts.OnClick(v.ledgerButton)
-      assert.are.equal("ledger", ns.UI.pfMode)
-      assert.truthy(v.ledger.rows[1].cells[2].text:find("sold"))
-      -- periods: the KPI cards and the ledger follow them
-      assert.truthy(v.cards[4].label.text:find("30 days"))
-      local all = #ns.UI.pfLedger
-      ns.UI.pfPeriod = "today"
-      env.now = env.now + 2 * 86400 -- two days later: nothing happened today
-      ns.UI:RefreshPortfolio()
-      assert.are.equal(0, #ns.UI.pfLedger)
-      assert.truthy(v.cards[4].label.text:find("Today"))
-      assert.truthy(v.ledger.message.text:find("No sales"))
-      ns.UI.pfPeriod = "all"
-      ns.UI:RefreshPortfolio()
-      assert.are.equal(all, #ns.UI.pfLedger)
-      -- this character only: another character's holdings and trades drop out
-      AME_DB.holdings["TestRealm:Altchar"] = { bags = { [4306] = 3 } }
-      ledger.db.entries[#ledger.db.entries + 1] =
-        { t = env.now, kind = "buy", itemID = 4306, name = "Item 4306", qty = 3, amount = 300, char = "Altchar" }
-      ns.UI:RefreshPortfolio()
-      local n = #ns.UI.pfLedger
-      ns.UI.pfScope = "char"
-      ns.UI:RefreshPortfolio()
-      assert.are.equal(n - 1, #ns.UI.pfLedger)
-      for _, e in ipairs(ns.UI.pfLedger) do
-        assert.are_not.equal("Altchar", e.char)
-      end
-      ns.UI.pfScope = "account"
-      -- export: the table as tab-separated text in a copy box
-      ns.UI.pfMode = "positions"
-      ns.UI:RefreshPortfolio()
-      local box = ns.UI:ExportPortfolio()
-      local text = box.edit:GetText()
-      assert.truthy(text:find("^Item\tHeld"))
-      assert.truthy(text:find("Item 2589\t46\t", 1, true))
-      assert.truthy(text:find("Market (g)", 1, true)) -- money as gold numbers a spreadsheet can sum
-      row = ns.UI.pfRows[1]
-      assert.truthy(text:find(("%.4f"):format(row.market / 10000), 1, true))
-      assert.is_nil(text:find("|c", 1, true)) -- no colour codes
-      -- CSV: commas, quoted where needed
-      box.formats.byKey.csv.scripts.OnClick(box.formats.byKey.csv)
-      text = box.edit:GetText()
-      assert.truthy(text:find("^Item,Held,"))
-      assert.truthy(text:find("Item 2589,46,", 1, true))
-      assert.truthy(box.hint.text:find("comma"))
-      box.formats.byKey.tabs.scripts.OnClick(box.formats.byKey.tabs)
       _G.C_Container, _G.GetInboxNumItems, _G.GetInboxInvoiceInfo, _G.GetInboxHeaderInfo = nil, nil, nil, nil
       _G.C_Item.GetItemInfoInstant = instant
-    end)
-
-    it("keeps each list's scroll position when you open an item and come back", function()
-      boot()
-      env.npcFaction = nil
-      env:fire("AUCTION_HOUSE_SHOW")
-      local goblin, horde = {}, {}
-      for i = 1, 40 do
-        goblin[i] = { 1000 + i, 9000, 1 }
-        horde[i] = { 1000 + i, 1000, 1 }
-      end
-      fullScan(goblin)
-      env:fire("AUCTION_HOUSE_CLOSED")
-      env.npcFaction = "Horde"
-      env:fire("AUCTION_HOUSE_SHOW")
-      fullScan(horde)
-      env:advance(4)
-      drainJobs()
-      ns.UI:Toggle()
-      for _, tab in ipairs({ "market", "arbitrage" }) do
-        ns.UI:ShowTab(tab)
-        local view = tab == "market" and ns.UI.marketView or ns.UI.arbView
-        if view.scripts.OnShow then
-          view.scripts.OnShow(view)
-        end
-        drainJobs()
-        local t = view.table
-        t:Scroll(-3) -- down 9 rows
-        local first = t.rows[1].itemID
-        assert.is_true(t:Offset() > 0, tab)
-        ns.UI:ShowItem(t.rows[1].itemID)
-        drainJobs()
-        ns.UI:ShowTab(tab)
-        if view.scripts.OnShow then
-          view.scripts.OnShow(view)
-        end
-        drainJobs()
-        assert.are.equal(first, t.rows[1].itemID, tab .. " should be where we left it")
-      end
-    end)
-
-    it("sorts any table by clicking its column headers", function()
-      seeded()
-      _G.C_Container = {
-        GetContainerNumSlots = function(bag)
-          return bag == 0 and 2 or 0
-        end,
-        GetContainerItemInfo = function(_, slot)
-          return slot == 1 and { itemID = 2589, stackCount = 50 } or { itemID = 4306, stackCount = 2 }
-        end,
-      }
-      env:fire("BAG_UPDATE_DELAYED")
-      ns.UI:Toggle()
-      ns.UI:ShowTab("portfolio")
-      local v = ns.UI.pfView
-      v.scripts.OnShow(v)
-      local t = v.positions
-      local function order()
-        return { t.rows[1].itemID, t.rows[2].itemID }
-      end
-      local function click(label)
-        for _, h in ipairs(t.headers) do
-          if h.text.text:find(label, 1, true) then
-            h.scripts.OnClick(h)
-            return
-          end
-        end
-        error("no header " .. label)
-      end
-      local byValue = order()
-      click("Held") -- most held first
-      assert.are.same({ 2589, 4306 }, order())
-      click("Held") -- again: fewest first
-      assert.are.same({ 4306, 2589 }, order())
-      click("Value")
-      local first = order()
-      click("Value")
-      assert.are.same({ first[2], first[1] }, order())
-      click("Item") -- by name, A-Z first
-      assert.are.same({ 2589, 4306 }, order()) -- "Item 2589" < "Item 4306"
-      click("Signal") -- sortable too
-      assert.truthy(t.headers[7].text.text:find("Signal", 1, true))
-      assert.are.equal(2, #ns.UI.pfRows) -- the owner's list isn't reordered
-      assert.are.same(byValue, { ns.UI.pfRows[1].itemID, ns.UI.pfRows[2].itemID })
-      _G.C_Container = nil
-    end)
-
-    it("fills in item names in every table once the client loads them (no 'item:<id>' left behind)", function()
-      seeded()
-      -- the client doesn't know Linen yet
-      local getInfo = C_Item.GetItemInfo
-      local known = false
-      _G.C_Item.GetItemInfo = function(id)
-        if id == 2589 and not known then
-          return nil
-        end
-        return getInfo(id)
-      end
-      _G.C_Container = {
-        GetContainerNumSlots = function(bag)
-          return bag == 0 and 1 or 0
-        end,
-        GetContainerItemInfo = function()
-          return { itemID = 2589, stackCount = 5 }
-        end,
-      }
-      env:fire("BAG_UPDATE_DELAYED")
-      ns.UI:Toggle()
-      ns.UI:ShowTab("portfolio")
-      local v = ns.UI.pfView
-      v.scripts.OnShow(v)
-      local cell = v.positions.rows[1].cells[1]
-      assert.truthy(cell.text:find("item:2589", 1, true))
-      known = true -- the client finishes loading the item
-      env:advance(0.1)
-      assert.truthy(cell.text:find("Item 2589", 1, true), cell.text)
-      _G.C_Item.GetItemInfo, _G.C_Container = getInfo, nil
-    end)
-
-    it("marks the vendor price: a dashed line near the prices, a legend note far below them", function()
-      seeded()
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      ns.UI:SetRange(30, "30D")
-      local lowest
-      for _, p in ipairs(ns.UI.series) do
-        lowest = math.min(lowest or p.min, p.min, p.market)
-      end
-      local function redraw(price)
-        env.sellPrices[2589] = price
-        ns.ItemCache.info[2589] = nil -- facts are cached: read the price again
-        ns.UI:DrawItemChart()
-      end
-      redraw(math.floor(lowest * 0.6))
-      local line = ns.UI.chart.series.vendor
-      assert.is_not_nil(line)
-      assert.are.same({ math.floor(lowest * 0.6), math.floor(lowest * 0.6) }, line.ys)
-      assert.is_not_nil(line.dash)
-      assert.truthy(ns.UI.itemView.legend.text:find("Vendor price", 1, true))
-      local hover = ns.UI.chart.hoverFormatter(ns.UI.chart, line.xs[1], {})
-      local text = {}
-      for _, l in ipairs(hover) do
-        text[#text + 1] = type(l) == "table" and (l[1] .. " " .. l[2]) or l
-      end
-      assert.truthy(table.concat(text, "\n"):find("Vendor price", 1, true))
-      redraw(math.max(1, math.floor(lowest * 0.05)))
-      assert.is_nil(ns.UI.chart.series.vendor)
-      assert.truthy(ns.UI.itemView.legend.text:find("below the chart", 1, true), ns.UI.itemView.legend.text)
-      redraw(nil) -- no vendor price (can't be sold to one)
-      assert.is_nil(ns.UI.chart.series.vendor)
-      assert.is_nil(ns.UI.itemView.legend.text:find("Vendor", 1, true))
-    end)
-
-    it("plots the 7-day range from hourly points, and the longer ones by day", function()
-      seeded()
-      ns.UI.rangePicked, ns.UI.rangeDays, ns.UI.rangeKey = true, 7, "7D" -- as if picked
-      ns.UI:ShowItem(2589)
-      -- the history arrives first: its daily points show meanwhile, over the 7-day span
-      for _ = 1, 5000 do
-        if ns.UI.series ~= nil or not ns.AME.jobs:Busy() then
-          break
-        end
-        env:update(1)
-      end
-      assert.is_not_nil(ns.UI.series)
-      assert.is_true(ns.UI:IntradayPending())
-      assert.is_not_nil(ns.UI.chart.series.market)
-      drainJobs()
-      assert.is_false(ns.UI:IntradayPending())
-      assert.are.equal("7D", ns.UI.rangeKey)
-      assert.is_true(ns.UI:ShowingIntraday())
-      local kinds = {}
-      for _, p in ipairs(ns.UI:IntradayPoints()) do
-        kinds[p.kind or "day"] = true
-      end
-      assert.is_true(kinds.hour, "hourly points from before the scans kept in full")
-      -- the 7-day average: at every point, up to the newest scan
-      local sma = ns.UI.chart.series.sma
-      assert.is_not_nil(sma)
-      assert.truthy(ns.UI.itemView.legend.text:find("7-day average", 1, true))
-      local shown = ns.UI:IntradayPoints()
-      assert.are.equal(#shown, #sma.xs)
-      assert.are.equal(shown[#shown].t, sma.xs[#sma.xs])
-      -- hourly points only from the last 2 days (AME started keeping them then): the older days come by day, so
-      -- the chart still spans the week
-      local recent = {}
-      for _, p in ipairs(ns.UI.intraday) do
-        if p.t >= GetServerTime() - 2 * 86400 then
-          recent[#recent + 1] = p
-        end
-      end
-      ns.UI.intraday = recent
-      local points = ns.UI:IntradayPoints()
-      assert.is_true(points[1].daily)
-      assert.is_true(points[#points].t - points[1].t > 5 * 86400)
-      for i = 2, #points do
-        assert.is_true(points[i].t > points[i - 1].t)
-      end
-      ns.UI:DrawItemChart()
-      assert.truthy(ns.UI.itemView.legend.text:find("one point a day", 1, true), ns.UI.itemView.legend.text)
-      ns.UI:SetRange(30, "30D")
-      assert.is_false(ns.UI:ShowingIntraday())
-      assert.is_false(ns.UI.chart.message:IsShown())
     end)
 
     it("the 7-day average on the scan-by-scan ranges rolls hour by hour: one odd scan barely moves it", function()
@@ -4336,7 +2528,7 @@ describe("addon in a stubbed client", function()
         xs[#xs + 1], values[#values + 1] = base - h * H, 100
       end
       values[30] = 1000 -- one wild scan
-      local ys = ns.UI.RollingAverage(xs, values, byDay)
+      local ys = ns.ItemPage.RollingAverage(xs, values, byDay)
       assert.are.equal(100, ys[1])
       assert.is_true(ys[30] < 100 + 900 / 168 + 0.001, tostring(ys[30]))
       assert.is_true(ys[30] > 100)
@@ -4344,81 +2536,6 @@ describe("addon in a stubbed client", function()
       for i = 2, #ys do
         assert.is_true(math.abs(ys[i] - ys[i - 1]) <= 900 / 168 + 0.001)
       end
-    end)
-
-    it("after a search of the item on screen, its chart reads only the newer scans; the status row says so", function()
-      seeded()
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      assert.is_true(ns.UI:ShowingIntraday())
-      local before = #ns.UI.intraday
-      local last = ns.UI.intraday[before].t
-      local froms = {}
-      local intraday = ns.Store.Intraday
-      ns.Store.Intraday = function(store, id, from)
-        froms[#froms + 1] = from
-        return intraday(store, id, from)
-      end
-      finally(function()
-        ns.Store.Intraday = intraday
-      end)
-      env:fire("AUCTION_HOUSE_SHOW")
-      env:advance(60)
-      env.ah.commodities[2589] = { { 117, 20 } }
-      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2589)
-      env:update(1)
-      assert.truthy(ns.UI:FooterRight():find("Storing scan", 1, true) or ns.UI:FooterRight():find("Updating", 1, true))
-      env:advance(2)
-      drainJobs()
-      assert.are.equal(last + 1, froms[#froms]) -- not the whole two days again
-      assert.are.equal(before + 1, #ns.UI.intraday) -- the search's point added
-      assert.is_nil(ns.UI:FooterRight():find("…", 1, true))
-    end)
-
-    it("switches the item chart to candles and back", function()
-      seeded()
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      ns.UI:SetRange(30, "30D") -- daily candles (7D plots the hourly points)
-      local v = ns.UI.itemView
-      v.style.byKey.candles.scripts.OnClick(v.style.byKey.candles)
-      assert.are.equal("candles", AME_DB.settings.chartStyle)
-      assert.is_not_nil(ns.UI.chart.series.candles)
-      assert.is_nil(ns.UI.chart.series.market)
-      assert.are.equal(10, #ns.UI.candles.xs)
-      -- one supply bar per candle, under it
-      local function barsUnderCandles()
-        local bars, c = ns.UI.chart.series.qty, ns.UI.candles
-        assert.are.equal(#c.xs, #bars.xs)
-        for i = 1, #c.xs do
-          assert.are.equal(c.xs[i], bars.xs[i])
-        end
-      end
-      barsUnderCandles()
-      ns.UI:SetRange(7, "7D") -- 6-hour candles from scans and hourly points
-      drainJobs()
-      assert.is_true(ns.UI:ShowingIntraday())
-      barsUnderCandles()
-      ns.UI:SetRange(30, "30D")
-      -- pooled textures that drew the market area's slanted top must come back rectangular
-      local fills = ns.UI.chart.pools.fill
-      for i = 1, fills.used do
-        for _, off in pairs(rawget(fills.items[i], "offsets") or {}) do
-          assert.are.same({ 0, 0 }, off)
-        end
-      end
-      for _, b in ipairs(v.rangeButtons) do -- candle period follows the range
-        b.scripts.OnClick(b)
-      end
-      local x = ns.UI.candles.xs[2]
-      local lines = ns.UI.chart.hoverFormatter(ns.UI.chart, x, { candles = { x = x, y = 0, index = 2 } })
-      for k, line in ipairs(lines) do -- label / value rows
-        lines[k] = type(line) == "table" and (line[1] .. " " .. line[2]) or line
-      end
-      assert.truthy(table.concat(lines, "\n"):find("Open"))
-      v.style.byKey.line.scripts.OnClick(v.style.byKey.line)
-      assert.is_nil(ns.UI.chart.series.candles)
-      assert.is_not_nil(ns.UI.chart.series.market)
     end)
 
     it("Full scan over the auction house window, without a scanning addon: one every 15 minutes", function()
@@ -4510,7 +2627,6 @@ describe("addon in a stubbed client", function()
       "AME's window as the auction house: the game's, put out of sight, is back to normal however it closes",
       function()
         seeded()
-        ns.Settings:Set("oldWindow", false)
         local ah = CreateFrame("Frame")
         ah.CloseButton = CreateFrame("Button", nil, ah)
         _G.AuctionHouseFrame = ah
@@ -4533,16 +2649,12 @@ describe("addon in a stubbed client", function()
         env:fire("AUCTION_HOUSE_CLOSED")
         assert.are.equal(1, ah:GetScale())
         _G.AuctionHouseFrame = nil
-        ns.Settings:Set("oldWindow", true)
       end
     )
 
     it("Settings, Data: what AME holds per market, the one you're on first", function()
       seeded()
-      ns.UI:ShowTab("settings")
-      local s = ns.UI.settingsView
-      s.scripts.OnShow(s)
-      local text = s.storage.text
+      local text = ns.SettingsScreen.GatherEnv().summary
       assert.truthy(text:find("(this market)", 1, true), text)
       assert.truthy(text:find("history from", 1, true), text)
       assert.truthy(text:find("hourly prices for %d+ of the last 168 hours"), text)
@@ -4561,36 +2673,6 @@ describe("addon in a stubbed client", function()
       assert.is_not_nil(b)
       assert.is_true(b:IsShown())
       _G.AuctionFrame = nil
-    end)
-
-    it("opens an item chart from /ame <link> and fills stats after loading", function()
-      seeded()
-      env:slash("AZEROTHMERCANTILEEXCHANGE", "|cffffffff|Hitem:2589::::|h[Linen Cloth]|h|r")
-      assert.are.equal(2589, ns.UI.itemID)
-      drainJobs()
-      local cards = ns.UI.itemView.cards
-      assert.truthy(cards[1].value.text:find("c") or cards[1].value.text:find("s"))
-      assert.is_not_nil(ns.UI.chart.view) -- chart rendered
-    end)
-
-    it("shows a friendly message for an item without history", function()
-      seeded()
-      ns.UI:ShowItem(99999)
-      drainJobs()
-      assert.truthy(ns.UI.chart.message.text:find("No history"))
-    end)
-
-    it("range buttons and zoom don't error", function()
-      seeded()
-      ns.UI:ShowItem(2589)
-      drainJobs()
-      for _, b in ipairs(ns.UI.itemView.rangeButtons) do
-        b.scripts.OnClick(b)
-      end
-      local chartFrame = ns.UI.chart.frame
-      chartFrame.scripts.OnEnter(chartFrame)
-      chartFrame.scripts.OnMouseWheel(chartFrame, 1)
-      chartFrame.scripts.OnDoubleClick(chartFrame)
     end)
   end)
 
@@ -4700,16 +2782,11 @@ describe("addon in a stubbed client", function()
         end
         return table.concat(out, " ")
       end
-      -- the button under Settings, Sharing
-      ns.UI:Toggle()
-      ns.UI:ShowTab("sync")
-      local v = ns.UI.syncView
-      v.scripts.OnShow(v)
+      -- Sync now
       local before = #sent
-      v.syncNow.scripts.OnClick(v.syncNow)
+      assert.is_true((ns.SyncService:SyncNow()))
       assert.truthy(kinds(before):find("query:GUILD", 1, true))
       assert.truthy(kinds(before):find("announce:GUILD", 1, true))
-      assert.truthy(v.act.message:find("latest data"))
       -- again right away: not yet
       local ok, why = ns.SyncService:SyncNow()
       assert.is_nil(ok)
@@ -4725,8 +2802,9 @@ describe("addon in a stubbed client", function()
       ns.Settings:Set("syncGuild", false)
       ns.Settings:Set("syncTrusted", false)
       env.now = env.now + 60
-      v.syncNow.scripts.OnClick(v.syncNow)
-      assert.truthy(v.act.message:find("Sync is off"))
+      local off, said = ns.SyncService:SyncNow()
+      assert.is_nil(off)
+      assert.truthy(said:find("Sync is off"))
     end)
 
     it("relays other players' scans for every auction house, and backfills a day of scans quickly", function()
@@ -5053,20 +3131,10 @@ describe("addon in a stubbed client", function()
         assert.are.equal(1, v1Announces(before))
       end)
 
-      it("Settings, Sharing: the protocol switch, and how many of the week's hours are here", function()
+      it("Sharing: the week's hours here, a catch-up as one progress row, and the protocol switch", function()
         bootSync(2)
         fullScan({ { 2589, 1000, 10 } })
-        ns.UI:Toggle()
-        ns.UI:ShowTab("sync")
-        local v = ns.UI.syncView
-        v.scripts.OnShow(v)
-        local function choose(i)
-          local it = v.protocol.menu.items[i]
-          it.scripts.OnClick(it)
-        end
-        assert.are.equal(1, v.protocol.index) -- v2
-        assert.is_true(v.recipes.checked) -- sharing recipes is on by default, and the box shows it
-        assert.truthy(v.activity.text:find("Hours of the last week here: 1 of 168", 1, true), v.activity.text)
+        assert.are.equal(1, ns.SyncService:V2Status().hours)
         -- a catch-up: a dozen objects queued from one guildmate read as one progress row, with the time left
         local incoming = ns.SyncService.v2.incoming
         for i = 1, 12 do
@@ -5084,44 +3152,36 @@ describe("addon in a stubbed client", function()
             at = GetTime(),
           }
         end
-        ns.UI:RefreshSync()
-        local moving = {}
-        for _, m in ipairs(v.act.data.moving) do
-          if not m.mine then -- (our own fresh scan may be going out too)
-            moving[#moving + 1] = m
-          end
-        end
-        assert.are.equal(1, #moving)
-        assert.are.equal("From Guild Mate", moving[1].who)
-        assert.truthy(moving[1].what:find("12 hours", 1, true), moving[1].what)
-        assert.are.equal("~21 min left", moving[1].left)
-        assert.truthy(math.abs(moving[1].frac - 50 / 1200) < 1e-9)
-        assert.truthy(v.statusLine:GetText():find("receiving from 1 player", 1, true), v.statusLine:GetText())
-        assert.is_nil(moving[1].why)
-        -- nothing for a while, and the guildmate quiet: stalled, with why, and Retry / Cancel on the row
-        env:advance(ns.SyncV2.STALL + 1)
-        ns.UI:RefreshSync()
-        local function guildMate()
-          for _, m in ipairs(v.act.data.moving) do
-            if m.from == "Guild Mate" then
-              return m
+        local function moving() -- what's coming in (our own fresh scan may be going out too)
+          local out = {}
+          for _, m in ipairs(ns.UI:SyncActivityData().moving) do
+            if not m.mine then
+              out[#out + 1] = m
             end
           end
+          return out
         end
-        assert.truthy(guildMate().left:find("stalled", 1, true), guildMate().left)
-        assert.truthy(guildMate().why:find("Nothing from Guild Mate", 1, true), guildMate().why)
-        v:Measure(800) -- lays the card out
-        local row = v.act.moving[1].from == "Guild Mate" and v.act.moving[1] or v.act.moving[2]
-        assert.is_true(row.retry:IsShown())
-        row.cancel.scripts.OnClick(row.cancel)
+        local rows = moving()
+        assert.are.equal(1, #rows)
+        assert.are.equal("From Guild Mate", rows[1].who)
+        assert.truthy(rows[1].what:find("12 hours", 1, true), rows[1].what)
+        assert.are.equal("~21 min left", rows[1].left)
+        assert.truthy(math.abs(rows[1].frac - 50 / 1200) < 1e-9)
+        assert.is_nil(rows[1].why)
+        -- nothing for a while, and the guildmate quiet: stalled, with why; Cancel drops what was queued from them
+        env:advance(ns.SyncV2.STALL + 1)
+        local stalled = moving()[1]
+        assert.are.equal("Guild Mate", stalled.from)
+        assert.truthy(stalled.left:find("stalled", 1, true), stalled.left)
+        assert.truthy(stalled.why:find("Nothing from Guild Mate", 1, true), stalled.why)
+        assert.are.equal(12, ns.SyncService:V2Cancel("Guild Mate"))
         assert.is_nil(next(incoming))
-        assert.truthy(v.act.message:find("Cancelled 12 from Guild Mate", 1, true), v.act.message)
-        choose(2) -- v1
-        assert.are.equal(1, ns.Settings:Get("syncProtocol"))
+        -- the protocol switch: v1 and back
+        ns.Settings:Set("syncProtocol", 1)
+        ns.SyncService:InitV2()
         assert.is_nil(ns.SyncService.v2)
-        assert.truthy(v.syncStatus.text:find("/reload", 1, true))
-        assert.is_nil(v.activity.text:find("Hours of the last week", 1, true))
-        choose(1)
+        ns.Settings:Set("syncProtocol", 2)
+        ns.SyncService:InitV2()
         assert.is_not_nil(ns.SyncService.v2)
       end)
 
@@ -5184,16 +3244,12 @@ describe("addon in a stubbed client", function()
         assert.are.equal(math.ceil((100 + 2 * 10) * V2.PACE), rows[1].seconds)
         assert.are.equal(rows[1].seconds, total.seconds)
         assert.are.same(AME_DB.sync.v2Sizes, ns.SyncService.v2.sizes) -- kept for the next session
-        -- the card shows it
-        ns.UI:Toggle()
-        ns.UI:ShowTab("sync")
-        local v = ns.UI.syncView
-        v.scripts.OnShow(v)
-        local cells = v.act.data.rows[1]
+        -- what the Sharing screen's activity card shows
+        local data = ns.UI:SyncActivityData()
+        local cells = data.rows[1]
         assert.are.equal("Guild Mate", cells[1])
         assert.are.equal("Horde AH", cells[2])
-        assert.truthy(v.act.data.total:find("full scan, 2 hours", 1, true), v.act.data.total)
-        assert.truthy(v.statusLine:GetText():find("caught up in", 1, true), v.statusLine:GetText())
+        assert.truthy(data.total:find("full scan, 2 hours", 1, true), data.total)
         -- once asked (the hearers ask after a moment), the row says so
         env:advance(3)
         rows = ns.SyncService:V2Missing()
@@ -5211,6 +3267,8 @@ describe("addon in a stubbed client", function()
         local pdata = peerHistory(t, { [2589] = 1100, [4306] = 900 })
         local hour = math.floor(t / 3600)
         local e = pdata.hours[hour]
+        env:advance(0.1) -- the auction house opens AME's window, and with it open background work goes on in combat
+        ns.App:Hide()
         peer.have[ns.SyncV2.ObjKey(SHARD, "h", hour)] = { ns.AME.compressor:Wire(e.s), e.t, e.src, e.key }
         local fighting = true
         _G.InCombatLockdown = function()
@@ -5232,41 +3290,6 @@ describe("addon in a stubbed client", function()
         fighting = false
         run(peer, 10)
         assert.are.equal(e.s, data.hours[hour].s)
-      end)
-
-      it("Players heard from: v1 or v2 per player, a summary, and Show all for a big guild", function()
-        bootSync(2)
-        fullScan({ { 2589, 1000, 10 } })
-        local peer = v2Peer("Guild Mate") -- on v2 only: heard all the same
-        peer.engine:Announce()
-        run(peer, 60) -- everything it had to say
-        deliver(ns.Sync.EncodeAnnounce(SHARD, {}), "GUILD", "Old Timer") -- on v1
-        env.now = env.now + 60
-        for i = 1, 30 do
-          deliver(ns.Sync.EncodeHello(SHARD), "GUILD", "Member" .. i)
-        end
-        ns.UI:Toggle()
-        ns.UI:ShowTab("sync")
-        local v = ns.UI.syncView
-        v.scripts.OnShow(v)
-        local function rowOf(name)
-          for _, r in ipairs(v.peers) do
-            if r:IsShown() and r.name == name then
-              return r
-            end
-          end
-        end
-        assert.truthy(v.peerSummary.text:find("32 players", 1, true), v.peerSummary.text)
-        assert.truthy(v.peerSummary.text:find("1 on v2, 1 on v1", 1, true), v.peerSummary.text)
-        -- the five heard from last, then Show all, by name
-        assert.is_nil(rowOf("Guild Mate"))
-        assert.truthy(v.peersMore.label.text:find("Show all 32", 1, true))
-        v.peersMore.scripts.OnClick(v.peersMore)
-        assert.truthy(rowOf("Guild Mate").state.text:find("v2", 1, true))
-        assert.truthy(rowOf("Old Timer").state.text:find("v1", 1, true))
-        assert.are.equal("Guild Mate", v.peers[1].name) -- by name
-        v.peersMore.scripts.OnClick(v.peersMore)
-        assert.is_nil(rowOf("Guild Mate"))
       end)
 
       it("keeps a transfer that's under way for a /reload", function()
@@ -5461,20 +3484,9 @@ describe("addon in a stubbed client", function()
       assert.is_true(AME_DB.stats.syncBlocked >= 2)
       -- personal block from the Sync tab's peer list
       deliver(ns.Sync.EncodeHello("TestRealm|Horde"), "WHISPER", "Spam Bot")
-      ns.UI:Toggle()
-      ns.UI:ShowTab("sync")
-      local v = ns.UI.syncView
-      v.scripts.OnShow(v)
-      local row
-      for _, r in ipairs(v.peers) do
-        if r.name == "Spam Bot" then
-          row = r
-        end
-      end
-      row.block.scripts.OnClick(row.block)
+      svc:Block("Spam Bot")
       assert.are.equal("me", svc.trust:IsBlocked("Spam Bot"))
       assert.are.equal(0, #svc.trust:PendingList())
-      assert.truthy(v.guildBlocked.text:find("Price Fixer"))
       _G.GetGuildInfoText = nil
     end)
 
@@ -5509,24 +3521,14 @@ describe("addon in a stubbed client", function()
       ns.AME.FactionIndex = function()
         return { items = { [4306] = { market = 100, avg30 = 100 } } }
       end
-      local c = ns.UI:CraftInstead(4306)
+      local c = ns.CraftModel.Instead(4306)
       assert.are.equal(6450, c.product)
       assert.are.equal("vendor", c.where)
       assert.are.equal(300, c.each)
       assert.are.equal(150, c.raw)
-      local _, _, why = ns.UI.Verdict({ market = 100, avg30 = 100 }, { signal = "vendor", craft = c })
-      local text = table.concat(why, " ")
-      assert.truthy(text:find("Better: make", 1, true), text)
-      assert.is_nil(text:find("Vendor it instead", 1, true))
-      -- and how: the profession and the recipe, the tool it needs, who knows it
-      assert.truthy(text:find("First Aid: ", 1, true), text)
-      -- the tool is an item: a link (its item ID recorded with the window); the place is just its name
-      assert.truthy(text:find("requires |c", 1, true), text)
-      assert.truthy(text:find("|Hitem:2592", 1, true), text)
-      assert.truthy(text:find(", Campfire", 1, true), text)
       -- without the recipe: nothing to suggest
       AME_DB.crafting.chars[me].professions[129].learned = {}
-      assert.is_nil(ns.UI:CraftInstead(4306))
+      assert.is_nil(ns.CraftModel.Instead(4306))
     end)
 
     it("bag corners share one 'craft it instead' setup per round, and pause inside it (many recipes)", function()
@@ -5649,15 +3651,6 @@ describe("addon in a stubbed client", function()
         local results = ns.Crafters.Shared():Search("gauntlet")
         assert.are.equal(1, #results)
         assert.are.equal(2, #results[1].who)
-        ns.CraftersView:Open("gauntlet")
-        local lines = ns.CraftersView.Lines(results)
-        assert.are.equal("recipe", lines[1].kind)
-        assert.are.equal("Brakka", lines[3].name)
-        -- the window draws them as one table: the recipe, then its crafters (yours: log in there, no Whisper)
-        local t = ns.CraftersView.frame.table
-        assert.are.equal("recipe", t.data[1].kind)
-        assert.is_true(lines[2].mine)
-        assert.are.equal("log in there", lines[2].seen)
       end
     )
 
@@ -5761,16 +3754,13 @@ describe("addon in a stubbed client", function()
       assert.are.equal("drop", AME_DB.recipeSources[7978][2].kind)
     end)
 
-    it("shares watchlists with the guild and shows guild members' lists in the sidebar", function()
+    it("shares watchlists with the guild, and takes guild members' lists", function()
       bootSync()
       local watch = ns.AME.watch
       watch:Toggle(1, 2589)
-      ns.UI:Toggle()
-      ns.UI:ShowTab("market")
-      -- right-click my list > Share with guild
-      ns.UI:ListMenu(ns.UI.marketView.side.lines[3], 1)
-      local share = ns.Widgets.menu.items[1]
-      share.scripts.OnClick(share)
+      -- Share with guild
+      watch:SetShared(1, true)
+      ns.SyncService:QueueShare()
       assert.is_true(watch:Lists()[1].shared)
       env:advance(3)
       local m = ns.Sync.Decode(sent[#sent].msg)
@@ -5781,96 +3771,40 @@ describe("addon in a stubbed client", function()
       deliver(ns.Sync.EncodeWatchlist("TestRealm|Horde", "Herbs", env.now, { 2589, 4306 }), "GUILD", "Guild Mate")
       deliver(ns.Sync.EncodeWatchlist("TestRealm|Horde", "Spam", env.now, { 1 }), "WHISPER", "Guild Mate")
       assert.are.equal(1, #watch:GuildLists())
-      local v = ns.UI.marketView
-      ns.UI:RenderCategories()
-      local line
-      for _, l in ipairs(v.side.lines) do
-        local e = rawget(l, "entry")
-        if type(e) == "table" and e.guild then
-          line = l
-        end
-      end
-      assert.are.equal("Guild Mate/Herbs", line.entry.guild)
-      line.scripts.OnClick(line, "LeftButton")
-      assert.are.equal("g:Guild Mate/Herbs", ns.UI.mq.list)
       -- copy it
-      line.scripts.OnClick(line, "RightButton")
-      local copy = ns.Widgets.menu.items[1]
-      copy.scripts.OnClick(copy)
+      watch:CopyGuildList("Guild Mate/Herbs")
       assert.are.equal("Herbs (Guild Mate)", watch:Lists()[2].name)
       -- unsharing tells the guild to drop it
-      ns.UI:ListMenu(v.side.lines[3], 1)
-      share = ns.Widgets.menu.items[1]
-      share.scripts.OnClick(share)
+      watch:SetShared(1, false)
+      ns.SyncService:QueueShare({ "Watchlist" })
       env:advance(3)
       local gone = ns.Sync.Decode(sent[#sent].msg)
       assert.are.equal("Watchlist", gone.name)
       assert.are.same({}, gone.ids)
     end)
 
-    it("drives trust from the Sync tab and options from the Settings tab", function()
+    it("trust: approve a request, ask a player by name; never yourself or your other characters", function()
       bootSync()
+      local svc = ns.SyncService
       deliver(ns.Sync.EncodeHello("TestRealm|Horde"), "WHISPER", "Ada Lovelace")
-      ns.UI:Toggle()
-      ns.UI:ShowTab("sync")
-      local v = ns.UI.syncView
-      v.scripts.OnShow(v)
-      local req = v.pending[1]
-      assert.are.equal("Ada Lovelace", req.name)
-      req.approve.scripts.OnClick(req.approve)
-      assert.is_true(ns.SyncService.trust.db.trusted["ada lovelace"].mutual)
-      assert.are.equal("Ada Lovelace", v.trustedRows[1].name)
+      assert.are.equal("Ada Lovelace", svc.trust:PendingList()[1].name)
+      svc:Approve("Ada Lovelace")
+      assert.is_true(svc.trust.db.trusted["ada lovelace"].mutual)
+      assert.are.equal("Ada Lovelace", svc.trust:TrustedList()[1].name)
       -- add a player by name
-      v.input:SetText("Bob Builder")
-      v.input.scripts.OnEnterPressed(v.input)
-      assert.truthy(v.addStatus.text:find("Asked Bob Builder"))
+      local asked = svc:AddTrusted("Bob Builder")
+      assert.are.equal("Bob Builder", asked.name)
       assert.are.equal("hello", ns.Sync.Decode(sent[#sent].msg).type)
       -- never yourself: WoW Forever names senders "Name Suffix", and alts on this account share AME's data
       AME_DB.holdings["TestRealm:Altchar"] = { bags = {} }
       deliver(ns.Sync.EncodeHello("TestRealm|Horde"), "GUILD", "Tyken Evanion")
       deliver(ns.Sync.EncodeHello("TestRealm|Horde"), "GUILD", "Tyken-OtherRealm")
-      assert.is_nil(ns.SyncService.trust.db.peers["tyken evanion"])
-      ns.SyncService.trust:Heard("Altchar Evanion", env.now, "GUILD") -- heard before AME knew the alt
-      ns.SyncService.trust:Heard("Guild Mate", env.now, "GUILD")
-      ns.UI:RefreshSync()
-      local listed = {}
-      for _, row in ipairs(v.peers) do
-        if row.name then
-          listed[row.name] = true
-        end
-      end
-      assert.is_true(listed["Guild Mate"])
-      assert.is_nil(listed["Altchar Evanion"])
-      assert.is_nil(listed["Tyken Evanion"])
-      assert.is_nil(ns.SyncService:Block("Tyken Evanion"))
-      assert.is_nil(ns.SyncService:Block("Altchar"))
-      v.input:SetText("Altchar")
-      v.input.scripts.OnEnterPressed(v.input)
-      assert.truthy(v.addStatus.text:find("one of your characters"))
-      -- turning guild sharing off stops guild announcements
-      v.guild.scripts.OnClick(v.guild)
-      assert.is_false(ns.Settings:Get("syncGuild"))
-      -- settings tab
-      ns.UI:ShowTab("settings")
-      local s = ns.UI.settingsView
-      s.scripts.OnShow(s)
-      local tooltip = s.checks[1]
-      tooltip.scripts.OnClick(tooltip)
-      assert.is_false(ns.Settings:Get("tooltip"))
-      -- chart clicks are off by default (loot addons such as Gargul use modified clicks on items and links)
-      assert.are.equal("none", ns.Settings:Get("clickModifier"))
-      local altShift = s.click.menu.items[3]
-      altShift.scripts.OnClick(altShift)
-      assert.are.equal("altshift", ns.Settings:Get("clickModifier"))
-      local ctrlAlt = s.click.menu.items[4]
-      ctrlAlt.scripts.OnClick(ctrlAlt)
-      assert.are.equal("ctrlalt", ns.Settings:Get("clickModifier"))
-      assert.truthy(s.storage.text:find("Ledger:", 1, true), s.storage.text)
-      env:slash("AZEROTHMERCANTILEEXCHANGE", "config")
-      assert.are.equal("settings", ns.UI.current)
-      env:slash("AZEROTHMERCANTILEEXCHANGE", "sync") -- Settings, Sharing
-      assert.are.equal("settings", ns.UI.current)
-      assert.are.equal("sharing", ns.UI.settingsView.current)
+      assert.is_nil(svc.trust.db.peers["tyken evanion"])
+      assert.is_nil(svc:Block("Tyken Evanion"))
+      assert.is_nil(svc:Block("Altchar"))
+      local added, why = svc:AddTrusted("Altchar")
+      assert.is_nil(added)
+      assert.truthy(why:find("one of your characters"))
     end)
 
     it("/amedev sync says why sharing does or doesn't work, and /amedev send carries it", function()
@@ -5986,8 +3920,6 @@ describe("addon in a stubbed client", function()
       deliver(ns.Sync.EncodeVersion(shard, "0.4.1"), "GUILD", "Other Mate")
       assert.are.equal(lines, #env.chat)
       -- the player list shows it
-      ns.UI:Toggle()
-      ns.UI:ShowTab("sync")
       assert.truthy(ns.UI.SyncVersionText("Guild Mate"):find("0.4.1 (newer)", 1, true))
       assert.are.equal("0.4.0  ·  ", ns.UI.SyncVersionText("Old Mate"))
       -- versions compare as releases: a release after its betas; a development build compares with nothing

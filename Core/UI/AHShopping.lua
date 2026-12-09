@@ -635,9 +635,6 @@ function T:Select(key)
       T:Render()
     end)
   end
-  if key and ns.UI.FollowAuctionItem then
-    ns.UI:FollowAuctionItem(key)
-  end
   local shown = self.panel.detail:IsShown()
   self.panel.detail:SetShown(key ~= nil)
   if shown ~= (key ~= nil) then

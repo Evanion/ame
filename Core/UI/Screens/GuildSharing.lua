@@ -1,6 +1,6 @@
 -- Guild > Sharing prices (board Sync): how fresh each auction house's data is, sync activity (the next announce,
 -- what's moving, what others have that you don't), and the three groups you share with: the guild, trusted
--- players, and the blocked. The facts come from Core/UI/SyncView.lua's and Core/UI/SyncActivity.lua's readers
+-- players, and the blocked. The facts come from Core/UI/SyncActivity.lua's readers
 -- (UI:Freshness, UI:SyncActivityData) and Core/SyncService.lua.
 local _, ns = ...
 local L = ns.L

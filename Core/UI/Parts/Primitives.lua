@@ -340,7 +340,7 @@ local function newInput(parent, ctx)
     end
   end)
   if box.SetScript then
-    -- a money tip on hover, as the old window's money boxes give
+    -- a money tip on hover
     box:SetScript("OnEnter", function(self)
       if self.props and self.props.money and GameTooltip then
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")

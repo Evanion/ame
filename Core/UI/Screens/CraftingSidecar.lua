@@ -5,7 +5,6 @@
 --   sidecar: the game's window stays the recipe list (with AME's profit column, Core/UI/ProfessionBar.lua) and one
 --     AME frame sits beside it (boards CraftQueue, ProfBar): the picked recipe's cost, sells for, profit, Make N and
 --     Queue, then the queue itself. "Open in AME" on the frame swaps to the takeover.
--- Only while the new window is on (App.Enabled, /ame new); otherwise the current profession bar is left as it is.
 -- The frame is drawn by its own Layout.Renderer with the crafting widgets; its actions are the Crafting screen's.
 local _, ns = ...
 local L = ns.L
@@ -19,10 +18,6 @@ ns.CraftingSidecar = Side
 function Side.Mode()
   local mode = ns.Settings and ns.Settings:Get("professionMode")
   return mode == "game" and "sidecar" or "takeover"
-end
-
-function Side.On()
-  return ns.App and ns.App.Enabled and ns.App.Enabled() or false
 end
 
 function Side.TookOver()
@@ -181,9 +176,6 @@ function Side.Opened()
     Side.scanHid = true
     return
   end
-  if not Side.On() then
-    return
-  end
   if Side.SomeoneElses() then
     Side.Release()
     return
@@ -269,7 +261,7 @@ end
 -- the bar under the window and the old queue panel give way to the frame
 function Side.HideOldBar()
   local PB = ns.ProfessionBar
-  if not (Side.On() and PB) then
+  if not PB then
     return
   end
   if PB.bar then
@@ -722,7 +714,7 @@ function Side.Start()
     elseif event == "TRADE_SKILL_DATA_SOURCE_CHANGED" then
       -- the open window changed whose recipes it shows
       local pf = gameFrame()
-      if pf and pf:IsShown() and Side.On() and not (ns.Professions and ns.Professions.scanning) then
+      if pf and pf:IsShown() and not (ns.Professions and ns.Professions.scanning) then
         if Side.SomeoneElses() then
           Side.Release()
         elseif not Side.took and not (Side.frame and Side.frame:IsShown()) then

@@ -749,7 +749,7 @@ App.Screen("item", {
 
 -- ------------------------------------------------------------------------------------------------ Shift-click
 
--- Shift-click on an item in your bags or a chat link while no chat box is open opens it here (while the new window
+-- Shift-click on an item in your bags or a chat link while no chat box is open opens it here (while AME's window
 -- shows); with a chat box open the click is the chat's. Several hooks can report one click.
 local last, lastAt
 function S.OnModifiedClick(link)

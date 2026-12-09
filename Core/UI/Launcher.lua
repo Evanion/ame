@@ -71,18 +71,12 @@ end
 
 -- left-click: the window; right-click: settings (the minimap button, info bars, the addon compartment)
 function Launcher.Click(button)
-  local app = ns.App and ns.App.Enabled and ns.App.Enabled() and ns.App
+  local app = ns.App
   if button == "RightButton" then
-    if app then
-      app:Show()
-      app:Go("settings")
-    else
-      ns.Settings:Open()
-    end
-  elseif app then
-    app:Toggle() -- where you left it (Pending opens it on what waits, when something does)
+    app:Show()
+    app:Go("settings")
   else
-    ns.UI:Toggle()
+    app:Toggle() -- where you left it (Pending opens it on what waits, when something does)
   end
 end
 
@@ -147,6 +141,22 @@ function Launcher.FeedText(unread)
   return unread > 0 and W.Color("bad", L["%d new"]:format(unread)) or ""
 end
 
+-- what a notice says, in one line
+local function noticeLine(e)
+  if e.kind == "alert" then
+    local link = e.itemID and ns.ItemCache.Link(e.itemID)
+    return (link or ("item:" .. tostring(e.itemID))) .. " " .. (e.text or "")
+  elseif e.kind == "request" then
+    return L["%s wants to share auction prices with you"]:format(e.who or "?")
+  elseif e.kind == "update" then
+    return L["A newer version is out: %s (%s has it). Update from CurseForge or your addon manager."]:format(
+      e.text or "?",
+      e.who or "?"
+    )
+  end
+  return e.text or ""
+end
+
 function Launcher:CreateNoticeFeed()
   local LDB = LibStub("LibDataBroker-1.1", true)
   local notices = ns.AME and ns.AME.notices
@@ -159,15 +169,7 @@ function Launcher:CreateNoticeFeed()
     text = "",
     icon = "Interface\\Icons\\INV_Misc_Bell_01",
     OnClick = function()
-      if ns.App and ns.App.Enabled() then
-        ns.App:Go("notifications") -- the bell's panel
-        return
-      end
-      ns.UI:Create()
-      ns.UI.frame:Show()
-      if not (ns.UI.noticePanel and ns.UI.noticePanel:IsShown()) then
-        ns.UI:ToggleNotices()
-      end
+      ns.App:Go("notifications") -- the bell's panel
     end,
     OnTooltipShow = function(tt)
       local rows = { { TITLE } }
@@ -177,7 +179,7 @@ function Launcher:CreateNoticeFeed()
       end
       for i = 1, math.min(Launcher.FEED_TIP, #list) do
         local e = list[i]
-        rows[#rows + 1] = { W.Color("white", ns.UI.NoticeLine(e)), W.Dim(W.Ago(e.at, now)) }
+        rows[#rows + 1] = { W.Color("white", noticeLine(e)), W.Dim(W.Ago(e.at, now)) }
       end
       if #list > Launcher.FEED_TIP then
         rows[#rows + 1] = { W.Dim(L["+ %d older"]:format(#list - Launcher.FEED_TIP)) }

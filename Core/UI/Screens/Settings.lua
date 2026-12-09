@@ -1,7 +1,7 @@
 -- Settings, behind the cog (board Settings): the sections on the left (General, Tooltips & charts, Selling, Data, and
 -- Sharing, which is the Guild tab's page), the picked section's cards on the right (the settingscard widget,
 -- Core/UI/Parts/Settings.lua), scrolling when taller than the window. Every row reads and writes ns.Settings; what a
--- change does besides being saved is the same as the current Settings tab does (Core/UI/SettingsView.lua).
+-- change does besides being saved is in S.EFFECTS.
 --
 --   SettingsScreen.Get(key)                      a setting, with the defaults of the keys this screen adds
 --   SettingsScreen.Cards(section, env) -> { { title, rows }, ... }   env: what the game says (see gatherEnv)
@@ -141,7 +141,6 @@ local function general(env)
     {
       title = L["Window"],
       rows = {
-        check(L["Use the old window"], "oldWindow"),
         field(L["Scale"], "windowScale", scales),
         field(L["At the auction house"], "ahMode", where),
         check(
@@ -344,7 +343,6 @@ end
 
 -- what each setting does, shown in the game's tooltip on hover (by setting key, or a button's action)
 S.TIPS = {
-  oldWindow = L["AME's previous window, for now. Tick it to go back to it; its Settings has the same box to return. /ame old and /ame new swap too."],
   windowScale = L["How big the AME window draws, apart from the game's UI scale."],
   ahMode = L["What opens when you talk to an auctioneer: the AME window, which buys, sells and shows your auctions, or the game's own auction house window. The button on each swaps to the other, and AME remembers the last one you used."],
   openWithAH = L["When the game's auction house window opens, AME's window opens next to it."],
@@ -418,16 +416,91 @@ function S.CardsFor(section, env)
   return general(env)
 end
 
+local function kb(bytes)
+  return bytes >= 1024 * 1024 and ("%.1f MB"):format(bytes / 1024 / 1024) or ("%.0f KB"):format(bytes / 1024)
+end
+
+local function count(t)
+  local n = 0
+  for _ in pairs(t or {}) do
+    n = n + 1
+  end
+  return n
+end
+
+-- Settings, Data: what AME holds, one paragraph per market (the one you're on first), then the totals
+local function dataSummaryText()
+  local W = ns.Widgets
+  local AME = ns.AME
+  local lines = {}
+  if not AME:HistoryLoaded() then
+    lines[#lines + 1] = L["History not loaded yet."]
+  else
+    local now, me = GetServerTime(), UnitName("player")
+    local here = AME:CurrentShard()
+    local shards = {}
+    for shard in pairs(AME.history.shards) do
+      shards[#shards + 1] = shard
+    end
+    table.sort(shards, function(a, b)
+      if (a == here) ~= (b == here) then
+        return a == here
+      end
+      return tostring(a) < tostring(b)
+    end)
+    local total = 0
+    for _, shard in ipairs(shards) do
+      local sum = ns.Store.Summary(AME.history.shards[shard], now, me)
+      total = total + sum.bytes
+      local head = W.Color("white", ns.ShardLabel(shard)) .. (shard == here and W.Dim(" " .. L["(this market)"]) or "")
+      local parts = {}
+      if sum.from then
+        parts[#parts + 1] = L["history from %s (%d days by day, %d weeks by week)"]:format(
+          date("%b %d, %Y", sum.from * 86400),
+          sum.days,
+          sum.weeks
+        )
+      else
+        parts[#parts + 1] = L["no daily history yet"]
+      end
+      parts[#parts + 1] = L["hourly prices for %d of the last %d hours"]:format(sum.hours, sum.hoursOf)
+      parts[#parts + 1] = L["%d full scans and %d searches kept in full (%d yours, %d from others)"]:format(
+        sum.full,
+        sum.partial,
+        sum.mine,
+        sum.full + sum.partial - sum.mine
+      )
+      if sum.newest then
+        parts[#parts + 1] = L["newest full scan %s"]:format(W.Ago(sum.newest, now))
+      end
+      local index = AME.indexes and AME.indexes[shard]
+      if index and index.count then
+        parts[#parts + 1] = L["%s items"]:format(W.Thousands(index.count))
+      end
+      local outcomes = count(AME_DB.sellThrough and AME_DB.sellThrough[shard])
+      if outcomes > 0 then
+        parts[#parts + 1] = L["your listing outcomes for %s items"]:format(W.Thousands(outcomes))
+      end
+      parts[#parts + 1] = kb(sum.bytes)
+      lines[#lines + 1] = head .. "\n" .. table.concat(parts, "  ·  ")
+    end
+    lines[#lines + 1] = L["All markets: %s of price history."]:format(kb(total))
+  end
+  local ledger = AME.ledger and AME.ledger.db and AME.ledger.db.entries
+  local f = AME_DB.stats.lastFull
+  lines[#lines + 1] = table.concat({
+    L["Ledger: %s entries"]:format(W.Thousands(ledger and #ledger or 0)),
+    f and L["last full scan %s"]:format(W.Ago(f.at, GetServerTime())) or L["No full scan recorded yet."],
+  }, "  ·  ")
+  return table.concat(lines, "\n\n")
+end
+
 -- ------------------------------------------------------------------------------------------------ changes
 
 local function try(fn, ...)
   if type(fn) == "function" then
     ns.Shield(fn, ...) -- its error goes to the game's handler (BugSack)
   end
-end
-
-local function oldUI()
-  return ns.UI
 end
 
 local function redrawBags()
@@ -437,7 +510,7 @@ local function redrawBags()
   end
 end
 
--- what a change does besides being saved (as Core/UI/SettingsView.lua does it)
+-- what a change does besides being saved
 local function fontsChanged()
   if ns.Kit and ns.Kit.ApplyFonts then
     ns.Kit.ApplyFonts()
@@ -448,12 +521,6 @@ local function fontsChanged()
 end
 
 S.EFFECTS = {
-  -- ticked: the old window (its Settings has the same box to come back)
-  oldWindow = function(on)
-    if ns.App and ns.App.UseNew then
-      ns.App.UseNew(not on)
-    end
-  end,
   fontText = fontsChanged,
   fontHeading = fontsChanged,
   barTexture = fontsChanged,
@@ -461,18 +528,13 @@ S.EFFECTS = {
     if ns.App and ns.App.frame and ns.App.frame.SetScale then
       ns.App.frame:SetScale(value)
     end
-    local UI = oldUI()
-    try(UI and UI.ApplyPlacement, UI)
   end,
+  -- AME's widgets on the game's windows (the auction house tabs, the profession frame) take the accent too
   theme = function()
-    local UI = oldUI()
-    try(UI and UI.ApplyTheme, UI)
+    try(ns.UI and ns.UI.ApplyTheme)
   end,
   colorBlind = function()
-    local W = ns.Widgets
-    try(W and W.ApplyPalette)
-    local UI = oldUI()
-    try(UI and UI.PaletteChanged, UI)
+    try(ns.UI and ns.UI.ApplyTheme) -- the palette, and what's tinted with it
   end,
   baganator = function(on)
     local bag = ns.Baganator
@@ -483,22 +545,6 @@ S.EFFECTS = {
   baganatorAllSignals = redrawBags,
   baganatorSellTip = redrawBags,
   baganatorValue = redrawBags,
-  tooltipAvgDays = function(value)
-    local UI = oldUI()
-    if UI then
-      local q = UI.mq
-      if q and q.sortKey and tostring(q.sortKey):match("^avg%d+$") then
-        q.sortKey = "avg" .. value
-      end
-      UI.list = nil
-    end
-  end,
-  chartStyle = function()
-    local UI = oldUI()
-    if UI and UI.series then
-      try(UI.DrawItemChart, UI)
-    end
-  end,
   cutFaction = function()
     local AME = ns.AME
     try(AME and AME.InvalidateIndexLater, AME, nil, 2)
@@ -510,8 +556,6 @@ S.EFFECTS = {
   listingHours = function()
     local AME = ns.AME
     try(AME and AME.InvalidateIndex, AME)
-    local UI = oldUI()
-    try(UI and UI.RenderArbitrage, UI)
   end,
   scanMode = function()
     local B = ns.ScanButton
@@ -586,11 +630,8 @@ local function gatherEnv()
   env.sound = ns.Sound and ns.Sound.Chosen() or nil
   local watch = ns.AME and ns.AME.watch
   env.hidden = watch and watch.HiddenCount and watch:HiddenCount() or 0
-  local UI = ns.UI
-  if UI and UI.DataSummaryText then
-    local ok, text = pcall(UI.DataSummaryText)
-    env.summary = ok and text or nil
-  end
+  local ok, text = pcall(dataSummaryText)
+  env.summary = ok and text or nil
   return env
 end
 S.GatherEnv = gatherEnv

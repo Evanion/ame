@@ -124,21 +124,15 @@ SlashCmdList.AZEROTHMERCANTILEEXCHANGE = function(msg)
   elseif cmd == "config" or cmd == "settings" or cmd == "options" then
     ns.Settings:Open()
   elseif cmd == "who" then
-    ns.CraftersView:Open(itemIDFrom(rest) and ns.ItemCache.Name(itemIDFrom(rest)) or rest)
+    -- Guild, Crafters, searched for the item
+    local text = itemIDFrom(rest) and ns.ItemCache.Name(itemIDFrom(rest)) or rest
+    ns.App:Go(ns.App:TabScreen("guild"), { search = text or "" })
   elseif cmd == "sync" or cmd == "sharing" then
-    ns.UI:OpenTab("sync") -- sharing
-  elseif cmd == "new" then
-    ns.App.UseNew(true) -- AME's window
-  elseif cmd == "old" then
-    ns.App.UseNew(false) -- the previous window, for now
+    ns.App:Go("sharing")
   elseif cmd == "session" and ns.SessionTracker then
     ns.SessionTracker.Toggle() -- what this outing has gathered and looted
   elseif cmd == "" then
-    if ns.App and ns.App.Enabled() then
-      ns.App:Toggle()
-    else
-      ns.UI:Toggle()
-    end
+    ns.App:Toggle()
   elseif cmd == "help" then
     say(
       L["/ame - open the window  ·  /ame <item link> - chart an item  ·  Shift-click an item on the Item tab - chart it"]
@@ -146,9 +140,8 @@ SlashCmdList.AZEROTHMERCANTILEEXCHANGE = function(msg)
     say(
       L["/ame item <link> - print history  ·  /ame scan  ·  /ame status  ·  /ame selftest  ·  /ame backfill  ·  /ame config  ·  /ame sync  ·  /ame who <item>  ·  /ame session"]
     )
-    say(L["/ame old - the previous window  ·  /ame new - back to the new one"])
   elseif itemIDFrom(msg) then
-    ns.UI:ShowItem(itemIDFrom(msg))
+    ns.App:Go("item", { item = itemIDFrom(msg) })
   else
     say(L["unknown command, try /ame help"])
   end

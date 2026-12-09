@@ -876,7 +876,6 @@ describe("Crafting", function()
 
     it("opening a profession: takeover opens Crafting on it; the setting picks the frame instead", function()
       local Side = ns.CraftingSidecar
-      AME_DB.settings.oldWindow = false
       _G.C_TradeSkillUI = {
         GetBaseProfessionInfo = function()
           return { professionID = 171 }
@@ -897,7 +896,6 @@ describe("Crafting", function()
 
     it("a profession opened from the queue (Craft next) keeps you on the queue", function()
       local Side = ns.CraftingSidecar
-      AME_DB.settings.oldWindow = false
       _G.C_TradeSkillUI = {
         GetBaseProfessionInfo = function()
           return { professionID = 129 }
@@ -916,7 +914,6 @@ describe("Crafting", function()
 
     it("someone else's recipes (a profession link) stay in the game's window", function()
       local Side = ns.CraftingSidecar
-      AME_DB.settings.oldWindow = false
       local linked = true
       _G.C_TradeSkillUI = {
         GetBaseProfessionInfo = function()
@@ -946,7 +943,6 @@ describe("Crafting", function()
 
     it("someone else's recipes come in front of AME's window while it is open, and go back after", function()
       local Side = ns.CraftingSidecar
-      AME_DB.settings.oldWindow = false
       _G.C_TradeSkillUI = {
         GetBaseProfessionInfo = function()
           return { professionID = 171 }
@@ -988,7 +984,6 @@ describe("Crafting", function()
 
     it("a profession opened in combat leaves the game's window alone, and takes over once combat ends", function()
       local Side = ns.CraftingSidecar
-      AME_DB.settings.oldWindow = false
       _G.C_TradeSkillUI = {
         GetBaseProfessionInfo = function()
           return { professionID = 171 }

@@ -8,26 +8,16 @@ if not L then
   return
 end
 
-L["%d AH sales and purchases. AME records them from auction mail: open your mailbox to catch new ones."] =
-  "Продаж и покупок на аукционе: %d. AME берёт их из почты аукциона: откройте почтовый ящик, чтобы учесть новые."
-L["%d active auctions on your characters, as of the last time each opened the auction house. Sales show up in the ledger right away and are settled when the auction mail arrives."] =
-  "Активных аукционов на ваших персонажах: %d (на момент, когда каждый из них последний раз открывал аукцион). Продажи сразу появляются в журнале и закрываются, когда приходит письмо с аукциона."
 L["%d ahead"] = "%d впереди"
 L["%d auctions"] = "Аукционов: %d"
-L["%d customers, by gold spent with you (from auction mail)."] =
-  "Покупателей: %d, по золоту, потраченному у вас (из почты аукциона)."
 L["%d days"] = "%d дн."
 L["%d days ago"] = "%d дн. назад"
 L["%d days of history"] = "история за %d дн."
 L["%d h"] = "%d ч"
 L["%d h ago"] = "%d ч назад"
-L["%d h listing"] = "лот на %d ч"
-L["%d hidden (%s), not counted: unhide them under Hidden on the Market tab"] =
-  "скрыто: %d (%s), не учтены: вернуть можно в разделе «Скрытые» на вкладке «Рынок»"
 L["%d hidden as likely gold transfers (over 2000%% margin)"] =
   "Скрыто %d: похоже на перевод золота (маржа больше 2000%%)"
 L["%d items"] = "%d предметов"
-L["%d items  ·  showing %d-%d"] = "%d предметов  ·  показаны %d-%d"
 L["%d items are hidden from the Market, Arbitrage and Portfolio lists. AME still records their prices."] =
   "Скрыто из списков «Рынок», «Арбитраж» и «Портфель»: %d. AME продолжает записывать их цены."
 L["%d items from %s listings, stored %s ms after the scan request"] =
@@ -46,40 +36,26 @@ L["%d of %d known prices differ more than %dx from ours"] =
 L["%d outlier price ignored"] = "%d выброс цены проигнорирован"
 L["%d outlier prices ignored"] = "проигнорировано выбросов цены: %d"
 L["%d passed, %d warnings, %d failed"] = "Пройдено: %d, предупреждений: %d, ошибок: %d"
-L["%d positions on %d character. Bags update as you play; open your bank and the auction house to include bank items and active auctions."] =
-  "Позиций: %d на персонажах: %d. Сумки обновляются по ходу игры; откройте банк и аукцион, чтобы учесть предметы в банке и активные аукционы."
-L["%d positions on %d characters. Bags update as you play; open your bank and the auction house to include bank items and active auctions."] =
-  "Позиций: %d на персонажах: %d. Сумки обновляются по ходу игры; откройте банк и аукцион, чтобы учесть предметы в банке и активные аукционы."
 L["%d routes"] = "Маршрутов: %d"
 L["%d scans this week"] = "сканирований за неделю: %d"
-L["%d suppliers, by gold you spent with them (from auction mail)."] =
-  "Поставщиков: %d, по золоту, потраченному у них (из почты аукциона)."
-L["%d watched items have no price history here yet"] =
-  "У %d отслеживаемых предметов здесь пока нет истории цен"
 L["%d without a price yet"] = "без цены: %d"
 L["%d%% above its %d-day average (%s)"] = "На %d%% выше среднего за %d дн. (%s)"
-L["%d%% below its %d-day average (%s)"] = "На %d%% ниже среднего за %d дн. (%s)"
 L["%d%% chance to sell in %dh"] = "Шанс продать: %d%% за %d ч"
 L["%d%% cut"] = "комиссия %d%%"
 L["%d-day average"] = "Среднее за %d дн."
 L["%dd"] = "%d дн."
 L["%dd avg"] = "Ср. %dд"
 L["%dx off usual"] = "В %d раз от обычного"
-L["%s  ·  market data from %s"] = "%s  ·  данные рынка от %s"
 L["%s %s: min %s, market %s, qty %d (%d samples)"] =
   "%s %s: мин. %s, рынок %s, кол-во %d (%d замеров)"
 L["%s items"] = "предметов: %s"
 L["%s latest (%s): min %s, market %s, %d units in %d auctions"] =
   "%s последнее (%s): мин. %s, рынок %s, %d шт. в %d лотах"
-L["%s needs %d (has %d)"] = "%s: нужно %d (есть %d)"
 L["%s of %s"] = "%s из %s"
 L["%s old"] = "возраст %s"
 L["%s to %d"] = "%s до %d"
-L["%s to %s"] = "Покупка: %s, продажа: %s"
 L["%s wants to share auction prices with you. Type |cffffffff/ame config|r and open Sharing to approve."] =
   "%s хочет делиться с вами ценами аукциона. Введите |cffffffff/ame config|r и откройте «Обмен», чтобы одобрить."
-L["%s · makes %s"] = "%s · даёт %s"
-L["(incomplete)"] = "(неполно)"
 L["(needs LibDBIcon; included in releases)"] = "(нужен LibDBIcon; входит в релизы)"
 L["(no room)"] = "(нет места)"
 L["+ %d more"] = "+ ещё %d"
@@ -88,7 +64,6 @@ L["/ame - open the window  ·  /ame <item link> - chart an item  ·  Shift-click
 L["/day"] = "/день"
 L["/week"] = "/нед."
 L["1 day"] = "1 день"
-L["1 route"] = "1 маршрут"
 L["30 days"] = "30 дней"
 L["7 days"] = "7 дней"
 L["7-day average"] = "Среднее за 7 дней"
@@ -120,34 +95,21 @@ L["API found, database not readable (no backfill)"] =
   "API найден, база данных не читается (без дозаполнения истории)"
 L["Above every listing"] = "Выше всех лотов"
 L["Accept"] = "Принять"
-L["Account"] = "Учётная запись"
 L["AceComm not available: sync disabled"] =
   "AceComm недоступен: синхронизация отключена"
-L["Add reagents"] = "Добавить реагенты"
 L["Add to a watchlist"] = "Добавить в список наблюдения"
 L["Add to shopping list..."] = "Добавить в список покупок..."
 L["Add to watchlist"] = "В список наблюдения"
-L["Added the reagents for %s to the shopping list %s."] =
-  "Реагенты для «%s» добавлены в список покупок «%s»."
-L["Added the reagents for one %s to the shopping list %s."] =
-  "Реагенты для 1 шт. «%s» добавлены в список покупок «%s»."
-L["Adds Overview next to Auctions on the Market tab: a market index, a CPI, listed value, turnover and categories for the whole auction house. Market data takes a little longer to update while it's on."] =
-  "Добавляет «Обзор» рядом с «Аукционами» на вкладке «Рынок»: рыночный индекс, ИПЦ, стоимость лотов, оборот и категории по всему аукциону. Пока он включён, рыночные данные обновляются чуть дольше."
 L["After one scan you can browse the Market tab and see posting prices. Signals, trends and sell rates need history: they get better with a scan a day, and mean the most after a week."] =
   "После одного сканирования можно просматривать вкладку «Рынок» и видеть цены выставления. Сигналам, трендам и темпам продаж нужна история: они улучшаются при сканировании раз в день и наиболее показательны через неделю."
 L["After your first scan"] = "После первого сканирования"
 L["Age"] = "Возраст"
-L["Alert above g"] = "Оповещение выше з"
-L["Alert below g"] = "Оповещение ниже з"
-L["Alert on a buy or sell signal"] = "Оповещать о сигнале покупки или продажи"
 L["Alert:"] = "Оповещение:"
 L["All"] = "Все"
-L["All categories"] = "Все категории"
 L["All characters"] = "Все персонажи"
 L["All items"] = "Все предметы"
 L["All of AME's settings are in its own window: %s, Settings tab."] =
   "Все настройки AME находятся в его собственном окне: %s, вкладка «Настройки»."
-L["All time"] = "За всё время"
 L["Alliance AH"] = "Аукцион Альянса"
 L["Alliance blue"] = "Синий Альянса"
 L["Alt+Shift-click"] = "Alt+Shift-клик"
@@ -158,18 +120,11 @@ L["An alert fires once when its condition comes true, and again only after the p
   "Оповещение срабатывает один раз, когда условие выполняется, и снова - только после того, как цена вернётся за свою линию. Оповещения проверяются после сканирований, при получении цен от согильдийцев и при входе в игру и показываются на экране и в чате; звук можно выключить в «Настройки», «Общие». Оповещения о сигнале срабатывают на КУПИТЬ и ПРОДАТЬ."
 L["An opportunity ranking from -100 to +100. Higher means the item is further below its usual price, on a stable item, with an upward trend. Around 0 means a normal price; negative means pricier than usual. Sort by it to find bargains quickly."] =
   "Рейтинг возможности от -100 до +100. Чем выше, тем сильнее предмет ниже своей обычной цены, при этом он стабилен и растёт. Около 0 - обычная цена; отрицательное значение - дороже обычного. Сортируйте по нему, чтобы быстро находить выгодные покупки."
-L["Announce recorded full scans"] = "Объявлять о записанных полных сканированиях"
-L["Announced %d  ·  served %d  ·  received %d  ·  rejected %d"] =
-  "Объявлено %d  ·  отдано %d  ·  получено %d  ·  отклонено %d"
 L["Any quality"] = "Любое качество"
 L["Approve"] = "Одобрить"
 L["Arbitrage"] = "Арбитраж"
 L["Arbitrage tab"] = "Вкладка «Арбитраж»"
 L["Ask to share"] = "Запросить"
-L["Asked %s to share. They'll see a request under Settings, Sharing."] =
-  "Запрос на обмен отправлен игроку %s. Он увидит его в разделе «Настройки», «Обмен»."
-L["Asking prices"] = "Цены предложения"
-L["At market price"] = "По рыночной цене"
 L["Auction house"] = "Аукцион"
 L["Auctionator not installed: nothing to import (scans are recorded from the game either way)"] =
   "Auctionator не установлен: импортировать нечего (сканирования всё равно записываются из игры)"
@@ -186,7 +141,6 @@ L["BUY: today's price is unusually low for this item - at least 1.5 standard dev
   'КУПИТЬ: сегодняшняя цена необычно низкая для этого предмета - минимум на 1,5 стандартного отклонения ниже его собственного 30-дневного среднего. ПРОДАТЬ: необычно высокая по той же мерке. ДЕРЖАТЬ: в обычном диапазоне - держите, если есть, покупать смысла нет. ЖДАТЬ: дёшево, но продавцы сбрасывают - дождитесь дна. Нужно 7+ дней истории (до тех пор "-"). Фаза рынка сопоставляет недельное движение цены с предложением: дефицит, устойчивый спрос, наплыв продавцов, сжатие предложения, равновесие, нарастающее давление, уход продавцов, слабый спрос или сброс. Предмет сравнивается сам с собой, и это подсказка, а не финансовый совет.'
 L["Balanced"] = "Равновесие"
 L["Best recovery"] = "Лучший возврат"
-L["Best use"] = "Лучше всего"
 L["Biggest fallers"] = "Лидеры падения"
 L["Biggest risers"] = "Лидеры роста"
 L["Block"] = "Блокировать"
@@ -200,18 +154,12 @@ L["Buy at the %s"] = "Покупка: %s"
 L["Buy-side data"] = "Данные покупки"
 L["By your guild officers: %s"] = "Офицерами вашей гильдии: %s"
 L["CPI"] = "ИПЦ"
-L["CPI: %d items, weighted by listed value"] =
-  "ИПЦ: предметов %d, вес по стоимости лотов"
-L["CPI: %d items, weighted by spending"] = "ИПЦ: предметов %d, вес по расходам"
 L["CSV"] = "CSV"
-L["Can't be sold: it binds when made."] =
-  "Нельзя продать: становится персональным при создании."
 L["Cancel"] = "Отмена"
 L["Candles"] = "Свечи"
 L["Categories"] = "Категории"
 L["Categories and movers"] = "Категории и движения"
 L["Category"] = "Категория"
-L["Change"] = "Изменение"
 L["Change over"] = "Изменение за"
 L["Character"] = "Персонаж"
 L["Character name"] = "Имя персонажа"
@@ -222,19 +170,11 @@ L["Cheap, but sellers are dumping: wait for the bottom"] =
 L["Cheap, but still falling"] = "Дёшево, но ещё падает"
 L["Cheaper than usual"] = "Дешевле обычного"
 L["Cheapest"] = "Дешевле всего"
-L["Checks every part of AME and offers a reload so the results are saved."] =
-  "Проверяет все части AME и предлагает перезагрузку, чтобы сохранить результаты."
 L["Class %d"] = "Класс %d"
 L["Clear all"] = "Сбросить всё"
 L["Clear all filters"] = "Сбросить все фильтры"
-L["Click a row for its breakdown: where each reagent comes from, what selling nets, and how much the market takes."] =
-  "Нажмите на строку, чтобы увидеть разбор: откуда берётся каждый реагент, сколько чистыми даёт продажа и сколько поглощает рынок."
 L["Click a row to open its price chart. Click the star to add it to a watchlist. The bars after the name show how much to trust the numbers: 3 green = plenty of recent scans, 2 amber = some, 1 red = few or old."] =
   "Щёлкните по строке, чтобы открыть график цен. Щёлкните по звезде, чтобы добавить предмет в список наблюдения. Полоски после названия показывают, насколько можно доверять числам: 3 зелёные = много свежих сканирований, 2 жёлтые = немного, 1 красная = мало или устаревшие."
-L["Click a row to see what the route pays after the cut and the deposit, and how fresh both prices are."] =
-  "Нажмите на строку, чтобы увидеть, сколько маршрут приносит после комиссии и залога и насколько свежи обе цены."
-L["Click to open this category in the screener."] =
-  "Нажмите, чтобы открыть эту категорию в скринере."
 L["Click to put it in your chat box"] = "Нажмите, чтобы вставить в строку чата"
 L["Climbing: green candles, each closing higher. Buyers take listings faster than sellers replace them."] =
   "Рост: зелёные свечи, каждая закрывается выше. Покупатели забирают лоты быстрее, чем продавцы их пополняют."
@@ -251,20 +191,14 @@ L["Confidence"] = "Надёжность"
 L["Confidence %s %s"] = "Надёжность %s %s"
 L["Consumer price index: what playing costs. Only what players use up - consumables, trade goods, reagents, gems, ammo - weighted by how much gold is spent on each (sell rate x price), like a real CPI weighs what households buy. Sell rates need full scans a few hours apart; until there are enough, it weighs by listed value (the status line says which)."] =
   "Индекс потребительских цен: сколько стоит играть. Только то, что игроки расходуют, - расходуемые предметы, хозяйственные товары, реагенты, самоцветы, боеприпасы, - с весом по потраченному на каждое золоту (темп продаж x цена), как настоящий ИПЦ взвешивает покупки домохозяйств. Для темпа продаж нужны полные сканы с интервалом в несколько часов; пока их мало, вес берётся по стоимости лотов (строка состояния подскажет)."
-L["Cooldown ready."] = "Перезарядка готова."
 L["Copy to my shopping lists"] = "Копировать в мои списки покупок"
 L["Copy to my watchlists"] = "Копировать в мои списки"
 L["Cost"] = "Стоимость"
-L["Cost per craft"] = "Затраты на создание"
-L["Could not load history: %s"] = "Не удалось загрузить историю: %s"
 L["Craft"] = "Создать"
 L["Craft %s"] = "Создать %s"
-L["Craft %s ×%d"] = "Создать %s ×%d"
 L["Crafter"] = "Мастер"
 L["Crafting"] = "Ремесло"
 L["Crafts"] = "Создать"
-L["Crafts (expected)"] = "Созданий (ожид.)"
-L["Created by Tyken Evanion  ·  PvP Horde, WoW Forever"] = "Автор: Tyken Evanion  ·  PvP Horde, WoW Forever"
 L["Ctrl+Alt-click"] = "Ctrl+Alt-клик"
 L["Ctrl+C copies the selected text: comma-separated values."] =
   "Ctrl+C копирует выделенный текст: значения через запятую."
@@ -278,33 +212,21 @@ L["Data"] = "Данные"
 L["Data age"] = "Возраст данных"
 L["Data is %d days old"] = "Данным %d дн."
 L["Days to sell"] = "Дней на продажу"
-L["Days where an item's price is this many times above (or below) its neighbouring days are left out of the screener, signals, alerts and charts - typically one listing at a 1000% markup in a thin market. Within a full scan, AME already ignores expensive listings: market price uses the cheapest part of the supply."] =
-  "Дни, когда цена предмета во столько раз выше (или ниже) соседних дней, исключаются из скринера, сигналов, оповещений и графиков - обычно это один лот с наценкой 1000% на вялом рынке. В полном сканировании AME и так игнорирует дорогие лоты: рыночная цена берётся из самой дешёвой части предложения."
 L["Decline"] = "Отклонить"
 L["Delete"] = "Удалить"
 L["Delete %s"] = "Удалить %s"
-L["Delete list..."] = "Удалить список..."
-L['Delete the watchlist "%s"?'] = 'Удалить список наблюдения "%s"?'
 L["Deposit"] = "Залог"
 L["Deposit if unsold"] = "Залог, если не продано"
 L["Depth"] = "Глубина"
 L["Details"] = "Детали"
-L["Disenchant %d"] = "Распылить %d"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "Распыление стоит около %s; лот принесёт %s после комиссии и залога"
-L["Dock next to the auction house when there's room"] =
-  "Пристыковывать к аукциону, если есть место"
 L["Down"] = "Падение"
 L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
   "Перетащите заголовок, чтобы переместить окно, и правый нижний угол, чтобы изменить размер. AME запоминает размер и положение окна — отдельно при открытом и закрытом аукционе. Когда открывается аукцион и рядом есть место, AME пристыковывается к нему (Настройки > Окно)."
 L["Dumping"] = "Сброс"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   "У каждого суффикса этого предмета («обезьяны», «магии»...) свои цены. Сделайте Shift-клик по нужному или найдите его по полному названию."
-L["Empty. Add items from any item's right-click menu, or open your profession window, pick a recipe and click Add reagents."] =
-  "Пусто. Добавляйте предметы через меню ПКМ любого предмета или откройте окно профессии, выберите рецепт и нажмите «Добавить реагенты»."
-L["Enchant"] = "Чары"
-L["Enchants make no item to sell; valued later."] =
-  "Чары не создают предмет на продажу; оценка появится позже."
 L["Epic+"] = "Эпическое+"
 L["Everything listed at the last full scan at market price. Each item's price is capped at the outlier limit (Settings, Data) times its 30-day average, so a fantasy listing can't inflate the total. Items too new to have an average can't be capped: Largest by value shows what the total leans on."] =
   "Всё, что было выставлено при последнем полном сканировании, по рыночной цене. Цена каждого предмета ограничена порогом выбросов («Настройки», «Данные»), умноженным на его среднее за 30 дней, чтобы фантазийный лот не раздул итог. Слишком новые предметы без среднего ограничить нельзя: «Крупнейшие по стоимости» показывают, на чём держится итог."
@@ -315,29 +237,21 @@ L["Export copies the list you're looking at, as a spreadsheet (paste it into Exc
 L["Export: %s"] = "Экспорт: %s"
 L["Faction AH cut"] = "Комиссия аукциона фракции"
 L["Fair numbers"] = "Честные цифры"
-L["Falling on steady supply: weak demand."] =
-  "Падает при стабильном предложении: слабый спрос."
 L["Few recent scans: scan again."] = "Мало свежих сканов: просканируйте снова."
-L["Fewer sellers, yet the price falls: may be near the bottom."] =
-  "Продавцов меньше, но цена падает: возможно, близко дно."
 L["Fewest crafts"] = "Меньше созданий"
 L["Fill price"] = "Подставить цену"
 L["Filtering by signal"] = "Фильтр по сигналу"
 L["Filters and actions"] = "Фильтры и действия"
-L["Filters:"] = "Фильтры:"
 L["Five views"] = "Пять видов"
 L["Follow market"] = "Следовать рынку"
 L["Following the auction house"] = "Следование за аукционом"
 L["For"] = "Для"
-L["From %d scans this week."] = "Сканов за неделю: %d."
 L["From your auction sales: what you received after the AH cut, minus what you paid for those units (oldest purchases first). Sales of looted or crafted items count fully."] =
   "С ваших продаж на аукционе: полученное после комиссии аукциона минус то, что вы заплатили за эти штуки (сначала самые старые покупки). Продажи добытых или созданных предметов учитываются полностью."
 L["Full scan by %s"] = "Полный скан: %s"
-L["Gain"] = "Выгода"
 L['Gear with a random suffix ("of the Monkey", "of Magic") is tracked per suffix, since each sells at its own price. Charts, tooltips and your portfolio use the suffix of the item in hand.'] =
   "Снаряжение со случайным суффиксом («обезьяны», «магии») отслеживается по каждому суффиксу, ведь у каждого своя цена. Графики, подсказки и портфель используют суффикс предмета, который у вас в руках."
 L["General"] = "Общие"
-L["Gets back"] = "Возврат"
 L["Getting started"] = "Начало работы"
 L["Glossary"] = "Глоссарий"
 L["Goblin AH"] = "Аукцион гоблинов"
@@ -347,7 +261,6 @@ L["Gold changing hands per day: each item's sell rate times its price, summed. S
   "Золото, переходящее из рук в руки за день: темп продаж каждого предмета, умноженный на цену, в сумме. Темп продаж считает предложение, ушедшее с аукциона между полными сканами, так что истёкшие и отменённые лоты тоже учитываются: считайте это верхней оценкой."
 L["Gold received from auction sales (after the cut) and gold spent on auction purchases in the chosen period."] =
   "Золото, полученное с продаж на аукционе (после комиссии), и золото, потраченное на покупки на аукционе, за выбранный период."
-L["Good time to buy."] = "Хорошее время купить."
 L["Good time to post."] = "Хорошее время выставить."
 L["Got it"] = "Понятно"
 L["Green: the price closed higher than it opened. Red: lower. The body is the move; the wicks are how far the price strayed. AME's candles open where the previous one closed, so they join up without gaps, and the lower wick is the cheapest listing anyone posted - which is why it's often long: a cheap copy or two shows up long before the market price follows. Hover a candle for its exact open, high, low and close."] =
@@ -362,12 +275,8 @@ L["Guild watchlists"] = "Списки гильдии"
 L["HOLD"] = "ДЕРЖАТЬ"
 L["Have"] = "Есть"
 L["Held"] = "На руках"
-L["Held by"] = "У кого"
 L["Hidden"] = "Скрытые"
-L["Hidden from lists"] = "Скрыт из списков"
 L["Hidden items"] = "Скрытые предметы"
-L["Hidden items stay out of the Market, Arbitrage and Portfolio lists and their totals. AME keeps recording them; find them under Hidden on the Market tab."] =
-  "Скрытые предметы не попадают в списки «Рынок», «Арбитраж» и «Портфель» и в их итоги. AME продолжает их записывать; они в разделе «Скрытые» на вкладке «Рынок»."
 L["Hide from lists"] = "Скрыть из списков"
 L["Hiding items"] = "Скрытие предметов"
 L["High"] = "Максимум"
@@ -408,8 +317,6 @@ L["How sales get recorded"] = "Как записываются продажи"
 L["How the price is worked out"] = "Как рассчитывается цена"
 L["If Auctionator is installed, AME imports its recent daily prices for days it has no data for, once, when you open the auction house - your faction's only. The Import button under Settings, Data does it again."] =
   "Если установлен Auctionator, AME один раз при открытии аукциона импортирует его недавние дневные цены за дни, по которым у него нет данных, - только для аукциона вашей фракции. Кнопка «Импорт из Auctionator» в «Настройки», «Данные» делает это повторно."
-L["If Auctionator is installed: imports its recent daily prices for days AME has no data for (faction AH)."] =
-  "Если установлен Auctionator: импортирует его недавние дневные цены за дни, по которым у AME нет данных (аукцион фракции)."
 L["Ignore outrageous prices"] = "Игнорировать несуразные цены"
 L["Import from Auctionator"] = "Импорт из Auctionator"
 L["Importing from Auctionator"] = "Импорт из Auctionator"
@@ -426,7 +333,6 @@ L["Items you never trade can be hidden - drinks you buy from a vendor, for examp
 L["Its enchanting materials are worth more than it sells for: disenchant it"] =
   "Материалы для чар дороже, чем сам предмет: распылите его"
 L["Just under %d listed at %s"] = "Чуть ниже %d шт. по %s"
-L["Keep %d for a later step"] = "Оставить %d для следующего шага"
 L['Keep the AH open until AME says "recorded full scan".'] =
   'Не закрывайте аукцион, пока AME не напишет "полное сканирование записано".'
 L["Keeping data honest"] = "Честные данные"
@@ -434,9 +340,6 @@ L["Largest by value"] = "Крупнейшие по стоимости"
 L["Last"] = "Последняя"
 L["Last 30 days"] = "Последние 30 дней"
 L["Last full scan"] = "Последнее полное сканирование"
-L["Last received: %d items from %s, %s"] = "Последнее полученное: %d предметов от %s, %s"
-L["Last rejected:"] = "Последнее отклонённое:"
-L["Learn %s · AH %s · needs %d"] = "Изучить %s · аук. %s · нужно %d"
 L["Ledger"] = "Журнал"
 L["Left-click: window   Right-click: settings"] = "ЛКМ: окно   ПКМ: настройки"
 L["Legend"] = "Легенда"
@@ -445,11 +348,7 @@ L["LibAMEChart-1.0 not loaded"] = "LibAMEChart-1.0 не загружена"
 L["LibDeflate not loaded"] = "LibDeflate не загружена"
 L["Line"] = "Линия"
 L["Link in chat"] = "Ссылка в чат"
-L["Listed"] = "Выставлено"
-L["Listed at %s each; counted at %s (the outlier limit: %dx its 30-day average)."] =
-  "Выставлено по %s за шт.; учтено по %s (порог выбросов: %dx его среднего за 30 дней)."
 L["Listed on the AH now"] = "Сейчас на аукционе"
-L["Listed on the auction house now"] = "Сейчас выставлено на аукционе"
 L["Listed value"] = "Стоимость лотов"
 L["Listing length"] = "Длительность"
 L["Loading history..."] = "Загрузка истории..."
@@ -473,15 +372,10 @@ L["Market phases"] = "Фазы рынка"
 L["Market price"] = "Рыночная цена"
 L["Market tab"] = "Вкладка «Рынок»"
 L["Material"] = "Материал"
-L["Materials you'd craft count at what they would sell for, not at their buy price: listing costs a cut, buying doesn't."] =
-  "Материалы для создания считаются по цене продажи, а не покупки: выставление стоит комиссии, покупка - нет."
 L["Maximum price..."] = "Макс. цена..."
 L["Minimum price..."] = "Мин. цена..."
-L["Missing a price: scan the auction house (or it's never listed)."] =
-  "Нет цены: просканируйте аукцион (или его никогда не выставляют)."
 L["More"] = "Ещё"
 L["Mostly"] = "Чаще всего"
-L["Movers in"] = "Движение в"
 L["Moving and resizing"] = "Перемещение и размер"
 L["My materials"] = "Мои материалы"
 L["Name for the new shopping list (what it's for):"] =
@@ -493,7 +387,6 @@ L["Need"] = "Нужно"
 L["Needs %d days of history (has %d)."] = "Нужно %d дн. истории (есть %d)."
 L["Net"] = "Нетто"
 L["Net for this step"] = "Итог шага"
-L["Net to target"] = "Итог до цели"
 L["New list"] = "Новый список"
 L["New list..."] = "Новый список..."
 L["New name:"] = "Новое название:"
@@ -502,36 +395,20 @@ L["New shopping list..."] = "Новый список покупок..."
 L["No articles match"] = "Нет подходящих статей"
 L["No call yet"] = "Оценки пока нет"
 L["No data"] = "Нет данных"
-L["No edge: buy only what you need."] = "Преимущества нет: покупайте только нужное."
 L["No full scan of the %s in the last 30 days. Market totals need one: run a full scan there (any scanner)."] =
   "Нет полного сканирования (%s) за последние 30 дней. Для рыночных итогов оно нужно: проведите там полное сканирование (любым сканером)."
 L["No full scan recorded yet."] = "Полное сканирование ещё не записано."
-L["No full scan yet: scan there, or trust someone who does"] =
-  "Полного скана ещё нет: просканируйте там или доверьтесь тому, кто сканирует"
 L["No history at this auction house yet."] = "На этом аукционе истории пока нет."
 L["No history for this item yet. Search for it at the auction house, or run a full scan."] =
   "Для этого предмета ещё нет истории. Найдите его на аукционе или выполните полное сканирование."
-L["No known recipes yet."] = "Известных рецептов пока нет."
 L["No listings right now"] = "Сейчас лотов нет"
-L["No market data for your faction's auction house yet - scan there to value your holdings."] =
-  "Рыночных данных по аукциону вашей фракции пока нет - отсканируйте его, чтобы оценить позиции."
-L["No one yet."] = "Пока никого."
 L["No price history for the %s yet: scan there (any character on this account counts) to compare."] =
   "Истории цен (%s) пока нет: отсканируйте там (подойдёт любой персонаж этой учётной записи), чтобы сравнить."
 L["No price history for the %s yet: scan there (any character on this account counts)."] =
   "Истории цен (%s) пока нет: отсканируйте там (подойдёт любой персонаж этой учётной записи)."
 L["No professions recorded"] = "Профессии не записаны"
-L["No recipe on the auction house that your characters could learn and don't know yet."] =
-  "На аукционе нет рецептов, которые ваши персонажи могли бы изучить и ещё не знают."
-L["No requests."] = "Запросов нет."
-L["No sales or purchases in this period yet. AME records them from auction mail."] =
-  "За этот период продаж и покупок пока нет. AME берёт их из почты аукциона."
 L["No scans of this item in the last 2 days. Daily history is on the other ranges."] =
   "За последние 2 дня этот предмет не сканировался. Дневная история - на других интервалах."
-L["No usable recipe from %d with today's data: learn more recipes or scan the AH."] =
-  "С %d по сегодняшним данным подходящих рецептов нет: изучите больше рецептов или просканируйте аукцион."
-L["Nobody yet. Add a friend above - they need AME too, and must approve."] =
-  "Пока никого. Добавьте друга выше - у него тоже должен быть AME, и он должен одобрить."
 L["Normal"] = "Обычно"
 L["Normal %s"] = "Обычно %s"
 L["Not enough days yet: the chart fills in with a full scan a day."] =
@@ -542,8 +419,6 @@ L["Nothing hidden. Right-click an item in the Market, Arbitrage or Portfolio lis
   "Ничего не скрыто. Щёлкните ПКМ по предмету в списке «Рынок», «Арбитраж» или «Портфель», чтобы скрыть его."
 L["Nothing matches these filters. Clear some (chips above) or pick All items."] =
   "Под эти фильтры ничего не подходит. Сбросьте часть (метки выше) или выберите «Все предметы»."
-L["Nothing your characters hold is a reagent of a recipe they know."] =
-  "Ничто из того, что есть у ваших персонажей, не является реагентом известного им рецепта."
 L["Notifications"] = "Уведомления"
 L["Off"] = "Выкл."
 L["Off by default: loot addons use modified clicks. Without one, Shift-click an item while AME shows its Item tab."] =
@@ -552,8 +427,6 @@ L["On a narrow window the tabs switch to a compact layout: sidebars become a dro
   "В узком окне вкладки переходят в компактный вид: боковые панели превращаются в выпадающий список или кнопку «Детали». «Масштаб окна» меняет размер AME, не затрагивая остальной интерфейс."
 L["On a watchlist - click to change"] =
   "В списке наблюдения - щёлкните, чтобы изменить"
-L["On cooldown for %s."] = "Перезарядка: ещё %s."
-L["On the AH now"] = "Сейчас на аукционе"
 L["One side is %d days old: scan both auction houses before you buy."] =
   "Одной стороне %d дн.: просканируйте оба аукциона перед покупкой."
 L["Only items listed at least 3 at a time on most days count for the indexes, risers and fallers, so one item reposted every day can't move them. Listed value caps each price at the outlier limit (Settings, Data) times its 30-day average. Totals come only from days with a full scan."] =
@@ -562,17 +435,13 @@ L["Open"] = "Открытие"
 L["Open AME settings"] = "Открыть настройки AME"
 L["Open chart"] = "Открыть график"
 L["Open charts with"] = "Открывать графики"
-L["Open each of your professions once - on every character - so AME knows what they can craft. It records them as you do."] =
-  "Откройте каждую профессию по разу - на каждом персонаже, - чтобы AME знал, что они могут создавать. Он запишет это по ходу."
 L["Open the window with /ame, the minimap button, or set it to open with the auction house (Settings > Window)."] =
   "Открывайте окно командой /ame, кнопкой у миникарты или настройте его открытие вместе с аукционом (Настройки > Окно)."
-L["Open with the auction house"] = "Открывать вместе с аукционом"
 L["Open: where the previous candle closed"] =
   "Открытие: где закрылась предыдущая свеча"
 L["Opening AME"] = "Как открыть AME"
 L["Other"] = "Прочее"
 L["Other auction houses"] = "Другие аукционы"
-L["Other goals, net"] = "Другие цели, итог"
 L["Overview"] = "Обзор"
 L["Patient"] = "Терпеливо"
 L["Patient %s"] = "Терпеливо %s"
@@ -585,7 +454,6 @@ L["Pick an item: search above, Shift-click one anywhere, or click a row on the M
   "Выберите предмет: найдите выше, Shift-клик по нему где угодно или нажмите на строку на вкладке «Рынок»."
 L["Pick two different auction houses."] = "Выберите два разных аукциона."
 L["Player"] = "Игрок"
-L["Players heard from"] = "Игроки на связи"
 L["Portfolio"] = "Портфель"
 L["Portfolio tab"] = "Вкладка «Портфель»"
 L["Positions"] = "Позиции"
@@ -600,7 +468,6 @@ L["Posting price: not enough data on this item yet."] =
 L["Pressure building"] = "Нарастающее давление"
 L["Price"] = "Цена"
 L["Price %s vs its 30-day average"] = "Цена %s к среднему за 30 дней"
-L["Price and supply steady."] = "Цена и предложение стабильны."
 L["Price each"] = "Цена за шт."
 L["Prices from %s's full scan %s"] = "Цены из полного скана %s, %s"
 L["Prices from your full scan %s"] = "Цены из вашего полного скана, %s"
@@ -616,21 +483,15 @@ L["Quick %s"] = "Быстро %s"
 L["Random-suffix gear"] = "Снаряжение со случайным суффиксом"
 L["Ranges"] = "Периоды"
 L["Rare+"] = "Редкое+"
-L["Rarely sells (under 1 a day)."] = "Продаётся редко (меньше 1 в день)."
 L["Read candles together with the supply bars underneath: a price move on rising supply means sellers are piling in; on falling supply, it's buyers clearing the shelf. The verdict in the sidebar does that reading for you."] =
   "Читайте свечи вместе со столбиками предложения под ними: движение цены при растущем предложении означает наплыв продавцов; при падающем - покупатели сметают полки. Вывод на боковой панели делает это за вас."
 L["Reading candles"] = "Как читать свечи"
 L["Reading scan %s / %s"] = "Чтение скана %s / %s"
 L["Reading the numbers"] = "Как читать цифры"
-L["Reagents and recipes cost"] = "Реагенты и рецепты"
 L["Realized profit"] = "Реализованная прибыль"
-L["Realized profit  ·  %s"] = "Реализованная прибыль  ·  %s"
 L["Rebuild market data"] = "Перестроить рыночные данные"
 L["Recipe"] = "Рецепт"
 L["Recipes to buy"] = "Рецепты на покупку"
-L["Recomputes the 30-day summaries behind the screener, tooltips and alerts."] =
-  "Пересчитывает 30-дневные сводки для скринера, подсказок и оповещений."
-L["Recorded: %s"] = "Записано: %s"
 L["Records auction house prices from every scan and search you run (native APIs; works with any scanning addon), per realm and auction house."] =
   "Записывает цены аукциона из каждого вашего сканирования и поиска (родные API; работает с любым аддоном-сканером), отдельно для каждого игрового мира и аукциона."
 L["Reload UI"] = "Перезагрузить UI"
@@ -640,26 +501,18 @@ L["Rename..."] = "Переименовать..."
 L["Requests"] = "Запросы"
 L["Results"] = "Результаты"
 L["Results get back"] = "Возврат с результатов"
-L["Right at its %d-day average"] = "Ровно на уровне среднего за %d дней"
 L["Right-click a guild member's shared list to copy it into your own watchlists."] =
   "Щёлкните ПКМ по общему списку согильдийца, чтобы скопировать его в свои списки наблюдения."
 L["Right-click a list to add a recipe's reagents, rename it, share it with your guild or delete it. Guild members' shared lists appear under yours: right-click one to copy it into your own."] =
   "Щёлкните ПКМ по списку, чтобы добавить реагенты рецепта, переименовать его, поделиться с гильдией или удалить. Общие списки согильдийцев показаны под вашими: щёлкните ПКМ по такому, чтобы скопировать его к себе."
 L["Right-click an item on the list to change the quantity, set the most you'd pay for one (a star marks items at or under it right now) or remove it. Search the AH searches the open auction house for everything still needed - all at once with Auctionator."] =
   "Щёлкните ПКМ по предмету в списке, чтобы изменить количество, задать максимальную цену за штуку (звёздочка отмечает предметы, которые сейчас стоят столько или дешевле) или убрать его. «Искать на аукционе» ищет на открытом аукционе всё, что ещё нужно, - с Auctionator всё сразу."
-L["Right-click it in the sidebar to delete it."] =
-  "Щёлкните по нему ПКМ на боковой панели, чтобы удалить."
 L["Right-click the minimap button for Settings; hover it for the last full scan and the top buy signals."] =
   "ПКМ по кнопке у миникарты открывает настройки; наведите на неё курсор, чтобы увидеть последний полный скан и лучшие сигналы покупки."
 L["Right-click: open it in the Guide's glossary"] = "ПКМ: открыть в глоссарии справки"
-L["Rising on steady supply: strong demand."] =
-  "Растёт при стабильном предложении: сильный спрос."
-L["Routes compare two auction houses' prices. Scan both (alts count), then search the buy house before buying: the Units column shows how many units still pay."] =
-  "Маршруты сравнивают цены двух аукционов. Просканируйте оба (твинки тоже считаются), затем перед покупкой выполните поиск на аукционе покупки: столбец «Штук» показывает, сколько штук ещё выгодны."
 L["Run self-test"] = "Запустить самопроверку"
 L["SELL"] = "ПРОДАТЬ"
 L["SELL signal at %s"] = "Сигнал ПРОДАТЬ по %s"
-L["Sales per day there"] = "Продаж в день там"
 L["Save these filters as a view..."] = "Сохранить фильтры как вид..."
 L["Scale"] = "Масштаб"
 L["Scans from these players are ignored."] =
@@ -667,9 +520,6 @@ L["Scans from these players are ignored."] =
 L["Scans that disagree wildly with your own prices are rejected, and you can block players. Guild officers can block players for the whole guild with a line in the guild info. The cards at the top show how fresh each auction house's data is and who scanned it."] =
   "Сканирования, сильно расходящиеся с вашими ценами, отклоняются, и вы можете блокировать игроков. Офицеры гильдии могут заблокировать игрока для всей гильдии строкой в информации о гильдии. Карточки вверху показывают, насколько свежи данные каждого аукциона и кто их отсканировал."
 L["Score"] = "Оценка"
-L["Screener"] = "Скринер"
-L["Scroll to zoom  ·  drag to pan  ·  double-click to reset"] =
-  "Колесо - масштаб  ·  перетаскивание - сдвиг  ·  двойной клик - сброс"
 L["Search"] = "Поиск"
 L["Search at the %s"] = "Поиск: %s"
 L["Search for it at the auction house, or run a full scan."] =
@@ -677,37 +527,18 @@ L["Search for it at the auction house, or run a full scan."] =
 L["Search item, or Shift-click one"] = "Найдите предмет или Shift-клик"
 L["Search items..."] = "Поиск предметов..."
 L["Search the AH"] = "Искать на аукционе"
-L["Search the buy house to see how many units still pay (Depth)."] =
-  "Выполните поиск на аукционе покупки, чтобы увидеть, сколько штук ещё выгодны («Глубина»)."
-L["Search the guide..."] = "Поиск по справке..."
-L["Searches the open auction house for everything the list still needs."] =
-  "Ищет на открытом аукционе всё, чего ещё не хватает в списке."
-L["Select a route"] = "Выберите маршрут"
 L["Select a route to see what it pays after the cut and the deposit, and how fresh each side's price is. Routes paying over 2000% are gold transfers between factions, not trades: they're hidden and counted."] =
   "Выберите маршрут, чтобы увидеть, сколько он приносит после комиссии и залога и насколько свежи цены с каждой стороны. Маршруты с доходом свыше 2000% - это перевод золота между фракциями, а не торговля: они скрыты и подсчитаны."
-L["Select a row"] = "Выберите строку"
-L["Select a step"] = "Выберите шаг"
 L["Sell"] = "Продажа"
-L["Sell %d (as many as the market takes)"] = "Продать %d (сколько поглотит рынок)"
 L["Sell at"] = "Продать в"
-L["Sell it raw"] = "Продать как есть"
 L["Sell or refine"] = "Продать или переработать"
-L["Sell raw"] = "Как есть"
 L["Sell-side data"] = "Данные продажи"
-L["Sellers dumping: price falling, supply growing."] =
-  "Сброс: цена падает, предложение растёт."
 L["Sellers piling in"] = "Наплыв продавцов"
-L["Sellers piling in at high prices: a drop often follows."] =
-  "Наплыв продавцов на высоких ценах: часто следует падение."
 L["Sellers withdrawing"] = "Уход продавцов"
 L["Selling"] = "Продажа"
 L["Selling: posting prices"] = "Продажа: цены выставления"
-L["Sells a day"] = "Продаж в день"
 L["Sells at the %s"] = "Продажа: %s"
-L["Sells fast: ~%s a day."] = "Продаётся быстро: ~%s в день."
 L["Sells for"] = "Продаётся за"
-L["Sells for, after cut"] = "Продажа после комиссии"
-L["Sells ~%s a day."] = "Продаётся ~%s в день."
 L["Set an alert..."] = "Оповещение..."
 L["Set quantity..."] = "Количество..."
 L["Set top price..."] = "Макс. цена..."
@@ -716,7 +547,6 @@ L["Settings are saved per account"] = "Настройки сохраняются
 L["Settings tab"] = "Вкладка «Настройки»"
 L["Share"] = "Доля"
 L["Share full scans with my guild"] = "Делиться полными сканами с гильдией"
-L["Share with guild"] = "Делиться с гильдией"
 L["Share with my guild"] = "Делиться с гильдией"
 L["Share with trusted players"] = "Делиться с доверенными игроками"
 L["Sharing"] = "Обмен"
@@ -729,19 +559,15 @@ L["Shopping list"] = "Список покупок"
 L["Shopping lists"] = "Списки покупок"
 L["Shortage"] = "Дефицит"
 L["Show minimap button"] = "Показывать кнопку у миникарты"
-L["Show the Market overview"] = "Показывать обзор рынка"
 L["Show them"] = "Показать"
 L["Signal"] = "Сигнал"
 L["Signals"] = "Сигналы"
 L["Signals and score compare an item with its own history, so they need a week or more of data to mean anything. Items that are cheap AND stable (low volatility) score highest. Supply falling while the price is flat is often a good early sign. None of this is advice - markets can stay weird for a while."] =
   "Сигналы и оценка сравнивают предмет с его собственной историей, поэтому для осмысленного результата нужна неделя данных или больше. Выше всех оцениваются дешёвые И стабильные (низкая волатильность) предметы. Падение предложения при неизменной цене часто бывает хорошим ранним признаком. Всё это не совет - рынки могут вести себя странно довольно долго."
 L["Skill"] = "Навык"
-L["Skill-up chance"] = "Шанс роста навыка"
 L["Small bodies, short wicks: a quiet, steady market. Its market price is a safe guide."] =
   "Маленькие тела, короткие тени: тихий, стабильный рынок. На его рыночную цену можно опираться."
 L["Sold / bought"] = "Продано / куплено"
-L["Sold / bought  ·  %s"] = "Продано / куплено  ·  %s"
-L["Sound when an alert fires"] = "Звук при оповещении"
 L["Spent with you"] = "Потрачено у вас"
 L["Spreadsheet"] = "Таблица"
 L["Steady demand"] = "Устойчивый спрос"
@@ -749,27 +575,16 @@ L["Stop sharing with my guild"] = "Перестать делиться с гил
 L["Style"] = "Вид"
 L["Suppliers"] = "Поставщики"
 L["Supply"] = "Предложение"
-L["Supply building at a steady price: pressure on the price."] =
-  "Предложение копится при стабильной цене: давление на цену."
-L["Supply shrinking at a steady price: may start to rise."] =
-  "Предложение сокращается при стабильной цене: цена может пойти вверх."
-L["Supply shrinking, price rising: a shortage."] =
-  "Предложение сокращается, цена растёт: дефицит."
 L["Swap"] = "Поменять"
 L["Swap scans with friends, or your own characters on other accounts."] =
   "Обменивайтесь сканами с друзьями или своими персонажами на других учётных записях."
 L["Swap turns the route around. Minimum profit, margin and data age narrow the list. At the buy auction house, Search (or Shift-clicking a row) searches the item there, which also fills in how many units still pay; Chart opens it on the Item tab."] =
   "«Поменять» разворачивает маршрут. Минимальная прибыль, маржа и возраст данных сужают список. На аукционе покупки «Поиск» (или Shift-клик по строке) ищет предмет там, заодно заполняя, сколько штук ещё выгодны; «График» открывает его на вкладке «Предмет»."
-L["Switch to the Item tab for what you put up for sale"] =
-  "Переключаться на вкладку «Предмет» для выставляемого товара"
 L["Sync is off: turn on guild or trusted sharing below"] =
   "Синхронизация выключена: включите ниже обмен с гильдией или с доверенными игроками"
 L["Sync is on"] = "Синхронизация включена"
-L["Sync is unavailable: the AceComm library didn't load."] =
-  "Синхронизация недоступна: библиотека AceComm не загрузилась."
 L["Tabs"] = "Вкладки"
 L["Takes"] = "Срок"
-L["Teaches %s"] = "Обучает: %s"
 L["That nets"] = "Чистыми"
 L["That's one of your characters: they already share AME's data"] =
   "Это ваш персонаж: он уже делится данными AME"
@@ -784,8 +599,6 @@ L["The average daily market price over the chosen period (Settings > Average per
 L["The bar under the sell window"] = "Полоса под окном продажи"
 L["The button next to AME's title picks which auction house you're looking at: yours, the other faction's or the goblin AH. Each keeps its own history; scan there (any character on this account counts) to fill it."] =
   "Кнопка рядом с заголовком AME выбирает, какой аукцион вы смотрите: свой, другой фракции или аукцион гоблинов. У каждого своя история; сканируйте там (подойдёт любой персонаж этой учётной записи), чтобы её заполнить."
-L["The buy price is a day or more old: search it before you travel."] =
-  "Цене покупки день или больше: проверьте её поиском, прежде чем отправляться."
 L["The cards"] = "Карточки"
 L["The chart"] = "График"
 L["The cheapest listing at the auction house you buy from - what the first units cost you."] =
@@ -818,7 +631,6 @@ L["Tightening"] = "Сжатие предложения"
 L["Time left"] = "Осталось времени"
 L["Tip"] = "Совет"
 L["To buy"] = "Купить"
-L["Today"] = "Сегодня"
 L["Today's market price against the average over the chosen period (Settings > Average period). -20% means 20% cheaper than usual."] =
   "Сегодняшняя рыночная цена в сравнении со средней за выбранный период (Настройки > Период усреднения). -20% - на 20% дешевле обычного."
 L["Tooltips"] = "Подсказки"
@@ -827,12 +639,8 @@ L["Top buy signals"] = "Лучшие сигналы покупки"
 L["Top earners"] = "Самые прибыльные"
 L["Top price"] = "Макс. цена"
 L["Top prices and searching"] = "Макс. цены и поиск"
-L["Total"] = "Итого"
 L["Trading"] = "Торговля"
 L["Train %s at your trainer"] = "Изучить %s у учителя"
-L["Train %s · trainer, about %d"] = "Изучить %s · учитель, около %d"
-L["Trained at a trainer; the game data has no training level for it, so the level here is estimated."] =
-  "Изучается у учителя; в игровых данных нет уровня обучения, поэтому уровень здесь примерный."
 L["Trusted players"] = "Доверенные игроки"
 L["Turnover"] = "Оборот"
 L["Turnover (estimate)"] = "Оборот (оценка)"
@@ -856,8 +664,6 @@ L["VENDOR"] = "ТОРГОВЕЦ"
 L["VENDOR: after the AH cut and the listing deposit, the auction house pays less than a vendor would - sell it to a vendor."] =
   "ТОРГОВЕЦ: после комиссии аукциона и залога аукцион даст меньше, чем торговец, - продайте торговцу."
 L["Value"] = "Стоимость"
-L["Vendor %d"] = "Продать %d торговцу"
-L["Vendor it instead."] = "Лучше продать торговцу."
 L["Vendor it: a vendor pays %s"] = "Продайте торговцу: он платит %s"
 L["Vendor it: a vendor pays more"] = "Продайте торговцу: он платит больше"
 L["Verdict"] = "Вывод"
@@ -872,7 +678,6 @@ L["Volatile: its price swings a lot from day to day"] =
   "Волатильно: цена сильно скачет изо дня в день"
 L["Volatility"] = "Волатильность"
 L["WAIT"] = "ЖДАТЬ"
-L["Wait for it to settle."] = "Подождите, пока цена устоится."
 L["Watch"] = "Следить"
 L["Watching"] = "Слежу"
 L["Watchlists"] = "Списки наблюдения"
@@ -896,48 +701,30 @@ L["With the Market overview switched on (Settings, General), the toolbar's first
   "Когда обзор рынка включён («Настройки», «Общие»), первые кнопки панели инструментов переключают вкладку «Рынок» между «Аукционами» (этим списком) и «Обзором» - индексами и итогами по всему аукциону (см. «Обзор рынка»)."
 L["With the auction house open, Shift-click a row to search for it there. While the search box has focus, Shift-click an item link anywhere to search for it by name."] =
   "При открытом аукционе Shift-клик по строке ищет её там. Пока поле поиска активно, Shift-клик по ссылке на предмет где угодно ищет его по названию."
-L["With your profession window open, adds the reagents of the selected recipe - as many times as you'll craft it."] =
-  "При открытом окне профессии добавляет реагенты выбранного рецепта - столько раз, сколько вы будете создавать."
 L["Within its usual range"] = "В обычном диапазоне"
 L["You bought"] = "Ваши покупки"
-L["You haven't blocked anyone."] = "Вы никого не заблокировали."
 L["You net"] = "Вам чистыми"
 L["You sold"] = "Ваши продажи"
 L["You spent"] = "Ваши траты"
-L["You'd receive (after the cut)"] = "Вы получите (после комиссии)"
-L["You're not in a guild."] = "Вы не состоите в гильдии."
-L["Your active auctions on all characters, as of the last time each opened the auction house."] =
-  "Ваши активные аукционы на всех персонажах (на момент, когда каждый из них последний раз открывал аукцион)."
-L["Your auction mail doesn't name the other player on this client (the auction house keeps them anonymous), so there's no one to list."] =
-  "Письма аукциона в этом клиенте не называют другого игрока (аукцион сохраняет анонимность), так что показать некого."
 L["Your price: %s"] = "Ваша цена: %s"
 L["a list needs a name"] = "у списка должно быть название"
 L["a list with that name already exists"] = "список с таким названием уже есть"
 L["a week+"] = "неделя+"
-L["an enchant"] = "чары"
 L["announced %d, served %d, received %d, rejected %d"] =
   "объявлено %d, отдано %d, получено %d, отклонено %d"
 L["auctionator history import"] = "импорт истории из Auctionator"
 L["awaiting mail"] = "ждёт письма"
 L["backfill"] = "дозаполнение истории"
 L["background jobs: %s"] = "фоновые задачи: %s"
-L["blocked"] = "заблокирован"
 L["blocked %s"] = "%s заблокирован"
 L["bought"] = "куплено"
-L["buy"] = "купить"
-L["buy at the %s (%d%% cut), sell at the %s (%d%% cut)"] =
-  "покупка: %s (комиссия %d%%), продажа: %s (комиссия %d%%)"
 L["by listed value"] = "по стоимости лотов"
-L["can learn it (%d)"] = "может изучить (%d)"
 L["chart library + window"] = "библиотека графиков + окно"
 L["codec+compress 6.4k items"] = "кодек+сжатие 6.4k предметов"
 L["could not load %s: %s"] = "не удалось загрузить %s: %s"
 L["could not load history addon"] = "не удалось загрузить аддон истории"
 L["couldn't start an auction house search for %s"] =
   "не удалось начать поиск на аукционе для %s"
-L["craft it"] = "создать"
-L["deposits for %d h listings counted in net"] =
-  "залог за лоты на %d ч учтён в чистой сумме"
 L["disenchant %d"] = "распылить %d"
 L["done"] = "готово"
 L["done %s"] = "готово %s"
@@ -948,7 +735,6 @@ L["ended?"] = "завершён?"
 L["enter a character name"] = "введите имя персонажа"
 L["few or old scans: treat with care"] = "мало или старые сканы: осторожно"
 L["from %s"] = "от %s"
-L["guild"] = "гильдию"
 L["guild sync"] = "синхронизация гильдии"
 L["guild sync: %s, announced %d, served %d, received %d, rejected %d"] =
   "синхронизация гильдии: %s, объявлено %d, отдано %d, получено %d, отклонено %d"
@@ -964,7 +750,6 @@ L["history: %d raw scans, %d days, %.0f KB"] =
 L["idle"] = "нет"
 L["imported %d days of price history from Auctionator into %s"] =
   "импортировано %d дн. истории цен из Auctionator в %s"
-L["index: %d steady items"] = "индекс: стабильных предметов %d"
 L["item %d: %d points in %.1f ms"] = "предмет %d: %d точек за %.1f мс"
 L["item from latest scan has no daily points"] =
   "у предмета из последнего сканирования нет дневных точек"
@@ -985,7 +770,6 @@ L["loaded"] = "загружено"
 L["loaded in %s ms, %d shard(s), %.0f KB of daily history"] =
   "загружено за %s мс, фрагментов: %d, %.0f КБ дневной истории"
 L["loading history..."] = "загрузка истории..."
-L["loading item names %d/%d"] = "загрузка названий предметов %d/%d"
 L["low"] = "низкая"
 L["market %s, history %s"] = "рынок %s, история %s"
 L["market index"] = "рыночный индекс"
@@ -996,8 +780,6 @@ L["min margin %"] = "мин. маржа %"
 L["min profit g"] = "мин. прибыль g"
 L["more is listed than sells in one listing time: only the lowest price sells soon"] =
   "выставлено больше, чем продаётся за время лота: скоро продастся только самая низкая цена"
-L["needs %d"] = "нужно %d"
-L["needs %d, has %d"] = "нужно %d, есть %d"
 L["never"] = "никогда"
 L["no full scan recorded yet: open the AH and run a full scan (your scanning addon's or the game's)"] =
   "полное сканирование ещё не записано: откройте аукцион и выполните полное сканирование (вашего аддона-сканера или игры)"
@@ -1020,7 +802,6 @@ L["open your profession window and select a recipe first"] =
   "сначала откройте окно профессии и выберите рецепт"
 L["per unit"] = "за шт."
 L["plenty of recent scans"] = "много свежих сканов"
-L["prices: your faction's auction house"] = "цены: аукцион вашей фракции"
 L["reading full scan (%d listings) in the background..."] =
   "чтение полного сканирования (%d лотов) в фоне..."
 L["received a full scan from %s via sync (%d items, %s)"] =
@@ -1034,7 +815,6 @@ L["round trip mismatch"] = "несовпадение при обратном п�
 L["scan pipeline: %d requests, %d events (%d since last request), read %s, aborted %d; ingest requested=%s reading=%s"] =
   "конвейер сканирования: %d запросов, %d событий (%d после последнего запроса), чтение %s, прервано %d; приём requested=%s reading=%s"
 L["scan read failed:"] = "ошибка чтения сканирования:"
-L["search"] = "поиск"
 L["searched %s"] = "поиск %s"
 L["searches"] = "поиски"
 L["seen %s"] = "замечено %s"
@@ -1047,10 +827,8 @@ L["selftest: %d passed, %d warnings, %d failed. Reload to save the results (/rel
 L["sell %d"] = "продать %d"
 L["sells in %s"] = "продаётся за %s"
 L["shard"] = "фрагмент"
-L["shared"] = "общий"
 L["sold"] = "продано"
 L["some recent scans"] = "есть свежие сканы"
-L["steadily listed items"] = "регулярно выставляемые предметы"
 L["still building in the background"] = "ещё строится в фоне"
 L["storing %s scan failed:"] = "не удалось сохранить сканирование (%s):"
 L["sync errors: %d (last: %s)"] = "ошибки синхронизации: %d (последняя: %s)"
@@ -1058,8 +836,6 @@ L["the AH closed before AME finished reading the full scan; it wasn't recorded."
   "аукцион закрылся до того, как AME дочитал полное сканирование; оно не записано."
 L["to %d"] = "до %d"
 L["today"] = "сегодня"
-L["totals from the full scan of %s"] = "итоги полного сканирования от %s"
-L["trainer (level estimated)"] = "учитель (уровень примерный)"
 L["trusted"] = "доверенный"
 L["turned off in settings"] = "отключено в настройках"
 L["under a day"] = "меньше дня"
@@ -1075,20 +851,14 @@ L["vendor pays %s"] = "торговец платит %s"
 L["vs %d-day avg"] = "к сред. за %d дн."
 L["vs average"] = "к среднему"
 L["waiting for them to approve"] = "ждём их одобрения"
-L["wants to share, %s"] = "хочет делиться, %s"
 L["well below its usual price"] = "намного ниже обычной цены"
 L["what the total leans on"] = "на чём держится итог"
-L["whisper"] = "шёпот"
 L["why:"] = "почему:"
 L["wick = cheapest listing"] = "тень = самый дешёвый лот"
 L["window created, market tab rendered"] = "окно создано, вкладка рынка отрисована"
-L["yellow %d · green %d · grey %d"] = "жёлтый %d · зелёный %d · серый %d"
 L["yesterday"] = "вчера"
 L["you"] = "вы"
-L["you hold it"] = "есть у вас"
 L["you net %s after the %d%% cut"] = "вам %s чистыми после комиссии %d%%"
-L["you're at the buy AH: Search (or Shift-click a row) to buy"] =
-  "вы на аукционе покупки: «Поиск» (или Shift-клик по строке), чтобы купить"
 L["your scan"] = "ваш скан"
 L["~%d days"] = "~%d дн."
 L["~%dh"] = "~%d ч"

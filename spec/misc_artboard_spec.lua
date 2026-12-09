@@ -21,100 +21,12 @@ describe("artboard features", function()
     ns = wow.loadAddon("AzerothMercantileExchange.toc", "AzerothMercantileExchange")
     ns.AME.syncTransport = { Register = function() end, Send = function() end } -- sync on, sending nowhere
     env:fire("ADDON_LOADED", "AzerothMercantileExchange")
-    AME_DB.settings.oldWindow = true -- these drive the previous window (ns.UI)
     env:fire("PLAYER_LOGIN")
   end
-
-  local function drainJobs()
-    for _ = 1, 5000 do
-      if not ns.AME.jobs:Busy() then
-        return
-      end
-      env:update(1)
-    end
-    error("jobs did not finish")
-  end
-
-  local function fullScan(rows)
-    env.ah.rows = rows
-    C_AuctionHouse.ReplicateItems()
-    for _ = 1, 30 do
-      env:fire("REPLICATE_ITEM_LIST_UPDATE")
-    end
-    drainJobs()
-  end
-
   after_each(function()
     if env then
       env:restore()
     end
-  end)
-
-  -- the menu entry whose text has `word`
-  local function menuItem(word)
-    for _, it in ipairs(ns.Widgets.menu.items) do
-      if it:IsShown() and (it.text.text or ""):find(word, 1, true) then
-        return it
-      end
-    end
-  end
-
-  it("Arbitrage: a Columns button hides and shows columns, as the screener's does", function()
-    boot()
-    env.npcFaction = "Horde"
-    env:fire("AUCTION_HOUSE_SHOW")
-    fullScan({ { 2589, 1000, 10 } })
-    env:fire("AUCTION_HOUSE_CLOSED")
-    env.now = env.now + 60
-    env.npcFaction = nil
-    env:fire("AUCTION_HOUSE_SHOW")
-    fullScan({ { 2589, 3000, 10 } })
-    env:advance(4)
-    drainJobs()
-    ns.UI:Toggle()
-    ns.UI:ShowTab("arbitrage")
-    local v = ns.UI.arbView
-    v.scripts.OnShow(v)
-    drainJobs()
-    local t = v.table
-    assert.are.equal(t:ColumnsLabel(), v.columns.label.text) -- counts the ones dropped for room too
-    assert.is_true(v.columns:IsShown())
-    -- the chooser lists every column but the item; switching one off saves it and hides it
-    v.columns.scripts.OnClick(v.columns)
-    assert.is_nil(menuItem("Item"))
-    local margin = menuItem("Margin")
-    assert.is_not_nil(margin)
-    margin.scripts.OnClick(margin)
-    assert.is_false(AME_DB.settings.arbColumns.margin)
-    assert.is_true(ns.DataTable.ChosenHidden(t.opts.columns, "arbColumns").margin)
-    local marginIndex
-    for c, col in ipairs(t.opts.columns) do
-      if col.key == "margin" then
-        marginIndex = c
-      end
-    end
-    assert.is_true(t.hiddenColumns[marginIndex])
-    assert.truthy(v.columns.label.text:find("hidden", 1, true), v.columns.label.text)
-    assert.are.equal(t:ColumnsLabel(), v.columns.label.text)
-    -- and back on
-    v.columns.scripts.OnClick(v.columns)
-    margin = menuItem("Margin")
-    margin.scripts.OnClick(margin)
-    assert.is_true(AME_DB.settings.arbColumns.margin)
-    assert.is_nil(t.hiddenColumns[marginIndex])
-    -- the compact toolbar has no room for it
-    v:SetCompact(true)
-    assert.is_false(v.columns:IsShown())
-    v:SetCompact(false)
-    assert.is_true(v.columns:IsShown())
-    -- the screener's chooser works as before (the same shared menu)
-    ns.UI:ShowTab("market")
-    local mv = ns.UI.marketView
-    ns.UI:ColumnMenu(mv.columns)
-    local phase = menuItem("Phase")
-    phase.scripts.OnClick(phase)
-    assert.is_true(AME_DB.settings.marketColumns.phase)
-    assert.is_nil(ns.UI:MarketHiddenColumns().phase)
   end)
 
   it("Shopping: each listing's time left, from what the game says about it", function()
@@ -171,46 +83,6 @@ describe("artboard features", function()
     assert.are.equal("", T.TimeLeftText(nil, nil))
   end)
 
-  it("Overview: the largest items as '18,400 ×' with 'capped from' when the price was capped", function()
-    boot()
-    env.npcFaction = "Horde"
-    env:fire("AUCTION_HOUSE_SHOW")
-    for d = 0, 9 do
-      env.now = env.now + 86400
-      fullScan({ { 2589, 1000 + d * 10, 10 }, { 4306, 5000 - d * 100, 5 } })
-    end
-    env:advance(4)
-    drainJobs()
-    ns.Settings:Set("marketOverview", true)
-    ns.UI:MarketOverviewChanged(true)
-    ns.UI:Toggle()
-    ns.UI:ShowTab("market")
-    drainJobs()
-    ns.UI:SetMarketMode("overview")
-    drainJobs()
-    local ov = ns.UI.overviewView
-    local cols = ov.largestTable.opts.columns
-    local byKey = {}
-    for _, col in ipairs(cols) do
-      byKey[col.key] = col
-    end
-    -- the count before the item's link, the price each it's counted at, what that comes to
-    local plain = { id = 2589, qty = 18400, price = 620000, value = 18400 * 620000 }
-    assert.truthy(byKey.name.prefix(plain):find("18,400 ×", 1, true))
-    assert.are.equal("money", byKey.price.format)
-    assert.are.equal(ns.Widgets.BigMoney(plain.value, 10000), byKey.value.text(plain))
-    -- capped: what the listings came to before the cap (MarketStats keeps it as rawValue)
-    local capped = { id = 4306, qty = 1, price = 250000000, raw = 25000000000, rawValue = 25000000000, value = 1 }
-    local text = byKey.value.text(capped)
-    assert.truthy(text:find("capped from", 1, true), text)
-    assert.truthy(text:find(ns.Widgets.BigMoney(25000000000, 10000), 1, true), text)
-    -- the rows drawn: the count, then the item (a DataTable item column: icon, hover, Shift-click links it)
-    local row = ov.largestRows[1]
-    assert.is_true(row:IsShown())
-    assert.truthy(row.cells[1].text:find(ns.Widgets.Thousands(row.data.qty) .. " × ", 1, true), row.cells[1].text)
-    assert.truthy(row.cells[1].text:find("Item " .. row.data.id, 1, true), row.cells[1].text)
-  end)
-
   it("Sharing: the Sync activity card says when the next announce is due", function()
     boot()
     env.inGuild = true
@@ -223,26 +95,21 @@ describe("artboard features", function()
     assert.are.equal(600, svc:NextAnnounceIn())
     env:advance(120)
     assert.are.equal(480, svc:NextAnnounceIn())
-    ns.UI:Toggle()
-    ns.UI:ShowTab("sync")
-    local v = ns.UI.syncView
-    v.scripts.OnShow(v)
-    local function nextText()
-      return ns.Widgets.Plain(v.act.data.next)
+    -- what the Sharing screen's activity card shows
+    local function data()
+      return ns.UI:SyncActivityData()
     end
-    assert.truthy(v.statusLine.text:find("Sync is on", 1, true), v.statusLine.text)
+    local function nextText()
+      return ns.Widgets.Plain(data().next)
+    end
     assert.truthy(nextText():find("Next announce in 8 min", 1, true), nextText())
-    assert.truthy(math.abs(v.act.data.nextFrac - 120 / 600) < 1e-9) -- the countdown bar
-    -- it counts down while it's on screen
-    assert.is_true(v:IsShown())
-    env:advance(30)
-    env:advance(30)
+    assert.truthy(math.abs(data().nextFrac - 120 / 600) < 1e-9) -- the countdown bar
+    env:advance(60)
     assert.truthy(nextText():find("Next announce in 7 min", 1, true), nextText())
     -- sharing off: nothing is due
     ns.Settings:Set("syncGuild", false)
     ns.Settings:Set("syncTrusted", false)
     assert.is_nil(svc:NextAnnounceIn())
-    ns.UI:RefreshSync()
     assert.is_nil(nextText():find("Next announce", 1, true))
   end)
 end)

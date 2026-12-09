@@ -471,3 +471,36 @@ end
 
 -- guildmates online right now (the guild roster), for the screens
 Crafters.Online = online
+
+local function linkFor(recipeID)
+  local r = ns.Recipes.Get(recipeID)
+  if r and r.product then
+    local link = ns.ItemCache.Link and ns.ItemCache.Link(r.product)
+    if link then
+      return link
+    end
+  end
+  local spellLink = (C_Spell and C_Spell.GetSpellLink and C_Spell.GetSpellLink(recipeID))
+    or (_G.GetSpellLink and _G.GetSpellLink(recipeID))
+  return spellLink or ns.Crafters.RecipeName(recipeID)
+end
+
+-- open the chat box to a crafter with the item linked (you press Enter). The game's own "whisper this player"
+-- (SendTell, as its player menu does) takes the whole name: on WoW Forever names have two words ("Roach
+-- Earthshaker"), and "/w Roach Earthshaker" would whisper "Roach" with "Earthshaker" as the message.
+function Crafters.Whisper(name, recipeID)
+  local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or _G.ChatFrame_SendTell
+  local open = _G.ChatFrame_OpenChat or (ChatFrameUtil and ChatFrameUtil.OpenChat)
+  if tell then
+    tell(name)
+  elseif open and not name:find(" ", 1, true) then
+    open("/w " .. name .. " ")
+  else
+    return
+  end
+  local insert = _G.ChatEdit_InsertLink or (ChatFrameUtil and ChatFrameUtil.InsertLink)
+  local link = linkFor(recipeID)
+  if insert and link then
+    insert(link)
+  end
+end

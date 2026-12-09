@@ -1,4 +1,4 @@
--- The redesigned window (feature/redesign): one frame drawn by the layout engine. The chrome (title bar, status row,
+-- AME's window: one frame drawn by the layout engine. The chrome (title bar, status row,
 -- the auction house's tabs) is the same for every screen; the body is the current screen's tree.
 --
 --   App.Screen(id, def)   def = { tab = "home", Build = function(app, params) -> tree,
@@ -10,7 +10,7 @@
 --                         its own data did (def.Stamp(app) -> a value that changes with it)
 --   App:Toggle(), App:Show(), App:Hide()
 --
--- This is AME's window; Settings.oldWindow (or /ame old) opens the previous one instead, and /ame new comes back.
+
 local _, ns = ...
 local L = ns.L
 
@@ -64,7 +64,7 @@ App.Screen("soon", {
           id = "soon.text",
           type = "text",
           props = {
-            text = L["This screen is part of the redesign and isn't built yet. /ame new switches back to the current window."],
+            text = L["This screen isn't built yet."],
             color = "dim",
             wrap = true,
           },
@@ -357,7 +357,7 @@ local function saved()
 end
 
 -- the status row's right side: what AME is busy with ("Storing scan…", "Reading scan 1,200 / 30,000", "Updating
--- market data…"), a newer version a guild member runs, then the version (the old window's own words, UI:FooterRight)
+-- market data…"), a newer version a guild member runs, then the version (UI:FooterRight, Core/UI/Common.lua)
 function App.StatusRight()
   local Scan = ns.ScanButton
   local progress
@@ -493,25 +493,6 @@ function App:Create()
   self.ahRenderer = Layout.Renderer(tabs, self.ctx)
   Kit.SetFaction(UnitFactionGroup and UnitFactionGroup("player"))
   return f
-end
-
--- The switch (Settings in both windows, /ame new, /ame old): the new window on, the old one closed - or back
-function App.UseNew(on)
-  on = on and true or false
-  ns.Settings:Set("oldWindow", not on)
-  local UI = ns.UI
-  if on then
-    if UI and UI.frame then
-      UI.frame:Hide()
-    end
-    App:Show()
-  else
-    App:Hide()
-    if UI and UI.Create then
-      UI:Create()
-      UI.frame:Show()
-    end
-  end
 end
 
 function App:SavePlace()
@@ -665,9 +646,4 @@ function App:Toggle()
   else
     self:Show()
   end
-end
-
--- the new window is the one in use (not Settings.oldWindow)
-function App.Enabled()
-  return not (ns.Settings and ns.Settings:Get("oldWindow"))
 end

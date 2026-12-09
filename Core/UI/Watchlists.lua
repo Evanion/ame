@@ -1,4 +1,5 @@
--- Watchlists: the star / Watch menus, new / delete list popups, alerts on the item page.
+-- Watchlists and the item menu: the star and Watch menus, the right-click menu of an item row, the new list popup,
+-- hiding an item from the lists.
 local _, ns = ...
 local L = ns.L
 
@@ -46,8 +47,8 @@ function UI:StarClicked(anchor, itemID)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
--- the item menu: right-click an item row in any table. opts.hide: offer Hide / Unhide (Market, Arbitrage and
--- Portfolio positions)
+-- the item menu: right-click an item row in any table. opts.hide: offer Hide / Unhide. opts.extra(key): more
+-- entries, before Hide
 
 function UI:ItemMenu(anchor, key, opts)
   opts = opts or {}
@@ -58,7 +59,7 @@ function UI:ItemMenu(anchor, key, opts)
     {
       text = L["Open chart"],
       func = function()
-        UI:ShowItem(key)
+        ns.App:Go("item", { item = key })
       end,
     },
   }
@@ -99,17 +100,14 @@ function UI:ItemMenu(anchor, key, opts)
   entries[#entries + 1] = {
     text = L["Who can make it"],
     func = function()
-      UI:WhoCanMake(key)
+      -- Guild, Crafters, searched for the item
+      ns.App:Go(ns.App:TabScreen("guild"), { search = ns.ItemCache.Name(key) or "" })
     end,
   }
   entries[#entries + 1] = {
     text = L["Set an alert..."],
     func = function()
-      UI:ShowItem(key) -- AME's current window: the item's page, where Set an alert is
-      local v = UI.itemView
-      if v and v.alertBelow and v.alertBelow.SetFocus then
-        v.alertBelow:SetFocus()
-      end
+      ns.App:Go("item", { item = key }) -- the item's page, where Set an alert is
     end,
   }
   entries[#entries + 1] = { separator = true }
@@ -140,41 +138,15 @@ function UI:ItemMenu(anchor, key, opts)
   W.Menu(anchor, entries, { cursor = true })
 end
 
--- hide or unhide an item: out of the Market, Arbitrage and Portfolio lists and their counts (it's still recorded)
+-- hide or unhide an item: out of the Market and Portfolio lists and their counts (it's still recorded). After
+-- watch:UnhideAll(), key nil redraws for all of them.
 function UI:SetHidden(key, on)
   local watch = ns.AME.watch
   watch:SetHidden(key, on)
-  if self.index then
-    self.categories = ns.MarketFilter.Categories(self.index, function(id)
-      return ns.ItemCache.Get(id)
-    end, watch:Hidden())
-  end
   self:WatchChanged()
-  if self.arbView and self.arbView:IsShown() and self.RefreshArbitrage then
-    self:RefreshArbitrage()
-  end
-  if self.RefreshPortfolio then
-    self:RefreshPortfolio()
-  end
-  if self.UpdateHiddenControls then
-    self:UpdateHiddenControls()
-  end
   if ns.AHSelling and ns.AHSelling.HiddenChanged then
     ns.AHSelling:HiddenChanged() -- the auction house's Selling tab lists your bags without hidden items
   end
-end
-
--- the Market tab, on its Hidden list
-function UI:ShowHidden()
-  self:ShowTab("market")
-  if ns.AME.watch:HiddenCount() > 0 then
-    self:SelectCategory({ hidden = true })
-  end
-end
-
-function UI:UnhideAll()
-  ns.AME.watch:UnhideAll()
-  self:SetHidden(nil, false)
 end
 
 function UI:PromptNewList(itemID)
@@ -187,124 +159,16 @@ function UI:PromptNewList(itemID)
   end, itemID)
 end
 
--- right-click on one of your lists: share with the guild, delete
-function UI:ListMenu(anchor, i)
-  local watch = ns.AME.watch
-  local l = watch:Lists()[i]
-  if not l then
-    return
-  end
-  W.Menu(anchor, {
-    {
-      text = L["Share with guild"],
-      checked = l.shared == true,
-      func = function()
-        watch:SetShared(i, not l.shared)
-        ns.SyncService:QueueShare(not l.shared and { l.name } or nil)
-        UI:WatchChanged()
-      end,
-    },
-    { separator = true }, -- deleting apart from the rest, as in the design
-    {
-      text = L["Delete list..."],
-      disabled = #watch:Lists() <= 1,
-      func = function()
-        UI:PromptDeleteList(i)
-      end,
-    },
-  })
-end
-
-function UI:PromptDeleteList(i)
-  local l = ns.AME.watch:Lists()[i]
-  if not l then
-    return
-  end
-  W.Confirm("AME_DELETE_LIST", L['Delete the watchlist "%s"?'], DELETE or L["Delete"], function(data)
-    local doomed = ns.AME.watch:Lists()[data]
-    local wasShared = doomed and doomed.shared and doomed.name
-    if ns.AME.watch:RemoveList(data) then
-      if wasShared then
-        ns.SyncService:QueueShare({ wasShared })
-      end
-      local q = UI.mq
-      if q and q.list then
-        q.list, q.only = nil, nil
-      end
-      UI:WatchChanged()
-    end
-  end, l.name, i)
-end
-
--- after any watchlist change: re-filter a shown watchlist, redraw stars, sidebar and item controls
+-- after any watchlist change: shared lists go out again, and AME's window is drawn again
 function UI:WatchChanged()
-  local q = self.mq
-  if q and q.list then
-    local l
-    if q.list == "hidden" then
-      l = ns.AME.watch:HiddenCount() > 0 and { items = ns.AME.watch:Hidden() } or nil
-    elseif type(q.list) == "string" then
-      l = ns.AME.watch.db.guild[q.list:sub(3)]
-    else
-      l = ns.AME.watch:Lists()[q.list]
-    end
-    q.only = l and l.items or nil
-    if not l then
-      q.list = nil
-    end
-  end
   if #ns.AME.watch:SharedLists() > 0 and ns.SyncService.QueueShare then
     ns.SyncService:QueueShare()
   end
-  if self.marketView then
-    self:RenderCategories()
-    self:RefreshMarket(true)
-  end
-  self:UpdateWatchControls()
-  -- the new window: the screener's rows (a shown watchlist's items) worked out again, the stars drawn again
+  -- the screener's rows (a shown watchlist's items) worked out again, the stars drawn again
   if ns.MarketScreen then
     ns.MarketScreen.cache = {}
   end
   if ns.App and ns.App.Redraw then
     ns.App:Redraw()
   end
-end
-
-function UI:UpdateWatchControls(keepInputs)
-  local v, id = self.itemView, self.itemID
-  if not (v and id and ns.AME.watch) then
-    return
-  end
-  local watch = ns.AME.watch
-  local inList = false
-  for i in ipairs(watch:Lists()) do
-    inList = inList or watch:Has(i, id)
-  end
-  local listName
-  for i, l in ipairs(watch:Lists()) do
-    if not listName and watch:Has(i, id) then
-      listName = l.name
-    end
-  end
-  local label = inList and (L["Watching"] .. (listName and "  ·  " .. listName or "")) or L["Watch"]
-  v.watch.label:SetText(label .. W.ARROW_DOWN) -- it opens the watchlist menu
-  v.watch:SetSelected(inList)
-  W.SetStar(v.watch.star, inList)
-  local a = watch:Alert(id) or {}
-  if not keepInputs then
-    v.alertBelow:SetCopper(a.below)
-    v.alertAbove:SetCopper(a.above)
-  end
-  v.alertSignal:SetChecked(a.signal)
-  self:UpdateHiddenControls()
-end
-
-function UI:UpdateHiddenControls()
-  local v, id = self.itemView, self.itemID
-  if not (v and v.hide and id) then
-    return
-  end
-  local hidden = ns.AME.watch:IsHidden(id)
-  v.hide.label:SetText(hidden and (L["Hidden from lists"] .. "  ·  " .. L["Unhide"]) or L["Hide from lists"])
-  v.hide:SetSelected(hidden)
 end

@@ -2199,7 +2199,7 @@ App.Screen("market", {
   actions = A,
 })
 
--- a list changed anywhere (the craft queue, an item's menu, the old window): drawn again if it's on screen
+-- a list changed anywhere (the craft queue, an item's menu): drawn again if it's on screen
 if ns.Events and ns.Events.On then
   ns.Events.On("ShoppingChanged", function()
     local id = App:Current()

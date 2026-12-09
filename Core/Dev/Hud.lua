@@ -199,12 +199,7 @@ local function queueNames()
   return table.concat(names, ",")
 end
 
--- what each window shows, when it's open: the old one's tab, the new one's screen
-local function oldScreen()
-  local UI = ns.UI
-  return UI and UI.frame and UI.frame:IsShown() and UI.current or nil
-end
-
+-- the screen AME's window shows, when it's open
 local function newScreen()
   local App = ns.App
   if not (App and App.frame and App.frame:IsShown() and App.Current) then
@@ -274,8 +269,7 @@ local function build()
         memKB = math.floor(mem - lastMem),
         gc = gc or nil,
         combat = inCombat() or nil,
-        ui = oldScreen(), -- the old window's tab, when it's open
-        app = newScreen(), -- the new window's screen, when it's open
+        app = newScreen(), -- the window's screen, when it's open
       }, Hud.LOG_HITCHES)
     end
     if sec.elapsed >= 1 then
@@ -288,7 +282,6 @@ local function build()
         queue = queueNames(),
         memMB = math.floor(mem / 102.4) / 10,
         combat = inCombat() or nil,
-        ui = oldScreen(),
         app = newScreen(),
       }, Hud.LOG_SECONDS)
       sec = { frames = 0, ame = 0, worst = 0, gameWorst = 0, elapsed = 0 }

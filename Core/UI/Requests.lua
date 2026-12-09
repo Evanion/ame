@@ -706,8 +706,8 @@ end
 
 function A.whisper()
   local r = R.Get(Q.state.id)
-  if r and ns.CraftersView and ns.CraftersView.Whisper then
-    ns.CraftersView.Whisper(r.side == "crafter" and r.asker or r.crafter, r.recipe)
+  if r then
+    ns.Crafters.Whisper(r.side == "crafter" and r.asker or r.crafter, r.recipe)
   end
 end
 

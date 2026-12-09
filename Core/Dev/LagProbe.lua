@@ -129,7 +129,6 @@ function Lag.Frame(m, elapsed)
       job = jobs and jobs.lastName or nil,
       busy = jobs and jobs:Busy() or false,
       memKB = math.floor(mem - m.mem),
-      ui = ns.UI and ns.UI.frame and ns.UI.frame:IsShown() and ns.UI.current or nil,
     }
   end
   m.mem = mem
