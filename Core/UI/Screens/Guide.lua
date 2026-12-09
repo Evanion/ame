@@ -159,6 +159,13 @@ local function blockText(b)
   if type(b) == "string" then
     return b
   end
+  if b.list then
+    local parts = {}
+    for i, item in ipairs(b.list) do
+      parts[i] = type(item) == "table" and (item[1] .. " " .. item[2]) or item
+    end
+    return table.concat(parts, " ")
+  end
   return b.h or ""
 end
 
@@ -239,6 +246,15 @@ function Guide.Blocks(a, byKey)
       blocks[#blocks + 1] = { h = b.h }
     elseif b.example then
       blocks[#blocks + 1] = { example = b.example }
+    elseif b.list then
+      -- an entry is its text, or { term, text }
+      for _, item in ipairs(b.list) do
+        if type(item) == "table" then
+          blocks[#blocks + 1] = { li = item[2], term = item[1] }
+        else
+          blocks[#blocks + 1] = { li = item }
+        end
+      end
     end
   end
   local see = Guide.SEE[a.key]
