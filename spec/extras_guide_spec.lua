@@ -117,9 +117,42 @@ describe("Guide screen", function()
     assert.is_true(ex)
   end)
 
+  it("a list is drawn entry by entry, a leading term apart from its text, and is searched", function()
+    local a = {
+      key = "x",
+      title = "X",
+      body = { "Intro", { list = { { "Buy", "searches the auction house" }, "a plain entry" } }, "After" },
+    }
+    local blocks = Guide.Blocks(a, {})
+    assert.equals("Intro", blocks[1].p)
+    assert.equals("Buy", blocks[2].term)
+    assert.equals("searches the auction house", blocks[2].li)
+    assert.equals("a plain entry", blocks[3].li)
+    assert.is_nil(blocks[3].term)
+    assert.equals("After", blocks[4].p)
+    assert.is_true(Guide.Matches(a, "plain entry"))
+    assert.is_true(Guide.Matches(a, "buy searches"))
+  end)
+
+  it("the Crafting article explains crates and writs with lists", function()
+    local groups = Guide.Groups()
+    local n = 0
+    for _, g in ipairs(groups) do
+      for _, a in ipairs(g.articles or {}) do
+        if Guide.Matches(a, "Merchant's Favor") then
+          for _, b in ipairs(Guide.Blocks(a, Guide.Index(groups))) do
+            n = n + (b.li and 1 or 0)
+          end
+        end
+      end
+    end
+    assert.is_true(n >= 10)
+  end)
+
   describe("the screen", function()
     for _, case in ipairs({
       { "an article", { article = "tabItem" } },
+      { "an article with lists", { article = "crafting" } },
       { "the auction house", { article = "ah" } },
       { "a glossary term", { article = "candles" } },
       { "a search", { search = "scan" } },

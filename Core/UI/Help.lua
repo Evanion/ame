@@ -287,9 +287,10 @@ local function guideText(i)
   return Help.GUIDE[i][2]
 end
 
--- An article's body is a list of blocks: a string is a paragraph, { h = text } a section heading, and
+-- An article's body is a list of blocks: a string is a paragraph, { h = text } a section heading,
+-- { list = { entry, ... } } a bullet list (an entry is its text, or { term, text }: the term stands out), and
 -- { example = name } one of AME's own elements drawn live (Help.EXAMPLES), so the text sits next to the thing it
--- talks about.
+-- talks about. Keep paragraphs short: what reads as a series (columns, buttons, choices, steps) is a list.
 local H = function(text)
   return { h = text }
 end
@@ -447,10 +448,54 @@ function Help.Articles()
             L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts what the results sell for (only as many as the market takes in about three days; the rest go to a vendor, or are disenchanted if one of your characters has Enchanting); Fewest crafts saves time; My materials uses what the character holds first. Results a later step needs are kept for it, and big reagent buys are priced along the listings when AME has recorded them."],
             L["Steps can need a recipe: one on the auction house (its price is added) or one taught by a trainer. The game data has no training level for most trainer recipes, so those steps say the level is estimated. Click a step for its skill colors and reagents. Queue the steps puts the whole path's crafts on the craft queue, and Reagents to a list puts its reagents on a shopping list. The search box narrows the steps to the recipes whose name has the text."],
             H(L["Crates and writs"]),
-            L["Waylaid Crates and Craftsman's Writs have a page of their own: Crates and writs on the Crafting toolbar, with a Crates | Writs switch. It lists the ones your characters hold and the ones seen for sale, cheapest first, so you can see which is worth handing in and which is worth buying."],
-            L["A crate takes any one of its bundles and pays Merchant's Favor. To fill is the cheapest bundle at today's prices: what you already hold of it counts at what selling it would net, the rest at the cheapest way to get it. A favor is that bundle, plus the crate's own price when you don't hold one, for each favor the crate pays. Click a crate for every bundle side by side. With the Legacy perk Performance Bonus the page also shows the cost at the favor a crate pays on average, counting its chance of paying double."],
-            L["A writ starts a quest that asks for the writ and the item it names (one of it, or what one craft makes when that is more: 200 Crafted Solid Shot), and pays reputation with your side's trade faction: 75 for a Journeyman writ, 125 for Expert, 200 for Artisan. From says the cheapest way to get the item: the auction house, a vendor, or made by one of your characters who knows the recipe (Queue puts that craft on the craft queue). A rep is the item, plus the writ's own price when you don't hold one, for each point of reputation."],
-            L["Buy searches the auction house for a crate or writ you don't hold; List and Add to a shopping list put what is still missing on a shopping list. A faded row has no price to work from: no bundle is for sale, or the writ's item isn't and none of your characters can make it."],
+            L["Waylaid Crates and Craftsman's Writs have a page of their own: Crates and writs on the Crafting toolbar, with a Crates | Writs switch. It lists the ones your characters hold and the ones seen for sale, cheapest first."],
+            L["A crate takes any one of its bundles and pays Merchant's Favor. Click a crate for every bundle side by side."],
+            {
+              list = {
+                {
+                  L["To fill"],
+                  L["the cheapest bundle at today's prices. What you already hold of it counts at what selling it would net, the rest at the cheapest way to get it."],
+                },
+                {
+                  L["A favor"],
+                  L["that bundle, plus the crate's own price when you don't hold one, for each favor the crate pays."],
+                },
+                {
+                  L["Performance Bonus"],
+                  L["with this Legacy perk the page also shows the cost at the favor a crate pays on average, counting its chance of paying double."],
+                },
+              },
+            },
+            L["A writ starts a quest that asks for the writ and the item it names, and pays reputation with your side's trade faction."],
+            {
+              list = {
+                {
+                  L["It asks for"],
+                  L["one of the item, or what one craft makes when that is more: 200 Crafted Solid Shot."],
+                },
+                { L["It pays"], L["75 reputation for a Journeyman writ, 125 for Expert, 200 for Artisan."] },
+                {
+                  L["From"],
+                  L["the cheapest way to get the item: the auction house, a vendor, or made by one of your characters who knows the recipe."],
+                },
+                {
+                  L["A rep"],
+                  L["the item, plus the writ's own price when you don't hold one, for each point of reputation."],
+                },
+              },
+            },
+            L["The buttons on a row:"],
+            {
+              list = {
+                { L["Buy"], L["searches the auction house for a crate or writ you don't hold."] },
+                { L["Queue"], L["puts the craft that makes a writ's item on the craft queue."] },
+                {
+                  L["List, Add to a shopping list"],
+                  L["put what is still missing on a shopping list."],
+                },
+              },
+            },
+            L["A faded row has no price to work from: no bundle is for sale, or the writ's item isn't and none of your characters can make it."],
             L["The game doesn't say what a crate pays or which bundles it takes except as text, so AME carries its own list of crates, bundles and writs. The favor per crate is what players have reported (5 to 20 for gathered goods, 10 to 40 for crafted ones, by tier), and every writ is counted as asking for what one craft of its item makes."],
           },
         },

@@ -648,7 +648,7 @@ local function articleLayout(f)
   local w = math.min(ARTICLE_W, math.max(200, ((f:GetWidth() or 0) > 0 and f:GetWidth() or ARTICLE_W + 36) - 36))
   page:SetWidth(w + 36)
   local x, y = 18, 14
-  local used = { p = 0, h = 0, buttons = 0 }
+  local used = { p = 0, h = 0, buttons = 0, li = 0 }
   local function pooled(kind, make)
     used[kind] = used[kind] + 1
     local list = f.pools[kind]
@@ -702,6 +702,30 @@ local function articleLayout(f)
       fs:SetText(text)
       fs:SetPoint("TOPLEFT", page, "TOPLEFT", x, -y)
       y = y + math.max(14, textHeight(fs)) + 8
+    elseif b.li then
+      -- a list entry: a small square in the heading colour, the text hanging in from it; a leading term is white
+      local row = pooled("li", function()
+        local t = Kit.Text(page, { size = 12, color = "soft", wrap = true })
+        if t.SetSpacing then
+          t:SetSpacing(3)
+        end
+        if t.SetJustifyV then
+          t:SetJustifyV("TOP")
+        end
+        t.dot = page:CreateTexture(nil, "ARTWORK")
+        t.dot:SetSize(4, 4)
+        t.dot:SetPoint("TOPLEFT", t, "TOPLEFT", -11, -5)
+        return t
+      end)
+      Kit.Fill(row.dot, "heading")
+      row.dot:Show()
+      local text = ns.Help and ns.Help.LinkCommands and ns.Help.LinkCommands(b.li) or b.li
+      row:SetWidth(w - 14)
+      row:SetText(b.term and (Kit.Color("white", b.term) .. "  " .. text) or text)
+      row:SetPoint("TOPLEFT", page, "TOPLEFT", x + 14, -y)
+      -- the last entry leaves a paragraph's gap under the list
+      local nextBlock = p.blocks[i + 1]
+      y = y + math.max(14, textHeight(row)) + ((nextBlock and nextBlock.li) and 4 or 8)
     elseif b.h then
       local fs = pooled("h", function()
         return Kit.Text(page, { size = 13, color = "heading" })
@@ -767,6 +791,9 @@ local function articleLayout(f)
   for kind, list in pairs(f.pools) do
     for j = used[kind] + 1, #list do
       list[j]:Hide()
+      if list[j].dot then
+        list[j].dot:Hide()
+      end
     end
   end
   page:SetHeight(math.max(1, y + 10))
@@ -792,7 +819,7 @@ Layout.Register("guidearticle", {
     f.bar:SetWidth(4)
     f.bar:Hide()
     f.y, f.ctx = 0, ctx
-    f.pools = { p = {}, h = {}, buttons = {} }
+    f.pools = { p = {}, h = {}, buttons = {}, li = {} }
     f.examples = {}
     f.crumb = Kit.Text(f.page, { size = 11, color = "dim" })
     f.title = Kit.Text(f.page, { size = 16, color = "heading" })
