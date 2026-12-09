@@ -276,8 +276,6 @@ L["How much the price jumps from day to day (the spread of daily % changes over 
 L["How much to trust a number"] = "Насколько доверять цифре"
 L["How much to trust the numbers: 3 green bars = plenty of recent scans, 2 amber = some, 1 red = few or old. More scans of the item (full scans or searches) raise it."] =
   "Насколько можно доверять цифрам: 3 зелёных полоски = много свежих сканов, 2 жёлтых = несколько, 1 красная = мало или старые. Больше сканов предмета (полных или поисков) повышают её."
-L["How old the latest price for this item is. Rows older than 3 days fade: scan again (or let a guildmate's scan arrive) before trusting them."] =
-  "Насколько стара последняя цена предмета. Строки старше 3 дней тускнеют: просканируйте снова (или дождитесь скана согильдийца), прежде чем им доверять."
 L["How old the older of the two prices is. Fresh data on both sides makes a route trustworthy - scan both auction houses (alts on this account count) before buying."] =
   "Возраст более старой из двух цен. Свежие данные с обеих сторон делают маршрут надёжным - отсканируйте оба аукциона (твинки на этой учётной записи тоже считаются) перед покупкой."
 L["How prices across the whole auction house moved, as one number: 100 thirty days ago. Each day it moves by the average price change of steadily listed items - listed on most days, at least 3 at a time - so one-off and fantasy listings can't move it. Above 100: things got more expensive."] =

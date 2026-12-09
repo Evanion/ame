@@ -267,8 +267,6 @@ L["How much the price jumps from day to day (the spread of daily % changes over 
 L["How much to trust a number"] = "Quanto fidarsi di un numero"
 L["How much to trust the numbers: 3 green bars = plenty of recent scans, 2 amber = some, 1 red = few or old. More scans of the item (full scans or searches) raise it."] =
   "Quanto fidarsi dei numeri: 3 barre verdi = molte scansioni recenti, 2 ambra = alcune, 1 rossa = poche o vecchie. Più scansioni dell'oggetto (complete o ricerche) la alzano."
-L["How old the latest price for this item is. Rows older than 3 days fade: scan again (or let a guildmate's scan arrive) before trusting them."] =
-  "Quanto è vecchio l'ultimo prezzo di questo oggetto. Le righe più vecchie di 3 giorni sbiadiscono: scansiona di nuovo (o attendi la scansione di un compagno di gilda) prima di fidarti."
 L["How old the older of the two prices is. Fresh data on both sides makes a route trustworthy - scan both auction houses (alts on this account count) before buying."] =
   "Quanto è vecchio il più vecchio dei due prezzi. Dati freschi su entrambi i lati rendono una rotta affidabile - scansiona entrambe le case d'aste (gli alt di questo account contano) prima di comprare."
 L["How prices across the whole auction house moved, as one number: 100 thirty days ago. Each day it moves by the average price change of steadily listed items - listed on most days, at least 3 at a time - so one-off and fantasy listings can't move it. Above 100: things got more expensive."] =
