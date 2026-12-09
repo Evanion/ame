@@ -435,12 +435,13 @@ function App:Create()
   end)
   table.insert(_G.UISpecialFrames or {}, "AMEWindow")
   -- closed while it is the auction house: the visit ends with it (AHTakeover)
+  -- (hidden first: a new frame is shown, and hiding it after the hook would end the visit the window is opening for)
+  f:Hide()
   f:HookScript("OnHide", function()
     if ns.AHTakeover then
       ns.AHTakeover.WindowHidden()
     end
   end)
-  f:Hide()
   self.frame = f
   self.compact = f:GetWidth() < App.COMPACT_W
   self.ctx = Layout.Context(handlers, { app = self, sources = {} })
