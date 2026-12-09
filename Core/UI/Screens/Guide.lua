@@ -1,8 +1,8 @@
 -- The Guide (boards Guide, GuideAH): the article list on the left, the picked article on the right. One screen with
 -- an article param (params.article = an article's key, or a glossary term's). The texts are the Guide's own
 -- (Core/UI/Help.lua: Help.Articles, Help.TERMS, Help.GLOSSARY); this file orders them as the board does, adds the
--- buttons that open each article's screen and the See also links, and the article the redesign adds (At the
--- auction house). Slash commands in the text are links that put the command in the chat box.
+-- buttons that open each article's screen and the See also links. Slash commands in the text are links that put the
+-- command in the chat box.
 --
 --   Guide.Groups() -> { { key, title, articles = { article, ... } }, ... }    the sidebar's groups, in order
 --   Guide.Index(groups) -> byKey                    every article and glossary term by key
@@ -17,33 +17,10 @@ local App = ns.App
 local Guide = {}
 ns.GuideScreen = Guide
 
--- At the auction house: the redesign's article (board GuideAH), with the board's words
-local function ahArticle()
-  local H = function(text)
-    return { h = text }
-  end
-  return {
-    key = "ah",
-    title = L["At the auction house"],
-    body = {
-      L["With the auction house open, AME's window is the auction house. The tabs stay the same, and each gains what the auction house allows."],
-      H(L["Buying"]),
-      L["On Market, the search box searches the auction house itself: the table shows what's on sale now beside the market price, the average and the signal. Click a row to open the item: its listings, cheapest first, with Buy. Buy asks the game for the price, Confirm buys it, and Cancel backs out; the game wants a click for each purchase."],
-      L["Shopping lists are under Market, Lists (on the auction house's Buy tab too). Pick one in the sidebar to see what it still needs. At the auction house it's searched as it opens (Search all searches again), and the bar under it buys down the list, one item after another, skipping what costs more than your top price; click a row to open the item set to buy what's missing. What a vendor sells (vials, thread) isn't listed at the auction house: AME's panel beside the merchant buys it."],
-      H(L["Selling"]),
-      L["Portfolio > Sell lists what's in your bags, the most worth first, with a tip for each: Sell, Craft (a recipe of yours makes something worth more), DE or Vendor. Pick Quick, Normal or Patient by how fast you want it sold, or Market for the market price, then Post. Post moves on to the next item, so a bag takes one click or key press an item."],
-      H(L["Your auctions"]),
-      L["Portfolio > Auctions shows each auction against what's on sale now: lowest, undercut and by how much, or not checked yet. Check prices searches them all. Cancel takes one auction back; it returns by mail and its deposit is lost."],
-      H(L["The game's own window"]),
-      L["Use the game's AH, at the right end of the Buy, Sell and Auctions tabs, swaps to the game's auction house window, with Auctionator in it when you have that installed. Its Open in AME button swaps back. AME opens the auction house the way you last left it."],
-    },
-  }
-end
-
--- the order of the board: getting started, then one article per tab in the tab row's order with the topics that cut
--- across them, then the glossary. Keys Help.Articles doesn't have are skipped.
+-- the sidebar's groups: getting started, one article per tab and page in the tab row's order, then the topics that
+-- cut across them; the glossary comes last. Keys Help.Articles doesn't have are skipped.
 Guide.ORDER = {
-  { key = "start", title = L["Getting started"], keys = { "start", "tooltips", "data", "window" } },
+  { key = "start", title = L["Getting started"], keys = { "start", "window", "tooltips", "data" } },
   {
     key = "tabs",
     title = L["Tabs"],
@@ -52,50 +29,74 @@ Guide.ORDER = {
       "tabMarket",
       "marketOverview",
       "tabArbitrage",
+      "shopping",
       "tabItem",
       "ah",
       "crafting",
+      "craftQueue",
+      "toLearn",
+      "yourProfessions",
+      "crates",
       "professions",
+      "guild",
+      "requests",
       "tabSync",
       "tabPortfolio",
-      "tabSettings",
-      "selling",
-      "numbers",
-      "watch",
-      "shopping",
-      "otherAddons",
-      "commands",
     },
+  },
+  {
+    key = "topics",
+    title = L["Topics"],
+    keys = { "selling", "numbers", "watch", "vendor", "session", "tabSettings", "otherAddons", "commands" },
   },
 }
 
--- sidebar names where the board's differ from the article's own
-Guide.LABELS = { selling = L["Posting prices"], tabSync = L["Sharing"], ah = L["At the auction house"] }
+-- sidebar names where they differ from the article's own
+Guide.LABELS = { selling = L["Posting prices"] }
 
 -- what each article's buttons open: { label, screen, params? }
 Guide.OPEN = {
   tabHome = { { L["Open Home"], "home" } },
-  tabMarket = { { L["Open Market"], "market" } },
+  tabMarket = { { L["Open Market"], "market", { mode = "screener" } } },
   marketOverview = { { L["Open the Overview"], "market", { mode = "overview" } } },
   tabArbitrage = { { L["Open Arbitrage"], "market", { mode = "arbitrage" } } },
+  shopping = { { L["Open your lists"], "market", { mode = "lists" } } },
   tabItem = { { L["Open the Item tab"], "item" } },
   ah = { { L["Open Market"], "market" }, { L["Open Portfolio"], "portfolio" } },
   crafting = { { L["Open Crafting"], "crafting" } },
+  craftQueue = { { L["Open the queue"], "crafting", { filter = "queued" } } },
+  toLearn = { { L["Open To learn"], "crafting", { filter = "learn" } } },
+  yourProfessions = { { L["Open Professions"], "professions" }, { L["Open Leveling"], "leveling" } },
+  crates = { { L["Open Crates and writs"], "commerce" } },
+  guild = { { L["Open Guild"], "guild" } },
+  requests = { { L["Open Requests"], "requests" }, { L["Open Your crafts"], "offers" } },
   tabSync = { { L["Open Sharing"], "sharing" } },
   tabPortfolio = { { L["Open Portfolio"], "portfolio" } },
   tabSettings = { { L["Open Settings"], "settings" } },
   watch = { { L["Open your alerts"], "market", { view = "alerts" } }, { L["Open the notifications"], "notifications" } },
-  shopping = { { L["Open your lists"], "market", { mode = "lists" } } },
 }
 
 Guide.SEE = {
-  tabHome = { "shopping", "ah" },
+  start = { "window", "data", "ah" },
+  tabHome = { "shopping", "requests", "watch" },
+  tabMarket = { "marketOverview", "tabArbitrage", "shopping", "watch" },
+  tabArbitrage = { "tabMarket", "selling" },
+  shopping = { "ah", "vendor", "craftQueue" },
   tabItem = { "ah", "selling", "watch", "numbers" },
   ah = { "tabItem", "selling", "shopping", "tabPortfolio" },
-  tabMarket = { "marketOverview", "tabArbitrage", "watch", "shopping" },
+  crafting = { "craftQueue", "toLearn", "yourProfessions", "professions" },
+  craftQueue = { "crafting", "shopping" },
+  toLearn = { "crafting", "guild" },
+  yourProfessions = { "crafting", "requests" },
+  crates = { "crafting", "tooltips" },
+  professions = { "crafting", "craftQueue" },
+  guild = { "requests", "tabSync" },
+  requests = { "guild", "craftQueue" },
+  tabSync = { "guild", "data" },
+  tabPortfolio = { "ah", "selling" },
   selling = { "ah", "tabItem", "numbers" },
   watch = { "tabMarket", "shopping" },
-  shopping = { "ah", "watch" },
+  vendor = { "shopping", "ah" },
 }
 
 local function glossaryArticle(terms)
@@ -122,7 +123,6 @@ function Guide.Groups()
       end
     end
   end
-  byKey.ah = ahArticle()
   local groups = {}
   for _, spec in ipairs(Guide.ORDER) do
     local list = {}
@@ -156,17 +156,7 @@ function Guide.Index(groups)
 end
 
 local function blockText(b)
-  if type(b) == "string" then
-    return b
-  end
-  if b.list then
-    local parts = {}
-    for i, item in ipairs(b.list) do
-      parts[i] = type(item) == "table" and (item[1] .. " " .. item[2]) or item
-    end
-    return table.concat(parts, " ")
-  end
-  return b.h or ""
+  return ns.Help.BlockText(b)
 end
 
 function Guide.Matches(a, text)

@@ -81,10 +81,6 @@ L["A vendor pays more than the auction house nets after the cut and the deposit"
   "Un mercante paga più di quanto renda la casa d'aste dopo commissione e deposito"
 L["AH cut"] = "Commissione"
 L["AME alert: %s %s"] = "Avviso AME: %s %s"
-L["AME listens to the game's own auction house APIs, so every scan and search you run is recorded - from the default auction house window or any scanning addon (it works well with addons like Auctionator). Nothing extra is scanned. History is kept per market (realm or Forever ruleset) and auction house, and guild members running AME share their full scans automatically."] =
-  "AME ascolta le API della casa d'aste del gioco stesso, quindi ogni scansione e ricerca che fai viene registrata - dalla finestra predefinita della casa d'aste o da qualsiasi addon di scansione (funziona bene con addon come Auctionator). Non viene scansionato nulla in più. Lo storico è tenuto per mercato (reame o regole Forever) e per casa d'aste, e i membri della gilda che usano AME condividono automaticamente le loro scansioni complete."
-L["AME remembers each listing you post and how fast it sold - or that it expired - and adjusts its estimates for that item. Items you sell often get advice of their own; others borrow from similar items."] =
-  "AME ricorda ogni inserzione che pubblichi e quanto velocemente si è venduta - o che è scaduta - e regola le stime per quell'oggetto. Gli oggetti che vendi spesso ricevono consigli propri; gli altri prendono spunto da oggetti simili."
 L["API + database found"] = "API + database trovati"
 L["API found, database not readable (no backfill)"] = "API trovata, database non leggibile (niente backfill)"
 L["Above every listing"] = "Sopra ogni inserzione"
@@ -93,8 +89,6 @@ L["AceComm not available: sync disabled"] = "AceComm non disponibile: sync disat
 L["Add to a watchlist"] = "Aggiungi a una watchlist"
 L["Add to shopping list..."] = "Aggiungi alla lista della spesa..."
 L["Add to watchlist"] = "Aggiungi alla watchlist"
-L["After one scan you can browse the Market tab and see posting prices. Signals, trends and sell rates need history: they get better with a scan a day, and mean the most after a week."] =
-  "Dopo una scansione puoi sfogliare la scheda Mercato e vedere i prezzi d'inserzione. Segnali, tendenze e ritmi di vendita hanno bisogno di storico: migliorano con una scansione al giorno e sono più significativi dopo una settimana."
 L["After your first scan"] = "Dopo la prima scansione"
 L["Age"] = "Età"
 L["Alert:"] = "Avviso:"
@@ -108,14 +102,11 @@ L["Alliance blue"] = "Blu Alleanza"
 L["Alt+Shift-click"] = "Alt+Maiusc-clic"
 L["Alt-click"] = "Alt-clic"
 L["Always show details (otherwise hold Shift)"] = "Mostra sempre i dettagli (altrimenti tieni premuto Maiusc)"
-L["An alert fires once when its condition comes true, and again only after the price has moved back past its line. Alerts are checked after scans, after prices arrive from guild members and at login, and show on screen as well as in chat; the sound can be turned off under Settings, General. Signal alerts fire on Buy and Sell."] =
-  "Un avviso scatta una volta quando la sua condizione si avvera, e di nuovo solo dopo che il prezzo è tornato oltre la sua linea. Gli avvisi vengono controllati dopo le scansioni, quando arrivano prezzi dai membri della gilda e all'accesso, e compaiono sullo schermo oltre che in chat; il suono si può disattivare in Impostazioni, Generale. Gli avvisi sui segnali scattano con COMPRA e VENDI."
 L["An opportunity ranking from -100 to +100. Higher means the item is further below its usual price, on a stable item, with an upward trend. Around 0 means a normal price; negative means pricier than usual. Sort by it to find bargains quickly."] =
   "Una classifica di opportunità da -100 a +100. Più è alta, più l'oggetto è sotto il suo prezzo abituale, stabile e in tendenza rialzista. Intorno a 0 il prezzo è normale; negativo significa più caro del solito. Ordina per questo valore per trovare in fretta gli affari."
 L["Any quality"] = "Qualsiasi qualità"
 L["Approve"] = "Approva"
 L["Arbitrage"] = "Arbitraggio"
-L["Arbitrage tab"] = "Scheda Arbitraggio"
 L["Ask to share"] = "Chiedi"
 L["Auction house"] = "Casa d'aste"
 L["Auctionator not installed: nothing to import (scans are recorded from the game either way)"] =
@@ -129,8 +120,6 @@ L["Average period"] = "Periodo della media"
 L["Avg cost"] = "Costo medio"
 L["BUY"] = "COMPRA"
 L["BUY signal at %s"] = "Segnale COMPRA a %s"
-L["BUY: today's price is unusually low for this item - at least 1.5 standard deviations below its own 30-day average. SELL: unusually high by the same measure. HOLD: within its normal range - keep it if you own it, no edge to buy. WAIT: cheap, but sellers are dumping - wait for the bottom. Needs 7+ days of history (\"-\" until then). The market phase reads the week's price move against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping. It compares the item with itself, and it's a hint, not financial advice."] =
-  "COMPRA: il prezzo di oggi è insolitamente basso per questo oggetto - almeno 1,5 deviazioni standard sotto la sua media a 30 giorni. VENDI: insolitamente alto secondo la stessa misura. TIENI: nel suo intervallo normale - tienilo se lo possiedi, nessun vantaggio a comprare. ATTENDI: economico, ma i venditori stanno svendendo - aspetta il minimo. Servono 7+ giorni di storico (\"-\" fino ad allora). La fase di mercato confronta il movimento di prezzo della settimana con l'offerta: scarsità, domanda stabile, venditori in arrivo, restringimento, equilibrio, pressione in aumento, venditori in ritirata, domanda debole o svendita. Il segnale confronta l'oggetto con se stesso; è un indizio, non una consulenza finanziaria."
 L["Balanced"] = "Equilibrio"
 L["Best recovery"] = "Miglior recupero"
 L["Biggest fallers"] = "Maggiori ribassi"
@@ -180,8 +169,6 @@ L["Commands"] = "Comandi"
 L["Common+"] = "Comune+"
 L["Confidence"] = "Affidabilità"
 L["Confidence %s %s"] = "Affidabilità %s %s"
-L["Consumer price index: what playing costs. Only what players use up - consumables, trade goods, reagents, gems, ammo - weighted by how much gold is spent on each (sell rate x price), like a real CPI weighs what households buy. Sell rates need full scans a few hours apart; until there are enough, it weighs by listed value (the status line says which)."] =
-  "Indice dei prezzi al consumo: quanto costa giocare. Solo ciò che i giocatori consumano - consumabili, merci, reagenti, gemme, munizioni -, ponderato per l'oro speso su ciascuno (ritmo di vendita x prezzo), come un vero IPC pondera ciò che comprano le famiglie. I ritmi di vendita richiedono scansioni complete a qualche ora di distanza; finché non bastano, pondera per valore in vendita (la riga di stato indica quale)."
 L["Copy to my shopping lists"] = "Copia nelle mie liste della spesa"
 L["Copy to my watchlists"] = "Copia nelle mie watchlist"
 L["Cost"] = "Costo"
@@ -197,8 +184,6 @@ L["Ctrl+C copies the selected text; paste it into a spreadsheet. Tabs show as bo
   "Ctrl+C copia il testo selezionato; incollalo in un foglio di calcolo. Le tabulazioni qui appaiono come quadratini, ma si incollano come colonne."
 L["Customers"] = "Clienti"
 L["DE"] = "DIS"
-L["DE: the enchanting materials it disenchants into are worth more than listing it nets (and than a vendor pays) - disenchant it, or sell it to an enchanter. Worked out from the classic disenchanting rules and today's material prices."] =
-  "DIS: i materiali da incantamento che si ottengono disincantandolo valgono più di quanto renda l'inserzione (e di quanto paghi un mercante) - disincantalo o vendilo a un incantatore. Calcolato con le regole classiche del disincantamento e i prezzi dei materiali di oggi."
 L["Data"] = "Dati"
 L["Data age"] = "Età dei dati"
 L["Data is %d days old"] = "I dati hanno %d giorni"
@@ -213,8 +198,6 @@ L["Details"] = "Dettagli"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "Disincantarlo vale circa %s; l'inserzione rende %s dopo commissione e deposito"
 L["Down"] = "Giù"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "Trascina la barra del titolo per spostare la finestra e l'angolo in basso a destra per ridimensionarla. AME ricorda la dimensione e dove la metti con e senza la casa d'aste aperta. Quando la casa d'aste si apre e c'è spazio accanto, AME si aggancia lì (Impostazioni > Finestra)."
 L["Dumping"] = "Svendita"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   "Ogni suffisso di questo oggetto («della scimmia», «della magia»...) ha i suoi prezzi. Fai Maiusc-clic su uno o cerca il suo nome completo."
@@ -223,19 +206,13 @@ L["Everything listed at the last full scan at market price. Each item's price is
   "Tutto ciò che era in vendita all'ultima scansione completa, a prezzo di mercato. Il prezzo di ogni oggetto è limitato al limite dei valori anomali (Impostazioni, Dati) per la sua media di 30 giorni, così un'inserzione fantasiosa non gonfia il totale. Gli oggetti troppo nuovi per avere una media non si possono limitare: I più grandi per valore mostra su cosa poggia il totale."
 L["Everything on this list is covered."] = "Tutto ciò che è in questa lista è coperto."
 L["Export"] = "Esporta"
-L["Export copies the list you're looking at, as a spreadsheet (paste it into Excel or Google Sheets) or as CSV."] =
-  "Esporta copia l'elenco che stai guardando, come foglio di calcolo (incollalo in Excel o Google Sheets) o come CSV."
 L["Export: %s"] = "Esporta: %s"
 L["Faction AH cut"] = "Commissione CdA di fazione"
 L["Fair numbers"] = "Numeri onesti"
 L["Few recent scans: scan again."] = "Poche scansioni recenti: scansiona di nuovo."
 L["Fewest crafts"] = "Meno creazioni"
 L["Fill price"] = "Inserisci prezzo"
-L["Filtering by signal"] = "Filtrare per segnale"
-L["Filters and actions"] = "Filtri e azioni"
-L["Five views"] = "Cinque viste"
 L["Follow market"] = "Segui il mercato"
-L["Following the auction house"] = "Seguire la casa d'aste"
 L["For"] = "Per"
 L["From your auction sales: what you received after the AH cut, minus what you paid for those units (oldest purchases first). Sales of looted or crafted items count fully."] =
   "Dalle tue vendite all'asta: quanto hai ricevuto dopo la commissione, meno quanto hai pagato per quelle unità (prima gli acquisti più vecchi). Le vendite di oggetti raccolti o creati contano per intero."
@@ -254,11 +231,7 @@ L["Gold received from auction sales (after the cut) and gold spent on auction pu
   "Oro ricevuto dalle vendite all'asta (dopo la commissione) e oro speso in acquisti all'asta nel periodo scelto."
 L["Good time to post."] = "Buon momento per mettere all'asta."
 L["Got it"] = "Capito"
-L["Green: the price closed higher than it opened. Red: lower. The body is the move; the wicks are how far the price strayed. AME's candles open where the previous one closed, so they join up without gaps, and the lower wick is the cheapest listing anyone posted - which is why it's often long: a cheap copy or two shows up long before the market price follows. Hover a candle for its exact open, high, low and close."] =
-  "Verde: il prezzo ha chiuso più in alto di dove ha aperto. Rossa: più in basso. Il corpo è il movimento; gli stoppini mostrano quanto il prezzo si è allontanato. Le candele di AME aprono dove ha chiuso la precedente, quindi si uniscono senza vuoti, e lo stoppino inferiore è l'inserzione più economica pubblicata da qualcuno - ecco perché spesso è lungo: compaiono una o due copie economiche molto prima che il prezzo di mercato le segua. Passa il mouse su una candela per apertura, massimo, minimo e chiusura esatti."
 L["Guide"] = "Guida"
-L["Guild members running AME share their full scans automatically, so everyone's prices stay fresh. Players outside your guild can share too: add them under Trusted players; they get a request to approve."] =
-  "I membri della gilda che usano AME condividono automaticamente le loro scansioni complete, così i prezzi di tutti restano aggiornati. Anche i giocatori fuori dalla tua gilda possono condividere: aggiungili in Giocatori fidati; riceveranno una richiesta da approvare."
 L['Guild officers can block players for everyone: add a line "%s" to the guild info.'] =
   'Gli ufficiali di gilda possono bloccare giocatori per tutti: aggiungi una riga "%s" alle informazioni di gilda.'
 L["Guild sharing"] = "Condivisione con la gilda"
@@ -276,8 +249,6 @@ L["History not loaded yet."] = "Storico non ancora caricato."
 L["Holdings value"] = "Valore dei possedimenti"
 L["Horde AH"] = "CdA Orda"
 L["Horde red"] = "Rosso Orda"
-L["Hover the item's name or icon at the top for the game's own tooltip, with its stats."] =
-  "Passa il mouse sul nome o sull'icona dell'oggetto in alto per il tooltip del gioco, con le sue statistiche."
 L["How long history is kept"] = "Per quanto si conserva lo storico"
 L["How long selling everything you hold would take at the item's current sell rate (estimate)."] =
   "Quanto tempo ci vorrebbe per vendere tutto ciò che possiedi al ritmo di vendita attuale dell'oggetto (stima)."
@@ -289,8 +260,6 @@ L["How many steadily listed items rose against how many fell over the chosen per
   "Quanti oggetti in vendita costante sono saliti rispetto a quanti sono scesi nel periodo scelto. Un indice in rialzo con ampiezza debole significa che pochi oggetti lo sostengono."
 L["How many units at the buy house still pay after the cut, of how many are listed there. The first number needs the item's listings: search it at the buy house (it then stays for 6 hours)."] =
   "Quante unità alla CdA di acquisto convengono ancora dopo la commissione, su quante sono in vendita lì. Il primo numero richiede le inserzioni dell'oggetto: cercalo alla CdA di acquisto (resta poi valido per 6 ore)."
-L["How many units you can buy at the buy auction house before the route stops paying, and the total profit: every listing priced below what one sells for after the cut. It needs the item's listings, so search the item at the buy house first (the Search button does it) - it then stays for 6 hours. Selling that many still takes time: check Sales/day."] =
-  "Quante unità puoi comprare alla casa d'aste di acquisto prima che la rotta smetta di rendere, e il profitto totale: ogni inserzione con prezzo sotto quanto se ne ricava vendendone una dopo la commissione. Servono le inserzioni dell'oggetto, quindi cercalo prima alla casa d'aste di acquisto (lo fa il pulsante Cerca) - poi restano per 6 ore. Vendere così tanto richiede comunque tempo: controlla Vend./g."
 L["How much the market price moved compared with 7 days of data ago. Green is up, red is down."] =
   "Quanto si è mosso il prezzo di mercato rispetto ai dati di 7 giorni fa. Verde è in salita, rosso in discesa."
 L["How much the price jumps from day to day (the spread of daily % changes over 30 days). Low numbers mean a stable, predictable item; high numbers mean risky swings - and bigger opportunities."] =
@@ -313,14 +282,9 @@ L["Import from Auctionator"] = "Importa da Auctionator"
 L["Importing from Auctionator"] = "Importare da Auctionator"
 L["It learns from your sales"] = "Impara dalle tue vendite"
 L["Item"] = "Oggetto"
-L["Item tab"] = "Scheda Oggetto"
 L["Item tooltips"] = "Tooltip degli oggetti"
 L["Items"] = "Oggetti"
 L["Items tracked"] = "Oggetti tracciati"
-L["Items you can buy at one auction house and sell at another for a profit after the AH cut - e.g. your faction's AH and the goblin AH (cross-faction). Each auction house keeps its own history, so scan both (alts on this account count). Hover the columns for details."] =
-  "Oggetti che puoi comprare in una casa d'aste e rivendere in un'altra con profitto dopo la commissione - es. la casa d'aste della tua fazione e quella goblin (interfazione). Ogni casa d'aste ha il suo storico, quindi scansionale entrambe (gli alt di questo account contano). Passa sopra le colonne per i dettagli."
-L["Items you never trade can be hidden - drinks you buy from a vendor, for example: right-click one in the Market, Arbitrage or Portfolio list and pick Hide from lists, or use the button on its item page. Hidden items leave those lists and their totals, on every auction house and character (Portfolio says how many it left out and what they're worth), but AME keeps recording their prices, your ledger keeps every sale and purchase, and their tooltips still work. They're listed under Hidden in the Market sidebar: right-click one there to unhide it, or unhide them all under Settings, Tooltips & charts."] =
-  "Gli oggetti che non commerci mai si possono nascondere - per esempio le bevande che compri da un mercante: fai clic destro su uno nell'elenco Mercato, Arbitraggio o Portafoglio e scegli Nascondi dagli elenchi, oppure usa il pulsante nella sua pagina. Gli oggetti nascosti escono da quegli elenchi e dai loro totali, su ogni casa d'aste e personaggio (il Portafoglio indica quanti ne ha esclusi e quanto valgono), ma AME continua a registrarne i prezzi, il registro conserva ogni vendita e acquisto e i loro tooltip funzionano ancora. Sono elencati in Nascosti nella barra laterale di Mercato: fai clic destro su uno per mostrarlo di nuovo, oppure mostrali tutti in Impostazioni, Tooltip e grafici."
 L["Its enchanting materials are worth more than it sells for: disenchant it"] =
   "I suoi materiali da incantamento valgono più del suo prezzo di vendita: disincantalo"
 L["Just under %d listed at %s"] = "Appena sotto %d in vendita a %s"
@@ -354,14 +318,11 @@ L["Margin"] = "Margine"
 L["Market"] = "Mercato"
 L["Market %s"] = "Mercato %s"
 L["Market index"] = "Indice di mercato"
-L["Market index and CPI start at 100 thirty days ago. The market index follows every steadily listed item; the CPI only what players use up, weighted by what's spent on it. Listed value, Turnover and Auctions are the totals at the last full scan; Breadth is the share of items that rose. Each card's change is over the period picked on the right of the toolbar. Hover a card for how it's worked out."] =
-  "Indice di mercato e IPC partono da 100 trenta giorni fa. L'indice di mercato segue ogni oggetto in vendita costante; l'IPC solo ciò che i giocatori consumano, ponderato per quanto vi si spende. Valore in vendita, Volume e Aste sono i totali all'ultima scansione completa; Ampiezza è la quota di oggetti saliti. La variazione di ogni scheda riguarda il periodo scelto a destra della barra degli strumenti. Passa il mouse su una scheda per vedere come si calcola."
 L["Market overview"] = "Panoramica del mercato"
 L["Market phase"] = "Fase di mercato"
 L["Market phase: %s"] = "Fase di mercato: %s"
 L["Market phases"] = "Fasi di mercato"
 L["Market price"] = "Prezzo di mercato"
-L["Market tab"] = "Scheda Mercato"
 L["Material"] = "Materiale"
 L["Maximum price..."] = "Prezzo massimo..."
 L["Minimum price..."] = "Prezzo minimo..."
@@ -412,19 +373,13 @@ L["Notifications"] = "Notifiche"
 L["Off"] = "Disattivato"
 L["Off by default: loot addons use modified clicks. Without one, Shift-click an item while AME shows its Item tab."] =
   "Disattivato di default: gli addon del bottino usano i clic con modificatori. Senza, fai Maiusc-clic su un oggetto mentre AME mostra la scheda Oggetto."
-L["On a narrow window the tabs switch to a compact layout: sidebars become a dropdown or a Details button. Window scale changes AME's size without touching the rest of your UI."] =
-  "Con una finestra stretta le schede passano a un layout compatto: le barre laterali diventano un menu a tendina o un pulsante Dettagli. Scala della finestra cambia la dimensione di AME senza toccare il resto dell'interfaccia."
 L["On a watchlist - click to change"] = "In una watchlist - clicca per cambiare"
 L["One side is %d days old: scan both auction houses before you buy."] =
   "Un lato ha %d giorni: scansiona entrambe le case d'aste prima di comprare."
-L["Only items listed at least 3 at a time on most days count for the indexes, risers and fallers, so one item reposted every day can't move them. Listed value caps each price at the outlier limit (Settings, Data) times its 30-day average. Totals come only from days with a full scan."] =
-  "Per indici, rialzi e ribassi contano solo gli oggetti in vendita almeno 3 alla volta quasi ogni giorno, così un oggetto rimesso in vendita ogni giorno non può spostarli. Il valore in vendita limita ogni prezzo al limite dei valori anomali (Impostazioni, Dati) per la sua media di 30 giorni. I totali vengono solo dai giorni con una scansione completa."
 L["Open"] = "Apertura"
 L["Open AME settings"] = "Apri impostazioni di AME"
 L["Open chart"] = "Apri grafico"
 L["Open charts with"] = "Apri i grafici con"
-L["Open the window with /ame, the minimap button, or set it to open with the auction house (Settings > Window)."] =
-  "Apri la finestra con /ame, con il pulsante della minimappa o impostala per aprirsi con la casa d'aste (Impostazioni > Finestra)."
 L["Open: where the previous candle closed"] = "Apertura: dove ha chiuso la candela precedente"
 L["Opening AME"] = "Aprire AME"
 L["Other"] = "Altro"
@@ -433,16 +388,11 @@ L["Overview"] = "Panoramica"
 L["Patient"] = "Paziente"
 L["Patient %s"] = "Paziente %s"
 L["Phase"] = "Fase"
-L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts what the results sell for (only as many as the market takes in about three days; the rest go to a vendor, or are disenchanted if one of your characters has Enchanting); Fewest crafts saves time; My materials uses what the character holds first. Results a later step needs are kept for it, and big reagent buys are priced along the listings when AME has recorded them."] =
-  "Scegli un obiettivo: Più economico conta solo ciò che spendi; Miglior recupero sottrae quanto rendono i risultati (solo quanti il mercato ne assorbe in circa tre giorni; il resto va a un mercante, o viene disincantato se uno dei tuoi personaggi ha Incantamento); Meno creazioni fa risparmiare tempo; I miei materiali usa prima ciò che ha il personaggio. I risultati che servono a un passo successivo vengono tenuti per esso, e i grossi acquisti di reagenti sono calcolati lungo le inserzioni quando AME le ha registrate."
-L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
-  "Scegli una sezione a sinistra: Generale (la finestra e le notifiche), Tooltip e grafici, Vendita, Condivisione e Dati (importazione da Auctionator, ricostruzione dei dati di mercato, autotest e come vengono ignorati i prezzi assurdi)."
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "Scegli un oggetto: cerca sopra, Maiusc-clic su uno ovunque o clicca su una riga nella scheda Mercato."
 L["Pick two different auction houses."] = "Scegli due case d'aste diverse."
 L["Player"] = "Giocatore"
 L["Portfolio"] = "Portafoglio"
-L["Portfolio tab"] = "Scheda Portafoglio"
 L["Positions"] = "Posizioni"
 L["Post anyway at %s"] = "Metti all'asta comunque a %s"
 L["Post at"] = "Metti a"
@@ -468,17 +418,13 @@ L["Qty"] = "Qtà"
 L["Quick"] = "Rapido"
 L["Quick %s"] = "Rapido %s"
 L["Random-suffix gear"] = "Equipaggiamento con suffisso casuale"
-L["Ranges"] = "Intervalli"
 L["Rare+"] = "Raro+"
-L["Read candles together with the supply bars underneath: a price move on rising supply means sellers are piling in; on falling supply, it's buyers clearing the shelf. The verdict in the sidebar does that reading for you."] =
-  "Leggi le candele insieme alle barre dell'offerta sotto: un movimento di prezzo con offerta in aumento significa venditori in arrivo; con offerta in calo, sono i compratori che svuotano gli scaffali. Il giudizio nella barra laterale fa questa lettura per te."
 L["Reading candles"] = "Leggere le candele"
 L["Reading scan %s / %s"] = "Lettura scansione %s / %s"
 L["Reading the numbers"] = "Leggere i numeri"
 L["Realized profit"] = "Profitto realizzato"
 L["Rebuild market data"] = "Ricostruisci dati di mercato"
 L["Recipe"] = "Ricetta"
-L["Recipes to buy"] = "Ricette da comprare"
 L["Records auction house prices from every scan and search you run (native APIs; works with any scanning addon), per realm and auction house."] =
   "Registra i prezzi della casa d'aste da ogni scansione e ricerca che fai (API native; funziona con qualsiasi addon di scansione), per reame e casa d'aste."
 L["Reload UI"] = "Ricarica interfaccia"
@@ -488,14 +434,6 @@ L["Rename..."] = "Rinomina..."
 L["Requests"] = "Richieste"
 L["Results"] = "Risultati"
 L["Results get back"] = "Recupero risultati"
-L["Right-click a guild member's shared list to copy it into your own watchlists."] =
-  "Fai clic destro sulla lista condivisa di un membro della gilda per copiarla nelle tue watchlist."
-L["Right-click a list to add a recipe's reagents, rename it, share it with your guild or delete it. Guild members' shared lists appear under yours: right-click one to copy it into your own."] =
-  "Fai clic destro su una lista per aggiungere i reagenti di una ricetta, rinominarla, condividerla con la gilda o eliminarla. Le liste condivise dai membri della gilda compaiono sotto le tue: fai clic destro su una per copiarla tra le tue."
-L["Right-click an item on the list to change the quantity, set the most you'd pay for one (a star marks items at or under it right now) or remove it. Search the AH searches the open auction house for everything still needed - all at once with Auctionator."] =
-  "Fai clic destro su un oggetto della lista per cambiarne la quantità, impostare il massimo che pagheresti per uno (una stella segna gli oggetti che ora costano quanto o meno) o rimuoverlo. Cerca alla CdA cerca nella casa d'aste aperta tutto ciò che serve ancora - tutto insieme con Auctionator."
-L["Right-click the minimap button for Settings; hover it for the last full scan and the top buy signals."] =
-  "Clic destro sul pulsante della minimappa per le Impostazioni; passaci sopra per l'ultima scansione completa e i migliori segnali d'acquisto."
 L["Right-click: open it in the Guide's glossary"] = "Clic destro: aprilo nel glossario della Guida"
 L["Run self-test"] = "Esegui autotest"
 L["SELL"] = "VENDI"
@@ -503,8 +441,6 @@ L["SELL signal at %s"] = "Segnale VENDI a %s"
 L["Save these filters as a view..."] = "Salva questi filtri come vista..."
 L["Scale"] = "Scala"
 L["Scans from these players are ignored."] = "Le scansioni di questi giocatori vengono ignorate."
-L["Scans that disagree wildly with your own prices are rejected, and you can block players. Guild officers can block players for the whole guild with a line in the guild info. The cards at the top show how fresh each auction house's data is and who scanned it."] =
-  "Le scansioni molto diverse dai tuoi prezzi vengono rifiutate, e puoi bloccare dei giocatori. Gli ufficiali di gilda possono bloccare giocatori per tutta la gilda con una riga nelle informazioni di gilda. Le schede in alto mostrano quanto sono recenti i dati di ogni casa d'aste e chi li ha scansionati."
 L["Score"] = "Punteggio"
 L["Search"] = "Cerca"
 L["Search at the %s"] = "Cerca alla %s"
@@ -513,11 +449,8 @@ L["Search for it at the auction house, or run a full scan."] =
 L["Search item, or Shift-click one"] = "Cerca un oggetto o Maiusc-clic"
 L["Search items..."] = "Cerca oggetti..."
 L["Search the AH"] = "Cerca alla CdA"
-L["Select a route to see what it pays after the cut and the deposit, and how fresh each side's price is. Routes paying over 2000% are gold transfers between factions, not trades: they're hidden and counted."] =
-  "Seleziona una rotta per vedere quanto rende dopo commissione e deposito, e quanto è recente il prezzo di ciascun lato. Le rotte che rendono oltre il 2000% sono trasferimenti d'oro tra fazioni, non scambi: vengono nascoste e contate."
 L["Sell"] = "Vendita"
 L["Sell at"] = "Vendi a"
-L["Sell or refine"] = "Vendere o lavorare"
 L["Sell-side data"] = "Dati di vendita"
 L["Sellers piling in"] = "Venditori in arrivo"
 L["Sellers withdrawing"] = "Venditori in ritirata"
@@ -530,16 +463,13 @@ L["Set quantity..."] = "Imposta quantità..."
 L["Set top price..."] = "Imposta prezzo max..."
 L["Settings"] = "Impostazioni"
 L["Settings are saved per account"] = "Le impostazioni sono salvate per account"
-L["Settings tab"] = "Scheda Impostazioni"
 L["Share"] = "Quota"
 L["Share full scans with my guild"] = "Condividi le scansioni complete con la mia gilda"
 L["Share with my guild"] = "Condividi con la mia gilda"
 L["Share with trusted players"] = "Condividi con giocatori fidati"
 L["Sharing"] = "Condivisione"
-L["Sharing is a section of the Settings tab."] = "Condivisione è una sezione della scheda Impostazioni."
 L["Sharing prices"] = "Condivisione dei prezzi"
 L["Shift-click to search the auction house"] = "Maiusc-clic per cercare alla casa d'aste"
-L["Shift-clicks"] = "Maiusc-clic"
 L["Shift: more"] = "Maiusc: altro"
 L["Shopping list"] = "Lista della spesa"
 L["Shopping lists"] = "Liste della spesa"
@@ -548,8 +478,6 @@ L["Show minimap button"] = "Mostra il pulsante della minimappa"
 L["Show them"] = "Mostrali"
 L["Signal"] = "Segnale"
 L["Signals"] = "Segnali"
-L["Signals and score compare an item with its own history, so they need a week or more of data to mean anything. Items that are cheap AND stable (low volatility) score highest. Supply falling while the price is flat is often a good early sign. None of this is advice - markets can stay weird for a while."] =
-  "Segnali e punteggio confrontano un oggetto con il suo stesso storico, quindi servono una settimana o più di dati perché abbiano senso. Gli oggetti economici E stabili (bassa volatilità) hanno il punteggio più alto. Un'offerta in calo con prezzo piatto è spesso un buon segnale precoce. Niente di tutto questo è un consiglio - i mercati possono restare strani per un po'."
 L["Skill"] = "Abilità"
 L["Small bodies, short wicks: a quiet, steady market. Its market price is a safe guide."] =
   "Corpi piccoli, stoppini corti: un mercato tranquillo e stabile. Il suo prezzo di mercato è una guida sicura."
@@ -564,8 +492,6 @@ L["Supply"] = "Offerta"
 L["Swap"] = "Inverti"
 L["Swap scans with friends, or your own characters on other accounts."] =
   "Scambia scansioni con amici o con i tuoi personaggi su altri account."
-L["Swap turns the route around. Minimum profit, margin and data age narrow the list. At the buy auction house, Search (or Shift-clicking a row) searches the item there, which also fills in how many units still pay; Chart opens it on the Item tab."] =
-  "Inverti capovolge la rotta. Profitto minimo, margine ed età dei dati restringono l'elenco. Alla CdA di acquisto, Cerca (o Maiusc-clic su una riga) cerca l'oggetto lì, il che indica anche quante unità convengono ancora; Grafico lo apre nella scheda Oggetto."
 L["Sync is off: turn on guild or trusted sharing below"] =
   "Sync disattivato: attiva qui sotto la condivisione con la gilda o con giocatori fidati"
 L["Sync is on"] = "Sync attivo"
@@ -576,40 +502,18 @@ L["That's one of your characters: they already share AME's data"] =
   "È uno dei tuoi personaggi: condivide già i dati di AME"
 L["The AH nets %s a unit after the cut and the %s deposit  ·  a vendor pays %s"] =
   "La CdA rende %s a unità dopo la commissione e il deposito di %s  ·  un mercante paga %s"
-L["The Overview is the whole auction house at a glance, like a stock exchange's indexes: is the market getting dearer or cheaper, how much is listed, and where the gold is. It's off by default: switch it on under Settings, General, and Overview appears next to Auctions on the Market tab's toolbar. Market data takes a little longer to update while it's on."] =
-  "La Panoramica mostra tutta la casa d'aste a colpo d'occhio, come gli indici di una borsa: il mercato rincara o si fa più economico, quanto c'è in vendita e dov'è l'oro. È disattivata di default: attivala in Impostazioni, Generale, e Panoramica compare accanto a Aste nella barra degli strumenti della scheda Mercato. Mentre è attiva, i dati di mercato impiegano un po' di più ad aggiornarsi."
-L["The auction house cuts and the listing length under Selling count everywhere money is worked out: deposits, VENDOR calls, posting prices and arbitrage."] =
-  "Le commissioni della casa d'aste e la durata delle inserzioni in Vendita valgono ovunque si calcolino soldi: depositi, segnali MERCANTE, prezzi d'inserzione e arbitraggio."
 L["The average daily market price over the chosen period (Settings > Average period, 7 days by default). Compare it with today's market price to see if the item is cheap or expensive right now."] =
   "Il prezzo di mercato giornaliero medio sul periodo scelto (Impostazioni > Periodo della media, 7 giorni di default). Confrontalo con il prezzo di mercato di oggi per vedere se l'oggetto è economico o caro in questo momento."
-L["The bar under the sell window"] = "La barra sotto la finestra di vendita"
-L["The button next to AME's title picks which auction house you're looking at: yours, the other faction's or the goblin AH. Each keeps its own history; scan there (any character on this account counts) to fill it."] =
-  "Il pulsante accanto al titolo di AME sceglie quale casa d'aste stai guardando: la tua, quella dell'altra fazione o la CdA goblin. Ognuna ha il suo storico; scansiona lì (vale qualsiasi personaggio di questo account) per riempirlo."
 L["The cards"] = "Le schede"
 L["The chart"] = "Il grafico"
 L["The cheapest listing at the auction house you buy from - what the first units cost you."] =
   "L'inserzione più economica alla casa d'aste dove compri - quanto ti costano le prime unità."
 L["The cheapest single listing seen in the latest data."] =
   "L'inserzione singola più economica vista negli ultimi dati."
-L["The cheapest way to raise a profession from where a character is to the skill you pick, recalculated from today's prices. For every skill point AME picks the recipe with the lowest expected cost per point: how many crafts a point takes (always one while a recipe is orange, more as it turns yellow and green) times what a craft costs, minus what its result gets back."] =
-  "Il modo più economico per portare una professione dal livello attuale di un personaggio all'abilità che scegli, ricalcolato con i prezzi di oggi. Per ogni punto di abilità AME sceglie la ricetta con il costo previsto per punto più basso: quante creazioni richiede un punto (sempre una finché la ricetta è arancione, di più quando diventa gialla e verde) per il costo di una creazione, meno quanto recupera il suo risultato."
-L["The guild info line looks like this: AME block: Name, Name (any line, several allowed)."] =
-  "La riga nelle informazioni di gilda è così: AME block: Name, Name (qualsiasi riga, anche più di una)."
-L["The item menu"] = "Il menu dell'oggetto"
 L["The most you'd pay for one, in gold (empty: no limit):"] =
   "Il massimo che pagheresti per uno, in oro (vuoto: nessun limite):"
-L["The sidebar opens with the call and why, in plain words: the price against its average, what supply is doing, how fast it sells and how much data it rests on."] =
-  "La barra laterale si apre con il giudizio e il perché, in parole semplici: il prezzo rispetto alla media, cosa fa l'offerta, quanto velocemente si vende e su quanti dati si basa."
-L["The sidebar's Post at card gives the same choices as the sell bar - Normal, Quick and Patient - with how long each takes to sell and what you net after the cut."] =
-  "La scheda Metti a nella barra laterale offre le stesse scelte della barra di vendita - Normale, Rapido e Paziente - con quanto ci mette ognuna a vendere e quanto ricevi dopo la commissione."
 L["The status row"] = "La riga di stato"
-L["The status row at the bottom says where the numbers come from, how old they are, and when a scan is being read or market data is being updated."] =
-  "La riga di stato in basso indica da dove vengono i numeri, quanto sono vecchi e quando si sta leggendo una scansione o aggiornando i dati di mercato."
 L["The verdict"] = "Il giudizio"
-L["The week's price move read against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping."] =
-  "Il movimento di prezzo della settimana letto rispetto all'offerta: scarsità, domanda stabile, venditori in arrivo, restringimento, equilibrio, pressione in aumento, venditori in ritirata, domanda debole o svendita."
-L["The week's price move read against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping. It shows beside the signal."] =
-  "Il movimento di prezzo della settimana letto rispetto all'offerta: scarsità, domanda stabile, venditori in arrivo, restringimento, equilibrio, pressione in aumento, venditori in ritirata, domanda debole o svendita. Compare accanto al segnale."
 L["The window"] = "La finestra"
 L["This character"] = "Questo personaggio"
 L["This list is empty."] = "Questa lista è vuota."
@@ -622,10 +526,7 @@ L["Today's market price against the average over the chosen period (Settings > A
 L["Tooltips"] = "Tooltip"
 L["Tooltips & charts"] = "Tooltip e grafici"
 L["Top buy signals"] = "Migliori segnali d'acquisto"
-L["Top earners"] = "Più redditizie"
 L["Top price"] = "Prezzo max"
-L["Top prices and searching"] = "Prezzi massimi e ricerca"
-L["Trading"] = "Commercio"
 L["Train %s at your trainer"] = "Impara %s dal tuo istruttore"
 L["Trusted players"] = "Giocatori fidati"
 L["Turnover"] = "Volume"
@@ -647,16 +548,12 @@ L["Up"] = "Su"
 L["Updating market data…"] = "Aggiornamento dati di mercato…"
 L["Usually"] = "Di solito"
 L["VENDOR"] = "MERCANTE"
-L["VENDOR: after the AH cut and the listing deposit, the auction house pays less than a vendor would - sell it to a vendor."] =
-  "MERCANTE: dopo la commissione e il deposito, la casa d'aste rende meno di un mercante - vendilo a un mercante."
 L["Value"] = "Valore"
 L["Vendor it: a vendor pays %s"] = "Vendilo a un mercante: paga %s"
 L["Vendor it: a vendor pays more"] = "Vendilo a un mercante: paga di più"
 L["Verdict"] = "Giudizio"
 L["Views"] = "Viste"
 L["Views and columns"] = "Viste e colonne"
-L["Views saves the filters you use often and brings them back in one click. Columns picks which columns show; the button says how many are hidden."] =
-  "Viste salva i filtri che usi spesso e li richiama con un clic. Colonne sceglie quali colonne mostrare; il pulsante indica quante sono nascoste."
 L["Views..."] = "Viste..."
 L["Visit the %s to search and buy it there."] = "Vai alla %s per cercarlo e comprarlo lì."
 L["Volatile: its price swings a lot from day to day"] = "Volatile: il suo prezzo oscilla molto da un giorno all'altro"
@@ -668,12 +565,8 @@ L["Watchlists"] = "Watchlist"
 L["Watchlists and alerts"] = "Watchlist e avvisi"
 L["Watchlists..."] = "Watchlist..."
 L["Weak demand"] = "Domanda debole"
-L["What all your characters hold, valued at your faction's market, with cost and unrealized profit for what you bought on the AH, the Buy/Hold/Sell signal and how long it would take to sell. The ledger lists your AH sales and purchases - recorded from auction mail when you open your mailbox."] =
-  "Ciò che possiedono tutti i tuoi personaggi, valutato al mercato della tua fazione, con costo e profitto non realizzato per ciò che hai comprato alla casa d'aste, il segnale Compra/Tieni/Vendi e quanto tempo servirebbe per vendere. Il registro elenca le tue vendite e i tuoi acquisti alla casa d'aste - registrati dalla posta delle aste quando apri la cassetta delle lettere."
 L["What listing one at the sell house costs up front: a share of the item's vendor price (faction AH 5/20/60% for 2/8/24 hours, goblin AH five times that), at least 1 silver. You get it back when it sells and lose it if it doesn't - so a high deposit on a slow seller is real risk."] =
   "Quanto costa in anticipo mettere in vendita un'unità alla CdA di vendita: una quota del prezzo di vendita al mercante dell'oggetto (CdA di fazione 5/20/60% fissati per 2/8/24 ore, CdA goblin cinque volte tanto), almeno 1 argento. Ti viene restituito se si vende e lo perdi se non si vende - quindi un deposito alto su un oggetto che si vende lentamente è un rischio reale."
-L["What the item typically sells for right now. From full listing data it's the average of the cheapest 15-30% of the supply on the auction house, which ignores a few cheap or absurd listings. From a browse summary (what many scanners do by default) only the cheapest listing is known, so then it's the lowest price."] =
-  "Quanto si vende di solito l'oggetto in questo momento. Dai dati completi delle inserzioni è la media del 15-30% offerto al prezzo più basso nella casa d'aste, che ignora alcune inserzioni stracciate o assurde. Da un riepilogo di navigazione (quello che molti scanner fanno di default) si conosce solo l'inserzione più economica, quindi è il prezzo più basso."
 L["What you paid per unit for the units you bought on the auction house (oldest purchases are sold first). Items you looted or crafted have no cost."] =
   "Quanto hai pagato per unità per le unità comprate alla casa d'aste (gli acquisti più vecchi vengono venduti per primi). Gli oggetti raccolti o creati non hanno costo."
 L["What's left to buy"] = "Cosa resta da comprare"
@@ -681,10 +574,6 @@ L["When"] = "Quando"
 L["Where the data comes from"] = "Da dove vengono i dati"
 L["Whose, and since when"] = "Di chi e da quando"
 L["Window"] = "Finestra"
-L["With the Market overview switched on (Settings, General), the toolbar's first buttons switch the Market tab between Auctions (this list) and the Overview: indexes and totals for the whole auction house (see Market overview)."] =
-  "Con la panoramica del mercato attiva (Impostazioni, Generale), i primi pulsanti della barra degli strumenti passano la scheda Mercato tra Aste (questo elenco) e la Panoramica: indici e totali di tutta la casa d'aste (vedi Panoramica del mercato)."
-L["With the auction house open, Shift-click a row to search for it there. While the search box has focus, Shift-click an item link anywhere to search for it by name."] =
-  "Con la casa d'aste aperta, fai Maiusc-clic su una riga per cercarla lì. Quando la casella di ricerca è attiva, Maiusc-clic su un link oggetto ovunque lo cerca per nome."
 L["Within its usual range"] = "Nel suo intervallo abituale"
 L["You bought"] = "I tuoi acquisti"
 L["You net"] = "Netto per te"

@@ -81,10 +81,6 @@ L["A vendor pays more than the auction house nets after the cut and the deposit"
   "商人收购价高于拍卖行扣除手续费和保管费后的净得"
 L["AH cut"] = "手续费"
 L["AME alert: %s %s"] = "AME 提醒：%s %s"
-L["AME listens to the game's own auction house APIs, so every scan and search you run is recorded - from the default auction house window or any scanning addon (it works well with addons like Auctionator). Nothing extra is scanned. History is kept per market (realm or Forever ruleset) and auction house, and guild members running AME share their full scans automatically."] =
-  "AME 监听游戏自身的拍卖行接口，因此你进行的每次扫描和搜索都会被记录——无论来自默认拍卖行窗口还是任何扫描插件（与 Auctionator 等插件配合良好）。不会进行额外扫描。历史按市场（服务器或 Forever 规则集）和拍卖行分别保存，运行 AME 的公会成员会自动共享他们的全面扫描。"
-L["AME remembers each listing you post and how fast it sold - or that it expired - and adjusts its estimates for that item. Items you sell often get advice of their own; others borrow from similar items."] =
-  "AME 会记住你上架的每件挂单及其售出速度——或是否过期——并据此调整该物品的估算。你经常出售的物品会得到专属建议；其他物品则参考相似物品。"
 L["API + database found"] = "已找到 API 和数据库"
 L["API found, database not readable (no backfill)"] = "已找到 API，数据库不可读（无历史回填）"
 L["Above every listing"] = "高于所有挂单"
@@ -93,8 +89,6 @@ L["AceComm not available: sync disabled"] = "AceComm 不可用：同步已禁用
 L["Add to a watchlist"] = "加入自选列表"
 L["Add to shopping list..."] = "加入购物清单..."
 L["Add to watchlist"] = "加入自选"
-L["After one scan you can browse the Market tab and see posting prices. Signals, trends and sell rates need history: they get better with a scan a day, and mean the most after a week."] =
-  "扫描一次后，你就可以浏览市场标签页并查看上架价格。信号、趋势和售出速度需要历史数据：每天扫描一次会越来越准，一周后最有参考价值。"
 L["After your first scan"] = "首次扫描之后"
 L["Age"] = "时效"
 L["Alert:"] = "提醒："
@@ -108,14 +102,11 @@ L["Alliance blue"] = "联盟蓝"
 L["Alt+Shift-click"] = "Alt+Shift-点击"
 L["Alt-click"] = "Alt-点击"
 L["Always show details (otherwise hold Shift)"] = "始终显示详情（否则按住 Shift）"
-L["An alert fires once when its condition comes true, and again only after the price has moved back past its line. Alerts are checked after scans, after prices arrive from guild members and at login, and show on screen as well as in chat; the sound can be turned off under Settings, General. Signal alerts fire on Buy and Sell."] =
-  "提醒在条件成立时触发一次，只有价格回到其界线另一侧后才会再次触发。提醒会在扫描后、收到公会成员的价格时以及登录时检查，并同时显示在屏幕和聊天中；声音可在“设置 > 常规”中关闭。信号提醒在买入和卖出时触发。"
 L["An opportunity ranking from -100 to +100. Higher means the item is further below its usual price, on a stable item, with an upward trend. Around 0 means a normal price; negative means pricier than usual. Sort by it to find bargains quickly."] =
   "从 -100 到 +100 的机会评分。越高表示物品价格比平时越低、走势越稳定且趋势向上。0 左右表示价格正常；负数表示比平时贵。按此排序可快速找到便宜货。"
 L["Any quality"] = "任意品质"
 L["Approve"] = "批准"
 L["Arbitrage"] = "套利"
-L["Arbitrage tab"] = "套利标签页"
 L["Ask to share"] = "请求共享"
 L["Auction house"] = "拍卖行"
 L["Auctionator not installed: nothing to import (scans are recorded from the game either way)"] =
@@ -129,8 +120,6 @@ L["Average period"] = "均价周期"
 L["Avg cost"] = "均成本"
 L["BUY"] = "买入"
 L["BUY signal at %s"] = "%s 出现买入信号"
-L["BUY: today's price is unusually low for this item - at least 1.5 standard deviations below its own 30-day average. SELL: unusually high by the same measure. HOLD: within its normal range - keep it if you own it, no edge to buy. WAIT: cheap, but sellers are dumping - wait for the bottom. Needs 7+ days of history (\"-\" until then). The market phase reads the week's price move against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping. It compares the item with itself, and it's a hint, not financial advice."] =
-  "买入：今日价格对该物品而言异常低——至少比其自身30日均价低 1.5 个标准差。卖出：按同一标准异常高。持有：处于正常区间——已持有可继续持有，买入无优势。观望：便宜，但卖家正在抛售——等待见底。需要 7 天以上历史（之前显示“-”）。市场阶段将本周价格变动与供应量对照解读：短缺、需求稳定、卖家涌入、收紧、平衡、压力积聚、卖家撤出、需求疲软或抛售。它只将物品与其自身比较，仅供参考，不构成投资建议。"
 L["Balanced"] = "平衡"
 L["Best recovery"] = "回收最多"
 L["Biggest fallers"] = "跌幅最大"
@@ -180,8 +169,6 @@ L["Commands"] = "命令"
 L["Common+"] = "普通+"
 L["Confidence"] = "可信度"
 L["Confidence %s %s"] = "可信度 %s %s"
-L["Consumer price index: what playing costs. Only what players use up - consumables, trade goods, reagents, gems, ammo - weighted by how much gold is spent on each (sell rate x price), like a real CPI weighs what households buy. Sell rates need full scans a few hours apart; until there are enough, it weighs by listed value (the status line says which)."] =
-  "消费者物价指数：玩游戏的成本。只计算玩家消耗的物品——消耗品、商品、材料、宝石、弹药——按在每种物品上花费的金币（销量 x 价格）加权，就像真实的 CPI 按家庭购买加权。销量需要间隔几小时的完整扫描；在足够之前按挂单总值加权（状态栏会说明是哪种）。"
 L["Copy to my shopping lists"] = "复制到我的购物清单"
 L["Copy to my watchlists"] = "复制到我的自选列表"
 L["Cost"] = "花费"
@@ -196,8 +183,6 @@ L["Ctrl+C copies the selected text; paste it into a spreadsheet. Tabs show as bo
   "Ctrl+C 复制所选文本，然后粘贴到电子表格中。制表符在这里显示为方框，但粘贴后会分成列。"
 L["Customers"] = "买家"
 L["DE"] = "分解"
-L["DE: the enchanting materials it disenchants into are worth more than listing it nets (and than a vendor pays) - disenchant it, or sell it to an enchanter. Worked out from the classic disenchanting rules and today's material prices."] =
-  "分解：分解得到的附魔材料比挂单净得（以及卖给商人）更值钱——分解它，或卖给附魔师。根据经典版的分解规则和今日材料价格计算。"
 L["Data"] = "数据"
 L["Data age"] = "数据时效"
 L["Data is %d days old"] = "数据已有 %d 天"
@@ -212,8 +197,6 @@ L["Details"] = "详情"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "分解约值 %s；挂单扣除手续费和保管费后净得 %s"
 L["Down"] = "跌"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "拖动标题栏可移动窗口，拖动右下角可调整大小。AME 会记住大小，以及拍卖行打开和关闭时你分别放置窗口的位置。拍卖行打开且旁边有空间时，AME 会停靠在它旁边（设置 > 窗口）。"
 L["Dumping"] = "抛售"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   "此物品的每种随机词缀（“灵猴之”、“魔法之”...）都有各自的价格。Shift-点击其中一个，或搜索其完整名称。"
@@ -222,19 +205,13 @@ L["Everything listed at the last full scan at market price. Each item's price is
   "最近一次完整扫描时所有挂单按市场价合计。每件物品的价格上限为异常值阈值（设置 > 数据）乘以其 30 天均价，这样离谱的挂单不会抬高总值。太新而没有均价的物品无法封顶：“价值最高”显示总值的主要构成。"
 L["Everything on this list is covered."] = "此清单上的物品都已备齐。"
 L["Export"] = "导出"
-L["Export copies the list you're looking at, as a spreadsheet (paste it into Excel or Google Sheets) or as CSV."] =
-  "“导出”会复制你正在查看的列表，可选表格（粘贴到 Excel 或 Google Sheets）或 CSV 格式。"
 L["Export: %s"] = "导出：%s"
 L["Faction AH cut"] = "阵营拍卖行手续费"
 L["Fair numbers"] = "公平的数字"
 L["Few recent scans: scan again."] = "近期扫描较少：请重新扫描。"
 L["Fewest crafts"] = "制作最少"
 L["Fill price"] = "填入价格"
-L["Filtering by signal"] = "按信号筛选"
-L["Filters and actions"] = "筛选与操作"
-L["Five views"] = "五种视图"
 L["Follow market"] = "跟随市场"
-L["Following the auction house"] = "跟随拍卖行"
 L["For"] = "适用角色"
 L["From your auction sales: what you received after the AH cut, minus what you paid for those units (oldest purchases first). Sales of looted or crafted items count fully."] =
   "来自你的拍卖销售：扣除拍卖行手续费后的收入，减去这些物品的买入成本（先买先卖）。拾取或制造的物品售出时全额计入。"
@@ -253,11 +230,7 @@ L["Gold received from auction sales (after the cut) and gold spent on auction pu
   "所选期间内拍卖销售收到的金币（扣除手续费后）以及拍卖购买花费的金币。"
 L["Good time to post."] = "上架好时机。"
 L["Got it"] = "知道了"
-L["Green: the price closed higher than it opened. Red: lower. The body is the move; the wicks are how far the price strayed. AME's candles open where the previous one closed, so they join up without gaps, and the lower wick is the cheapest listing anyone posted - which is why it's often long: a cheap copy or two shows up long before the market price follows. Hover a candle for its exact open, high, low and close."] =
-  "绿色：收盘高于开盘。红色：收盘低于开盘。实体代表涨跌幅度；影线代表价格偏离了多远。AME 的K线从上一根的收盘处开盘，因此首尾相连没有缺口；下影线是有人挂出的最低价——这就是它常常很长的原因：一两件便宜货往往远早于市场价出现。鼠标悬停在K线上可查看准确的开盘、最高、最低和收盘价。"
 L["Guide"] = "指南"
-L["Guild members running AME share their full scans automatically, so everyone's prices stay fresh. Players outside your guild can share too: add them under Trusted players; they get a request to approve."] =
-  "使用 AME 的公会成员会自动共享完整扫描，让大家的价格保持最新。公会以外的玩家也可以共享：在“信任的玩家”中添加他们，对方会收到一个待批准的请求。"
 L['Guild officers can block players for everyone: add a line "%s" to the guild info.'] =
   "公会官员可以为所有人屏蔽玩家：在公会信息中添加一行“%s”。"
 L["Guild sharing"] = "公会共享"
@@ -275,8 +248,6 @@ L["History not loaded yet."] = "历史尚未加载。"
 L["Holdings value"] = "持仓价值"
 L["Horde AH"] = "部落拍卖行"
 L["Horde red"] = "部落红"
-L["Hover the item's name or icon at the top for the game's own tooltip, with its stats."] =
-  "将鼠标悬停在顶部的物品名称或图标上，可查看游戏自带的鼠标提示及其属性。"
 L["How long history is kept"] = "历史保留多久"
 L["How long selling everything you hold would take at the item's current sell rate (estimate)."] =
   "按物品当前的销售速度，卖完你持有的全部物品所需的时间（估计）。"
@@ -288,8 +259,6 @@ L["How many steadily listed items rose against how many fell over the chosen per
   "所选期间内持续挂单的物品中上涨与下跌的数量对比。指数上涨而广度偏弱，说明只有少数物品在支撑。"
 L["How many units at the buy house still pay after the cut, of how many are listed there. The first number needs the item's listings: search it at the buy house (it then stays for 6 hours)."] =
   "买入拍卖行的挂单中，扣除手续费后仍有利可图的数量 / 总挂单数量。第一个数字需要该物品的挂单数据：在买入拍卖行搜索它（之后保留 6 小时）。"
-L["How many units you can buy at the buy auction house before the route stops paying, and the total profit: every listing priced below what one sells for after the cut. It needs the item's listings, so search the item at the buy house first (the Search button does it) - it then stays for 6 hours. Selling that many still takes time: check Sales/day."] =
-  "在买入拍卖行最多可买入多少件而路线仍有利可图，以及总利润：即所有价格低于单件扣除手续费后售价的挂单。这需要该物品的挂单数据，所以请先在买入拍卖行搜索该物品（搜索按钮可代劳），数据随后保留 6 小时。卖出这么多仍需时间：请查看日销。"
 L["How much the market price moved compared with 7 days of data ago. Green is up, red is down."] =
   "市场价与 7 天数据之前相比的变化。绿色为上涨，红色为下跌。"
 L["How much the price jumps from day to day (the spread of daily % changes over 30 days). Low numbers mean a stable, predictable item; high numbers mean risky swings - and bigger opportunities."] =
@@ -312,14 +281,9 @@ L["Import from Auctionator"] = "从 Auctionator 导入"
 L["Importing from Auctionator"] = "从 Auctionator 导入"
 L["It learns from your sales"] = "从你的销售中学习"
 L["Item"] = "物品"
-L["Item tab"] = "物品标签页"
 L["Item tooltips"] = "物品鼠标提示"
 L["Items"] = "物品"
 L["Items tracked"] = "追踪物品数"
-L["Items you can buy at one auction house and sell at another for a profit after the AH cut - e.g. your faction's AH and the goblin AH (cross-faction). Each auction house keeps its own history, so scan both (alts on this account count). Hover the columns for details."] =
-  "可以在一个拍卖行买入、在另一个拍卖行卖出并在扣除手续费后获利的物品——例如你的阵营拍卖行和地精拍卖行（跨阵营）。每个拍卖行各自保存历史，所以请扫描两边（本账号的小号也算）。鼠标悬停在列上查看详情。"
-L["Items you never trade can be hidden - drinks you buy from a vendor, for example: right-click one in the Market, Arbitrage or Portfolio list and pick Hide from lists, or use the button on its item page. Hidden items leave those lists and their totals, on every auction house and character (Portfolio says how many it left out and what they're worth), but AME keeps recording their prices, your ledger keeps every sale and purchase, and their tooltips still work. They're listed under Hidden in the Market sidebar: right-click one there to unhide it, or unhide them all under Settings, Tooltips & charts."] =
-  "从不交易的物品可以隐藏——例如从商人处购买的饮料：在市场、套利或投资组合列表中右键点击物品并选择“从列表中隐藏”，或使用其物品页面上的按钮。已隐藏的物品会在所有拍卖行和角色上从这些列表及其合计中移除（投资组合会显示略去了多少件及其价值），但 AME 仍会记录它们的价格，账本会保留每笔买卖，鼠标提示也照常显示。它们列在市场侧边栏的“已隐藏”中：在那里右键点击物品即可取消隐藏，或在“设置 > 鼠标提示与图表”中全部取消隐藏。"
 L["Its enchanting materials are worth more than it sells for: disenchant it"] =
   "分解所得的附魔材料比它的售价更值钱：分解它"
 L["Just under %d listed at %s"] = "略低于 %d 件 %s 的挂单"
@@ -353,14 +317,11 @@ L["Margin"] = "利润率"
 L["Market"] = "市场价"
 L["Market %s"] = "市场价 %s"
 L["Market index"] = "市场指数"
-L["Market index and CPI start at 100 thirty days ago. The market index follows every steadily listed item; the CPI only what players use up, weighted by what's spent on it. Listed value, Turnover and Auctions are the totals at the last full scan; Breadth is the share of items that rose. Each card's change is over the period picked on the right of the toolbar. Hover a card for how it's worked out."] =
-  "市场指数和 CPI 以 30 天前为 100 起算。市场指数跟踪所有持续挂单的物品；CPI 只跟踪玩家消耗的物品，并按花费加权。挂单总值、成交额和拍卖是最近一次完整扫描时的合计；市场广度是上涨物品的占比。每张卡片的涨跌对应工具栏右侧所选的周期。鼠标悬停在卡片上可查看计算方式。"
 L["Market overview"] = "市场概览"
 L["Market phase"] = "市场阶段"
 L["Market phase: %s"] = "市场阶段：%s"
 L["Market phases"] = "市场阶段"
 L["Market price"] = "市场价"
-L["Market tab"] = "市场标签页"
 L["Material"] = "材料"
 L["Maximum price..."] = "最高价格..."
 L["Minimum price..."] = "最低价格..."
@@ -411,19 +372,13 @@ L["Notifications"] = "通知"
 L["Off"] = "关闭"
 L["Off by default: loot addons use modified clicks. Without one, Shift-click an item while AME shows its Item tab."] =
   "默认关闭：拾取插件会占用组合键点击。如果没有这类插件，在 AME 显示物品标签页时 Shift-点击物品即可。"
-L["On a narrow window the tabs switch to a compact layout: sidebars become a dropdown or a Details button. Window scale changes AME's size without touching the rest of your UI."] =
-  "窗口较窄时，各标签页会切换为紧凑布局：侧边栏变为下拉菜单或“详情”按钮。窗口缩放只改变 AME 的大小，不影响界面的其他部分。"
 L["On a watchlist - click to change"] = "已在自选列表中 - 点击更改"
 L["One side is %d days old: scan both auction houses before you buy."] =
   "一侧数据已有 %d 天：购买前请扫描两个拍卖行。"
-L["Only items listed at least 3 at a time on most days count for the indexes, risers and fallers, so one item reposted every day can't move them. Listed value caps each price at the outlier limit (Settings, Data) times its 30-day average. Totals come only from days with a full scan."] =
-  "只有大多数日子每次至少挂出 3 件的物品才计入指数、涨幅最大和跌幅最大，因此每天重新挂单的单件物品无法影响它们。挂单总值会把每个价格限制在异常值阈值（设置 > 数据）乘以其 30 天均价以内。合计只来自有完整扫描的日子。"
 L["Open"] = "开盘"
 L["Open AME settings"] = "打开 AME 设置"
 L["Open chart"] = "打开图表"
 L["Open charts with"] = "打开图表方式"
-L["Open the window with /ame, the minimap button, or set it to open with the auction house (Settings > Window)."] =
-  "用 /ame 或小地图按钮打开窗口，也可以设置为随拍卖行一起打开（设置 > 窗口）。"
 L["Open: where the previous candle closed"] = "开盘：上一根K线的收盘处"
 L["Opening AME"] = "打开 AME"
 L["Other"] = "其他"
@@ -432,16 +387,11 @@ L["Overview"] = "概览"
 L["Patient"] = "耐心"
 L["Patient %s"] = "耐心 %s"
 L["Phase"] = "阶段"
-L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts what the results sell for (only as many as the market takes in about three days; the rest go to a vendor, or are disenchanted if one of your characters has Enchanting); Fewest crafts saves time; My materials uses what the character holds first. Results a later step needs are kept for it, and big reagent buys are priced along the listings when AME has recorded them."] =
-  "选择一个目标：“最便宜”只计算你的花费；“回收最多”会扣除成品的售价（仅按市场约三天能消化的数量计算；其余卖给商人，或在你的某个角色会附魔时分解）；“制作最少”节省时间；“我的材料”优先使用角色已有的材料。后续步骤需要的成品会保留给它，大量购买材料时，若 AME 记录过挂单，会沿着挂单逐档计价。"
-L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
-  "在左侧选择一个分区：常规（窗口和通知）、鼠标提示与图表、出售、共享和数据（从 Auctionator 导入、重建市场数据、自检，以及如何忽略离谱的价格）。"
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "选择一件物品：在上方搜索、在任意位置 Shift-点击物品，或在市场标签页点击某行。"
 L["Pick two different auction houses."] = "请选择两个不同的拍卖行。"
 L["Player"] = "玩家"
 L["Portfolio"] = "投资组合"
-L["Portfolio tab"] = "投资组合标签页"
 L["Positions"] = "持仓"
 L["Post anyway at %s"] = "仍以 %s 上架"
 L["Post at"] = "上架价"
@@ -466,17 +416,13 @@ L["Qty"] = "数量"
 L["Quick"] = "快速"
 L["Quick %s"] = "快速 %s"
 L["Random-suffix gear"] = "随机词缀装备"
-L["Ranges"] = "时间范围"
 L["Rare+"] = "精良+"
-L["Read candles together with the supply bars underneath: a price move on rising supply means sellers are piling in; on falling supply, it's buyers clearing the shelf. The verdict in the sidebar does that reading for you."] =
-  "K线要结合下方的供应柱一起看：供应上升时的价格变动意味着卖家涌入；供应下降时则是买家在扫货。侧边栏的判断会替你完成这种解读。"
 L["Reading candles"] = "解读K线"
 L["Reading scan %s / %s"] = "正在读取扫描 %s / %s"
 L["Reading the numbers"] = "解读数据"
 L["Realized profit"] = "已实现利润"
 L["Rebuild market data"] = "重建市场数据"
 L["Recipe"] = "配方"
-L["Recipes to buy"] = "可购配方"
 L["Records auction house prices from every scan and search you run (native APIs; works with any scanning addon), per realm and auction house."] =
   "记录你进行的每次扫描和搜索中的拍卖行价格（原生接口；适用于任何扫描插件），按服务器和拍卖行分别保存。"
 L["Reload UI"] = "重载界面"
@@ -486,14 +432,6 @@ L["Rename..."] = "重命名..."
 L["Requests"] = "请求"
 L["Results"] = "成品"
 L["Results get back"] = "成品回收"
-L["Right-click a guild member's shared list to copy it into your own watchlists."] =
-  "右键点击公会成员共享的列表，可将其复制到你自己的自选列表。"
-L["Right-click a list to add a recipe's reagents, rename it, share it with your guild or delete it. Guild members' shared lists appear under yours: right-click one to copy it into your own."] =
-  "右键点击清单可添加配方材料、重命名、与公会共享或删除。公会成员共享的清单显示在你的清单下方：右键点击即可复制到你自己的清单。"
-L["Right-click an item on the list to change the quantity, set the most you'd pay for one (a star marks items at or under it right now) or remove it. Search the AH searches the open auction house for everything still needed - all at once with Auctionator."] =
-  "右键点击清单中的物品可更改数量、设置单件最高价（当前等于或低于该价格的物品会标上星号）或将其移除。“在拍卖行搜索”会在打开的拍卖行中搜索所有仍需要的物品——安装 Auctionator 时可一次搜索全部。"
-L["Right-click the minimap button for Settings; hover it for the last full scan and the top buy signals."] =
-  "右键点击小地图按钮打开设置；鼠标悬停可查看上次完整扫描和热门买入信号。"
 L["Right-click: open it in the Guide's glossary"] = "右键：在指南术语表中打开"
 L["Run self-test"] = "运行自检"
 L["SELL"] = "卖出"
@@ -501,8 +439,6 @@ L["SELL signal at %s"] = "%s 出现卖出信号"
 L["Save these filters as a view..."] = "将这些筛选保存为视图..."
 L["Scale"] = "缩放"
 L["Scans from these players are ignored."] = "这些玩家的扫描会被忽略。"
-L["Scans that disagree wildly with your own prices are rejected, and you can block players. Guild officers can block players for the whole guild with a line in the guild info. The cards at the top show how fresh each auction house's data is and who scanned it."] =
-  "与你自己的价格相差悬殊的扫描会被拒绝，你也可以屏蔽玩家。公会官员可以在公会信息中加一行，为整个公会屏蔽玩家。顶部的卡片显示每个拍卖行数据的新鲜度以及扫描者。"
 L["Score"] = "评分"
 L["Search"] = "搜索"
 L["Search at the %s"] = "在 %s 搜索"
@@ -510,11 +446,8 @@ L["Search for it at the auction house, or run a full scan."] = "在拍卖行搜�
 L["Search item, or Shift-click one"] = "搜索物品，或 Shift-点击"
 L["Search items..."] = "搜索物品..."
 L["Search the AH"] = "在拍卖行搜索"
-L["Select a route to see what it pays after the cut and the deposit, and how fresh each side's price is. Routes paying over 2000% are gold transfers between factions, not trades: they're hidden and counted."] =
-  "选择一条路线，查看扣除手续费和保管费后的收益，以及两边价格的新鲜度。收益超过 2000% 的路线是阵营间的金币转移而非交易：它们会被隐藏并计数。"
 L["Sell"] = "卖出"
 L["Sell at"] = "卖出地"
-L["Sell or refine"] = "出售或加工"
 L["Sell-side data"] = "卖出方数据"
 L["Sellers piling in"] = "卖家涌入"
 L["Sellers withdrawing"] = "卖家撤出"
@@ -527,16 +460,13 @@ L["Set quantity..."] = "设置数量..."
 L["Set top price..."] = "设置最高价..."
 L["Settings"] = "设置"
 L["Settings are saved per account"] = "设置按账号保存"
-L["Settings tab"] = "设置标签页"
 L["Share"] = "占比"
 L["Share full scans with my guild"] = "与我的公会共享完整扫描"
 L["Share with my guild"] = "与我的公会共享"
 L["Share with trusted players"] = "与信任的玩家共享"
 L["Sharing"] = "共享"
-L["Sharing is a section of the Settings tab."] = "共享是设置标签页中的一个分区。"
 L["Sharing prices"] = "共享价格"
 L["Shift-click to search the auction house"] = "Shift-点击以搜索拍卖行"
-L["Shift-clicks"] = "Shift-点击"
 L["Shift: more"] = "Shift：更多"
 L["Shopping list"] = "购物清单"
 L["Shopping lists"] = "购物清单"
@@ -545,8 +475,6 @@ L["Show minimap button"] = "显示小地图按钮"
 L["Show them"] = "查看"
 L["Signal"] = "信号"
 L["Signals"] = "信号"
-L["Signals and score compare an item with its own history, so they need a week or more of data to mean anything. Items that are cheap AND stable (low volatility) score highest. Supply falling while the price is flat is often a good early sign. None of this is advice - markets can stay weird for a while."] =
-  "信号和评分将物品与其自身历史比较，因此需要一周或更长时间的数据才有意义。既便宜又稳定（波动率低）的物品评分最高。价格持平而供应下降通常是好的早期信号。以上均不构成建议——市场可能会反常一段时间。"
 L["Skill"] = "技能"
 L["Small bodies, short wicks: a quiet, steady market. Its market price is a safe guide."] =
   "实体小、影线短：市场平静稳定。其市场价是可靠的参考。"
@@ -561,8 +489,6 @@ L["Supply"] = "供应"
 L["Swap"] = "互换"
 L["Swap scans with friends, or your own characters on other accounts."] =
   "与好友或你其他账号上的角色交换扫描。"
-L["Swap turns the route around. Minimum profit, margin and data age narrow the list. At the buy auction house, Search (or Shift-clicking a row) searches the item there, which also fills in how many units still pay; Chart opens it on the Item tab."] =
-  "“互换”会反转路线。最低利润、利润率和数据时效可缩小列表。在买入拍卖行，“搜索”（或 Shift-点击某行）会在那里搜索该物品，同时填入还有多少件有利可图；“图表”会在物品标签页中打开它。"
 L["Sync is off: turn on guild or trusted sharing below"] = "同步已关闭：请在下方开启公会或信任共享"
 L["Sync is on"] = "同步已开启"
 L["Tabs"] = "标签页"
@@ -572,38 +498,16 @@ L["That's one of your characters: they already share AME's data"] =
   "这是你自己的角色：已经共享 AME 的数据"
 L["The AH nets %s a unit after the cut and the %s deposit  ·  a vendor pays %s"] =
   "拍卖行每件净得 %s（已扣除手续费和 %s 保管费）  ·  商人收购价 %s"
-L["The Overview is the whole auction house at a glance, like a stock exchange's indexes: is the market getting dearer or cheaper, how much is listed, and where the gold is. It's off by default: switch it on under Settings, General, and Overview appears next to Auctions on the Market tab's toolbar. Market data takes a little longer to update while it's on."] =
-  "“概览”像证券交易所的指数一样一眼展示整个拍卖行：市场在变贵还是变便宜、挂单有多少，以及金币集中在哪里。它默认关闭：在“设置 > 常规”中开启后，“概览”会出现在市场标签页工具栏的“拍卖”旁边。开启期间，市场数据更新会稍慢一些。"
-L["The auction house cuts and the listing length under Selling count everywhere money is worked out: deposits, VENDOR calls, posting prices and arbitrage."] =
-  "“出售”中的拍卖行手续费和挂单时长会用于所有金额计算：保管费、卖店判断、上架价格和套利。"
 L["The average daily market price over the chosen period (Settings > Average period, 7 days by default). Compare it with today's market price to see if the item is cheap or expensive right now."] =
   "所选周期内的每日市场均价（设置 > 均价周期，默认 7 天）。与今日市场价比较，可判断物品当前是便宜还是昂贵。"
-L["The bar under the sell window"] = "出售窗口下方的横条"
-L["The button next to AME's title picks which auction house you're looking at: yours, the other faction's or the goblin AH. Each keeps its own history; scan there (any character on this account counts) to fill it."] =
-  "AME 标题旁的按钮用于选择要查看的拍卖行：你的、另一阵营的或地精拍卖行。每个都有各自的历史；在那里扫描即可填充（此账号上的任何角色都算）。"
 L["The cards"] = "卡片"
 L["The chart"] = "图表"
 L["The cheapest listing at the auction house you buy from - what the first units cost you."] =
   "你买入的拍卖行中最便宜的挂单——即最先买到的那几件的价格。"
 L["The cheapest single listing seen in the latest data."] = "最新数据中最便宜的单条挂单。"
-L["The cheapest way to raise a profession from where a character is to the skill you pick, recalculated from today's prices. For every skill point AME picks the recipe with the lowest expected cost per point: how many crafts a point takes (always one while a recipe is orange, more as it turns yellow and green) times what a craft costs, minus what its result gets back."] =
-  "把角色的专业技能从当前等级提升到你选择的技能值的最便宜路线，按今日价格重新计算。对每个技能点，AME 都会选择每点预期成本最低的配方：每点需要的制作次数（配方为橙色时总是一次，变黄、变绿后更多）乘以单次制作成本，再减去成品的回收。"
-L["The guild info line looks like this: AME block: Name, Name (any line, several allowed)."] =
-  "公会信息中的这一行格式如下：AME block: Name, Name（任意一行，可写多行）。"
-L["The item menu"] = "物品菜单"
 L["The most you'd pay for one, in gold (empty: no limit):"] = "单件最高价（金币，留空表示不限）："
-L["The sidebar opens with the call and why, in plain words: the price against its average, what supply is doing, how fast it sells and how much data it rests on."] =
-  "侧边栏开头用通俗的话给出判断及理由：价格与均价的对比、供应的变化、售出速度，以及判断所依据的数据量。"
-L["The sidebar's Post at card gives the same choices as the sell bar - Normal, Quick and Patient - with how long each takes to sell and what you net after the cut."] =
-  "侧边栏的“上架价”卡片提供与出售横条相同的选项——正常、快速和耐心——并显示各自的售出时间和扣除手续费后的净得。"
 L["The status row"] = "状态栏"
-L["The status row at the bottom says where the numbers come from, how old they are, and when a scan is being read or market data is being updated."] =
-  "底部的状态栏会说明数字的来源、时效，以及何时正在读取扫描或更新市场数据。"
 L["The verdict"] = "判断"
-L["The week's price move read against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping."] =
-  "本周价格走势结合供应来解读：短缺、需求稳定、卖家涌入、收紧、平衡、压力积聚、卖家撤出、需求疲软或抛售。"
-L["The week's price move read against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping. It shows beside the signal."] =
-  "本周价格走势结合供应来解读：短缺、需求稳定、卖家涌入、收紧、平衡、压力积聚、卖家撤出、需求疲软或抛售。显示在信号旁边。"
 L["The window"] = "窗口"
 L["This character"] = "当前角色"
 L["This list is empty."] = "此清单为空。"
@@ -616,10 +520,7 @@ L["Today's market price against the average over the chosen period (Settings > A
 L["Tooltips"] = "鼠标提示"
 L["Tooltips & charts"] = "鼠标提示与图表"
 L["Top buy signals"] = "热门买入信号"
-L["Top earners"] = "收益最高"
 L["Top price"] = "最高价"
-L["Top prices and searching"] = "最高价与搜索"
-L["Trading"] = "交易"
 L["Train %s at your trainer"] = "在训练师处学习 %s"
 L["Trusted players"] = "信任的玩家"
 L["Turnover"] = "成交额"
@@ -641,16 +542,12 @@ L["Up"] = "涨"
 L["Updating market data…"] = "正在更新市场数据…"
 L["Usually"] = "平时"
 L["VENDOR"] = "卖店"
-L["VENDOR: after the AH cut and the listing deposit, the auction house pays less than a vendor would - sell it to a vendor."] =
-  "卖店：扣除拍卖行手续费和保管费后，拍卖行的收入低于卖给商人——直接卖给商人。"
 L["Value"] = "价值"
 L["Vendor it: a vendor pays %s"] = "卖给商人：商人收购价 %s"
 L["Vendor it: a vendor pays more"] = "卖给商人：商人出价更高"
 L["Verdict"] = "判断"
 L["Views"] = "视图"
 L["Views and columns"] = "视图与列"
-L["Views saves the filters you use often and brings them back in one click. Columns picks which columns show; the button says how many are hidden."] =
-  "“视图”保存你常用的筛选，一键恢复。“列”选择显示哪些列；按钮上会显示隐藏了多少列。"
 L["Views..."] = "视图..."
 L["Visit the %s to search and buy it there."] = "前往 %s 搜索并购买。"
 L["Volatile: its price swings a lot from day to day"] = "波动大：价格每天大幅起伏"
@@ -662,12 +559,8 @@ L["Watchlists"] = "自选列表"
 L["Watchlists and alerts"] = "自选列表与提醒"
 L["Watchlists..."] = "自选列表..."
 L["Weak demand"] = "需求疲软"
-L["What all your characters hold, valued at your faction's market, with cost and unrealized profit for what you bought on the AH, the Buy/Hold/Sell signal and how long it would take to sell. The ledger lists your AH sales and purchases - recorded from auction mail when you open your mailbox."] =
-  "你所有角色持有的物品，按你阵营的市场估值，并显示在拍卖行买入物品的成本和未实现利润、买入/持有/卖出信号以及卖完所需时间。账本列出你的拍卖行销售和购买——在你打开邮箱时从拍卖邮件中记录。"
 L["What listing one at the sell house costs up front: a share of the item's vendor price (faction AH 5/20/60% for 2/8/24 hours, goblin AH five times that), at least 1 silver. You get it back when it sells and lose it if it doesn't - so a high deposit on a slow seller is real risk."] =
   "在卖出拍卖行挂一件需要预付的费用：物品商店售价的一定比例（阵营拍卖行 2/8/24 小时分别为 5/20/60%，地精拍卖行为其五倍），至少 1 银币。售出时退还，未售出则损失——所以对于卖得慢的物品，高保管费是实实在在的风险。"
-L["What the item typically sells for right now. From full listing data it's the average of the cheapest 15-30% of the supply on the auction house, which ignores a few cheap or absurd listings. From a browse summary (what many scanners do by default) only the cheapest listing is known, so then it's the lowest price."] =
-  "该物品当前的一般售价。根据完整挂单数据，它是拍卖行供应中最便宜的 15-30% 的平均价，从而忽略少数过低或离谱的挂单。根据浏览汇总（许多扫描插件的默认方式）只能得知最便宜的挂单，此时它就是最低价。"
 L["What you paid per unit for the units you bought on the auction house (oldest purchases are sold first). Items you looted or crafted have no cost."] =
   "你在拍卖行买入的物品的单件成本（最早买入的先卖出）。拾取或制造的物品没有成本。"
 L["What's left to buy"] = "还需购买的物品"
@@ -675,10 +568,6 @@ L["When"] = "时间"
 L["Where the data comes from"] = "数据来源"
 L["Whose, and since when"] = "来自谁，从何时起"
 L["Window"] = "窗口"
-L["With the Market overview switched on (Settings, General), the toolbar's first buttons switch the Market tab between Auctions (this list) and the Overview: indexes and totals for the whole auction house (see Market overview)."] =
-  "开启市场概览后（设置 > 常规），工具栏最前面的按钮可在“拍卖”（此列表）和“概览”之间切换市场标签页：概览显示整个拍卖行的指数和合计（见“市场概览”）。"
-L["With the auction house open, Shift-click a row to search for it there. While the search box has focus, Shift-click an item link anywhere to search for it by name."] =
-  "拍卖行打开时，Shift-点击某行即可在那里搜索。搜索框获得焦点时，在任意位置 Shift-点击物品链接即可按名称搜索。"
 L["Within its usual range"] = "处于正常范围内"
 L["You bought"] = "你买入"
 L["You net"] = "你的净得"
