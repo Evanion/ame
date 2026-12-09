@@ -264,7 +264,7 @@ Help.GUIDE = {
   },
   {
     L["Item tab"],
-    L["The price chart: market price, lowest listing, two averages (MA 20 and the 7-day average) and supply. Switch to candles for a trading view. Mouse wheel zooms, drag pans, double-click resets. To chart an item, type its name in the search box above the chart (Enter opens the best match), Shift-click it anywhere (bags, chat, the AH) while the Item tab is showing, or pick a modifier click under Settings, Tooltips & charts that charts it from anywhere."],
+    L["The price chart: candles, two averages (MA 20 and the 7-day average) and supply. Mouse wheel zooms, drag pans, double-click resets. To chart an item, type its name in the search box above the chart (Enter opens the best match), Shift-click it anywhere (bags, chat, the AH) while the Item tab is showing, or pick a modifier click under Settings, Tooltips & charts that charts it from anywhere."],
   },
   {
     L["Watchlists and alerts"],
@@ -458,12 +458,12 @@ function Help.Articles()
             L["The sidebar opens with the call and why, in plain words: the price against its average, what supply is doing, how fast it sells and how much data it rests on."],
             H(L["The chart"]),
             EX("legend"),
-            L["Market price, the lowest listing, the 7-day average, supply, and your own buys and sales as dots. A dashed line marks what a vendor pays for one when that's near the prices - where selling to a vendor can beat the auction house; when it's far below, the legend just says it."],
+            L["Candles for the price, the two averages, supply, and your own buys and sales as dots. A dashed line marks what a vendor pays for one when that's near the prices - where selling to a vendor can beat the auction house; when it's far below, the legend just says it."],
             H(L["The averages: MA 20 and the 7-day average"]),
             L["Two averages, as on a trading chart: MA 20 is the simple moving average of the last 20 time slots' closes, so its span follows the zoom - about 20 hours on 2D, 60 hours on 7D, 20 days on 30D. The 7-day average is a fixed reference line. The verdict compares the price with the average period set in Settings (7 days unless you change it), and signals with the 30-day average. Click any line in the legend to hide it or show it again; AME remembers."],
             L["Hover the item's name or icon at the top for the game's own tooltip, with its stats."],
             H(L["Reading candles"]),
-            L["Switch the chart from Line to Candles for a trading view. Each candle sums up one time slot - an hour on the 2D range, 3 hours on 7D, a day or more on longer ranges, smaller as you zoom in (about 60 across the chart) - in four prices:"],
+            L["The chart draws the price as candles. Each candle sums up one time slot - an hour on the 2D range, 3 hours on 7D, a day or more on longer ranges, smaller as you zoom in (about 60 across the chart) - in four prices:"],
             EX("candleAnatomy"),
             L["Green: the price closed higher than it opened. Red: lower. The body is the move; the wicks are how far the price strayed. AME's candles open where the previous one closed, so they join up without gaps, and the lower wick is the cheapest listing anyone posted - which is why it's often long: a cheap copy or two shows up long before the market price follows. Hover a candle for its exact open, high, low and close."],
             L["A few shapes worth knowing:"],
@@ -961,8 +961,8 @@ Help.EXAMPLES = {
   legend = function(parent)
     local c = W.COLORS.chart -- the chart's own colours
     local rows = {
-      { c.market, L["Market"], 12, 3 },
-      { c.lowest, L["Lowest"], 12, 3 },
+      { W.COLORS.up, L["Up"], 8, 8 },
+      { W.COLORS.down, L["Down"], 8, 8 },
       { c.average, L["7-day average"], 12, 3 },
       { c.fast, L["MA %d (%s)"]:format(20, L["%d days"]:format(5)), 12, 3 },
       { c.supply, L["Supply"], 8, 8 },
