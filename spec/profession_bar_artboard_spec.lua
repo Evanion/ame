@@ -223,6 +223,7 @@ describe("profession bar and Who can make it in a stubbed client", function()
     env = wow.install()
     ns = wow.loadAddon("AzerothMercantileExchange.toc", "AzerothMercantileExchange")
     env:fire("ADDON_LOADED", "AzerothMercantileExchange")
+    AME_DB.settings.oldWindow = true -- these drive the previous window (ns.UI)
     env:fire("PLAYER_LOGIN")
   end
 

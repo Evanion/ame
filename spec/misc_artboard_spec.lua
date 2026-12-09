@@ -21,6 +21,7 @@ describe("artboard features", function()
     ns = wow.loadAddon("AzerothMercantileExchange.toc", "AzerothMercantileExchange")
     ns.AME.syncTransport = { Register = function() end, Send = function() end } -- sync on, sending nowhere
     env:fire("ADDON_LOADED", "AzerothMercantileExchange")
+    AME_DB.settings.oldWindow = true -- these drive the previous window (ns.UI)
     env:fire("PLAYER_LOGIN")
   end
 

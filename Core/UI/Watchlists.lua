@@ -105,7 +105,7 @@ function UI:ItemMenu(anchor, key, opts)
   entries[#entries + 1] = {
     text = L["Set an alert..."],
     func = function()
-      UI:ShowItem(key)
+      UI:ShowItem(key) -- AME's current window: the item's page, where Set an alert is
       local v = UI.itemView
       if v and v.alertBelow and v.alertBelow.SetFocus then
         v.alertBelow:SetFocus()

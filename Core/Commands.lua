@@ -126,9 +126,7 @@ SlashCmdList.AZEROTHMERCANTILEEXCHANGE = function(msg)
   elseif cmd == "who" then
     ns.CraftersView:Open(itemIDFrom(rest) and ns.ItemCache.Name(itemIDFrom(rest)) or rest)
   elseif cmd == "sync" or cmd == "sharing" then
-    ns.UI:Create()
-    ns.UI.frame:Show()
-    ns.UI:ShowTab("sync") -- Settings, Sharing
+    ns.UI:OpenTab("sync") -- sharing
   elseif cmd == "new" then
     ns.App.UseNew(true) -- AME's window
   elseif cmd == "old" then
