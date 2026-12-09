@@ -1980,7 +1980,7 @@ function Help.Articles()
             }),
             L["Click one to open what it's about; Clear all empties the list."],
             H(L["Toasts"]),
-            L["A small note in the window's bottom right corner says what a click just did, or what just happened."],
+            L["A small note at the top right of your screen says what a click just did, or what just happened."],
             UL({
               L["ADDED"],
               L["what went on a shopping list, and what was left out: a crate you already hold isn't added."],
@@ -1988,10 +1988,23 @@ function Help.Articles()
               L["QUEUED"],
               L["what went on the craft queue."],
             }, {
+              L["SOLD, EXPIRED"],
+              L["an auction of yours sold, or ran out."],
+            }, {
               L["Alerts and craft requests"],
-              L["that come in while the window is open. These stay until you open or close them."],
+              L["stay until you open or close them."],
             }),
             L["The link on a toast opens where it went; the x closes it. The others fade after a few seconds, and wait while the mouse is over them."],
+            UL({
+              L["Moving them"],
+              L["the game's Edit Mode shows the box AME toasts: drag it, and pick whether the stack grows up or down."],
+            }, {
+              L["Turning them off"],
+              L["Settings, General, Notifications has a tick for what you do and one for what happens."],
+            }, {
+              L["Hide the game's chat line when an auction sells or expires"],
+              L["the toast and the bell say it instead."],
+            }),
             H(L["Sounds and the minimap button"]),
             L["Under Settings, General, Notifications:"],
             UL({
