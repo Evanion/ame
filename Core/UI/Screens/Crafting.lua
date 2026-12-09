@@ -737,11 +737,18 @@ local function searchOrOpen(app, item)
   end
 end
 
--- a menu of shopping lists (and a new one) under a frame of the window; fill(index) adds to the picked one
-local function listMenu(app, anchorID, newName, fill)
+-- a menu of shopping lists (and a new one) under a frame of the window; fill(shop, index) adds to the picked one
+-- and returns what it added ({ { key, count }, ... }, and a note on what it left out), which a toast then says
+local function listMenu(app, anchorID, newName, add)
   local shop = ns.AME and ns.AME.shopping
   if not shop then
     return
+  end
+  local function fill(s, i)
+    local items, note = add(s, i)
+    if items and ns.Toast then
+      ns.Toast.Added(i, items, note)
+    end
   end
   local entries = {}
   for i, l in ipairs(shop:Lists()) do
@@ -770,7 +777,11 @@ local function addQueue(app, recipe, count)
   end
   queueDB():Add(recipe, count or 1)
   Screen.Dirty()
-  say(L["Queued: %s"], ns.Crafters and ns.Crafters.RecipeName and ns.Crafters.RecipeName(recipe) or recipe)
+  local name = ns.Crafters and ns.Crafters.RecipeName and ns.Crafters.RecipeName(recipe) or recipe
+  say(L["Queued: %s"], name)
+  if ns.Toast then
+    ns.Toast.Queued(recipe, count or 1, name)
+  end
   app:Render()
 end
 Screen.SearchOrOpen, Screen.ListMenu, Screen.AddQueue = searchOrOpen, listMenu, addQueue
@@ -953,6 +964,7 @@ Screen.actions = {
     if r.r.via == "vendor" then
       listMenu(app, "craft.learn", L["Recipes"], function(shop, i)
         shop:AddItem(i, r.recipeItem, 1)
+        return { { r.recipeItem, 1 } }
       end)
     else
       searchOrOpen(app, r.recipeItem)
@@ -970,6 +982,7 @@ Screen.actions = {
         if ns.UI and ns.UI.ShoppingChanged then
           ns.UI:ShoppingChanged(i)
         end
+        return { { r.recipeItem, 1 } }
       end)
     end
   end,

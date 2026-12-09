@@ -394,11 +394,16 @@ Lv.actions = {
     local need = Lv.ShoppingNeeds(plan)
     local entries = {}
     local function fill(i)
+      local items = {}
       for id, n in pairs(need) do
         shop:AddItem(i, id, n)
+        items[#items + 1] = { id, n }
       end
       if ns.UI and ns.UI.ShoppingChanged then
         ns.UI:ShoppingChanged(i)
+      end
+      if ns.Toast then
+        ns.Toast.Added(i, items)
       end
     end
     for i, l in ipairs(shop:Lists()) do

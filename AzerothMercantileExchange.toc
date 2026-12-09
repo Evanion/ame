@@ -119,6 +119,7 @@ Core\UI\Screens\MarketOverview.lua
 Core\UI\Screens\Guide.lua
 Core\UI\Screens\Settings.lua
 Core\UI\Screens\Notifications.lua
+Core\UI\Screens\Toasts.lua
 Core\UI\Requests.lua
 Core\UI\Screens\Guild.lua
 Core\UI\Screens\GuildMates.lua

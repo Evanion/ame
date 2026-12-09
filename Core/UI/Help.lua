@@ -1979,6 +1979,19 @@ function Help.Articles()
               L["someone you share with runs a newer AME."],
             }),
             L["Click one to open what it's about; Clear all empties the list."],
+            H(L["Toasts"]),
+            L["A small note in the window's bottom right corner says what a click just did, or what just happened."],
+            UL({
+              L["ADDED"],
+              L["what went on a shopping list, and what was left out: a crate you already hold isn't added."],
+            }, {
+              L["QUEUED"],
+              L["what went on the craft queue."],
+            }, {
+              L["Alerts and craft requests"],
+              L["that come in while the window is open. These stay until you open or close them."],
+            }),
+            L["The link on a toast opens where it went; the x closes it. The others fade after a few seconds, and wait while the mouse is over them."],
             H(L["Sounds and the minimap button"]),
             L["Under Settings, General, Notifications:"],
             UL({
