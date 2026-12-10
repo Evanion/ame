@@ -1727,6 +1727,12 @@ function Help.Articles()
               L["Approve"],
               L["on a player who asks to share with you."],
             }, {
+              L["Decline"],
+              L["says no to a request; they can ask again."],
+            }, {
+              L["Block"],
+              L["ignores their scans from then on."],
+            }, {
               L["Remove"],
               L["stops sharing with them."],
             }),

@@ -27,6 +27,15 @@ local PEER_COLUMNS = {
   { key = "act", label = "", width = 64, button = { label = L["Block"], action = "peerAct" } },
 }
 
+-- Trusted players: someone asking has Approve, Decline and Block; a trusted player only Remove
+local TRUST_COLUMNS = {
+  { key = "name", label = L["Player"], width = 110, align = "LEFT" },
+  { key = "state", label = "", width = 170, align = "LEFT" },
+  { key = "act", label = "", width = 64, button = { label = L["Approve"], action = "peerAct" } },
+  { key = "decline", label = "", width = 64, button = { label = L["Decline"], action = "peerDecline" } },
+  { key = "block", label = "", width = 50, button = { label = L["Block"], action = "peerBlock" } },
+}
+
 local function ago(t)
   return ns.Widgets.Ago(t, GetServerTime())
 end
@@ -39,6 +48,20 @@ local function others(svc, list)
     end
   end
   return out
+end
+
+-- What the guild card says under its counts: why sharing can't work (no library, no guild), else what last came in.
+--   f: { service (there is one), enabled, guildOn, inGuild, last = { items, from, at }? } -> text, colour (or nil)
+function G.SharingNote(f)
+  if f.service and not f.enabled then
+    return L["Sharing is unavailable: the AceComm library didn't load."], "bad"
+  elseif f.guildOn and not f.inGuild then
+    return L["You're not in a guild."], "warn"
+  elseif f.last then
+    return L["Last received: %d items from %s, %s"]:format(f.last.items or 0, tostring(f.last.from), ago(f.last.at)),
+      "dim"
+  end
+  return nil
 end
 
 -- the freshness of each auction house: kpi props
@@ -193,6 +216,13 @@ local function build(app)
     }
   end
   app:Source("guild.peers", peerRows)
+  local note, noteColor = G.SharingNote({
+    service = ns.SyncService ~= nil,
+    enabled = svc.enabled,
+    guildOn = ns.Settings:Get("syncGuild"),
+    inGuild = IsInGuild and IsInGuild(),
+    last = stats.lastSyncReceived,
+  })
   local guildCard = {
     id = "share.guild",
     type = "card",
@@ -258,11 +288,20 @@ local function build(app)
     },
   }
 
+  if note then -- above the players heard from
+    table.insert(
+      guildCard.children,
+      #guildCard.children,
+      G.Text("share.g.note", note, { color = noteColor, meta = { h = 14 } })
+    )
+  end
+
   -- trusted players: the switch, asking someone, the trusted and those who ask
   local trustRows = {}
   for _, p in ipairs(trust and others(svc, trust:PendingList()) or {}) do
     trustRows[#trustRows + 1] =
       { key = "p:" .. p.name, name = p.name, state = { text = L["asks to share"], color = "warn" }, act = L["Approve"] }
+    -- (decline and block: nil, so their buttons show)
   end
   for _, e in ipairs(trust and others(svc, trust:TrustedList()) or {}) do
     local heard = trust:LastHeard(e.name)
@@ -273,6 +312,8 @@ local function build(app)
           and (L["trusted"] .. " · " .. (heard and L["heard %s"]:format(ago(heard)) or L["not heard yet"]))
         or { text = L["waiting for them to approve"], color = "dim" },
       act = L["Remove"],
+      decline = false,
+      block = false,
     }
   end
   app:Source("guild.trusted", trustRows)
@@ -316,7 +357,7 @@ local function build(app)
       {
         id = "share.t.list",
         type = "table",
-        props = { source = "guild.trusted", columns = PEER_COLUMNS, bare = true },
+        props = { source = "guild.trusted", columns = TRUST_COLUMNS, bare = true },
         meta = { grow = 1 },
       },
     },
@@ -345,7 +386,7 @@ local function build(app)
     id = "share.block",
     type = "card",
     props = { title = L["Blocked"], gap = 4 },
-    meta = { h = 130 },
+    meta = { h = stats.lastSyncRejection and 148 or 130 },
     children = {
       G.Text("share.b.text", blockedText, { wrap = true, meta = { h = 28 } }),
       {
@@ -354,6 +395,12 @@ local function build(app)
         props = { source = "guild.blocked", columns = PEER_COLUMNS, bare = true },
         meta = { grow = 1 },
       },
+      -- the last scan that was turned away, and why
+      stats.lastSyncRejection and G.Text(
+        "share.b.last",
+        L["Last rejected:"] .. " " .. tostring(stats.lastSyncRejection),
+        { color = "dim", meta = { h = 14 } }
+      ) or nil,
     },
   }
   local main = {
@@ -458,6 +505,21 @@ App.Screen("sharing", {
       if app.trustName and app.trustName ~= "" then
         svcCall("AddTrusted", app.trustName)
         app.trustName = nil
+      end
+      app:Render()
+    end,
+    -- someone asking to share: no (they may ask again), or never (blocked)
+    peerDecline = function(app, p)
+      local name = tostring(p.key):match("^p:(.+)$")
+      if name then
+        svcCall("Decline", name)
+      end
+      app:Render()
+    end,
+    peerBlock = function(app, p)
+      local name = tostring(p.key):match("^p:(.+)$")
+      if name then
+        svcCall("Block", name)
       end
       app:Render()
     end,
