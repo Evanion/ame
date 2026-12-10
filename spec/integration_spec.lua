@@ -1323,6 +1323,7 @@ describe("addon in a stubbed client", function()
       -- off in Settings: back to its own place; on again docks; so does leaving the auction house
       ns.SettingsScreen.Apply("dockBesideAH", false)
       assert.is_nil(T.docked)
+      local _
       _, to, rel, x = unpack(w.points[#w.points])
       assert.equals(UIParent, to)
       assert.equals("BOTTOMLEFT", rel)
