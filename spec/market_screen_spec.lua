@@ -214,11 +214,21 @@ describe("Market", function()
         keys[i] = c.key
       end
       assert.same({ "name", "market", "vsAvg", "qty", "soldPerDay", "hold", "signal", "score" }, keys)
-      assert.equals(4, hidden)
+      assert.equals(6, hidden)
       assert.equals("vs 7-day avg", cols[3].label)
       local more = Market.Columns("screener", { avg = true, score = false }, 7)
       assert.equals("avg", more[3].key)
       assert.equals("Columns · 4 hidden", Market.ColumnsLabel(4))
+    end)
+    it("Age and Phase are there to switch on; Age sorts by the day the price is from", function()
+      local cols = Market.Columns("screener", { age = true, phase = true }, 7)
+      assert.equals("age", cols[#cols - 1].key)
+      assert.equals("phase", cols[#cols].key)
+      assert.equals("day", Market.SortKey("age"))
+      assert.equals("age", Market.SortColumn("day"))
+      assert.equals("today", Market.PriceAge(100, 100))
+      assert.equals("3d", Market.PriceAge(100, 97))
+      assert.equals("—", Market.PriceAge(nil, 97))
     end)
     it("alerts, at the auction house and narrow have their own", function()
       assert.equals("below", Market.Columns("alerts")[4].key)
@@ -242,6 +252,24 @@ describe("Market", function()
       assert.is_true(rows[1].faded)
       assert.equals("14", rows[2].hold)
       assert.equals("", rows[1].hold)
+      assert.equals("10d", rows[1].age)
+      assert.equals("today", rows[2].age)
+    end)
+    it("the screener's name the market phase, and keep the item's summary for the row's hover", function()
+      local s = { itemID = 1, market = 5, day = 100, phase = "shortage" }
+      local rows = Market.ScreenerRows({ s, { itemID = 2, market = 6, day = 100 } }, { today = 100 })
+      assert.equals("Shortage", rows[1].phase)
+      assert.equals("—", rows[2].phase)
+      assert.equals(s, rows[1].summary)
+    end)
+    it("who holds an item: characters A-Z by name, then guild banks in brackets", function()
+      local rows = Market.HeldBy({ ["R:Zakzu"] = 12, ["R:Evanion"] = 140 }, { ["R:Mercantile"] = 3 })
+      assert.same({
+        { label = "Evanion", cells = { "140" } },
+        { label = "Zakzu", cells = { "12" } },
+        { label = "<Mercantile>", cells = { "3" } },
+      }, rows)
+      assert.same({}, Market.HeldBy(nil, nil))
     end)
     it("alerts: newest fired first, never last, the unread one lit", function()
       local alerts =
@@ -560,6 +588,63 @@ describe("Market", function()
       assert.is_nil(ns.MarketScreen.q.classID)
       App.ctx:Dispatch("row", { key = 2, button = "LeftButton" })
       assert.equals("item", App:Current())
+    end)
+
+    it("a screener row's hover says why it has its signal; a shopping list row's, who holds it", function()
+      ns.UI = {
+        SignalReasons = function(s, day)
+          return { "why " .. tostring(s.itemID) .. " on " .. tostring(day) }
+        end,
+      }
+      App:Go("market", { mode = "screener" })
+      local t = tree()
+      assert.equals("market.rowTip", ns.Layout.Find(t, "market.table").props.rowTip)
+      local lines = {}
+      local tip = {
+        AddLine = function(_, text)
+          lines[#lines + 1] = text
+        end,
+      }
+      local row = App.ctx.sources["market.rows"][1]
+      App.ctx.sources["market.rowTip"](tip, row)
+      assert.equals(" ", lines[1])
+      assert.matches("why:", lines[2])
+      assert.equals("why " .. row.key .. " on " .. tostring(index.day), lines[3])
+      ns.UI = nil
+      App:Go("market", { mode = "lists", list = "shop:1" })
+      t = tree()
+      assert.equals("market.listTip", ns.Layout.Find(t, "market.listTable").props.rowTip)
+    end)
+
+    it("right-click a watchlist: share it, or delete it unless it's the only one", function()
+      local shown
+      local real = ns.Widgets.Menu
+      ns.Widgets.Menu = function(_, entries)
+        shown = entries
+      end
+      finally(function()
+        ns.Widgets.Menu = real
+      end)
+      local w = ns.AME.watch
+      App:Go("market", { mode = "screener" })
+      App.ctx:Dispatch("side", { key = "list:1", button = "RightButton" })
+      assert.equals(4, #shown)
+      assert.is_true(shown[4].disabled) -- the only list: a star needs somewhere to go
+      w:AddList("Herbs")
+      w:Toggle(2, 1)
+      App.ctx:Dispatch("side", { key = "list:2" }) -- the screener shows it
+      assert.equals(2, ns.MarketScreen.q.list)
+      App.ctx:Dispatch("side", { key = "list:2", button = "RightButton" })
+      assert.is_falsy(shown[4].disabled)
+      shown[2].func() -- Share with my guild
+      assert.is_true(w:Lists()[2].shared)
+      shown[4].func() -- Delete
+      assert.equals(1, #w:Lists())
+      assert.is_nil(ns.MarketScreen.q.list)
+      -- in Lists mode too
+      shown = nil
+      App.ctx:Dispatch("listSide", { key = "watch:1", button = "RightButton" })
+      assert.equals(4, #shown)
     end)
 
     it("draws Your alerts with the alert's columns", function()

@@ -5,7 +5,8 @@
 --           columns = { { key, label, width, format?, align?, item?, term?, button = { label, action }? }, ... },
 --           action?,                   -- a row click: { key = row.key, item = row.item, button = "LeftButton" }
 --           selected?,                 -- the picked row's key
---           sort = { key, ascending }?, sortAction?, note?, bare?, star?, flex?, empty? }
+--           sort = { key, ascending }?, sortAction?, note?, bare?, star?, flex?, empty?,
+--           rowTip? }                  -- ctx.sources[rowTip]: function(tip, row), lines added to a row's tooltip
 --
 -- A row is plain data: { key, item?, faded?, [column key] = value }. A value is shown by the column's format
 -- (money, signedMoney, count, pct, signal, tag, ...); a table { text, color } is text in a token colour. A button
@@ -125,6 +126,13 @@ local function build(f, p, ctx)
     selected = function(d)
       return f.props and f.props.selected ~= nil and d.key == f.props.selected or false
     end,
+    tooltip = function(tip, d)
+      local name = f.props and f.props.rowTip
+      local add = name and ctx.sources and ctx.sources[name]
+      if type(add) == "function" then
+        add(tip, d)
+      end
+    end,
     onClick = function(d, button)
       if f.props and f.props.action then
         ctx:Dispatch(f.props.action, { key = d.key, item = d.item, button = button })
@@ -156,6 +164,7 @@ Layout.Register("table", {
     flex = "string?",
     empty = "string?",
     confidence = "boolean?",
+    rowTip = "string?",
   },
   create = function(parent)
     local f = CreateFrame("Frame", nil, parent)

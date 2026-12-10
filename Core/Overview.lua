@@ -205,7 +205,7 @@ function Overview.Message(why, house)
       house
     )
   elseif why == "off" then
-    return L["The Overview needs market statistics, which are off: switch on the market overview in Settings."]
+    return L["The Overview needs market statistics, which are off. Tick Build market statistics for the Overview in Settings."]
   elseif why == "building" then
     return L["Building market statistics..."]
   end

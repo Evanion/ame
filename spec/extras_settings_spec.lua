@@ -98,8 +98,29 @@ describe("Settings screen", function()
     assert.is_true(rowByKey(cards, "pendingMark").checked)
     assert.is_false(rowByKey(cards, "soundAuction").checked)
     assert.is_true(rowByKey(cards, "minimap").checked)
+    assert.is_false(rowByKey(cards, "marketOverview").checked) -- market statistics: off until asked for
     assert.equals("", rowByKey(cards, "fontText").value)
     assert.equals("Inter (AME)", rowByKey(cards, "fontText").options[1].label)
+  end)
+
+  it("market statistics: switching them on builds every market index again, off drops them", function()
+    local refreshed = {}
+    local index = { stats = {} }
+    ns.AME = ns.AME or {}
+    local was = { ns.AME.indexes, ns.AME.RefreshIndex }
+    ns.AME.indexes = { ["R|Horde"] = index }
+    ns.AME.RefreshIndex = function(_, shard)
+      refreshed[#refreshed + 1] = shard
+    end
+    finally(function()
+      ns.AME.indexes, ns.AME.RefreshIndex = was[1], was[2]
+    end)
+    assert.is_true(S.Apply("marketOverview", true))
+    assert.same({ "R|Horde" }, refreshed)
+    assert.is_not_nil(index.stats)
+    assert.is_true(S.Apply("marketOverview", false))
+    assert.is_nil(index.stats)
+    assert.is_string(S.TIPS.marketOverview)
   end)
 
   it("the minimap check says what it needs when LibDBIcon is missing", function()
