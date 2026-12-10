@@ -250,7 +250,20 @@ local function columnsFor(_f, specs, ctx)
       align = spec.align,
       sortKey = spec.sortKey,
     }
-    if spec.item then
+    if type(spec.item) == "string" then
+      -- another item than the row's own (a material's best use): the row field spec.item holds it; where it has
+      -- none, the column's own field is the text ("Sell it raw")
+      col.item = function(d)
+        return d[spec.item]
+      end
+      col.fallback = function(d)
+        local v = d[spec.key]
+        if type(v) == "table" then
+          return v.color and Kit.Color(v.color, v.text or "") or (v.text or "")
+        end
+        return v or ""
+      end
+    elseif spec.item then
       col.item = true
       col.fallback = function(d)
         return d.label

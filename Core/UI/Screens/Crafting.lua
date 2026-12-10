@@ -108,11 +108,11 @@ function Screen.Filters(filter, sections, state, allFolded)
   }
 end
 
-function Screen.Sidebar(f, profession, compact)
+function Screen.Sidebar(f, profession, compact, refine)
   return {
     id = "craft.side",
     type = "sidebar",
-    props = { entries = CP.Sidebar(f, profession), action = "side" },
+    props = { entries = CP.Sidebar(f, profession, refine), action = "side" },
     meta = { w = compact and 130 or 160 },
   }
 end
@@ -561,11 +561,26 @@ local LEARN_COLS = {
   { key = "buy", label = "", width = 50, button = { label = L["Buy"], action = "learnRow" } },
 }
 
-local function learnBody(app, f, params, profession, state)
-  local rows = CP.Learn({ learnRows = CP.LearnRows(f), recipeName = f.recipeName, itemName = f.itemName }, {
+-- To learn's rows as its filters leave them (the profession picked, the search, and its own three: the character,
+-- Only what nobody has, Usable only - kept in the saved state)
+local function learnList(f, profession, state)
+  return CP.Learn({
+    learnRows = CP.LearnRows(f),
+    recipeName = f.recipeName,
+    itemName = f.itemName,
+    guildCrafters = f.guildCrafters,
+    me = f.me,
+  }, {
     profession = profession,
     search = state.search,
+    char = state.learnChar,
+    gaps = state.learnGaps,
+    usable = state.learnUsable,
   })
+end
+
+local function learnBody(app, f, params, profession, state)
+  local rows = learnList(f, profession, state)
   Screen.counts = { shown = #rows }
   local picked = find(rows, params.selected) or rows[1]
   local data = {}
@@ -589,6 +604,47 @@ local function learnBody(app, f, params, profession, state)
     meta = { grow = 1 },
     children = {
       {
+        id = "craft.learn.filters",
+        type = "row",
+        props = { gap = 14, align = "center" },
+        meta = { h = 24 },
+        children = {
+          {
+            id = "craft.learn.char",
+            type = "menubutton",
+            props = {
+              label = state.learnChar and CP.CharName(state.learnChar) or L["All characters"],
+              options = CP.LearnChars(f),
+              selected = state.learnChar or "all",
+              action = "learnChar",
+            },
+            meta = { h = 24 },
+          },
+          {
+            id = "craft.learn.gaps",
+            type = "check",
+            props = {
+              label = L["Only what nobody has"],
+              checked = state.learnGaps and true or false,
+              action = "learnCheck",
+              payload = "learnGaps",
+            },
+            meta = { h = 18 },
+          },
+          {
+            id = "craft.learn.usable",
+            type = "check",
+            props = {
+              label = L["Usable only"],
+              checked = state.learnUsable and true or false,
+              action = "learnCheck",
+              payload = "learnUsable",
+            },
+            meta = { h = 18 },
+          },
+        },
+      },
+      {
         id = "craft.learn",
         type = "crafttable",
         props = {
@@ -598,6 +654,7 @@ local function learnBody(app, f, params, profession, state)
           selected = picked and picked.key,
           note = L["For: the character who could learn it. Profit: per craft, after the cut."],
           empty = f.loading and L["Crafting needs prices: scan the auction house once."]
+            or (state.learnChar or state.learnGaps or state.learnUsable) and L["Nothing to learn matches these filters."]
             or L["Nothing to learn that's for sale lately."],
           flex = "item",
         },
@@ -653,6 +710,118 @@ local function learnBody(app, f, params, profession, state)
   return center, right
 end
 
+-- ------------------------------------------------------------------------------------------------ sell or refine
+
+local REFINE_COLS = {
+  { key = "item", label = L["Material"], width = 170, item = true },
+  { key = "qty", label = L["Held"], width = 50, format = "count" },
+  { key = "raw", label = L["Sell raw"], width = 76, format = "money" },
+  { key = "use", label = L["Best use"], width = 170, item = "useItem", align = "LEFT" },
+  { key = "net", label = L["That nets"], width = 76, format = "money" },
+  { key = "gain", label = L["Gain"], width = 70, format = "signedMoney" },
+  { key = "takes", label = L["Takes"], width = 56 },
+}
+
+-- board CraftingRefine: the materials you hold, the best use of each, and the picked one's sums
+local function refineBody(app, f, params, state)
+  local rows = CP.RefineRows(f, { search = state.search })
+  Screen.counts = { refine = rows }
+  local picked = find(rows, params.selected) or rows[1]
+  local data = {}
+  for i, r in ipairs(rows) do
+    data[i] = {
+      key = r.key,
+      item = r.item,
+      qty = r.qty,
+      raw = r.raw,
+      useItem = r.useItem,
+      use = r.use,
+      net = r.net,
+      gain = r.gain,
+      takes = r.takes,
+    }
+  end
+  app:Source("craft.refine", data)
+  local center = {
+    id = "craft.center",
+    type = "column",
+    props = { gap = 8 },
+    meta = { grow = 1 },
+    children = {
+      {
+        id = "craft.refine",
+        type = "crafttable",
+        props = {
+          source = "craft.refine",
+          columns = REFINE_COLS,
+          action = "row",
+          selected = picked and picked.key,
+          note = L["Click a material for the sums on the right. Takes: how long the market needs to absorb what you'd list, at today's sales a day."],
+          empty = f.loading and L["Crafting needs prices: scan the auction house once."]
+            or L["Nothing your characters hold is a reagent of a recipe they know."],
+          flex = "item",
+        },
+        meta = { grow = 1 },
+      },
+      Screen.Strip(app, f),
+    },
+  }
+  local kids = {}
+  local d = picked and CP.RefineDetail(f, picked)
+  if d then
+    kids[#kids + 1] =
+      { id = "craft.r.head", type = "crafthead", props = { item = d.item, subtitle = d.subtitle }, meta = { h = 48 } }
+    kids[#kids + 1] = kvCard("craft.r.sums", d.title, d.rows)
+    if d.note then
+      kids[#kids + 1] = hint("craft.r.note", d.note)
+    end
+  end
+  kids[#kids + 1] = { id = "craft.r.gap", type = "spacer", meta = { grow = 1 } }
+  kids[#kids + 1] = hint(
+    "craft.r.hint",
+    L["Holdings: bags, bank, mailbox and guild banks as last seen. Prices: your faction's auction house, after its cut."]
+  )
+  local queue = d and d.queue
+  kids[#kids + 1] = {
+    id = "craft.r.buttons",
+    type = "row",
+    props = { gap = 6 },
+    meta = { h = 24 },
+    children = {
+      {
+        id = "craft.r.queue",
+        type = "button",
+        props = {
+          label = queue and (queue.count == 1 and L["Queue 1 craft"] or L["Queue %d crafts"]:format(queue.count))
+            or L["Queue"],
+          variant = queue and "primary" or "disabled",
+          action = "refineQueue",
+        },
+      },
+      {
+        id = "craft.r.open",
+        type = "button",
+        props = { label = L["Open the item"], action = "refineOpen", variant = not picked and "disabled" or nil },
+      },
+    },
+  }
+  local right = {
+    id = "craft.right",
+    type = "column",
+    props = { gap = 8 },
+    meta = { w = app.compact and 250 or 300 },
+    children = kids,
+  }
+  return center, right
+end
+
+local function refineRow(app)
+  local _, params = app:Current()
+  local f = Screen.Facts()
+  local rows = CP.RefineRows(f, { search = CP.State().search })
+  return find(rows, params.selected) or rows[1], f
+end
+
 -- ------------------------------------------------------------------------------------------------ the screen
 
 local function filterOf(params, state)
@@ -671,7 +840,10 @@ function Screen.Build(app, params)
   local filter = filterOf(params, state)
   local profession = tonumber(params.profession)
   local center, right, sections, allFolded
-  if filter == "queued" then
+  local refine = params.page == "refine"
+  if refine then
+    center, right = refineBody(app, f, params, state)
+  elseif filter == "queued" then
     center, right = queuedBody(app, f, params)
     Screen.counts = {}
   elseif filter == "learn" then
@@ -684,13 +856,13 @@ function Screen.Build(app, params)
     type = "column",
     props = { gap = 8 },
     children = {
-      Screen.Filters(filter, sections, state, allFolded),
+      Screen.Filters(not refine and filter or nil, sections, state, allFolded), -- Sell or refine: no filter is lit
       {
         id = "craft.body",
         type = "row",
         props = { gap = 10 },
         meta = { grow = 1 },
-        children = { Screen.Sidebar(f, profession, app.compact), center, right },
+        children = { Screen.Sidebar(f, profession, app.compact, refine), center, right },
       },
     },
   }
@@ -701,10 +873,7 @@ end
 local function learnRow(app, key)
   local _, params = app:Current()
   local f = Screen.Facts()
-  local rows = CP.Learn(
-    { learnRows = CP.LearnRows(f), recipeName = f.recipeName, itemName = f.itemName },
-    { profession = tonumber(params.profession) }
-  )
+  local rows = learnList(f, tonumber(params.profession), CP.State())
   key = key or params.selected
   for _, r in ipairs(rows) do
     if r.key == key then
@@ -776,7 +945,7 @@ end
 Screen.actions = {
   filter = function(app, p)
     CP.State().filter = p.key
-    app:Set({ filter = p.key, selected = false })
+    app:Set({ filter = p.key, selected = false, page = false })
   end,
   search = function(app, p)
     local state = CP.State()
@@ -799,8 +968,12 @@ Screen.actions = {
       end
       return
     end
+    if p.key == "refine" then
+      app:Set({ page = "refine", profession = false, selected = false })
+      return
+    end
     local skillLine = tonumber(tostring(p.key):match("^prof:(%d+)$"))
-    app:Set({ profession = skillLine or false, selected = false })
+    app:Set({ profession = skillLine or false, selected = false, page = false })
   end,
   row = function(app, p)
     if p.header then
@@ -930,6 +1103,33 @@ Screen.actions = {
     Screen.Dirty()
     app:Render()
   end,
+  -- To learn's own filters
+  learnChar = function(app, p)
+    CP.State().learnChar = p.key ~= "all" and p.key or nil
+    app:Set({ selected = false })
+  end,
+  learnCheck = function(app, p)
+    local key = p.payload
+    if key == "learnGaps" or key == "learnUsable" then
+      local state = CP.State()
+      state[key] = not state[key] or nil
+      app:Set({ selected = false })
+    end
+  end,
+  -- Sell or refine: the picked material's best use onto the queue; its item page
+  refineQueue = function(app)
+    local row, f = refineRow(app)
+    local d = row and CP.RefineDetail(f, row)
+    if d and d.queue then
+      addQueue(app, d.queue.recipe, d.queue.count)
+    end
+  end,
+  refineOpen = function(app)
+    local row = refineRow(app)
+    if row then
+      app:Go("item", { item = row.item })
+    end
+  end,
   learnRow = function(app, p)
     local r = learnRow(app, p.key)
     if not r then
@@ -967,6 +1167,9 @@ App.Screen("crafting", {
     local f = Screen.Facts()
     if f.loading then
       return L["No prices yet"]
+    end
+    if params and params.page == "refine" then
+      return CP.RefineStatus(Screen.counts and Screen.counts.refine or CP.RefineRows(f))
     end
     local filter = filterOf(params or {}, CP.State())
     return CP.Status(f, filter, tonumber(params and params.profession), Screen.counts)

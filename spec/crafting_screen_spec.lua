@@ -282,7 +282,7 @@ describe("Crafting", function()
     end)
 
     it("the sidebar: All professions, each profession once under the character with the higher skill", function()
-      local e = CP.Sidebar(facts, 171, true)
+      local e = CP.Sidebar(facts, 171)
       assert.equals("all", e[1].key)
       assert.equals("Kke", e[2].label)
       assert.is_true(e[2].heading)
@@ -291,7 +291,9 @@ describe("Crafting", function()
       assert.equals("Zakzu", e[4].label)
       assert.equals("Blacksmithing", e[5].label)
       assert.equals("book", e[#e].key) -- the game's profession book, always (unlearning a profession)
-      assert.equals(6, #e) -- no Herbalism: it has no recipes here
+      assert.equals("refine", e[#e - 1].key) -- Materials: Sell or refine
+      assert.is_false(e[#e - 1].selected)
+      assert.equals(8, #e) -- no Herbalism: it has no recipes here
     end)
 
     it("an alt with more skill: the logged-in character's profession, skill and skill-up colours still", function()
@@ -450,6 +452,94 @@ describe("Crafting", function()
       assert.equals("nobody", d.rows[#d.rows].text)
     end)
 
+    it("To learn's own filters: one character, only what nobody has, usable only", function()
+      -- one character: only what that one could learn
+      local rows = CP.Learn(facts, { char = "R:Zakzu" })
+      assert.equals(1, #rows)
+      assert.equals("Zakzu", rows[1].who.text)
+      assert.equals(0, #CP.Learn(facts, { char = "R:Nobody" }))
+      -- usable only: the character you're on, skill high enough
+      facts.me = "R:Kke"
+      rows = CP.Learn(facts, { usable = true })
+      assert.equals(1, #rows)
+      assert.equals("Kke", rows[1].who.text)
+      facts.me = "R:Zakzu" -- could learn it, but not yet
+      assert.equals(0, #CP.Learn(facts, { usable = true }))
+      -- only what nobody has: no guild crafter makes it
+      local first = CP.Learn(facts)[1].r.spell
+      facts.guildCrafters = function(spell)
+        return spell == first and 2 or 0
+      end
+      rows = CP.Learn(facts, { gaps = true })
+      assert.equals(1, #rows)
+      assert.are_not.equal(first, rows[1].r.spell)
+      -- the picker: every character with a crafting profession
+      local chars = CP.LearnChars(facts)
+      assert.same({ "all", "All characters" }, chars[1])
+      assert.is_true(#chars >= 3)
+    end)
+
+    it("Sell or refine: what you hold, its best use, the sums; most gained first", function()
+      local ore, bar, cloth = 5001, 5002, 5003
+      local smelt = { id = 900, product = bar, reagents = { { ore, 2 } } }
+      local craft = {
+        SellOrRefine = function(_, id, n, list)
+          if id == ore then
+            local o = {
+              recipe = list[1],
+              crafts = 5,
+              net = 900,
+              gain = 400,
+              days = 2.2,
+              sold = { n = 5, copper = 900 },
+              others = { { item = 5009, n = 5, copper = 50 } },
+              left = { n = 1, copper = 50 },
+            }
+            return { item = id, qty = n, raw = 500, options = { o }, best = o }
+          end
+          return { item = id, qty = n, raw = 300, options = {} }
+        end,
+      }
+      local f = {
+        m = {
+          held = { [ore] = 11, [cloth] = 20, [5999] = 3 },
+          uses = { [ore] = { smelt }, [cloth] = {} },
+          craft = craft,
+        },
+        recipeName = function(id)
+          return "Recipe" .. id
+        end,
+        itemName = function(id)
+          return id == bar and "Thorium Bar" or id == ore and "Thorium Ore" or "Runecloth"
+        end,
+      }
+      local rows = CP.RefineRows(f)
+      assert.equals(2, #rows) -- what no recipe uses isn't listed
+      assert.equals("mat:" .. ore, rows[1].key)
+      assert.equals(bar, rows[1].useItem)
+      assert.equals(400, rows[1].gain)
+      assert.equals("2 days", rows[1].takes)
+      assert.equals("Sell it raw", rows[2].use.text)
+      assert.is_nil(rows[2].gain)
+      assert.equals(300, rows[2].net)
+      assert.equals(1, #CP.RefineRows(f, { search = "bar" })) -- by the product's name too
+      local d = CP.RefineDetail(f, rows[1])
+      assert.equals("Recipe900", d.title)
+      assert.same({ recipe = 900, count = 5 }, d.queue)
+      assert.equals(-50, d.rows[2].copper) -- the other reagent, at what getting it costs
+      assert.equals("left over, sold raw", d.rows[3].label)
+      assert.equals(900, d.rows[4].copper)
+      local raw = CP.RefineDetail(f, rows[2])
+      assert.equals("Sell it raw", raw.title)
+      assert.is_nil(raw.queue)
+      assert.matches("^2 materials · 1 worth more refined", CP.RefineStatus(rows))
+      -- the sidebar's entry
+      local side = CP.Sidebar({ chars = {}, m = f.m, refineRows = rows }, nil, true)
+      assert.equals("refine", side[#side - 1].key)
+      assert.is_true(side[#side - 1].selected)
+      assert.is_false(side[1].selected)
+    end)
+
     it("Your professions: one row per character and profession, cooldowns, what isn't recorded faded", function()
       local rows = CP.ProfessionRows(facts.chars, CP.Rows(facts), 1000, { { key = "R:Bella", none = true } })
       assert.equals("Kke", rows[1].char)
@@ -524,6 +614,9 @@ describe("Crafting", function()
         "Core/UI/Parts/Composites.lua",
         "Core/UI/App.lua",
         "Core/UI/Parts/Crafting.lua",
+        "Core/Portfolio.lua",
+        "Core/PortfolioPage.lua",
+        "Core/UI/Parts/Portfolio.lua",
         "Core/UI/Screens/Crafting.lua",
         "Core/UI/Screens/CraftingLeveling.lua",
         "Core/UI/Screens/CraftingProfessions.lua",
@@ -566,6 +659,7 @@ describe("Crafting", function()
       { "Missing something", { filter = "missing" } },
       { "Queued", { filter = "queued" } },
       { "To learn", { filter = "learn" } },
+      { "Sell or refine", { page = "refine" } },
       { "To learn in one profession", { filter = "learn", profession = 164 } },
     }
     for _, case in ipairs(cases) do
@@ -575,6 +669,39 @@ describe("Crafting", function()
         assert.is_not_nil(App.renderer:Frame("craft.filters"))
       end)
     end
+
+    it(
+      "Sell or refine is picked in the sidebar; a filter or a profession leaves it; To learn keeps its filters",
+      function()
+        App:Show()
+        App:Go("crafting", {})
+        App.ctx:Dispatch("side", { key = "refine" })
+        assert.equals("refine", select(2, App:Current()).page)
+        local tree = App:Tree()
+        assert.is_not_nil(ns.Layout.Find(tree, "craft.refine"))
+        assert.is_nil(ns.Layout.Find(tree, "craft.filter").props.selected)
+        assert.equals("disabled", ns.Layout.Find(tree, "craft.r.queue").props.variant) -- nothing held here
+        App.ctx:Dispatch("filter", { key = "learn" })
+        assert.is_falsy(select(2, App:Current()).page)
+        App.ctx:Dispatch("side", { key = "refine" })
+        App.ctx:Dispatch("side", { key = "prof:171" })
+        assert.is_falsy(select(2, App:Current()).page)
+        -- To learn's filters are kept in the saved state
+        App:Go("crafting", { filter = "learn" })
+        App.ctx:Dispatch("learnCheck", { payload = "learnGaps", checked = true })
+        App.ctx:Dispatch("learnChar", { key = "R:Kke" })
+        local state = CP.State()
+        assert.is_true(state.learnGaps)
+        assert.equals("R:Kke", state.learnChar)
+        tree = App:Tree()
+        assert.equals("Kke", ns.Layout.Find(tree, "craft.learn.char").props.label)
+        assert.is_true(ns.Layout.Find(tree, "craft.learn.gaps").props.checked)
+        App.ctx:Dispatch("learnChar", { key = "all" })
+        App.ctx:Dispatch("learnCheck", { payload = "learnGaps" })
+        assert.is_nil(state.learnChar)
+        assert.is_nil(state.learnGaps)
+      end
+    )
 
     it("draws a valid tree at the auction house, narrow, and before any prices", function()
       ns.AME.ahOpen = true
