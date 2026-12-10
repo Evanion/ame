@@ -286,13 +286,14 @@ describe("profession bar and Who can make it in a stubbed client", function()
     local s = ns.AME:FactionIndex().items[7919]
     s.sellRate, s.signal = 0.8, "buy"
     page:SelectRecipe({ recipeID = 100 })
-    assert.are.equal("Sells/day 0.8", plain(PB.bar.rate:GetText()))
-    assert.is_true(PB.bar.signal:IsShown())
-    assert.are.equal("buy", PB.bar.signal.signal)
-    -- without a signal: no badge
+    local craft, quote = ns.CraftModel.Craft()
+    local sum = PB.Summary(PB:SelectedRecipe(), craft, 1, PB.Unclaimed(), quote)
+    assert.are.equal("0.8", PB.RateText(sum.sellRate))
+    assert.are.equal("buy", sum.signal)
+    -- without a signal: none
     s.signal = "none"
-    PB:RenderBar()
-    assert.is_false(PB.bar.signal:IsShown())
+    craft, quote = ns.CraftModel.Craft()
+    assert.are.equal("none", PB.Summary(PB:SelectedRecipe(), craft, 1, PB.Unclaimed(), quote).signal)
     -- the recipe list: profit on one, no price on the other, the footnote under it
     local function row(id)
       local r = CreateFrame("Frame")
