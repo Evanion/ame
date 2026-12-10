@@ -50,7 +50,13 @@ describe("Baganator plugins", function()
   it(
     "the worth sort covers your bags, or the character bank: all its tabs or the one shown, no reagent bank",
     function()
-      local ns = addon.load({ "Core/Init.lua", "Core/Trading.lua", "Core/UI/Widgets.lua", "Core/UI/Baganator.lua" })
+      local ns = addon.load({
+        "Core/Init.lua",
+        "Core/Accounts.lua",
+        "Core/Trading.lua",
+        "Core/UI/Widgets.lua",
+        "Core/UI/Baganator.lua",
+      })
       Bag = ns.Baganator
       assert.are.same({ 0, 1, 2, 3, 4 }, Bag.SortBags("backpack"))
       _G.Enum = { BagIndex = { CharacterBankTab_1 = 6, CharacterBankTab_2 = 7, CharacterBankTab_3 = 8 } }

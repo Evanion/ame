@@ -174,8 +174,28 @@ end
 App.actions.close = function(app)
   app:Hide()
 end
+-- the title bar's For switch: nil unless a guild bank's trades are kept apart (Settings) and you are in a guild
+function App.TradingFor()
+  local A = ns.Accounts
+  local guild = A and A.Guild()
+  if not guild then
+    return nil
+  end
+  local active = A.Active()
+  return {
+    label = A.Name(active),
+    guild = active ~= nil,
+    options = { { A.ME, A.Name(nil), active == nil }, { guild, A.Name(guild), active ~= nil } },
+  }
+end
+
 App.actions.house = function(app, p)
   app.viewHouse = p.key
+  app:Render()
+end
+-- who you are trading for from now on: yourself ("me") or your guild (Core/Accounts.lua)
+App.actions.tradingFor = function(app, p)
+  ns.Accounts.SetActive(p.key)
   app:Render()
 end
 App.actions.settings = function(app)
@@ -335,6 +355,7 @@ function App:Tree()
           unread = unread,
           settings = id == "settings",
           scan = App.ScanButtonState(),
+          tradingFor = App.TradingFor(),
         },
         meta = { h = 40 },
       },
