@@ -64,6 +64,25 @@ describe("composite widgets", function()
       assert.is_true(f.rise:IsShown())
       assert.is_true(f.fall:IsShown())
     end)
+    it("tip names a source that builds the card's own hover", function()
+      local built
+      r.ctx.sources = r.ctx.sources or {}
+      r.ctx.sources.listed = function(tip)
+        built = tip
+      end
+      local tree = { id = "t", type = "kpi", props = { label = "Listed", value = "none", tip = "listed" } }
+      assert.same({}, Layout.Validate(tree))
+      r:Render(tree)
+      local f = r:Frame("t")
+      f.scripts.OnEnter(f)
+      assert.equals(GameTooltip, built)
+      -- no tip: nothing is built
+      built = nil
+      r:Render({ id = "t", type = "kpi", props = { label = "Listed", value = "none" } })
+      f.scripts.OnEnter(f)
+      assert.is_nil(built)
+    end)
+
     it("shows a dash before there is a number", function()
       r:Render({ id = "k", type = "kpi", props = { label = "Market", note = "no prices yet" } })
       assert.matches("—", r:Frame("k").value:GetText())
