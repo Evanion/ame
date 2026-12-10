@@ -353,7 +353,8 @@ function Help.Articles()
           title = L["The window"],
           body = {
             H(L["Moving and resizing"]),
-            L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."],
+            L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size and where you put it. Beside the game's auction house window, when there's room, AME sits against it (Settings > Window) and goes back to its own place afterwards."],
+            L["Beside the game's auction house window, AME's Item page follows it: search for an item there, or put one in its sell slot, and the Item page shows that item."],
             H(L["Narrow windows"]),
             L["On a narrow window the tabs switch to a compact layout: sidebars become a dropdown or a Details button. Window scale changes AME's size without touching the rest of your UI."],
             H(L["The status row"]),

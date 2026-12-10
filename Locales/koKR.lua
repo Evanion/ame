@@ -216,8 +216,6 @@ L["Details"] = "상세"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "마력 추출 가치는 약 %s; 등록하면 수수료와 보증금 후 %s"
 L["Down"] = "하락"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "제목 표시줄을 끌어 창을 옮기고, 오른쪽 아래 모서리를 끌어 크기를 바꾸세요. AME는 크기와, 경매장이 열려 있을 때와 닫혀 있을 때 창을 둔 위치를 기억합니다. 경매장이 열리고 옆에 공간이 있으면 AME가 그 옆에 붙습니다 (설정 > 창)."
 L["Dumping"] = "투매"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   '이 아이템의 각 접두어("원숭이의", "마법의"...)마다 가격이 따로 있습니다. 해당 아이템을 Shift-클릭하거나 전체 이름으로 검색하세요.'

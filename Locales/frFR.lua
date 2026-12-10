@@ -214,8 +214,6 @@ L["Details"] = "Détails"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "Le désenchanter vaut environ %s ; la mise en vente rapporte %s après commission et dépôt"
 L["Down"] = "Baisse"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "Faites glisser la barre de titre pour déplacer la fenêtre et le coin inférieur droit pour la redimensionner. AME retient la taille, ainsi que l'endroit où vous la placez avec et sans l'hôtel des ventes ouvert. Quand l'hôtel des ventes s'ouvre et qu'il y a de la place à côté, AME s'y ancre (Paramètres > Fenêtre)."
 L["Dumping"] = "Bradage"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   "Chaque suffixe de cet objet (« du singe », « de magie »...) a ses propres prix. Maj-clic sur l'un d'eux ou cherchez son nom complet."

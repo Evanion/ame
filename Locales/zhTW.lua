@@ -212,8 +212,6 @@ L["Details"] = "詳情"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "分解約值 %s；上架扣除手續費和保證金後淨得 %s"
 L["Down"] = "跌"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "拖曳標題列可移動視窗，拖曳右下角可調整大小。AME 會記住大小，以及拍賣場開啟和關閉時你分別放置視窗的位置。拍賣場開啟且旁邊有空間時，AME 會停靠在它旁邊（設定 > 視窗）。"
 L["Dumping"] = "拋售"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   "此物品的每種隨機詞綴（「靈猴之」、「魔法之」...）都有各自的價格。Shift-點擊其中一個，或搜尋其完整名稱。"

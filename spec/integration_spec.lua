@@ -1268,6 +1268,82 @@ describe("addon in a stubbed client", function()
       assert.is_true(ns.App.frame:IsShown())
     end)
 
+    it("with the game's auction house window, AME sits against it and its Item page follows it", function()
+      seeded()
+      local T = ns.AHTakeover
+      local ah = CreateFrame("Frame", nil, UIParent)
+      ah:SetSize(800, 500)
+      ah:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+      ah.GetRight = function()
+        return 800
+      end
+      ah.CloseButton = CreateFrame("Button", nil, ah)
+      ah.ItemSellFrame = { SetItem = function() end }
+      _G.AuctionHouseFrame = ah
+      local uiRight = UIParent.GetRight
+      rawset(UIParent, "GetRight", function()
+        return 2560
+      end)
+      finally(function()
+        _G.AuctionHouseFrame = nil
+        rawset(UIParent, "GetRight", uiRight)
+        T.docked = nil
+      end)
+      env:fire("AUCTION_HOUSE_CLOSED")
+      ns.Settings:Set("ahMode", "game")
+      ns.Settings:Set("openWithAH", true)
+      env:fire("AUCTION_HOUSE_SHOW")
+      env:advance(0.1)
+      local w = ns.App.frame
+      assert.is_true(w:IsShown())
+      assert.is_true(T.docked)
+      local point, to, rel, x = unpack(w.points[#w.points])
+      assert.equals("TOPLEFT", point)
+      assert.equals(ah, to)
+      assert.equals("TOPRIGHT", rel)
+      assert.equals(6, x)
+      -- a size you pick there is kept, the dock's place isn't
+      AME_DB.app.x, AME_DB.app.y = 111, 222
+      ns.App:SavePlace()
+      assert.equals(111, AME_DB.app.x)
+
+      -- the Item page follows a search in the game's window, and the sell slot; other pages stay put
+      ns.App:Go("item", { item = 2589 })
+      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2592)
+      env:advance(0.3)
+      assert.equals(2592, select(2, ns.App:Current()).item)
+      env:fire("ITEM_SEARCH_RESULTS_UPDATED", { itemID = 2589 })
+      env:advance(0.3)
+      assert.equals(2589, select(2, ns.App:Current()).item)
+      ns.App:Go("market", { mode = "screener" })
+      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2592)
+      env:advance(0.3)
+      assert.equals("market", (ns.App:Current()))
+
+      -- off in Settings: back to its own place; on again docks; so does leaving the auction house
+      ns.SettingsScreen.Apply("dockBesideAH", false)
+      assert.is_nil(T.docked)
+      _, to, rel, x = unpack(w.points[#w.points])
+      assert.equals(UIParent, to)
+      assert.equals("BOTTOMLEFT", rel)
+      assert.equals(111, x)
+      ns.SettingsScreen.Apply("dockBesideAH", true)
+      assert.is_true(T.docked)
+      env:fire("AUCTION_HOUSE_CLOSED")
+      assert.is_nil(T.docked)
+
+      -- AME's own window as the auction house: neither
+      ns.Settings:Set("ahMode", "ame")
+      env:fire("AUCTION_HOUSE_SHOW")
+      env:advance(0.1)
+      assert.is_nil(T.docked)
+      ns.App:Go("item", { item = 2589 })
+      env:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2592)
+      env:advance(0.3)
+      assert.equals(2589, select(2, ns.App:Current()).item)
+      env:fire("AUCTION_HOUSE_CLOSED")
+    end)
+
     it("Crafting with its data addon installed but not loaded yet (load on demand): offered in Settings", function()
       -- the client says a load-on-demand addon that isn't loaded "isn't loadable", reason DEMAND_LOADED
       boot({
