@@ -4,7 +4,7 @@ local addon = require("spec.helpers.addon")
 describe("Trading.Pattern", function()
   local Trading
   before_each(function()
-    Trading = addon.load({ "Core/Init.lua", "Core/Trading.lua" }).Trading
+    Trading = addon.load({ "Core/Init.lua", "Core/Accounts.lua", "Core/Trading.lua" }).Trading
   end)
 
   it("captures the item name from the game's message", function()
@@ -46,7 +46,7 @@ end)
 describe("Trading.BankBags", function()
   local Trading
   before_each(function()
-    Trading = addon.load({ "Core/Init.lua", "Core/Trading.lua" }).Trading
+    Trading = addon.load({ "Core/Init.lua", "Core/Accounts.lua", "Core/Trading.lua" }).Trading
   end)
 
   it("reads the character bank's tabs where the game has them", function()
@@ -64,7 +64,7 @@ end)
 describe("Trading.WonFrom", function()
   local Trading
   before_each(function()
-    Trading = addon.load({ "Core/Init.lua", "Core/Trading.lua" }).Trading
+    Trading = addon.load({ "Core/Init.lua", "Core/Accounts.lua", "Core/Trading.lua" }).Trading
   end)
 
   it("reads a won auction's item and count from the game's message", function()
@@ -96,7 +96,7 @@ describe("Trading's mailbox and gold records", function()
     for _, k in ipairs(G) do
       saved[k] = _G[k]
     end
-    ns = addon.load({ "Core/Init.lua", "Core/Trading.lua" })
+    ns = addon.load({ "Core/Init.lua", "Core/Accounts.lua", "Core/Trading.lua" })
     Trading = ns.Trading
     ns.AME = ns.AME or {}
     ns.AME.MarketRealmName = function()

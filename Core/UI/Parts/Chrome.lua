@@ -62,6 +62,9 @@ Layout.Register("titlebar", {
     unread = "number?",
     settings = "boolean?",
     scan = "table?", -- { label, off }: the scan button as the scan stands (App.ScanButtonState)
+    -- who you are trading for (Settings: a guild bank's trades apart): { label, guild, options = { { key, label,
+    -- checked } } }; nil: no switch
+    tradingFor = "table?",
   },
   create = function(parent, ctx)
     local f = CreateFrame("Frame", nil, parent)
@@ -109,6 +112,25 @@ Layout.Register("titlebar", {
         W.Menu(self, entries)
       end
     end)
+    -- who you are trading for: yourself or your guild (in the accent while it says the guild)
+    f.tradingFor = Kit.Button(f)
+    f.tradingFor:SetHeight(24)
+    f.tradingFor:SetScript("OnClick", function(self)
+      local entries = {}
+      for _, o in ipairs(f.props.tradingFor and f.props.tradingFor.options or {}) do
+        entries[#entries + 1] = { text = o[2], checked = o[3], func = act("tradingFor", { key = o[1] }) }
+      end
+      if #entries > 0 and W.Menu then
+        W.Menu(self, entries)
+      end
+    end)
+    W.Tooltip(f.tradingFor, function(tip)
+      W.TipText(
+        tip,
+        L["Trading for"],
+        L["What you buy and the auctions you post from now on belong to this account. Portfolio shows each account on its own."]
+      )
+    end, "ANCHOR_BOTTOM")
     -- at the auction house: Full scan, at every width ("Use the game's AH" is with the AH's tabs under the window);
     -- the accent with a magnifier while it can start, so it reads as the thing to do here, greyed while it can't
     f.scan = Kit.Button(f)
@@ -184,7 +206,10 @@ Layout.Register("titlebar", {
         tabsW = tabsW + width(self.measure, t[2]) + 22
       end
       local marketW = width(self.market.label, p.house .. ((p.houses and #p.houses > 1) and " ▾" or "")) + 20
-      local fixedW = 14 + 16 + 8 + 12 + 26 + 4 + 26 + 6 + marketW + 16
+      local tf = p.tradingFor
+      local forText = tf and (L["For: %s"]:format(tf.label) .. " ▾")
+      local forW = tf and (width(self.tradingFor.label, forText) + 20 + 6) or 0
+      local fixedW = 14 + 16 + 8 + 12 + 26 + 4 + 26 + 6 + marketW + forW + 16
       local ahFull = p.ah and (width(self.scan.label, p.scan and p.scan.label or L["Full scan"]) + 26 + 17) or 0
       local room = (self.GetWidth and self:GetWidth() or 0) - tabsW - fixedW
       local nameW = width(self.brand, fullName)
@@ -201,6 +226,15 @@ Layout.Register("titlebar", {
       self.market:ClearAllPoints()
       self.market:SetPoint("LEFT", self.forward, "RIGHT", 6, 0)
       local last = self.market
+      self.tradingFor:SetShown(tf and true or false)
+      if tf then
+        self.tradingFor.label:SetText(forText)
+        self.tradingFor.variant = tf.guild and "primary" or "normal"
+        self.tradingFor:SetWidth(forW - 6)
+        self.tradingFor:ClearAllPoints()
+        self.tradingFor:SetPoint("LEFT", last, "RIGHT", 6, 0)
+        last = self.tradingFor
+      end
       self.scan:SetShown(p.ah and true or false)
       if p.ah then
         local scan = p.scan or { label = L["Full scan"] }
@@ -211,7 +245,7 @@ Layout.Register("titlebar", {
         self.scan:SetPoint("LEFT", last, "RIGHT", 6, 0)
       end
       -- the buttons' look, once their labels are set (it places each label: done earlier, it measured the wrong text)
-      for _, b in ipairs({ self.back, self.forward, self.market, self.scan }) do
+      for _, b in ipairs({ self.back, self.forward, self.market, self.tradingFor, self.scan }) do
         b:Look()
       end
       -- the tabs, from the right (left of the cog)
