@@ -1692,17 +1692,18 @@ describe("addon in a stubbed client", function()
       ns.CraftingData.data = { vendor = { [2880] = 100 }, recipes = {}, items = {} } -- a vendor sells flux for 1s
       env:fire("ADDON_LOADED", "Blizzard_Professions")
       local PB = ns.ProfessionBar
-      assert.is_not_nil(PB.bar)
+      assert.is_true(PB.attached)
+      assert.is_nil(PB.bar) -- nothing of its own under the window: the frame beside it shows the numbers
       ns.Professions:Record() -- the window is recorded: who knows what
       -- picking a recipe: cost (6 bars + 4 cloth + 2 flux = 11s), sells for 19s after the 5% cut, profit 8s
       page:SelectRecipe({ recipeID = 100 })
       assert.are.equal(100, PB.selected)
-      local line = PB.bar.line:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-      assert.truthy(line:find("Cost to craft 11s", 1, true), line)
-      assert.truthy(line:find("Sells for 19s", 1, true), line)
-      assert.truthy(line:find("Profit +8s", 1, true), line)
-      local batch = PB.bar.batch:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-      assert.truthy(batch:find("to buy 2s 40c", 1, true), batch) -- 2 bars short
+      local craft, quote = ns.CraftModel.Craft()
+      local sum = PB.Summary(PB:SelectedRecipe(), craft, 1, PB.Unclaimed(), quote)
+      assert.are.equal(1100, sum.cost)
+      assert.are.equal(1900, sum.sells)
+      assert.are.equal(800, sum.profit)
+      assert.are.equal(240, sum.toBuy) -- 2 bars short
       -- a row in the recipe list gets its profit
       local rowFrame = CreateFrame("Frame")
       rawget(_G, "ProfessionsRecipeListRecipeMixin").Init(rowFrame, {
@@ -1713,10 +1714,8 @@ describe("addon in a stubbed client", function()
       local fs = rawget(rowFrame, "ameProfit")
       assert.truthy(fs:GetText():find("8s"), fs:GetText())
       -- queue it: the plan buys the 2 missing bars, then crafts
-      PB.bar.queue.scripts.OnClick(PB.bar.queue)
+      PB.Queue():Add(100, 1)
       assert.are.same({ { recipe = 100, count = 1 } }, AME_DB.craftQueue.items)
-      assert.are.equal("Show queue (1)", PB.bar.showQueue:GetText()) -- the panel's toggle, not a second "Queue"
-      assert.is_true(PB.panel.cards[1].link:IsShown()) -- the step's item is a link
       local plan = PB.Plan()
       assert.are.equal(1, #plan.steps)
       assert.is_true(plan.steps[1].mine)
@@ -1746,7 +1745,7 @@ describe("addon in a stubbed client", function()
       env:advance(1)
       assert.are.equal(6, list.items[3860].need)
       -- craft next, and the finished craft counts off the queue
-      PB.panel.next.scripts.OnClick(PB.panel.next)
+      PB:CraftNext()
       assert.are.same({ { 100, 1 } }, crafted)
       env:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-1", 100)
       assert.are.equal(0, #AME_DB.craftQueue.items)
