@@ -629,6 +629,14 @@ function Help.Articles()
               L["closes it."],
             }),
             L["AME remembers the size and where you put it. At the auction house it grows taller for the visit. It opens on Home each time you log in."],
+            H(L["Beside the game's auction house window"]),
+            UL({
+              L["Docked"],
+              L["when there's room, AME sits against the game's window (Settings, Window) and goes back to its own place afterwards."],
+            }, {
+              L["The Item page follows"],
+              L["search for an item there, or put one in its sell slot, and the Item page shows that item."],
+            }),
             H(L["Narrow windows"]),
             L["Under 900 wide the title folds to AME and the screens switch to a compact layout: narrower sidebars, and on Market the modes and categories as dropdowns."],
             H(L["The status row"]),

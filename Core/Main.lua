@@ -818,8 +818,16 @@ function handlers.AUCTION_HOUSE_BROWSE_RESULTS_UPDATED()
 end
 handlers.AUCTION_HOUSE_BROWSE_RESULTS_ADDED = handlers.AUCTION_HOUSE_BROWSE_RESULTS_UPDATED
 
+-- one item searched in the game's window: AME's Item page beside it follows (Core/UI/AHTakeover.lua)
+local function follow(itemID)
+  if ns.AHTakeover and ns.AHTakeover.Follow then
+    ns.AHTakeover.Follow(itemID)
+  end
+end
+
 function handlers.COMMODITY_SEARCH_RESULTS_UPDATED(itemID)
   AME.ingest:OnCommodityResults(itemID)
+  follow(itemID)
 end
 
 -- a page of a legacy search (classic AH window, Auctionator's legacy searches)
@@ -829,6 +837,7 @@ end
 
 function handlers.ITEM_SEARCH_RESULTS_UPDATED(itemKey)
   AME.ingest:OnItemResults(itemKey)
+  follow(type(itemKey) == "table" and itemKey.itemID or nil)
 end
 
 events:SetScript("OnEvent", function(_, event, ...)

@@ -16,6 +16,7 @@ Settings.DEFAULTS = {
   clickModifier = "none",
   announceScans = true,
   openWithAH = false, -- open the AME window when the auction house opens
+  dockBesideAH = true, -- with the game's auction house window: AME's window sits against its right edge
   windowScale = 1, -- AME's own scale (0.7-1.2), on top of the game's UI scale
   colorBlind = false, -- blue / orange instead of green / red for gains, losses and signals
   alertSound = true,
