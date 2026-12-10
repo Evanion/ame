@@ -525,6 +525,7 @@ function Help.Articles()
           body = {
             L["Sharing is a section of the Settings tab."],
             L["Guild members running AME share their full scans automatically, so everyone's prices stay fresh. Players outside your guild can share too: add them under Trusted players; they get a request to approve."],
+            L["When someone asks to share with you, their row under Trusted players has Approve, Decline (they can ask again) and Block (their scans are ignored from then on)."],
             L["Sharing happens on its own every 10 minutes. Sync now (on the Sync activity card) does it right away: it sends what you have and asks your guild and trusted players to send theirs, so scans you're missing arrive within a minute or two."],
             L["In dungeons, raids, battlegrounds and arenas, sharing pauses: nothing is sent or asked for until you're out."],
             H(L["Sync activity"]),
