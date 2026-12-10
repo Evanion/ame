@@ -211,6 +211,28 @@ describe("Portfolio page", function()
     assert.equals("bad", k[2].deltaTone)
     assert.equals("Realized profit · 7 days", k[4].label)
     assert.is_string(k[5].value)
+    assert.equals("portfolio.listedTip", k[2].tip) -- its own hover
+  end)
+
+  it("the Listed card's hover: the totals three ways, then each character's auctions A-Z", function()
+    assert.same({}, P.ListedSections({ count = 0, value = 0 }))
+    assert.same({}, P.ListedSections(nil))
+    local s = P.ListedSections({
+      count = 12,
+      value = 1842000,
+      net = 1749900,
+      market = 1795000,
+      chars = {
+        ["R:Tyken"] = { count = 9, value = 1320000, house = "Horde" },
+        ["R:Kke"] = { count = 3, value = 522000, house = "Neutral" },
+      },
+    })
+    assert.equals("Listed", s[1].section.heading)
+    assert.equals(3, #s[1].section.rows)
+    assert.equals("By character", s[2].section.heading)
+    assert.matches("^Kke %(", s[2].section.rows[1].label)
+    assert.equals("3", s[2].section.rows[1].cells[1])
+    assert.matches("^Tyken %(", s[2].section.rows[2].label)
   end)
 
   it("Craft card: crafts from what you hold, the leftover named", function()

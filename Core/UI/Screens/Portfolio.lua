@@ -107,6 +107,19 @@ local function body(app, p)
   local f = P.Facts(p.scope, p.range)
   local rows = P.Rows(p.view, f)
   app:Source("portfolio.rows", rows)
+  -- the Listed card's hover: what it adds up, and each character's auctions
+  app:Source("portfolio.listedTip", function(tip)
+    ns.Widgets.TipText(
+      tip,
+      L["Listed on the auction house now"],
+      L["Your active auctions on all characters, as of the last time each opened the auction house."]
+    )
+    local sections = P.ListedSections(f.listed)
+    if #sections > 0 and ns.Tooltip and ns.Tooltip.AddRows then
+      tip:AddLine(" ")
+      ns.Tooltip.AddRows(tip, sections)
+    end
+  end)
   local kpis = {}
   for i, k in ipairs(P.Kpis(f, P.RangeLabel(p.range), P.Undercut(f))) do
     kpis[i] = { id = "pf.kpi" .. i, type = "kpi", props = k }

@@ -49,8 +49,9 @@ Layout.Register("kpi", {
     rise = "number?",
     fall = "number?",
     term = "string?",
+    tip = "string?", -- ctx.sources[tip]: function(tooltip), a hover of the card's own (a card without a term)
   },
-  create = function(parent)
+  create = function(parent, ctx)
     local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     Kit.Box(f, "panel", "line")
     -- term: what the figure means, from the Guide's glossary, on hover (right-click opens it in the Guide)
@@ -59,6 +60,18 @@ Layout.Register("kpi", {
         return self.props and self.props.term
       end)
     end
+    f:HookScript("OnEnter", function(self)
+      local p = self.props
+      local build = p and p.tip and not p.term and ctx and ctx.sources and ctx.sources[p.tip]
+      if type(build) == "function" then
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        build(GameTooltip)
+        GameTooltip:Show()
+      end
+    end)
+    f:HookScript("OnLeave", function()
+      GameTooltip:Hide()
+    end)
     -- rise / fall: the breadth bar under the value, rising in green, falling in red
     f.rise = f:CreateTexture(nil, "ARTWORK")
     f.fall = f:CreateTexture(nil, "ARTWORK")
