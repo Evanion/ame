@@ -476,6 +476,43 @@ describe("the Item page", function()
       App:Go("item", { item = 2452 })
       App.ctx:Dispatch("setAlert", { key = "below:800" })
       assert.equals(800, ns.AME.watch:Alert(2452).below)
+      -- a price of your own on the other side: both hold at once
+      local asked
+      local real = ns.Widgets.Prompt
+      ns.Widgets.Prompt = function(id, _, accept)
+        asked = id
+        accept("12s")
+      end
+      finally(function()
+        ns.Widgets.Prompt = real
+      end)
+      App.ctx:Dispatch("setAlert", { key = "askAbove" })
+      assert.equals("AME_ALERT_ABOVE", asked)
+      assert.equals(1200, ns.AME.watch:Alert(2452).above)
+      assert.equals(800, ns.AME.watch:Alert(2452).below)
+      local t = App:Tree()
+      assert.matches("below .+, above ", ns.Layout.Find(t, "item.act.alert").props.label)
+      local entries = ns.Layout.Find(t, "item.act.alert").props.entries
+      local byKey = {}
+      for _, e in ipairs(entries) do
+        byKey[e.key or "sep"] = e
+      end
+      assert.is_true(byKey.askBelow.checked)
+      assert.is_true(byKey.askAbove.checked)
+      assert.is_false(byKey.signal.checked)
+      assert.is_true(byKey.sep.separator)
+      -- a signal alert rides along; an empty price takes its side off
+      App.ctx:Dispatch("setAlert", { key = "signal" })
+      ns.Widgets.Prompt = function(_, _, accept)
+        accept("")
+      end
+      App.ctx:Dispatch("setAlert", { key = "askBelow" })
+      local a = ns.AME.watch:Alert(2452)
+      assert.is_nil(a.below)
+      assert.equals(1200, a.above)
+      assert.is_true(a.signal)
+      App.ctx:Dispatch("setAlert", { key = "clear" })
+      assert.is_nil(ns.AME.watch:Alert(2452))
       App.ctx:Dispatch("toggleHidden", {})
       assert.is_true(ns.AME.watch:IsHidden(2452))
       App.ctx:Dispatch("watchList", { key = "list:1" })

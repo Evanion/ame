@@ -650,7 +650,9 @@ function ItemPage.Actions(f, atAH)
   }
   local alert = f.alert
   local alertText
-  if alert and alert.below then
+  if alert and alert.below and alert.above then
+    alertText = L["Alert: below %s, above %s"]:format(money(alert.below), money(alert.above))
+  elseif alert and alert.below then
     alertText = L["Alert: below %s"]:format(money(alert.below))
   elseif alert and alert.above then
     alertText = L["Alert: above %s"]:format(money(alert.above))
@@ -672,7 +674,9 @@ function ItemPage.Actions(f, atAH)
   return out
 end
 
--- the alert menu's choices: below the lowest listing, below the average, a signal alert, and clearing it
+-- the alert menu's choices: suggested prices (below the lowest listing, around the average), a price of your own
+-- below and above (ticked, with the price, while set), a signal alert, and clearing it. An alert can hold a lower
+-- and an upper price at once, and a signal as well: each choice changes its own part.
 function ItemPage.AlertChoices(sum, alert)
   local out = {}
   local s = sum and sum.s or {}
@@ -686,8 +690,25 @@ function ItemPage.AlertChoices(sum, alert)
     local over = floor(sum.avg * 1.2)
     out[#out + 1] = { key = "above:" .. over, label = L["Above %s (20%% over its average)"]:format(money(over)) }
   end
+  if #out > 0 then
+    out[#out + 1] = { separator = true }
+  end
+  local function typed(label, copper)
+    return copper and (label .. "  " .. money(copper)) or label
+  end
+  out[#out + 1] = {
+    key = "askBelow",
+    label = typed(L["Below a price..."], alert and alert.below),
+    checked = alert and alert.below and true or false,
+  }
+  out[#out + 1] = {
+    key = "askAbove",
+    label = typed(L["Above a price..."], alert and alert.above),
+    checked = alert and alert.above and true or false,
+  }
   out[#out + 1] = { key = "signal", label = L["On a buy or sell signal"], checked = alert and alert.signal or false }
   if alert then
+    out[#out + 1] = { separator = true }
     out[#out + 1] = { key = "clear", label = L["Clear the alert"] }
   end
   return out
