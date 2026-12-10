@@ -109,6 +109,53 @@ describe("Market", function()
       assert.equals("alerts", Market.PickEntry(q, "alerts", sets))
       assert.equals("newlist", Market.PickEntry(q, "newlist", sets))
     end)
+    it("a kind of armour opens to its slots; a slot narrows the list and leaves with its kind", function()
+      local armor = {
+        categories = {
+          {
+            classID = 4,
+            name = "Armor",
+            count = 30,
+            subs = {
+              {
+                subClassID = 2,
+                name = "Leather",
+                count = 20,
+                slots = { { slot = 1, name = "Head", count = 8 }, { slot = 5, name = "Chest", count = 12 } },
+              },
+              { subClassID = 6, name = "Shields", count = 10 },
+            },
+          },
+        },
+      }
+      local function keys(q)
+        local out = {}
+        for _, x in ipairs(Market.Sidebar(armor, q)) do
+          if x.key and x.key:match("^[cs]") then
+            out[#out + 1] = x.key .. (x.selected and "*" or "")
+          end
+        end
+        return out
+      end
+      local q = Market.NewQuery()
+      Market.PickEntry(q, "class:4", {})
+      assert.same({ "class:4*", "sub:4:2", "sub:4:6" }, keys(q)) -- kinds, closed
+      Market.PickEntry(q, "sub:4:2", {})
+      assert.same({ "class:4", "sub:4:2*", "slot:4:2:1", "slot:4:2:5", "sub:4:6" }, keys(q))
+      Market.PickEntry(q, "slot:4:2:5", {})
+      assert.equals(5, Market.Slot(q))
+      assert.same({ "class:4", "sub:4:2", "slot:4:2:1", "slot:4:2:5*", "sub:4:6" }, keys(q))
+      assert.equals(5, Market.FilterQuery(q, {}).slot)
+      -- the kind again: all of it; another kind: the slot doesn't follow
+      Market.PickEntry(q, "sub:4:2", {})
+      assert.is_nil(Market.Slot(q))
+      Market.PickEntry(q, "slot:4:2:5", {})
+      q.subClassID = 6 -- (anything that changes the category)
+      assert.is_nil(Market.Slot(q))
+      Market.PickEntry(q, "slot:4:2:5", {})
+      Market.ClearChip(q, "class")
+      assert.is_nil(q.slot)
+    end)
   end)
 
   describe("chips", function()

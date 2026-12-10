@@ -80,7 +80,13 @@ function B.Query(text, f, filterEnum, sortEnum, categories)
   -- answers with its cheapest items of every kind, and the ones wanted may not be among them.
   local classes = category and category.filters
   if not classes and f.classID then
-    classes = { { classID = f.classID, subClassID = f.subClassID } }
+    classes = {}
+    -- armour's slot (the sidebar's third level): one filter per inventory type it covers (robes with chests)
+    local F = ns.MarketFilter
+    local types = f.slot and (F and F.SLOT_SEARCH[f.slot] or { f.slot }) or { false }
+    for _, t in ipairs(types) do
+      classes[#classes + 1] = { classID = f.classID, subClassID = f.subClassID, inventoryType = t or nil }
+    end
   end
   return {
     searchString = text or "",

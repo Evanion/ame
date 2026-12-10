@@ -251,8 +251,9 @@ function C.Get(key)
     e = {}
     local instant = api("GetItemInfoInstant")
     if instant then
-      local _, _, _, _, _, classID, subClassID = instant(ns.BaseID(key))
+      local _, _, _, equipLoc, _, classID, subClassID = instant(ns.BaseID(key))
       e.classID, e.subClassID = classID, subClassID
+      e.equipLoc = equipLoc ~= "" and equipLoc or nil -- where it's worn ("INVTYPE_HEAD"), for armour's slots
     end
     C.info[key] = e
     if ns.IsVariant(key) then -- item data events name the base item
