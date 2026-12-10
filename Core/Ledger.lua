@@ -1,7 +1,8 @@
 -- Ledger (pure): your auction house sales and purchases, from the game's auction mail invoices.
 --
 --   db = { entries = { entry, ... oldest first }, keys = { [dedupe key] = t } }
---   entry = { t, kind = "sale" | "buy" | "pending", itemID?, name, qty, amount, cut, char }
+--   entry = { t, kind = "sale" | "buy" | "pending", itemID?, name, qty, amount, cut, char, account? }
+--     account: the guild account it belongs to (Core/Accounts.lua); nil: your own
 --     pending: the game said an auction sold; the mail with the real quantity and price hasn't arrived yet
 --     sale: amount = sale price (bid/buyout), cut = the auction house's cut; you received amount - cut
 --     buy:  amount = what you paid
@@ -24,13 +25,14 @@ end
 
 Ledger.PENDING_WINDOW = 12 * 3600 -- a mail settles a pending sale of the same item within this much time
 
--- returns true when added (false: already recorded under that key)
+-- returns true when added (false: already recorded under that key), and the pending sale it settled
 function Ledger:Add(e, key)
   if key and self.db.keys[key] then
     return false
   end
+  local pending
   if e.kind == "sale" then
-    self:Settle(e)
+    pending = self:Settle(e)
   end
   local list = self.db.entries
   local pos = #list + 1
@@ -41,7 +43,7 @@ function Ledger:Add(e, key)
   if key then
     self.db.keys[key] = e.t
   end
-  return true
+  return true, pending
 end
 
 Ledger.SAME_MAIL = 3600 -- an invoice's arrival time is estimated from the mail's days left: this close = same mail
@@ -65,9 +67,9 @@ function Ledger:AddInvoice(e, claimed)
       return false
     end
   end
-  self:Add(e)
+  local _, pending = self:Add(e)
   claimed[e] = true
-  return true
+  return true, pending
 end
 
 -- the mail for a sale arrived: drop the oldest pending sale of that item (and character) near its time
@@ -119,13 +121,13 @@ local function itemKey(e)
   return e.name or e.itemID
 end
 
--- Walk all entries in time order, matching sales to bought lots (FIFO). Returns
+-- Walk all entries in time order, matching sales to bought lots (FIFO), each account's on its own. Returns
 --   lots    = { [item] = { { qty, unit }, ... } }  units bought and not sold yet
 --   profits = { [entry] = realized profit }       per sale
 local function match(entries)
   local lots, profits = {}, {}
   for _, e in ipairs(entries) do
-    local key = itemKey(e)
+    local key = (e.account or "") .. "\0" .. tostring(itemKey(e))
     local q = lots[key] or {}
     lots[key] = q
     if e.kind == "buy" and (e.qty or 0) > 0 then
@@ -151,13 +153,23 @@ local function byChar(e, char)
   return not char or not e.char or e.char == char
 end
 
--- totals since a time (optionally one character's): income (sales after the cut), spent (purchases), profit
--- (realized), counts
-function Ledger:Summary(since, char)
+-- an entry belongs to an account (nil: any; "me": your own, the entries without one)
+local function byAccount(e, account)
+  if not account then
+    return true
+  elseif account == "me" then
+    return e.account == nil
+  end
+  return e.account == account
+end
+
+-- totals since a time (optionally one character's, one account's): income (sales after the cut), spent
+-- (purchases), profit (realized), counts
+function Ledger:Summary(since, char, account)
   local _, profits = match(self.db.entries)
   local s = { income = 0, spent = 0, profit = 0, sales = 0, buys = 0 }
   for _, e in ipairs(self.db.entries) do
-    if e.t >= (since or 0) and byChar(e, char) then
+    if e.t >= (since or 0) and byChar(e, char) and byAccount(e, account) then
       if e.kind == "sale" then
         s.income = s.income + e.amount - (e.cut or 0)
         s.profit = s.profit + (profits[e] or 0)
@@ -171,9 +183,10 @@ function Ledger:Summary(since, char)
   return s
 end
 
--- per item: units still held from AH purchases and their average unit cost
-function Ledger:CostBasis()
+-- per item: units still held from AH purchases and their average unit cost (optionally one account's)
+function Ledger:CostBasis(account)
   local lots = match(self.db.entries)
+  local want = account and ((account == "me" and "" or account) .. "\0")
   local ids = {} -- name -> an item ID seen on any of its entries
   for _, e in ipairs(self.db.entries) do
     if e.itemID and e.name then
@@ -181,14 +194,23 @@ function Ledger:CostBasis()
     end
   end
   local out = {}
-  for name, q in pairs(lots) do
-    local key = ids[name] or name
-    local units, cost = 0, 0
-    for _, lot in ipairs(q) do
-      units, cost = units + lot.qty, cost + lot.qty * lot.unit
-    end
-    if units > 0 then
-      out[key] = { units = units, unit = cost / units }
+  for lotKey, q in pairs(lots) do
+    local name = lotKey:match("%z(.*)$")
+    name = tonumber(name) or name
+    if not want or lotKey:sub(1, #want) == want then
+      local key = ids[name] or name
+      local units, cost = 0, 0
+      for _, lot in ipairs(q) do
+        units, cost = units + lot.qty, cost + lot.qty * lot.unit
+      end
+      if units > 0 then
+        local o = out[key]
+        if o then -- the same item bought for two accounts
+          o.unit, o.units = (o.unit * o.units + cost) / (o.units + units), o.units + units
+        else
+          out[key] = { units = units, unit = cost / units }
+        end
+      end
     end
   end
   return out
@@ -208,10 +230,10 @@ end
 -- Who you trade with: kind "sale" -> your customers (buyers), "buy" -> your suppliers (sellers). Only entries whose
 -- mail named the other player count. Sorted by gold, biggest first:
 --   { { name, trades, amount, units, last, favourite = item name }, ... }
-function Ledger:Counterparties(kind, since, char)
+function Ledger:Counterparties(kind, since, char, account)
   local by = {}
   for _, e in ipairs(self.db.entries) do
-    if e.kind == kind and e.counterparty and e.t >= (since or 0) and byChar(e, char) then
+    if e.kind == kind and e.counterparty and e.t >= (since or 0) and byChar(e, char) and byAccount(e, account) then
       local c = by[e.counterparty]
       if not c then
         c = { name = e.counterparty, trades = 0, amount = 0, units = 0, last = 0, items = {} }
@@ -243,8 +265,8 @@ function Ledger:Counterparties(kind, since, char)
   return out
 end
 
--- newest first, optionally since a time and for one character
-function Ledger:Recent(since, limit, char)
+-- newest first, optionally since a time, for one character and one account
+function Ledger:Recent(since, limit, char, account)
   local out = {}
   local list = self.db.entries
   for k = #list, 1, -1 do
@@ -252,7 +274,7 @@ function Ledger:Recent(since, limit, char)
     if e.t < (since or 0) or (limit and #out >= limit) then
       break
     end
-    if byChar(e, char) then
+    if byChar(e, char) and byAccount(e, account) then
       out[#out + 1] = e
     end
   end

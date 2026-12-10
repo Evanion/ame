@@ -185,6 +185,15 @@ local function general(env)
       },
     },
     {
+      title = L["Guild bank"],
+      rows = {
+        check(L["Keep a guild bank's trades apart from mine"], "guildAccounts"),
+        {
+          text = L["Off: everything you trade is your own, and the guild bank's contents count as yours to use."],
+        },
+      },
+    },
+    {
       title = L["Other addons"],
       rows = {
         check(L["Baganator: AME's corners and worth sort"], "baganator"),
@@ -344,6 +353,7 @@ end
 
 -- what each setting does, shown in the game's tooltip on hover (by setting key, or a button's action)
 S.TIPS = {
+  guildAccounts = L["For a guild's banker. Adds a For switch to the title bar: what you buy and post while it says the guild is the guild's, and Portfolio shows each account on its own. AME also follows what you take out of and put into the guild bank."],
   oldWindow = L["AME's previous window, for now. Tick it to go back to it; its Settings has the same box to return. /ame old and /ame new swap too."],
   windowScale = L["How big the AME window draws, apart from the game's UI scale."],
   ahMode = L["What opens when you talk to an auctioneer: the AME window, which buys, sells and shows your auctions, or the game's own auction house window. The button on each swaps to the other, and AME remembers the last one you used."],

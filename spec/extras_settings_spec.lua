@@ -84,14 +84,16 @@ describe("Settings screen", function()
     end
   end
 
-  it("General has the board's four cards, in order, with the new keys' defaults", function()
+  it("General has the board's five cards, in order, with the new keys' defaults", function()
     local cards = S.Cards("general", { sounds = { "AME (default)" }, sound = "AME (default)", minimapLib = true })
-    assert.same({ "Window", "Fonts and bars", "Notifications", "Other addons" }, {
+    assert.same({ "Window", "Fonts and bars", "Notifications", "Guild bank", "Other addons" }, {
       cards[1].title,
       cards[2].title,
       cards[3].title,
       cards[4].title,
+      cards[5].title,
     })
+    assert.is_false(rowByKey(cards, "guildAccounts").checked) -- for a guild's banker: off for everyone else
     assert.equals("ame", rowByKey(cards, "ahMode").value)
     assert.is_true(rowByKey(cards, "openWithAH").off) -- only with the game's window
     assert.is_true(rowByKey(cards, "queueTracker").checked)

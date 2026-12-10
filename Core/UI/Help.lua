@@ -510,6 +510,12 @@ function Help.Articles()
             L["A sale shows up in the ledger as soon as the game says a buyer was found (awaiting mail), and is settled with the exact amount when its auction mail arrives - open your mailbox to catch it. The game mails a sale's gold about an hour after it sells; until then Auctions shows it as sold, with what you get after the cut and when the mail comes. A sale AME didn't hear about (in a dungeon, or while you were offline) is picked up from the auction house's list of your auctions the next time you're there."],
             H(L["Export"]),
             L["Export copies the list you're looking at, as a spreadsheet (paste it into Excel or Google Sheets) or as CSV."],
+            H(L["Trading for a guild bank"]),
+            L["A guild's banker can keep the guild's trades apart from their own: tick Keep a guild bank's trades apart from mine under Settings, General. It is off unless you tick it."],
+            L["The title bar gains a For switch. While it says your guild, what you buy and the auctions you post are the guild's; a sale follows its auction. Items you take out of the guild bank are the guild's too, so selling them counts for it whatever the switch says."],
+            L["Portfolio gains an account picker: Everything, Me, or the guild. The guild's view counts its bank and what you carry for it, lists what went into and out of the bank in the Ledger, and shows how much of its gold you hold (a minus means you laid out your own). Report gives its figures as text to copy."],
+            L["A guild auction's listing deposit is paid from the guild's gold when you post, and comes back to it with the sale's mail. One that expires or is cancelled is the guild's loss."],
+            L["Recorded on the wrong account? Right-click the sale or purchase in the Ledger and move it."],
           },
         },
         {
