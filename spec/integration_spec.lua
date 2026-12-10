@@ -4005,6 +4005,10 @@ describe("addon in a stubbed client", function()
       local h = AME_DB.holdings[ns.AME:MarketRealmName() .. ":" .. UnitName("player")]
       assert.are.equal(1, #h.soldList)
       assert.are.equal(env.now + ns.Trading.MAIL_DELAY, h.soldList[1].mailAt) -- an hour from when AME saw it
+      -- a sold auction's amount is the whole sale: 4 for 200, so 50 each (not 200 each)
+      assert.are.equal(200, h.soldList[1].total)
+      assert.are.equal(50, h.soldList[1].unit)
+      assert.are.equal(200, ledger:Pending()[1].amount)
       local week = ledger:Summary(env.now - 7 * 86400)
       assert.are.equal(30000 - 1500, week.income)
       -- the sale used up the 5 bought units (1000 each) and 5 never bought on the AH
