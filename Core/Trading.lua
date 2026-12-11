@@ -25,6 +25,7 @@ function Trading:Init()
   self.ledger = ns.Ledger.New(AME_DB.ledger)
   ns.AME.ledger = self.ledger
   self.ledger:Prune(GetServerTime())
+  self.ledger:SettleLate(GetServerTime())
 end
 
 function Trading:Holdings()
