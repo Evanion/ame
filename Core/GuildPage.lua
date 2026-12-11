@@ -132,7 +132,8 @@ function GuildPage.GuildmateRows(chars, peers, now, env)
   -- players running AME whose recipes you don't have
   local extra = {}
   for _, p in ipairs(peers or {}) do
-    local short = tostring(p.name):gsub("%-.*$", "")
+    -- the character's name: a sender comes as "Name", "Name-Realm" or (WoW Forever) "Name Suffix"
+    local short = tostring(p.name):match("^%s*([^%-%s]+)") or tostring(p.name)
     if not owners[tostring(p.name):lower()] and not owners[short:lower()] then
       owners[tostring(p.name):lower()] = true
       local online = env.online and env.online(short) or false

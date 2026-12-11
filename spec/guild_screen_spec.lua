@@ -139,7 +139,9 @@ describe("Guild", function()
           return asked[name]
         end,
       }
-      local peers = { { name = "Sela", at = 90 }, { name = "Brakka-Forever", at = 80 } }
+      -- "Kke Evanion": WoW Forever's sender name for Kke, whose recipes are already listed
+      local peers =
+        { { name = "Sela", at = 90 }, { name = "Brakka-Forever", at = 80 }, { name = "Kke Evanion", at = 70 } }
       local rows = GuildPage.GuildmateRows(chars, peers, 100, opts)
       assert.equals(4, #rows)
       assert.equals("● Kke (yours)", rows[1].who.text)
