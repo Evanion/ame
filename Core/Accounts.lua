@@ -32,7 +32,7 @@ A.KEEP = 90 * 86400 -- bank moves are kept as long as the ledger's entries
 A.BOUGHT_WINDOW = 35 * 86400 -- a purchase's mail comes within the mail's life
 
 function A.On()
-  return ns.Settings and ns.Settings.Get and ns.Settings.Get("guildAccounts") and true or false
+  return ns.Settings and ns.Settings.Get and ns.Settings:Get("guildAccounts") and true or false
 end
 
 function A.Db()
