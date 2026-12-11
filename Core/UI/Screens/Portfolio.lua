@@ -84,6 +84,9 @@ function P.GoView(app, key)
   end
 end
 
+local ASSIGN_NOTE =
+  L["Click a row to open the item; right-click it to say how many are a guild's. Where: bags, bank, mail and auctions, across your characters on this market."]
+
 local NOTES = {
   positions = L["Click a row to open the item. Where: bags, bank, mail and auctions, across your characters on this market."],
   ledger = L["Sales and purchases, from auction mail. Click a row to open the item."],
@@ -107,6 +110,57 @@ function P.Rows(view, f)
     return P.CounterpartyRows(f.suppliers)
   end
   return P.PositionRows(f)
+end
+
+-- Right-click a position (Settings: a guild bank's trades apart): mark what you hold of the item as a guild's, all
+-- of it or a number you type, or take the guild's back as your own
+function P.AssignMenu(app, accounts, itemID)
+  local A, W = ns.Accounts, ns.Widgets
+  local db = AME_DB or {}
+  local held = ns.Holdings.Map(db.holdings, { "bags", "bank", "mail", "auctions" }, ns.Holdings.Keep("market"))[itemID]
+  local chars = held and held.chars or {}
+  local function done()
+    P.cached = nil
+    app:Render()
+  end
+  local entries = { { item = itemID } }
+  for k = 3, #accounts do
+    local account, name = accounts[k][1], accounts[k][2]
+    local free, carried = A.Assignable(account, chars, itemID)
+    if free > 0 then
+      entries[#entries + 1] = {
+        text = L["Assign all %d to %s"]:format(free, name),
+        func = function()
+          A.Assign(account, chars, itemID, free)
+          done()
+        end,
+      }
+    end
+    if free > 1 then
+      entries[#entries + 1] = {
+        text = L["Assign some to %s..."]:format(name),
+        func = function()
+          W.Prompt("AME_ASSIGN", L["How many are %s's? (1 to %d)"]:format(name, free), function(text)
+            if A.Assign(account, chars, itemID, math.min(free, tonumber(text) or 0)) > 0 then
+              done()
+            end
+          end)
+        end,
+      }
+    end
+    if carried > 0 then
+      entries[#entries + 1] = {
+        text = L["Take %d back from %s"]:format(carried, name),
+        func = function()
+          A.Unassign(account, itemID)
+          done()
+        end,
+      }
+    end
+  end
+  if #entries > 1 then
+    W.Menu(app.frame or UIParent, entries, { cursor = true })
+  end
 end
 
 local function accountLabel(accounts, key)
@@ -191,7 +245,9 @@ local function body(app, p)
   bar[#bar + 1] =
     { id = "pf.export", type = "button", props = { label = L["Export CSV"], action = "export" }, meta = { w = 80 } }
   local note = NOTES[p.view]
-  if accounts and p.view == "ledger" then
+  if accounts and p.view == "positions" then
+    note = ASSIGN_NOTE
+  elseif accounts and p.view == "ledger" then
     note =
       L["Sales and purchases, from auction mail; the guild bank's from what you moved. Right-click a sale or purchase to move it to another account."]
   end
@@ -268,6 +324,10 @@ App.Screen("portfolio", {
         local _, p = app:Current()
         local accounts
         p, accounts = params(p)
+        if p.view == "positions" and accounts and pl.item then
+          P.AssignMenu(app, accounts, pl.item)
+          return
+        end
         local i = p.view == "ledger" and accounts and tonumber(tostring(pl.key):match("^l(%d+)$"))
         local e = i and P.Facts(p.scope, p.range, nil, p.account).ledger[i]
         if e and e.kind ~= "pending" then

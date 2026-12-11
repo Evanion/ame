@@ -171,6 +171,21 @@ describe("Accounts", function()
     _G.GetMoney = nil
   end)
 
+  it("items you already hold can be marked as the guild's, and taken back", function()
+    local chars = { ["Realm:Tyken"] = 30, ["Realm:Kke"] = 5 }
+    assert.same({ 35, 0 }, { A.Assignable(GUILD, chars, 100) })
+    assert.equals(10, A.Assign(GUILD, chars, 100, 10))
+    assert.same({ 25, 10 }, { A.Assignable(GUILD, chars, 100) })
+    assert.equals(25, A.Assign(GUILD, chars, 100, 99)) -- no more than is held
+    assert.equals(0, A.Held(GUILD).gold) -- no gold changes hands
+    -- an auction of it is then the guild's, whatever the switch says
+    assert.equals(GUILD, A.TagAuction(1, 100))
+    assert.equals(35, A.Unassign(GUILD, 100))
+    assert.same({ 35, 0 }, { A.Assignable(GUILD, chars, 100) })
+    -- not counted as bank moves
+    assert.same({ gold = 0, items = 0 }, A.Totals(GUILD, 0, ledger).out)
+  end)
+
   it("the report: the account's totals as lines of text", function()
     ledger:Add({ t = 10, kind = "sale", name = "Potion", qty = 5, amount = 1000, cut = 50, account = GUILD })
     A.BankMove("in", nil, nil, 300)

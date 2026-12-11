@@ -195,7 +195,14 @@ local function when(t)
   return t and date("%b %d %H:%M", t) or ""
 end
 
-P.MOVE_KIND = { ["in"] = L["to bank"], out = L["from bank"], fee = L["deposit"], refund = L["refund"] }
+P.MOVE_KIND = {
+  ["in"] = L["to bank"],
+  out = L["from bank"],
+  fee = L["deposit"],
+  refund = L["refund"],
+  assign = L["assigned"],
+  unassign = L["returned"],
+}
 
 -- a guild's move as a ledger row: items or gold into or out of its bank, a listing deposit paid or back
 local function moveRow(m, i)

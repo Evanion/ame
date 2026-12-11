@@ -516,6 +516,7 @@ function Help.Articles()
             L["Portfolio gains an account picker: Everything, Me, or the guild. The guild's view counts its bank and what you carry for it, lists what went into and out of the bank in the Ledger, and shows how much of its gold you hold (a minus means you laid out your own). Report gives its figures as text to copy."],
             L["A guild auction's listing deposit is paid from the guild's gold when you post, and comes back to it with the sale's mail. One that expires or is cancelled is the guild's loss."],
             L["Recorded on the wrong account? Right-click the sale or purchase in the Ledger and move it."],
+            L["Items you already hold that are the guild's: right-click them in Positions and assign all of them, or a number you type. Selling them then counts for the guild."],
           },
         },
         {
