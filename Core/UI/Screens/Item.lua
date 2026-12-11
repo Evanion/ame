@@ -73,7 +73,7 @@ local function menuEntries(kind, f)
     out[#out + 1] = { key = "new", label = L["New list..."] }
   elseif kind == "alert" then
     for _, c in ipairs(ItemPage.AlertChoices(f.sum, f.alert)) do
-      out[#out + 1] = { key = c.key, label = c.label, checked = c.checked }
+      out[#out + 1] = { key = c.key, label = c.label, checked = c.checked, separator = c.separator }
     end
   end
   return out
@@ -669,10 +669,24 @@ S.actions = {
       return
     end
     local kind, copper = tostring(p.key):match("^(%a+):(%d+)$")
-    if kind == "below" then
-      watch:SetAlert(key, { below = tonumber(copper), above = false })
+    local side = p.key == "askBelow" and "below" or p.key == "askAbove" and "above" or nil
+    if side then
+      -- a price of your own: typed as 4g 50s or 4.5; empty takes that side off
+      if W().Prompt then
+        local ask = side == "below"
+            and L["Alert when it falls below this price, e.g. 4g 50s or 4.5 (empty: no lower alert):"]
+          or L["Alert when it rises above this price, e.g. 4g 50s or 4.5 (empty: no upper alert):"]
+        W().Prompt("AME_ALERT_" .. side:upper(), ask, function(typed)
+          local price = ns.ParseMoney and ns.ParseMoney(typed or "")
+          watch:SetAlert(key, { [side] = price and price > 0 and price or false })
+          app:Render()
+        end)
+      end
+      return
+    elseif kind == "below" then
+      watch:SetAlert(key, { below = tonumber(copper) })
     elseif kind == "above" then
-      watch:SetAlert(key, { above = tonumber(copper), below = false })
+      watch:SetAlert(key, { above = tonumber(copper) })
     elseif p.key == "signal" then
       local a = watch:Alert(key)
       watch:SetAlert(key, { signal = not (a and a.signal) })
