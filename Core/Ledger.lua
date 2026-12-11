@@ -29,8 +29,8 @@ function Ledger:Add(e, key)
   if key and self.db.keys[key] then
     return false
   end
-  if e.kind == "sale" then
-    self:Settle(e)
+  if e.kind == "sale" and self:Settle(e) then
+    e.settled = true -- it accounted for its pending sale (SettleLate leaves it be)
   end
   local list = self.db.entries
   local pos = #list + 1
@@ -108,30 +108,31 @@ function Ledger:Settle(sale)
 end
 
 -- Pending sales whose mail was already recorded without settling them (a mail read long after its sale), and ones
--- too old for their mail to still come: dropped. Each recorded sale accounts for one pending sale. -> how many
+-- too old for their mail to still come: dropped. Each recorded sale accounts for one pending sale: the one with its
+-- quantity and amount, else its quantity, else any of the item (a pending sale's price can be a unit price or
+-- unknown, from the game's message). -> how many
 function Ledger:SettleLate(now)
   local list = self.db.entries
-  local used, drop = {}, {}
+  local drop = {}
   for _, e in ipairs(list) do
     if e.kind == "pending" then
       local found
-      -- the same auction first; a pending sale known only from the game's message takes any later sale of the item
-      for pass = 1, 2 do
+      for pass = 1, 3 do
         for _, s in ipairs(list) do
           if
             not found
             and s.kind == "sale"
-            and not used[s]
+            and not s.settled
             and settles(e, s)
             and s.t >= e.t
-            and (sameAuction(e, s) or (pass == 2 and e.qty == nil))
+            and (pass == 3 or (pass == 2 and e.qty == s.qty) or sameAuction(e, s))
           then
             found = s
           end
         end
       end
       if found then
-        used[found], drop[e] = true, true
+        found.settled, drop[e] = true, true
       elseif now - e.t > Ledger.SETTLE_WITHIN then
         drop[e] = true
       end

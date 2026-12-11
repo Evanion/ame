@@ -103,9 +103,11 @@ describe("Ledger", function()
       { t = 40 * 86400, kind = "pending", name = "Stone", qty = 3, amount = 2961, char = "Tyken" },
       { t = 40 * 86400 + 60, kind = "pending", name = "Earth", char = "Tyken" }, -- from the game's message alone
       { t = 40 * 86400 + 120, kind = "pending", name = "Water", qty = 2, amount = 500, char = "Tyken" }, -- still out
-      { t = 41 * 86400, kind = "sale", name = "Stone", qty = 3, amount = 2961, char = "Tyken" },
+      -- the pending sale's amount was a unit price: the quantity says it is this auction
+      { t = 41 * 86400, kind = "sale", name = "Stone", qty = 3, amount = 8883, char = "Tyken" },
       { t = 41 * 86400, kind = "sale", name = "Earth", qty = 1, amount = 10800, char = "Tyken" },
-      { t = 41 * 86400, kind = "sale", name = "Water", qty = 10, amount = 314900, char = "Tyken" }, -- another auction
+      -- another auction of Water, whose own pending sale its mail settled
+      { t = 41 * 86400, kind = "sale", name = "Water", qty = 10, amount = 314900, char = "Tyken", settled = true },
     }
     assert.equals(3, l:SettleLate(41 * 86400 + 10))
     local pending = l:Pending()
