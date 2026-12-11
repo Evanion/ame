@@ -19,7 +19,7 @@ describe("Accounts", function()
       return "Realm"
     end
     ns.Settings = {
-      Get = function(key)
+      Get = function(_, key)
         return key == "guildAccounts"
       end,
     }
@@ -214,7 +214,7 @@ end)
 
 describe("Portfolio with accounts", function()
   local wow = require("spec.helpers.wow")
-  local env, ns, P, A, on
+  local env, ns, P, A
   local GUILD = "Realm:Mercantile"
 
   before_each(function()
@@ -234,11 +234,8 @@ describe("Portfolio with accounts", function()
       "Core/UI/AHSelling.lua",
       "Core/PortfolioPage.lua",
     })
-    _G.AME_DB = { settings = {}, listings = {}, holdings = {} }
-    on = true
-    ns.Settings.Get = function(key)
-      return key == "guildAccounts" and on
-    end
+    -- the real Settings, as saved: the tick is read the way the game reads it
+    _G.AME_DB = { settings = { guildAccounts = true }, listings = {}, holdings = {} }
     ns.AME = ns.AME or {}
     ns.AME.MarketRealmName = function()
       return "Realm"
@@ -256,7 +253,7 @@ describe("Portfolio with accounts", function()
 
   it("the picker: Everything, Me and the guild; none while the setting is off", function()
     assert.same({ { "all", "Everything" }, { "me", "Me" }, { GUILD, "Mercantile" } }, P.Accounts())
-    on = false
+    _G.AME_DB.settings.guildAccounts = false
     assert.is_nil(P.Accounts())
   end)
 
