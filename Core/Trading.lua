@@ -25,6 +25,7 @@ function Trading:Init()
   self.ledger = ns.Ledger.New(AME_DB.ledger)
   ns.AME.ledger = self.ledger
   self.ledger:Prune(GetServerTime())
+  ns.Accounts.Prune(GetServerTime())
 end
 
 function Trading:Holdings()
@@ -132,6 +133,10 @@ function Trading:ScanBags()
   local bags, bound = countBags(0, math.max(NUM_BAG_SLOTS or 4, reagent))
   local h = mine() -- (and the character's faction, noted at login)
   if bags then
+    -- at the guild bank: what left the bags went in, what came came out (Core/Accounts.lua)
+    if self.guildBankOpen and h.bags and h.bags ~= bags then
+      ns.Accounts.BagsChanged(h.bags, bags)
+    end
     h.bags, h.t = Trading.Same(h.bags, bags), GetServerTime()
     h.bound = Trading.Same(h.bound, bound)
   end
@@ -149,7 +154,25 @@ function Trading:ScanMoney()
   if GetMoney then
     local h = mine()
     local now = GetServerTime()
+    local before = h.money
     h.money, h.moneyAt = GetMoney(), now
+    -- gold put into or taken out of the guild bank: the game's call a moment ago, and the gold moved by as much
+    local g = self.goldMove
+    if
+      g
+      and before
+      and now - g.t <= Trading.GOLD_MOVE
+      and h.money - before == (g.kind == "out" and 1 or -1) * g.amount
+    then
+      self.goldMove = nil
+      ns.Accounts.BankMove(g.kind, nil, nil, g.amount, now)
+    end
+    -- an auction posted for a guild a moment ago: the gold that left is its listing deposit
+    local p = self.posting
+    if p and before and now - p.t <= Trading.GOLD_MOVE and h.money < before then
+      self.posting = nil
+      ns.Accounts.Fee(p.account, p.itemID, before - h.money, now)
+    end
     Trading.NoteGold(h, ns.Today(now), h.money, math.floor(now / Trading.HOUR))
   end
 end
@@ -160,6 +183,29 @@ local function keep(log, at, copper, span)
     if k <= at - span then
       log[k] = nil
     end
+  end
+end
+
+Trading.GOLD_MOVE = 10 -- seconds from asking the guild bank for gold (or giving it) to the gold moving
+
+-- the game was asked to post an auction (itemLocation: what is posted): for a guild's, the deposit is its cost
+function Trading:Posted(itemLocation)
+  if not ns.Accounts.On() then
+    return
+  end
+  local itemID
+  if itemLocation and C_Item and C_Item.GetItemID then
+    local ok, id = pcall(C_Item.GetItemID, itemLocation)
+    itemID = ok and id or nil
+  end
+  local account = ns.Accounts.ForAuction(itemID)
+  self.posting = account and { account = account, itemID = itemID, t = GetServerTime() } or nil
+end
+
+-- the game was asked to put gold into ("in") or take it out of ("out") the guild bank
+function Trading:GuildGold(kind, amount)
+  if type(amount) == "number" and amount > 0 then
+    self.goldMove = { kind = kind, amount = amount, t = GetServerTime() }
   end
 end
 
@@ -267,6 +313,10 @@ function Trading:ScanGuildBank(query)
     end
   end
   bank.t = GetServerTime()
+  local money = _G.GetGuildBankMoney and _G.GetGuildBankMoney()
+  if type(money) == "number" then
+    bank.money = money
+  end
 end
 
 -- How many of an item your characters on this market have, and where: per character, and each guild bank
@@ -320,11 +370,13 @@ function Trading:OnBought(id, n)
   h.mail = Trading.Added(h.mail, id, n)
   self.bought = self.bought or {}
   self.bought[id] = { n = (self.bought[id] and self.bought[id].n or 0) + n, t = GetServerTime() }
+  ns.Accounts.NoteBought(nameOf(id), n)
 end
 
 function Trading:OnWon(name, n)
   local id = Trading.NameResolver()(name)
   if not id then
+    ns.Accounts.NoteBought(name, n)
     return
   end
   local b = self.bought and self.bought[id]
@@ -332,6 +384,7 @@ function Trading:OnWon(name, n)
     b.n = b.n - n
     return
   end
+  ns.Accounts.NoteBought(name, n)
   local h = mine()
   h.mail = Trading.Added(h.mail, id, n)
 end
@@ -392,7 +445,7 @@ Trading.MAIL_DELAY = 3600
 -- A sold auction in your owned list: its sale is pending until the mail. The game's chat message usually recorded
 -- it already (that pending sale takes this auction); missed (in a dungeon, offline), it's recorded from here. Each
 -- auction once (the ledger's keys), however often the list is read. -> when AME first saw it sold
-function Trading:SoldListed(id, qty, total, key, t)
+function Trading:SoldListed(id, qty, total, key, t, account)
   local keys = self.ledger.db.keys
   if keys[key] then
     return keys[key]
@@ -410,14 +463,22 @@ function Trading:SoldListed(id, qty, total, key, t)
       and math.abs(e.t - t) <= ns.Ledger.PENDING_WINDOW
     then
       e.listed, e.told, e.itemID, e.qty = key, true, e.itemID or id, e.qty or qty -- the message made it
+      e.account = account
       keys[key] = t
       return t
     end
   end
-  self.ledger:Add(
-    { t = t, kind = "pending", name = name, itemID = id, qty = qty, amount = total, char = me, listed = key },
-    key
-  )
+  self.ledger:Add({
+    t = t,
+    kind = "pending",
+    name = name,
+    itemID = id,
+    qty = qty,
+    amount = total,
+    char = me,
+    listed = key,
+    account = account,
+  }, key)
   return t
 end
 
@@ -449,6 +510,7 @@ function Trading:ScanAuctions()
   end
   local out, listed = {}, { count = 0, value = 0, house = ns.AME:CurrentHouse() }
   local list, sold, t = {}, {}, GetServerTime()
+  local seen = {} -- the auctions in the list: each one's account is kept while it is (Core/Accounts.lua)
   for i = 1, ah.GetNumOwnedAuctions() or 0 do
     local info = ah.GetOwnedAuctionInfo(i)
     local active = info and (info.status == nil or info.status == 0)
@@ -456,6 +518,9 @@ function Trading:ScanAuctions()
     local id = info and info.itemKey and ns.ItemKey(info.itemKey.itemID, info.itemKey.itemSuffix)
     if id and info.itemLink then
       id = ns.ItemCache.Pair(info.itemLink, info.itemKey.itemID, info.itemKey.itemSuffix)
+    end
+    if info and info.auctionID then
+      seen[info.auctionID] = true
     end
     if active and id then
       local qty = info.quantity or 1
@@ -473,6 +538,7 @@ function Trading:ScanAuctions()
         total = unit and unit * qty,
         timeLeft = info.timeLeftSeconds,
         timeLeftBand = info.timeLeft,
+        account = ns.Accounts.TagAuction(info.auctionID, id),
       }
     elseif isSold and id then
       -- a sold auction's amount is what the whole auction sold for (an active one's buyout is per unit)
@@ -482,7 +548,8 @@ function Trading:ScanAuctions()
         .. charKey()
         .. ":"
         .. (info.auctionID and tostring(info.auctionID) or (tostring(id) .. ":" .. qty .. ":" .. tostring(total)))
-      local first = self:SoldListed(id, qty, total, key, t)
+      local account = ns.Accounts.On() and ns.Accounts.AuctionAccount(info.auctionID) or nil
+      local first = self:SoldListed(id, qty, total, key, t, account)
       -- the game's time left on a sold auction is the mail's, when it gives one; else an hour from the sale
       local left = info.timeLeftSeconds
       local mailAt = (left and left > 0 and left <= Trading.MAIL_DELAY) and t + left or first + Trading.MAIL_DELAY
@@ -493,8 +560,12 @@ function Trading:ScanAuctions()
         total = total,
         auctionID = info.auctionID,
         mailAt = mailAt,
+        account = account,
       }
     end
+  end
+  if ns.Accounts.On() then
+    ns.Accounts.KeepAuctions(seen)
   end
   local h = mine()
   h.auctions, h.auctionsAt, h.listed = Trading.Same(h.auctions, out), t, listed
@@ -775,7 +846,7 @@ function Trading:ScanMail()
   local expiredClaimed = {} -- expired mails counted before, matched in this pass (see ExpiredMail)
   local resolve = Trading.NameResolver()
   for i = 1, GetInboxNumItems() or 0 do
-    local invoiceType, itemName, playerName, bid, _, _, consignment, _, _, _, count = GetInboxInvoiceInfo(i)
+    local invoiceType, itemName, playerName, bid, _, deposit, consignment, _, _, _, count = GetInboxInvoiceInfo(i)
     if (invoiceType == "seller" or invoiceType == "buyer") and itemName and bid then
       local daysLeft = select(7, GetInboxHeaderInfo(i)) or Trading.MAIL_DAYS
       local t = now - math.floor((Trading.MAIL_DAYS - daysLeft) * 86400)
@@ -787,12 +858,21 @@ function Trading:ScanMail()
         qty = count or 1,
         amount = bid,
         cut = invoiceType == "seller" and (consignment or 0) or nil,
+        -- the listing deposit the sale's mail gives back (Core/Accounts.lua credits a guild's)
+        deposit = invoiceType == "seller"
+            and ns.Accounts.On()
+            and type(deposit) == "number"
+            and deposit > 0
+            and deposit
+          or nil,
         char = UnitName("player"),
         -- the buyer (on your sales) or seller (on your purchases), when the mail names them
         counterparty = type(playerName) == "string" and playerName:match("%S") and playerName ~= "?" and playerName
           or nil,
       }
-      if self.ledger:AddInvoice(entry, claimed) then
+      local isNew, pending = self.ledger:AddInvoice(entry, claimed)
+      if isNew then
+        ns.Accounts.OnInvoice(entry, pending) -- whose it is: yours, or the guild's you trade for
         added = added + 1
         if entry.kind == "sale" and ns.Posting then
           ns.Posting:OnOutcome(itemName, true, t, entry.qty) -- sold some time before this mail arrived

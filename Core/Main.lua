@@ -543,6 +543,22 @@ end
 
 function handlers.PLAYER_LOGIN()
   ns.Packed.Start()
+  -- an auction posted, by AME or any other window: a guild's pays its listing deposit (Core/Accounts.lua)
+  for _, name in ipairs({ "PostItem", "PostCommodity" }) do
+    if C_AuctionHouse and C_AuctionHouse[name] then
+      hooksecurefunc(C_AuctionHouse, name, function(itemLocation)
+        ns.Trading:Posted(itemLocation)
+      end)
+    end
+  end
+  -- gold into and out of the guild bank (Core/Accounts.lua): the calls say how much, PLAYER_MONEY that it moved
+  for kind, name in pairs({ ["in"] = "DepositGuildBankMoney", out = "WithdrawGuildBankMoney" }) do
+    if _G[name] then
+      hooksecurefunc(name, function(amount)
+        ns.Trading:GuildGold(kind, amount)
+      end)
+    end
+  end
   C_Timer.After(2, function()
     ns.Trading:ScanBags()
   end)
@@ -604,6 +620,8 @@ function handlers.PLAYER_LOGIN()
     "BANKFRAME_CLOSED",
     "PLAYERBANKSLOTS_CHANGED",
     "GUILDBANKFRAME_OPENED",
+    "GUILDBANKFRAME_CLOSED",
+    "GUILDBANK_UPDATE_MONEY",
     "GUILDBANKBAGSLOTS_CHANGED",
     "OWNED_AUCTIONS_UPDATED",
     "AUCTION_CANCELED",
@@ -820,7 +838,16 @@ end
 
 -- the guild bank: every tab is asked for on opening; what arrives (and each change) is counted again
 function handlers.GUILDBANKFRAME_OPENED()
+  ns.Trading:ScanBags() -- the bags as they are now: what changes while the bank is open went in or came out
+  ns.Trading.guildBankOpen = true
   ns.Trading:ScanGuildBank(true)
+end
+function handlers.GUILDBANKFRAME_CLOSED()
+  ns.Trading.guildBankOpen = nil
+end
+function handlers.GUILDBANK_UPDATE_MONEY()
+  ns.Trading:ScanGuildBank()
+  dataChanged()
 end
 local guildBankPending
 function handlers.GUILDBANKBAGSLOTS_CHANGED()

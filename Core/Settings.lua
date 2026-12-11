@@ -28,6 +28,8 @@ Settings.DEFAULTS = {
   -- the Market tab's Overview (indexes and totals for the whole AH): off by default, since it adds work to every
   -- market index build
   marketOverview = false,
+  -- a guild bank's trades kept apart from your own (Core/Accounts.lua): for a guild's banker, off for everyone else
+  guildAccounts = false,
   syncGuild = true,
   syncTrusted = true,
   buyWarnPct = 5, -- buying a commodity: warn when the game's price is this many % over the listings shown (0: off)

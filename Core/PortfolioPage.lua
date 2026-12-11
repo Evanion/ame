@@ -52,6 +52,20 @@ P.VIEWS = {
   { "suppliers", L["Suppliers"] },
 }
 P.SCOPES = { { "all", L["All characters"] }, { "char", L["This character"] } }
+
+-- the account picker (Settings: a guild bank's trades apart): Everything, Me, each guild; nil while there is none
+function P.Accounts()
+  local A = ns.Accounts
+  local list = A and A.On() and A.List(ns.AME and ns.AME.ledger) or {}
+  if #list == 0 then
+    return nil
+  end
+  local out = { { "all", L["Everything"] }, { "me", L["Me"] } }
+  for _, account in ipairs(list) do
+    out[#out + 1] = { account, A.Name(account) }
+  end
+  return out
+end
 P.RANGES = { { "reset", L["Since reset"] }, { "7", L["7 days"] }, { "30", L["30 days"] }, { "all", L["All"] } }
 
 -- Portfolio's views; Sell comes first while the auction house is open
@@ -181,12 +195,42 @@ local function when(t)
   return t and date("%b %d %H:%M", t) or ""
 end
 
+P.MOVE_KIND = {
+  ["in"] = L["to bank"],
+  out = L["from bank"],
+  fee = L["deposit"],
+  refund = L["refund"],
+  assign = L["assigned"],
+  unassign = L["returned"],
+}
+
+-- a guild's move as a ledger row: items or gold into or out of its bank, a listing deposit paid or back
+local function moveRow(m, i)
+  return {
+    key = "m" .. i,
+    t = m.t,
+    item = m.itemID,
+    name = not m.itemID and (m.kind == "fee" or m.kind == "refund") and L["Listing deposit"]
+      or not m.itemID and L["Gold"]
+      or nil,
+    when = when(m.t),
+    kind = { text = P.MOVE_KIND[m.kind] or "", color = "dim" },
+    qty = m.qty and ns.Widgets.Count(m.qty) or "",
+    price = m.amount and ns.Widgets.Money(m.amount, true) or "",
+    account = ns.Accounts.Name(m.account),
+    char = m.char or "",
+  }
+end
+
 function P.LedgerRows(f)
   local out, profits = {}, f.profits or {}
+  local name = ns.Accounts and ns.Accounts.Name
   for i, e in ipairs(f.ledger or {}) do
     local sold = e.kind == "sale" or e.kind == "pending"
     out[i] = {
       key = "l" .. i,
+      t = e.t,
+      account = name and name(e.account) or nil,
       item = e.itemID,
       name = e.name,
       when = when(e.t),
@@ -198,6 +242,15 @@ function P.LedgerRows(f)
       char = e.char or "",
       faded = e.kind == "pending" or nil,
     }
+  end
+  -- a guild picked: what went into and out of its bank, among the trades by time
+  if #(f.moves or {}) > 0 then
+    for i, m in ipairs(f.moves) do
+      out[#out + 1] = moveRow(m, i)
+    end
+    table.sort(out, function(a, b)
+      return (a.t or 0) > (b.t or 0)
+    end)
   end
   return out
 end
@@ -289,8 +342,20 @@ P.SORT = {
   suppliers = { key = "amount", ascending = false },
 }
 
-function P.Columns(view)
-  return P.COLUMNS[view] or P.COLUMNS.positions
+-- accounts: the Ledger gains its Account column (Settings: a guild bank's trades apart)
+function P.Columns(view, accounts)
+  local cols = P.COLUMNS[view] or P.COLUMNS.positions
+  if view ~= "ledger" or not accounts then
+    return cols
+  end
+  local out = {}
+  for _, c in ipairs(cols) do
+    if c.key == "char" then
+      out[#out + 1] = { key = "account", label = L["Account"], width = 110, align = "LEFT" }
+    end
+    out[#out + 1] = c.key == "kind" and { key = "kind", label = "", width = 66, align = "LEFT" } or c
+  end
+  return out
 end
 
 -- ------------------------------------------------------------------------------------------------ kpis
@@ -309,10 +374,19 @@ function P.Kpis(f, rangeLabel, undercut)
     listed.value = L["none"]
   end
   local flow = money(s.income or 0) .. " / " .. money(s.spent or 0)
+  -- a guild picked: its gold in place of the unrealized profit - what you carry of it (a minus: your own gold laid
+  -- out for it), and what its bank holds
+  local third = { label = L["Unrealized profit"], copper = t.unrealized or 0, signed = true }
+  if f.guild then
+    third = { label = L["Guild's gold with you"], copper = f.guild.carried or 0, signed = true }
+    if f.guild.bank then
+      third.delta, third.deltaTone = L["in the bank %s"]:format(money(f.guild.bank)), "dim"
+    end
+  end
   return {
     { label = L["Holdings value"], copper = t.value or 0 },
     listed,
-    { label = L["Unrealized profit"], copper = t.unrealized or 0, signed = true },
+    third,
     { label = L["Realized profit · %s"]:format(rangeLabel or ""), copper = s.profit or 0, signed = true },
     { label = L["Sold / bought · %s"]:format(rangeLabel or ""), value = flow },
   }
@@ -346,10 +420,53 @@ end
 
 -- ------------------------------------------------------------------------------------------------ gather
 
-function P.Gather(scope, range)
+-- what an account holds, from what all characters hold (held: Holdings.Map's shape). Your own: everything but the
+-- guild banks and what your characters carry for a guild. A guild's: its bank, and what they carry for it.
+function P.AccountHeld(account, held, guildBanks)
+  local A = ns.Accounts
+  local db = A.Db()
+  if account == A.ME then
+    for _, chars in pairs(db.stock) do
+      for char, items in pairs(chars) do
+        for itemID, n in pairs(items) do
+          local e = held[itemID]
+          local have = e and e.chars[char]
+          if have then
+            local take = math.min(have, n)
+            e.qty, e.chars[char] = e.qty - take, have - take > 0 and have - take or nil
+            if e.qty <= 0 then
+              held[itemID] = nil
+            end
+          end
+        end
+      end
+    end
+    return held
+  end
+  local out = ns.Holdings.Map({}, { "guild" }, function(key)
+    return key == account
+  end, guildBanks)
+  for char, items in pairs(db.stock[account] or {}) do
+    for itemID, n in pairs(items) do
+      local have = held[itemID] and held[itemID].chars[char] or 0
+      local carried = math.min(have, n) -- no more than the character really has
+      if carried > 0 then
+        local e = out[itemID] or { qty = 0, chars = {}, guilds = {} }
+        out[itemID] = e
+        e.qty, e.chars[char] = e.qty + carried, carried
+      end
+    end
+  end
+  return out
+end
+
+-- account: "all" or nil (everything), "me", or a guild's account (Core/Accounts.lua)
+function P.Gather(scope, range, account)
   P.errors = {}
   local AME = ns.AME or {}
   local f = { scope = scope, range = range, now = now() }
+  local acct = account ~= "all" and ns.Accounts and ns.Accounts.On() and account or nil
+  f.account = acct
   local index = AME.FactionIndex and AME:FactionIndex()
   f.indexMissing = index == nil
   f.items = index and index.items or {}
@@ -374,9 +491,15 @@ function P.Gather(scope, range)
     if ns.Trading and ns.Trading.ResolveLedger then
       ns.Trading:ResolveLedger()
     end
-    local basis = AME.ledger and AME.ledger:CostBasis() or {}
+    local basis = AME.ledger and AME.ledger:CostBasis(acct) or {}
     local q = index and ns.Quote.For(AME:FactionShard(), index, { fresh = false })
-    f.held = ns.Holdings.Of("owned", hscope)
+    if acct then
+      local db = AME_DB or {}
+      local mine = ns.Holdings.Map(db.holdings, { "bags", "bank", "mail", "auctions" }, ns.Holdings.Keep(hscope))
+      f.held = P.AccountHeld(acct, mine, db.guildBanks)
+    else
+      f.held = ns.Holdings.Of("owned", hscope)
+    end
     f.positions, f.totals =
       ns.Portfolio.Build(f.held, basis, f.items, AME.watch and AME.watch:Hidden(), q and function(id)
         return q:Worth(id)
@@ -391,11 +514,16 @@ function P.Gather(scope, range)
       return
     end
     local since = P.Since(range, f.now)
-    f.summary = ledger:Summary(since, char)
-    f.ledger = ledger:Recent(since, nil, char)
+    f.summary = ledger:Summary(since, char, acct)
+    f.ledger = ledger:Recent(since, nil, char, acct)
     f.profits = ledger:Profits()
-    f.customers = ledger:Counterparties("sale", since, char)
-    f.suppliers = ledger:Counterparties("buy", since, char)
+    f.customers = ledger:Counterparties("sale", since, char, acct)
+    f.suppliers = ledger:Counterparties("buy", since, char, acct)
+    if acct and acct ~= ns.Accounts.ME then
+      f.moves = ns.Accounts.Moves(acct, since)
+      local bank = AME_DB and AME_DB.guildBanks and AME_DB.guildBanks[acct]
+      f.guild = { carried = ns.Accounts.Held(acct).gold, bank = bank and bank.money }
+    end
     local resolve = ns.Trading and ns.Trading.NameResolver and ns.Trading.NameResolver()
     for _, list in ipairs({ f.customers, f.suppliers }) do
       for _, c in ipairs(list) do
@@ -412,6 +540,15 @@ function P.Gather(scope, range)
   try("auctions", function()
     f.auctions = ns.Trading and ns.Trading:ActiveAuctions(f.holdings) or {}
     P.FillAuctionIDs(f.auctions, P.OwnedAuctions(), UnitName and UnitName("player"))
+    if acct then -- the account's auctions alone, and Listed from them
+      local keep, value = {}, 0
+      for _, a in ipairs(f.auctions) do
+        if (a.account or ns.Accounts.ME) == acct then
+          keep[#keep + 1], value = a, value + (a.total or 0)
+        end
+      end
+      f.auctions, f.listed = keep, { count = #keep, value = value }
+    end
   end)
   f.positions, f.totals = f.positions or {}, f.totals or {}
   f.listed = f.listed or { count = 0, value = 0 }
