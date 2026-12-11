@@ -130,6 +130,7 @@ describe("Guide screen", function()
         App:Go("guide", case[2])
         assert.same({}, ns.Layout.Validate(App:Tree()))
         assert.is_not_nil(App.renderer:Frame("guide.article"))
+        assert.matches("^Created by ", ns.Layout.Find(App:Tree(), "guide.credit").props.text) -- under the list
       end)
     end
 

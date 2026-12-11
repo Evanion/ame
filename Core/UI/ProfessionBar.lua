@@ -1,11 +1,13 @@
 -- The profession window (the game's Professions frame on WoW Forever and retail): AME adds
 --   - a profit figure on each recipe in the list (what it sells for after the AH cut, minus reagents at market), "no
 --     price" where the product or a reagent has none, the breakdown on hover, and a footnote under the list
---   - a bar under the window for the selected recipe: cost to craft, what it sells for, profit, and the product's
---     Sells/day and market signal; Make N with the batch's profit and what you'd actually spend; Queue, Add to
---     shopping list, and Search AH at the auction house
---   - the craft queue beside the window (CraftQueue): steps parts first, each material's sources, what to do, and
---     Craft next
+-- and works out what the frame beside the window (Core/UI/Screens/CraftingSidecar.lua) and the Crafting tab show:
+--   - the selected recipe's numbers (PB.Summary): cost to craft, what it sells for, profit, Sells/day, its signal,
+--     and what a batch still has to buy
+--   - the craft queue's plan (PB.Plan), its next step (PB:NextStep) and Craft next (PB:CraftNext), the Craft queue
+--     shopping list, and the words for a to-do line and a material's sources
+-- It draws nothing of its own besides the row figures. Someone else's recipes in the game's window (a profession
+-- link, a guildmate's, a crafting NPC's) get the row figures and nothing else: the frame beside it stays away.
 -- Recipes come from the open window (C_TradeSkillUI), and from what your characters' windows recorded
 -- (Professions: the catalog, and who knows what) for parts and for queued crafts of another profession.
 local _, ns = ...
@@ -102,9 +104,9 @@ local function name(id)
 end
 
 -- an item's name as a link (quality colour, its tooltip, Shift-click) in a line whose frame has links switched on;
--- while the client hasn't loaded it, the queue redraws once it has
+-- while the client hasn't loaded it, what shows the line redraws once it has
 local function redrawQueue()
-  PB:RenderQueue()
+  PB:Refresh()
 end
 local function itemText(id)
   return W.LinkText(id, nil, redrawQueue)
@@ -432,136 +434,9 @@ function PB:SelectedRecipe()
   return self.selected and recipeOf(self.selected)
 end
 
-function PB:CreateBar(host)
-  local bar = CreateFrame("Frame", nil, host, "BackdropTemplate")
-  W.Skin(bar, W.COLORS.bg)
-  bar:SetHeight(84)
-  bar:SetPoint("TOPLEFT", host, "BOTTOMLEFT", 0, 2)
-  bar:SetPoint("TOPRIGHT", host, "BOTTOMRIGHT", 0, 2)
-  -- line 1, on the right: the product's sales rate and its market signal
-  bar.signal = W.SignalBadge(bar)
-  bar.signal:SetPoint("TOPRIGHT", -10, -9)
-  bar.rate = W.Text(bar, "GameFontHighlightSmall", "RIGHT")
-  bar.rate:SetPoint("RIGHT", bar.signal, "LEFT", -6, 0)
-  bar.rate:SetWordWrap(false)
-  bar.line = W.Text(bar, "GameFontHighlightSmall")
-  bar.line:SetPoint("TOPLEFT", 10, -10)
-  bar.line:SetPoint("RIGHT", bar.rate, "LEFT", -12, 0)
-  bar.line:SetWordWrap(false)
-  bar.batch = W.Text(bar, "GameFontHighlightSmall")
-  bar.batch:SetPoint("TOPLEFT", bar.line, "BOTTOMLEFT", 92, -9)
-  bar.batch:SetPoint("RIGHT", -10, 0)
-  bar.batch:SetWordWrap(false)
-  W.EnableLinks(bar) -- the reagents to buy are item links
-  local makeLabel = W.Text(bar, "GameFontDisableSmall")
-  makeLabel:SetPoint("TOPLEFT", bar.line, "BOTTOMLEFT", 0, -9)
-  makeLabel:SetText(L["Make"])
-  bar.count = W.Input(bar, { numeric = true })
-  bar.count:SetSize(44, 20)
-  bar.count:SetPoint("LEFT", makeLabel, "RIGHT", 6, 0)
-  bar.count:SetText("1")
-  bar.count:SetScript("OnTextChanged", function(box, user)
-    if user then
-      PB.count = math.max(1, math.floor(tonumber(box:GetText()) or 1))
-      PB:RenderBar()
-    end
-  end)
-  bar.queue = W.Button(bar, L["Queue"], 90, 22, function()
-    local r = PB:SelectedRecipe()
-    if r then
-      queue():Add(r.id, PB.count or 1)
-      PB:Refresh()
-      PB:ShowQueue(true)
-    end
-  end)
-  bar.queue:SetPoint("BOTTOMLEFT", 10, 8)
-  W.Primary(bar.queue)
-  bar.shop = W.Button(bar, L["Add to shopping list"] .. W.ARROW_DOWN, 160, 22) -- it opens a menu of lists
-  bar.shop:SetScript("OnClick", function(b)
-    PB:RecipeToShopping(PB:SelectedRecipe(), PB.count or 1, b)
-  end)
-  bar.shop:SetPoint("LEFT", bar.queue, "RIGHT", 6, 0)
-  bar.search = W.Button(bar, L["Search AH"], 100, 22, function()
-    PB:Search(PB:SelectedRecipe())
-  end)
-  bar.search:SetPoint("LEFT", bar.shop, "RIGHT", 6, 0)
-  -- opens and closes the panel (Queue, the main button, adds to it)
-  bar.showQueue = W.Button(bar, L["Show queue"], 110, 22, function()
-    PB:ShowQueue(not (PB.panel and PB.panel:IsShown()))
-  end)
-  bar.showQueue:SetPoint("BOTTOMRIGHT", -10, 8)
-  self.bar = bar
-  return bar
-end
-
--- line 1's right end: "Sells/day 0.8" and the signal badge (s: PB.Summary; nil clears them)
-function PB.SetMarket(bar, s)
-  bar.rate:SetText(s and (W.Dim(L["Sells/day"] .. " ") .. PB.RateText(s.sellRate)) or "")
-  local signal = s and s.signal ~= "none" and s.signal or nil
-  bar.signal:SetSignal(signal)
-  bar.signal:SetShown(signal ~= nil)
-  if not signal then
-    bar.signal:SetWidth(1) -- the rate sits at the right edge
-  end
-end
-
-function PB:RenderBar()
-  local bar = self.bar
-  if not bar then
-    return
-  end
-  local recipe = self:SelectedRecipe()
-  local craft, quote = ns.CraftModel.Craft()
-  local brand = ""
-  bar.search:SetShown(ns.AME.ahOpen and true or false)
-  local n = #queue().db.items
-  bar.showQueue:SetText(n > 0 and L["Show queue (%d)"]:format(n) or L["Show queue"])
-  PB.SetMarket(bar, nil)
-  if not (recipe and recipe.product) then
-    bar.line:SetText(brand .. W.Dim(recipe and L["enchants make no item to price"] or L["pick a recipe"]))
-    bar.batch:SetText("")
-    return
-  end
-  if not craft then
-    bar.line:SetText(brand .. W.Dim(L["no market data yet: scan the auction house"]))
-    bar.batch:SetText("")
-    return
-  end
-  local count = self.count or 1
-  local s = PB.Summary(recipe, craft, count, PB.Unclaimed(), quote)
-  PB.SetMarket(bar, s)
-  bar.line:SetText(
-    brand
-      .. W.Dim(L["Cost to craft"] .. " ")
-      .. money(s.cost)
-      .. "     "
-      .. W.Dim(L["Sells for"] .. " ")
-      .. money(s.sells)
-      .. "     "
-      .. W.Dim(L["Profit"] .. " ")
-      .. signed(s.profit)
-  )
-  local batch = W.Dim(("x%d: "):format(count) .. L["profit"] .. " ") .. signed(s.profit and s.profit * count)
-  if #s.missing > 0 then
-    -- what's short, by name: "(2 Mithril Bar, 4 Mageweave Cloth)"
-    local list = {}
-    for _, m in ipairs(s.missing) do
-      list[#list + 1] = m[2] .. " " .. W.LinkText(m[1], nil, function()
-        PB:RenderBar()
-      end)
-    end
-    batch = batch
-      .. W.Dim("  ·  " .. L["to buy"] .. " ")
-      .. money(s.toBuy)
-      .. W.Dim(" (")
-      .. table.concat(list, W.Dim(", "))
-      .. W.Dim(")")
-  else
-    batch = batch .. W.Dim("  ·  " .. L["you have every reagent"])
-  end
-  bar.batch:SetText(batch)
-  bar.queue:SetText(L["Queue %d"]:format(count))
-end
+-- The picked recipe, or what you hold, changed. Nothing is drawn here: the frame beside the game's window
+-- (Core/UI/Screens/CraftingSidecar.lua) follows this call and redraws itself.
+function PB:RenderBar() end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- the queue panel
@@ -669,385 +544,9 @@ function PB.PlaceQueue(p, host)
   p:SetPoint("BOTTOMLEFT", host, "BOTTOMRIGHT", edge + 4, 0)
 end
 
--- The panel, as the design draws it: the title and totals; then, scrolling, the steps in order (a card each: Make /
--- Buy for a part, remove for what you queued), the materials and where each comes from, and the to-do list; the
--- buttons at the bottom (Craft next is the main one).
-function PB:CreateQueue(host)
-  local p = CreateFrame("Frame", nil, host, "BackdropTemplate")
-  W.Skin(p, W.COLORS.bg)
-  p:SetWidth(PB.QUEUE_W)
-  PB.PlaceQueue(p, host)
-  p:HookScript("OnShow", function(self)
-    PB.PlaceQueue(self, host)
-  end)
-  p.title = W.Text(p, "GameFontNormal")
-  p.title:SetPoint("TOPLEFT", 10, -10)
-  p.title:SetText(L["Craft queue"])
-  p.close = W.CloseButton(p)
-  p.close:SetPoint("TOPRIGHT", -4, -4)
-  p.close:SetScript("OnClick", function()
-    PB:ShowQueue(false)
-  end)
-  p.totals = W.Text(p, "GameFontDisableSmall", "RIGHT")
-  p.totals:SetPoint("TOPRIGHT", -28, -12)
-  local body = CreateFrame("Frame", nil, p)
-  body:SetPoint("TOPLEFT", 10, -32)
-  body:SetPoint("BOTTOMRIGHT", -10, 40)
-  p.pane = W.ScrollPane(body)
-  p.content = p.pane.content
-  p.heads, p.cards, p.mats, p.todos, p.notes = {}, {}, {}, {}, {}
-  p.empty = W.Text(p.content, "GameFontDisableSmall")
-  p.empty:SetPoint("TOPLEFT", 0, 0)
-  p.empty:SetPoint("RIGHT", 0, 0)
-  p.empty:SetText(L["Nothing queued. Pick a recipe and click Queue under the profession window."])
-  p.next = W.Button(p, L["Craft next"], 110, 22, function()
-    PB:CraftNext()
-  end)
-  p.next:SetPoint("BOTTOMLEFT", 10, 10)
-  W.Primary(p.next)
-  p.shop = W.Button(p, L["Missing to shopping list"], 160, 22, function()
-    PB:QueueToShopping()
-  end)
-  p.shop:SetPoint("LEFT", p.next, "RIGHT", 6, 0)
-  p.clear = W.Button(p, L["Clear"], 60, 22, function()
-    queue():Clear()
-    PB:Refresh()
-  end)
-  p.clear:SetPoint("BOTTOMRIGHT", -10, 10)
-  p:Hide()
-  self.panel = p
-  return p
-end
-
--- pooled pieces of the scrolling body
-local function head(p, i)
-  local h = p.heads[i]
-  if not h then
-    h = W.Text(p.content, "GameFontDisableSmall")
-    p.heads[i] = h
-  end
-  return h
-end
-
--- a dim wrapped line in the body (the panel's notes)
-local function note(p, key)
-  local t = p.notes[key]
-  if not t then
-    t = W.Text(p.content, "GameFontDisableSmall")
-    t:SetWordWrap(true)
-    t:SetJustifyV("TOP")
-    p.notes[key] = t
-  end
-  return t
-end
-
-local function card(p, i)
-  local c = p.cards[i]
-  if c then
-    return c
-  end
-  c = CreateFrame("Frame", nil, p.content, "BackdropTemplate")
-  W.Skin(c, W.COLORS.panel)
-  W.EnableLinks(c) -- the reagents on its lines are item links
-  c.num = W.Text(c, "GameFontDisableSmall", "RIGHT")
-  c.num:SetWidth(14)
-  c.num:SetPoint("TOPLEFT", 6, -7)
-  c.qty = W.Text(c, "GameFontHighlightSmall")
-  c.qty:SetPoint("TOPLEFT", 26, -7)
-  c.link = W.ItemLink(c, { icon = 16 })
-  c.link:SetPoint("LEFT", c.qty, "RIGHT", 4, 0)
-  -- what it takes, on two lines: who makes it (or that it's a part), then its reagents or what making it saves
-  c.sub = W.Text(c, "GameFontDisableSmall")
-  c.sub:SetPoint("TOPLEFT", 26, -24)
-  c.sub:SetPoint("RIGHT", -8, 0)
-  c.sub:SetWordWrap(false)
-  c.sub2 = W.Text(c, "GameFontDisableSmall")
-  c.sub2:SetPoint("TOPLEFT", c.sub, "BOTTOMLEFT", 0, -3)
-  c.sub2:SetPoint("RIGHT", -8, 0)
-  c.sub2:SetWordWrap(false)
-  -- a part: make it or buy it
-  c.choice = W.Segmented(c, { { "make", L["Make"] }, { "buy", L["Buy"] } }, {
-    width = 42,
-    height = 18,
-    gap = 2,
-    onSelect = function(key)
-      if c.item then
-        queue():SetChoice(c.item, key)
-        PB:Refresh()
-      end
-    end,
-  })
-  c.choice:SetPoint("TOPRIGHT", -6, -4)
-  c.make, c.buy = c.choice.byKey.make, c.choice.byKey.buy
-  c.profit = W.Text(c, "GameFontHighlightSmall", "RIGHT")
-  c.profit:SetPoint("TOPRIGHT", -30, -7)
-  c.remove = W.Button(c, "x", 18, 18)
-  c.remove:SetPoint("TOPRIGHT", -6, -4)
-  p.cards[i] = c
-  return c
-end
-
-local NEED_X, SOURCE_X = 150, 192
-
-local function material(p, i)
-  local r = p.mats[i]
-  if r then
-    return r
-  end
-  r = CreateFrame("Frame", nil, p.content)
-  r.link = W.ItemLink(r, { icon = 16, maxWidth = NEED_X - 6 })
-  r.link:SetPoint("TOPLEFT", 0, 0)
-  r.need = W.Text(r, "GameFontHighlightSmall", "RIGHT")
-  r.need:SetWidth(32)
-  r.need:SetPoint("TOPLEFT", NEED_X, -2)
-  r.make = W.Button(r, L["Make"], 42, 16) -- a part you chose to buy: make it again
-  r.make:SetPoint("TOPRIGHT", 0, 0)
-  r.make:Hide()
-  r.tags = {}
-  p.mats[i] = r
-  return r
-end
-
-local function todoLine(p, i)
-  local r = p.todos[i]
-  if r then
-    return r
-  end
-  r = CreateFrame("Frame", nil, p.content)
-  r:SetHeight(18)
-  r.num = W.Text(r, "GameFontDisableSmall", "RIGHT")
-  r.num:SetWidth(16)
-  r.num:SetPoint("LEFT", 0, 0)
-  r.text = W.Text(r, "GameFontHighlightSmall")
-  r.text:SetPoint("LEFT", r.num, "RIGHT", 6, 0)
-  r.text:SetPoint("RIGHT", 0, 0)
-  r.text:SetWordWrap(false)
-  W.EnableLinks(r) -- the line's item is a link in its text
-  p.todos[i] = r
-  return r
-end
-
--- a step's two lines under its name: who makes it (on another character, nobody, or a part for a later step); then
--- what it's made from, as item links, and for a part what making it saves
-local function stepLines(s)
-  local who
-  if s.crafter and not s.mine then
-    who = W.Color("warn", L["on %s"]:format(charName(s.crafter)))
-  elseif not s.crafter then
-    who = W.Color("bad", L["nobody of yours knows it"])
-  end
-  if s.part then
-    who = who and (who .. W.Dim("  ·  ") .. L["a part"]) or L["a part"]
-  end
-  local r = recipeOf(s.recipe)
-  local list = {}
-  for _, reagent in ipairs(r and r.reagents or {}) do
-    list[#list + 1] = reagent[2] * (s.count or 1) .. " " .. W.LinkText(reagent[1], nil, redrawQueue)
-  end
-  local from = #list > 0 and (L["from"] .. " " .. table.concat(list, W.Dim(", "))) or nil
-  if s.part and s.saves and s.saves > 0 then
-    local saves = L["making saves %s each"]:format(money(s.saves))
-    from = from and (from .. W.Dim("  ·  ") .. saves) or saves
-  end
-  if not who then -- yours to craft here: the reagents go on the first line
-    return from or "", ""
-  end
-  return who, from or ""
-end
-
-function PB:RenderQueue()
-  local p = self.panel
-  if not (p and p:IsShown()) then
-    return
-  end
-  local plan = PB.Plan()
-  local me = ns.Trading and ns.Trading.CharKey and ns.Trading.CharKey()
-  p.totals:SetText(
-    #plan.steps > 0
-        and (W.Dim(L["profit"] .. " ") .. signed(plan.profit) .. W.Dim("  ·  " .. L["to buy"] .. " ") .. money(
-          plan.toBuy
-        ))
-      or ""
-  )
-  p.empty:SetShown(#plan.steps == 0)
-  local width = (p.content:GetWidth() or 0) > 0 and p.content:GetWidth() or (PB.QUEUE_W - 28)
-  local y, heads = 0, 0
-  local function heading(text, x)
-    heads = heads + 1
-    local h = head(p, heads)
-    h:ClearAllPoints()
-    h:SetPoint("TOPLEFT", p.content, "TOPLEFT", x or 0, -y)
-    h:SetText(text)
-    h:Show()
-  end
-  local function noteAt(key, text)
-    local t = note(p, key)
-    t:SetShown(text ~= nil)
-    if not text then
-      return
-    end
-    t:ClearAllPoints()
-    t:SetPoint("TOPLEFT", p.content, "TOPLEFT", 0, -y)
-    t:SetWidth(width) -- wrapped text measures at its real width now
-    t:SetText(text)
-    y = y + (t:GetStringHeight() or 12) + 4
-  end
-  -- the steps, in order: a card each
-  if #plan.steps > 0 then
-    heading(L["In order"]:upper())
-    y = y + 16
-  end
-  for k, s in ipairs(plan.steps) do
-    local c = card(p, k)
-    c:ClearAllPoints()
-    c:SetPoint("TOPLEFT", p.content, "TOPLEFT", 0, -y)
-    c:SetPoint("RIGHT", p.content, "RIGHT", 0, 0)
-    c.num:SetText(tostring(k))
-    c.item = s.item
-    c.qty:SetText(W.Thousands(s.made or s.count))
-    c.link:SetItem(s.item)
-    c.link:SetMaxWidth(math.max(60, width - 150))
-    local first, second = stepLines(s)
-    c.sub:SetText(first)
-    c.sub2:SetText(second)
-    local h = 26 + (first ~= "" and 16 or 0) + (second ~= "" and 15 or 0)
-    c:SetHeight(h)
-    c.choice:SetShown(s.part or false)
-    c.profit:SetShown(not s.part)
-    c.remove:SetShown(not s.part)
-    if s.part then
-      c.choice:Select(s.choice == "buy" and "buy" or "make", true)
-    else
-      c.profit:SetText(s.profit and signed(s.profit) or "")
-      c.remove:SetScript("OnClick", function()
-        queue():Remove(s.recipe)
-        PB:Refresh()
-      end)
-    end
-    c:Show()
-    y = y + h + 4
-  end
-  for k = #plan.steps + 1, #p.cards do
-    p.cards[k]:Hide()
-  end
-  -- materials: what's needed, and where it comes from (a tag per source)
-  if #plan.materials > 0 then
-    y = y + 8
-    heading(L["Materials"]:upper())
-    heading(L["need"], NEED_X + 4)
-    heading(L["source"], SOURCE_X)
-    y = y + 16
-  end
-  local tagWidth = width - SOURCE_X
-  for k, m in ipairs(plan.materials) do
-    local r = material(p, k)
-    r:ClearAllPoints()
-    r:SetPoint("TOPLEFT", p.content, "TOPLEFT", 0, -y)
-    r:SetPoint("RIGHT", p.content, "RIGHT", 0, 0)
-    r.link:SetItem(m.item)
-    local tags = PB.SourceTags(m)
-    -- all of it in your bags: no tags, the count in green
-    r.need:SetText(#tags == 0 and W.Color("good", W.Count(m.need)) or W.Count(m.need))
-    local back = m.part and m.choice == "buy" or false
-    r.make:SetShown(back)
-    r.make:SetScript("OnClick", function()
-      queue():SetChoice(m.item, "make")
-      PB:Refresh()
-    end)
-    -- the tags, left to right, onto a new line when the row is full
-    local tx, ty = 0, 0
-    local room = tagWidth - (back and 46 or 0)
-    for j, src in ipairs(tags) do
-      local t = r.tags[j] or W.Tag(r)
-      r.tags[j] = t
-      t:Set(src.text, src.kind)
-      local w = t:GetWidth() or 40
-      if tx > 0 and tx + w > room then
-        tx, ty = 0, ty + 18
-      end
-      t:ClearAllPoints()
-      t:SetPoint("TOPLEFT", r, "TOPLEFT", SOURCE_X + tx, -ty)
-      tx = tx + w + 4
-    end
-    for j = #tags + 1, #r.tags do
-      r.tags[j]:Hide()
-    end
-    local h = ty + 20
-    r:SetHeight(h)
-    r:Show()
-    y = y + h
-  end
-  for k = #plan.materials + 1, #p.mats do
-    p.mats[k]:Hide()
-  end
-  if #plan.materials > 0 then
-    y = y + 4
-  end
-  noteAt(
-    "sourcesNote",
-    #plan.materials > 0
-        and L["Sources go in this order: what this character carries, its bank, your other characters (mail it over), your guild bank, a vendor, a step of the queue, and the auction house for what's left."]
-      or nil
-  )
-  -- what to do, in order (each line's item is a link)
-  local todo = {}
-  for _, t in ipairs(plan.todo or {}) do
-    local text = PB.TodoText(t, me)
-    if text then
-      todo[#todo + 1] = text
-    end
-  end
-  if #todo > 0 then
-    y = y + 8
-    heading(L["To do"]:upper())
-    y = y + 16
-  end
-  for k, text in ipairs(todo) do
-    local r = todoLine(p, k)
-    r:ClearAllPoints()
-    r:SetPoint("TOPLEFT", p.content, "TOPLEFT", 0, -y)
-    r:SetPoint("RIGHT", p.content, "RIGHT", 0, 0)
-    r.num:SetText(k .. ".")
-    r.text:SetText(text)
-    r:Show()
-    y = y + 18
-  end
-  for k = #todo + 1, #p.todos do
-    p.todos[k]:Hide()
-  end
-  if #plan.steps > 0 then
-    y = y + 6
-  end
-  noteAt(
-    "nextNote",
-    #plan.steps > 0
-        and L["Craft next skips steps this character can't do, and steps still missing materials. The queue is kept per account: an alt sees its steps when you log in there."]
-      or nil
-  )
-  for k = heads + 1, #p.heads do
-    p.heads[k]:Hide()
-  end
-  p.content:SetHeight(math.max(1, y))
-  if p.pane.Measure then
-    p.pane:Measure()
-  end
-  -- Craft next: only when a step can be crafted here and now (known, and its materials in your bags)
-  local nextStep = not queue():Empty() and self:NextStep(plan) or nil
-  p.next:SetEnabled(nextStep ~= nil)
-  p.next.step = nextStep
-end
-
-function PB:ShowQueue(on)
-  if not self.panel then
-    return
-  end
-  self.panel:SetShown(on)
-  self:RenderQueue()
-end
-
+-- prices, the queue or what you hold changed: the frame beside the window redraws (it follows RenderBar)
 function PB:Refresh()
   self:RenderBar()
-  self:RenderQueue()
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -1151,8 +650,6 @@ function PB:Attach()
   end
   self.attached = true
   local page = rawget(frame, "CraftingPage")
-  self:CreateBar(frame)
-  self:CreateQueue(frame)
   if page and page.SelectRecipe then
     hooksecurefunc(page, "SelectRecipe", function(_, info)
       selectedFrom(info)
@@ -1179,7 +676,6 @@ function PB:Attach()
   frame:HookScript("OnShow", function()
     PB:Refresh()
     if not queue():Empty() then
-      PB:ShowQueue(true)
       -- the window opens on its top recipe: show the queue's next step instead, once its list is in
       C_Timer.After(0.3, function()
         local step = PB:NextStep()
@@ -1188,9 +684,6 @@ function PB:Attach()
         end
       end)
     end
-  end)
-  frame:HookScript("OnHide", function()
-    PB:ShowQueue(false)
   end)
 end
 
@@ -1202,8 +695,7 @@ function PB:Start()
   self.frame = f
   f:RegisterEvent("ADDON_LOADED")
   pcall(f.RegisterEvent, f, "UNIT_SPELLCAST_SUCCEEDED")
-  pcall(f.RegisterEvent, f, "BAG_UPDATE_DELAYED")
-  pcall(f.RegisterEvent, f, "TRADE_SKILL_LIST_UPDATE") -- the game's craftable counts changed
+  pcall(f.RegisterEvent, f, "TRADE_SKILL_LIST_UPDATE") -- the window Craft next opened has its recipes
   f:SetScript("OnEvent", function(_, event, a, _, spellID)
     if event == "ADDON_LOADED" then
       if a == "Blizzard_Professions" then
@@ -1213,13 +705,8 @@ function PB:Start()
       if a == "player" and spellID then
         PB:OnCrafted(spellID)
       end
-    else
-      if event == "TRADE_SKILL_LIST_UPDATE" and PB.pendingRecipe then
-        PB:ShowPending() -- the window Craft next opened has its recipes
-      end
-      if PB.bar and PB.bar:IsVisible() then
-        PB:Refresh() -- what you hold changed: what's missing did too
-      end
+    elseif PB.pendingRecipe then
+      PB:ShowPending()
     end
   end)
   self:Attach() -- already loaded
