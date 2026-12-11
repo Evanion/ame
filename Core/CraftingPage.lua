@@ -408,9 +408,14 @@ function CP.Professions(chars, me)
   return out
 end
 
-function CP.Sidebar(f, selected)
+function CP.Sidebar(f, selected, refine)
   local entries = {
-    { key = "all", label = L["All professions"], count = #(f.entries or {}), selected = selected == nil },
+    {
+      key = "all",
+      label = L["All professions"],
+      count = #(f.entries or {}),
+      selected = selected == nil and not refine,
+    },
   }
   for _, g in ipairs(CP.Professions(f.chars, f.me)) do
     entries[#entries + 1] = { heading = true, label = charName(g.char) }
@@ -419,10 +424,18 @@ function CP.Sidebar(f, selected)
         key = "prof:" .. p.skillLine,
         label = p.name,
         count = p.max and p.max > 0 and ("%d / %d"):format(p.skill or 0, p.max) or p.skill, -- your skill, of its most
-        selected = selected == p.skillLine,
+        selected = selected == p.skillLine and not refine,
       }
     end
   end
+  -- what your characters hold: sell it, or craft it into something worth more (Sell or refine)
+  entries[#entries + 1] = { heading = true, label = L["Materials"] }
+  entries[#entries + 1] = {
+    key = "refine",
+    label = L["Sell or refine"],
+    count = f.m and #CP.RefineRows(f) or nil,
+    selected = refine and true or false,
+  }
   -- always there: the game's profession book (K), where a profession is unlearned
   entries[#entries + 1] = { key = "book", label = L["Your professions in the game"], link = true }
   return entries
@@ -829,8 +842,27 @@ function CP.Learn(f, opts)
   local out = {}
   for _, r in ipairs(f.learnRows or {}) do
     local t = r.teaches or {}
-    if not opts.profession or t.profession == opts.profession then
-      local who = r.learners and r.learners[1]
+    -- For: one of your characters (only what that one could learn); Only what nobody has: no guild crafter makes it;
+    -- Usable only: the character you're on can learn it right now
+    local who = r.learners and r.learners[1]
+    local keep = not opts.profession or t.profession == opts.profession
+    if keep and opts.char then
+      who = nil
+      for _, l in ipairs(r.learners or {}) do
+        who = who or (l.char == opts.char and l) or nil
+      end
+      keep = who ~= nil
+    end
+    if keep and opts.gaps then
+      keep = (f.guildCrafters and f.guildCrafters(r.spell) or 0) == 0
+    end
+    if keep and opts.usable then
+      keep = false
+      for _, l in ipairs(r.learners or {}) do
+        keep = keep or (l.char == f.me and l.ready and true or false)
+      end
+    end
+    if keep then
       local where
       if r.via == "vendor" then
         where = { text = L["pattern %s, %s"]:format(money(r.price), r.where or L["a vendor"]), color = "vendor" }
@@ -861,6 +893,161 @@ function CP.Learn(f, opts)
     end
   end
   return out
+end
+
+-- To learn's character picker: every character with a crafting profession, yours first -> { { key, label }, ... }
+function CP.LearnChars(f)
+  local keys = {}
+  for key, c in pairs(f.chars or {}) do
+    local crafts = false
+    for skillLine, p in pairs(c.professions or {}) do
+      crafts = crafts or not CP.GATHERING[skillLine] or next(p.learned or {}) ~= nil
+    end
+    if crafts then
+      keys[#keys + 1] = key
+    end
+  end
+  table.sort(keys, function(a, b)
+    if (a == f.me) ~= (b == f.me) then
+      return a == f.me
+    end
+    return a < b
+  end)
+  local out = { { "all", L["All characters"] } }
+  for _, key in ipairs(keys) do
+    out[#out + 1] = { key, charName(key) }
+  end
+  return out
+end
+
+-- ------------------------------------------------------------------------------------------------ sell or refine
+
+local function takes(days)
+  if not days then
+    return ""
+  end
+  return days < 1 and L["<1 day"] or (days < 1.5 and L["1 day"] or L["%d days"]:format(math.floor(days + 0.5)))
+end
+
+-- The materials your characters hold that a recipe of theirs uses, and the best thing to do with each: sell it as
+-- it is, or craft it into something worth more (Crafting:SellOrRefine). Most gained first.
+--   f: { m = { held, uses, craft }, itemName } ; opts: { search } -> { { key, item, qty, raw, useItem, use, net,
+--   gain, takes, r }, ... }
+local function refineRows(m)
+  local rows = {}
+  for id, n in pairs(m.held or {}) do
+    local recipes = m.uses and m.uses[id]
+    if recipes and n > 0 then
+      local r = m.craft:SellOrRefine(id, n, recipes)
+      if r.raw > 0 or r.best then
+        local best = r.best
+        rows[#rows + 1] = {
+          key = "mat:" .. tostring(id),
+          item = id,
+          qty = n,
+          raw = r.raw,
+          useItem = best and best.recipe.product or nil,
+          use = not best and { text = L["Sell it raw"], color = "warn" } or nil,
+          net = best and best.net or r.raw,
+          gain = best and best.gain or nil,
+          sortGain = best and best.gain or 0,
+          takes = best and takes(best.days) or "",
+          r = r,
+        }
+      end
+    end
+  end
+  table.sort(rows, function(a, b)
+    if a.sortGain ~= b.sortGain then
+      return a.sortGain > b.sortGain
+    end
+    return tostring(a.item) < tostring(b.item)
+  end)
+  return rows
+end
+
+function CP.RefineRows(f, opts)
+  if f.refineRows == nil then
+    local ok, rows = false, nil
+    if f.m and f.m.craft then
+      ok, rows = pcall(refineRows, f.m)
+    end
+    f.refineRows = ok and rows or {}
+  end
+  local search = opts and opts.search
+  if not search or search == "" then
+    return f.refineRows
+  end
+  local out = {}
+  for _, r in ipairs(f.refineRows) do
+    if matches({ item = r.item }, search, f.itemName) or matches({ item = r.useItem }, search, f.itemName) then
+      out[#out + 1] = r
+    end
+  end
+  return out
+end
+
+-- the picked material's right column: { item, subtitle, title?, rows, note?, queue = { recipe, count }? }
+function CP.RefineDetail(f, row)
+  if not row then
+    return nil
+  end
+  local r = row.r
+  local best = r.best
+  local d = {
+    item = row.item,
+    subtitle = L["You hold %s · sold raw: %s"]:format(
+      ns.Widgets and ns.Widgets.Count and ns.Widgets.Count(row.qty) or tostring(row.qty),
+      money(r.raw)
+    ),
+    rows = {},
+  }
+  if not best then
+    d.title = L["Sell it raw"]
+    d.rows[1] = { item = row.item, count = row.qty, label = L["sold raw"], copper = r.raw, total = true }
+    local second = r.options[1]
+    if second then
+      d.note = L["Crafting it nets less: %s nets %s."]:format(
+        f.recipeName and f.recipeName(second.recipe.id) or "?",
+        money(second.net)
+      )
+    end
+    return d
+  end
+  d.title = f.recipeName and f.recipeName(best.recipe.id) or nil
+  d.rows[#d.rows + 1] =
+    { item = best.recipe.product, count = best.sold.n, label = L["sold"], copper = best.sold.copper }
+  for _, o in ipairs(best.others or {}) do
+    d.rows[#d.rows + 1] = { item = o.item, count = o.n, label = L["to get"], copper = -o.copper, signed = true }
+  end
+  if best.left and best.left.n > 0 then
+    d.rows[#d.rows + 1] =
+      { item = row.item, count = best.left.n, label = L["left over, sold raw"], copper = best.left.copper }
+  end
+  d.rows[#d.rows + 1] = { label = L["That nets"], copper = best.net, total = true }
+  d.rows[#d.rows + 1] = { label = L["More than selling it raw"], copper = best.gain, signed = true }
+  local second = r.options[2]
+  if second then
+    d.note = L["The next best use is worth less: %s nets %s."]:format(
+      f.recipeName and f.recipeName(second.recipe.id) or "?",
+      money(second.net)
+    )
+  end
+  d.queue = { recipe = best.recipe.id, count = best.crafts }
+  return d
+end
+
+function CP.RefineStatus(rows)
+  local better, gain = 0, 0
+  for _, r in ipairs(rows) do
+    if r.gain then
+      better, gain = better + 1, gain + r.gain
+    end
+  end
+  if #rows == 0 then
+    return L["Nothing your characters hold is a reagent of a recipe they know"]
+  end
+  return L["%d materials · %d worth more refined · %s to gain"]:format(#rows, better, money(gain))
 end
 
 -- the To learn row's right column: { item, subtitle, rows }
