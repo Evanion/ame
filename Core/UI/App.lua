@@ -497,8 +497,25 @@ end
 
 function App:SavePlace()
   local f, pos = self.frame, saved()
-  pos.x, pos.y = f:GetLeft(), f:GetTop()
+  -- against the game's auction house window (AHTakeover.Dock): that place is the dock's, not yours to keep
+  if not (ns.AHTakeover and ns.AHTakeover.docked) then
+    pos.x, pos.y = f:GetLeft(), f:GetTop()
+  end
   pos.w, pos.h = f:GetWidth(), self.grown or f:GetHeight() -- the AH's extra height isn't yours to keep
+end
+
+-- back where you last put it (centred until you have)
+function App:Place()
+  local f, pos = self.frame, saved()
+  if not f then
+    return
+  end
+  f:ClearAllPoints()
+  if pos.x then
+    f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pos.x, pos.y)
+  else
+    f:SetPoint("CENTER")
+  end
 end
 
 -- taller at the auction house (the Buy card, the price ladder and the AH's tabs need the room); the size you chose
@@ -626,6 +643,9 @@ function App:Show()
   self:Create()
   if not self.frame:IsShown() then
     self.frame:Show()
+    if ns.AHTakeover and ns.AHTakeover.Dock then
+      ns.AHTakeover.Dock() -- opened beside the game's auction house window
+    end
   end
   self:Render()
 end

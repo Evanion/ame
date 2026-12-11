@@ -214,8 +214,6 @@ L["Details"] = "Detalhes"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "Desencantar vale cerca de %s; o leilão rende %s após a taxa e o depósito"
 L["Down"] = "Baixa"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "Arraste a barra de título para mover a janela e o canto inferior direito para redimensioná-la. O AME lembra o tamanho e onde você a colocou com e sem a casa de leilões aberta. Quando a casa de leilões abre e há espaço ao lado, o AME se acopla junto dela (Configurações > Janela)."
 L["Dumping"] = "Despejo"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   'Cada sufixo deste item ("do Macaco", "da Magia"...) tem seus próprios preços. Dê Shift-clique num deles ou pesquise o nome completo.'

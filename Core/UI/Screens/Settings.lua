@@ -148,6 +148,11 @@ local function general(env)
           "openWithAH",
           { indent = true, off = S.Get("ahMode") ~= "game" }
         ),
+        check(
+          L["With the game's window: keep AME against it"],
+          "dockBesideAH",
+          { indent = true, off = S.Get("ahMode") ~= "game" }
+        ),
         check(L["Search the auction house for the item on screen"], "autoSearch", { indent = true }),
         field(L["Opening a profession"], "professionMode", where),
         check(L["Show the queue's missing reagents in the objectives tracker"], "queueTracker"),
@@ -346,6 +351,7 @@ S.TIPS = {
   windowScale = L["How big the AME window draws, apart from the game's UI scale."],
   ahMode = L["What opens when you talk to an auctioneer: the AME window, which buys, sells and shows your auctions, or the game's own auction house window. The button on each swaps to the other, and AME remembers the last one you used."],
   openWithAH = L["When the game's auction house window opens, AME's window opens next to it."],
+  dockBesideAH = L["With the game's auction house window, AME's window sits against its right edge while there is room on screen. It goes back to its own place when the auction house closes."],
   autoSearch = L["At the auction house, Sell and the Item page look up what's on sale for the item you're on, to price it. Off: they wait until you press Search. Full scans only ever start from Full scan."],
   professionMode = L["What opens with a profession: AME's Crafting tab, with its recipe list and Create, or the game's own profession window with AME's bar under it and your queue beside it."],
   queueTracker = L["Lists what your craft queue still needs in the game's objectives tracker, counting up as you gather or buy, the way the game's Track Recipe does for one recipe."],
@@ -535,6 +541,12 @@ S.EFFECTS = {
   end,
   colorBlind = function()
     try(ns.UI and ns.UI.ApplyTheme) -- the palette, and what's tinted with it
+  end,
+  dockBesideAH = function(on)
+    local T = ns.AHTakeover
+    if T then
+      try(on and T.Dock or T.Undock)
+    end
   end,
   -- market statistics ride on the market index: on, every index is built again with them; off, they are dropped
   marketOverview = function(on)

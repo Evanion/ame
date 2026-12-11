@@ -222,8 +222,6 @@ L["Details"] = "Детали"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "Распыление стоит около %s; лот принесёт %s после комиссии и залога"
 L["Down"] = "Падение"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "Перетащите заголовок, чтобы переместить окно, и правый нижний угол, чтобы изменить размер. AME запоминает размер и положение окна — отдельно при открытом и закрытом аукционе. Когда открывается аукцион и рядом есть место, AME пристыковывается к нему (Настройки > Окно)."
 L["Dumping"] = "Сброс"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   "У каждого суффикса этого предмета («обезьяны», «магии»...) свои цены. Сделайте Shift-клик по нужному или найдите его по полному названию."
