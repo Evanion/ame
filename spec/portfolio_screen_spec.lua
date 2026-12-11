@@ -134,6 +134,14 @@ describe("Portfolio page", function()
       assert.equals(500, sum.asking)
       assert.equals(1, sum.sold)
       assert.equals(1900, sum.coming) -- 2 x 10s, less the 5% cut
+      -- the sale's total counts, not a rounded price each times the quantity: 5 sold for 17g 50s 80c in all
+      local five = { { sold = true, itemID = 3, qty = 5, unit = 35016, total = 175080, char = "Tyken", mailAt = 2500 } }
+      local fiveRows, fiveSum = P.AuctionRows(five, {}, { now = 100, cut = 0.05 })
+      assert.equals(166326, fiveSum.coming)
+      local soldDetail = P.AuctionDetail(fiveRows[1], nil, nil, 0.05, 100)
+      assert.equals(175080, soldDetail.rows[1].copper) -- Sold for
+      assert.equals(8754, soldDetail.rows[2].copper) -- AH cut
+      assert.equals(166326, soldDetail.rows[3].copper) -- You get
       assert.is_true(rows[1].sold)
       assert.is_false(rows[1].cancel)
       assert.equals("sold", rows[1].standing.text)

@@ -392,7 +392,7 @@ Trading.MAIL_DELAY = 3600
 -- A sold auction in your owned list: its sale is pending until the mail. The game's chat message usually recorded
 -- it already (that pending sale takes this auction); missed (in a dungeon, offline), it's recorded from here. Each
 -- auction once (the ledger's keys), however often the list is read. -> when AME first saw it sold
-function Trading:SoldListed(id, qty, unit, key, t)
+function Trading:SoldListed(id, qty, total, key, t)
   local keys = self.ledger.db.keys
   if keys[key] then
     return keys[key]
@@ -415,7 +415,7 @@ function Trading:SoldListed(id, qty, unit, key, t)
     end
   end
   self.ledger:Add(
-    { t = t, kind = "pending", name = name, itemID = id, qty = qty, amount = unit, char = me, listed = key },
+    { t = t, kind = "pending", name = name, itemID = id, qty = qty, amount = total, char = me, listed = key },
     key
   )
   return t
@@ -475,12 +475,14 @@ function Trading:ScanAuctions()
         timeLeftBand = info.timeLeft,
       }
     elseif isSold and id then
-      local qty, unit = info.quantity or 1, info.buyoutAmount or info.bidAmount
+      -- a sold auction's amount is what the whole auction sold for (an active one's buyout is per unit)
+      local qty, total = info.quantity or 1, info.buyoutAmount or info.bidAmount
+      local unit = total and math.floor(total / qty + 0.5)
       local key = "sold:"
         .. charKey()
         .. ":"
-        .. (info.auctionID and tostring(info.auctionID) or (tostring(id) .. ":" .. qty .. ":" .. tostring(unit)))
-      local first = self:SoldListed(id, qty, unit, key, t)
+        .. (info.auctionID and tostring(info.auctionID) or (tostring(id) .. ":" .. qty .. ":" .. tostring(total)))
+      local first = self:SoldListed(id, qty, total, key, t)
       -- the game's time left on a sold auction is the mail's, when it gives one; else an hour from the sale
       local left = info.timeLeftSeconds
       local mailAt = (left and left > 0 and left <= Trading.MAIL_DELAY) and t + left or first + Trading.MAIL_DELAY
@@ -488,7 +490,7 @@ function Trading:ScanAuctions()
         itemID = id,
         qty = qty,
         unit = unit,
-        total = unit and unit * qty,
+        total = total,
         auctionID = info.auctionID,
         mailAt = mailAt,
       }
