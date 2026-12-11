@@ -1895,6 +1895,9 @@ function Help.Articles()
             }, {
               L["Move"],
               L["right-click a sale or purchase in the Ledger to put it on the other account."],
+            }, {
+              L["Assign"],
+              L["right-click an item in Positions to mark what you already hold as the guild's: all of it, or a number you type. Selling it then counts for the guild."],
             }),
           },
         },
