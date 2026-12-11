@@ -47,6 +47,34 @@ describe("MarketFilter", function()
     assert.are.equal(2, trade.subs[1].count)
   end)
 
+  it("a kind of armour with items in more than one slot lists them in the game's order; robes are chests", function()
+    local armor = {
+      items = {
+        [10] = { itemID = 10, score = 1 },
+        [11] = { itemID = 11, score = 2 },
+        [12] = { itemID = 12, score = 3 },
+        [13] = { itemID = 13, score = 4 },
+        [14] = { itemID = 14, score = 5 },
+      },
+    }
+    local worn = {
+      [10] = { classID = 4, subClassID = 2, equipLoc = "INVTYPE_HAND" },
+      [11] = { classID = 4, subClassID = 2, equipLoc = "INVTYPE_ROBE" },
+      [12] = { classID = 4, subClassID = 2, equipLoc = "INVTYPE_CHEST" },
+      [13] = { classID = 4, subClassID = 2, equipLoc = "INVTYPE_HEAD" },
+      [14] = { classID = 4, subClassID = 6, equipLoc = "INVTYPE_SHIELD" }, -- shields: one slot, nothing to open
+    }
+    local function fact(id)
+      return worn[id]
+    end
+    local subs = MF.Categories(armor, fact)[1].subs
+    assert.are.same({ { slot = 1, count = 1 }, { slot = 5, count = 2 }, { slot = 10, count = 1 } }, subs[1].slots)
+    assert.is_nil(subs[2].slots)
+    assert.are.same({ 12, 11 }, ids(MF.Apply(armor, { classID = 4, subClassID = 2, slot = 5 }, fact)))
+    assert.are.equal(5, MF.SlotOf(worn[11]))
+    assert.is_nil(MF.SlotOf({ classID = 2, equipLoc = "INVTYPE_HEAD" })) -- only armour
+  end)
+
   it("leaves hidden items out of the list and the category counts", function()
     local hide = { [2] = true }
     assert.are.same({ 5, 1, 4, 3 }, ids(MF.Apply(index, { hide = hide }, info)))

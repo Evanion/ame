@@ -230,6 +230,10 @@ local function sideFacts(idx)
         c.name = C and C.ClassName and C.ClassName(c.classID) or tostring(c.classID)
         for _, s in ipairs(c.subs or {}) do
           s.name = C and C.SubClassName and C.SubClassName(c.classID, s.subClassID) or tostring(s.subClassID)
+          for _, t in ipairs(s.slots or {}) do
+            local global = ns.MarketFilter.SLOT_NAME[t.slot]
+            t.name = global and _G[global] or tostring(t.slot)
+          end
         end
       end
     end
@@ -283,6 +287,11 @@ local function chipNames(q, f)
         for _, s in ipairs(c.subs or {}) do
           if s.subClassID == q.subClassID then
             out.className = s.name
+            for _, t in ipairs(s.slots or {}) do
+              if t.slot == Market.Slot(q) then
+                out.className = s.name .. " · " .. t.name
+              end
+            end
           end
         end
       end
@@ -303,6 +312,7 @@ local function screenerList(idx, q, opts)
     tostring(q.signal),
     tostring(q.classID),
     tostring(q.subClassID),
+    tostring(Market.Slot(q)),
     tostring(q.minLevel),
     tostring(q.maxLevel),
     tostring(q.minItemLevel),
@@ -362,6 +372,7 @@ local function ahFilters()
   f.minLevel, f.maxLevel, f.minItemLevel, f.maxItemLevel = q.minLevel, q.maxLevel, q.minItemLevel, q.maxItemLevel
   f.usable = q.usable or nil
   f.classID, f.subClassID = q.classID, q.subClassID
+  f.slot = Market.Slot(q)
   return f
 end
 
@@ -586,6 +597,7 @@ local function screenerBody(app, params)
       signal = q.signal,
       classID = q.classID,
       subClassID = q.subClassID,
+      slot = Market.Slot(q),
       only = q.only,
       minLevel = q.minLevel,
       maxLevel = q.maxLevel,

@@ -52,6 +52,9 @@ describe("AHBrowse (the Shopping tab's search)", function()
     assert.are.same({ { classID = 9, subClassID = 6 } }, q.itemClassFilters)
     q = B.Query("", { classID = 9 }, FILTER, { Price = 0 }, CATS)
     assert.are.same({ { classID = 9 } }, q.itemClassFilters)
+    -- an armour slot goes along as the game's inventory type
+    q = B.Query("", { classID = 4, subClassID = 2, slot = 1 }, FILTER, { Price = 0 }, CATS)
+    assert.are.same({ { classID = 4, subClassID = 2, inventoryType = 1 } }, q.itemClassFilters)
     -- the game's own category wins
     q = B.Query("", { category = "2", classID = 9, subClassID = 6 }, FILTER, { Price = 0 }, CATS)
     assert.are.same({ { classID = 7 } }, q.itemClassFilters)
