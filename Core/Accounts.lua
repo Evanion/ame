@@ -11,7 +11,8 @@
 --     stock    = { [account] = { [charKey] = { [itemID] = n } } }     the account's items a character carries
 --     gold     = { [account] = { [charKey] = copper } }               and its gold (negative: you laid yours out)
 --     moves    = { { id, t, account, char, kind, itemID, qty, amount }, ... }   kind "in" / "out": to and from
---                the bank; "fee": a listing deposit paid for an auction; "refund": one back with a sale's mail
+--                the bank; "fee": a listing deposit paid for an auction; "refund": one back with a sale's mail;
+--                "assign" / "unassign": items you hold marked as the account's, or as your own again
 --     fees     = { [account] = { [charKey] = { [itemID] = copper } } }   deposits paid and not back yet
 --   }
 --
@@ -198,6 +199,57 @@ local function record(account, kind, itemID, qty, amount, t)
   }
   db.moves[#db.moves + 1] = m
   return m
+end
+
+-- How many of an item your characters hold could still be marked as an account's, and how many are:
+-- chars = { [charKey] = held } -> free, carried
+function A.Assignable(account, chars, itemID)
+  local free, carried = 0, 0
+  for char, held in pairs(chars or {}) do
+    local c = math.min(held, A.Carried(account, char, itemID))
+    free, carried = free + held - c, carried + c
+  end
+  return free, carried
+end
+
+-- Mark n of an item your characters hold as an account's: stock you already had that is the guild's. No gold
+-- changes hands. chars = { [charKey] = held }. -> how many were marked
+function A.Assign(account, chars, itemID, n)
+  local names = {}
+  for char in pairs(chars or {}) do
+    names[#names + 1] = char
+  end
+  table.sort(names)
+  local left = math.max(0, math.floor(tonumber(n) or 0))
+  local done = 0
+  for _, char in ipairs(names) do
+    local room = chars[char] - math.min(chars[char], A.Carried(account, char, itemID))
+    local take = math.min(room, left)
+    if take > 0 then
+      addStock(account, char, itemID, take)
+      left, done = left - take, done + take
+    end
+  end
+  if done > 0 then
+    record(account, "assign", itemID, done)
+  end
+  return done
+end
+
+-- the account's items of a kind your characters carry are your own again -> how many
+function A.Unassign(account, itemID)
+  local done = 0
+  for char in pairs(A.Db().stock[account] or {}) do
+    local n = A.Carried(account, char, itemID)
+    if n > 0 then
+      addStock(account, char, itemID, -n)
+      done = done + n
+    end
+  end
+  if done > 0 then
+    record(account, "unassign", itemID, done)
+  end
+  return done
 end
 
 -- a listing deposit was paid for an auction of the account's: its gold, until a sale's mail brings it back
@@ -423,7 +475,7 @@ function A.Totals(account, since, ledger)
       t.fees.paid = t.fees.paid + (m.amount or 0)
     elseif m.kind == "refund" then
       t.fees.back = t.fees.back + (m.amount or 0)
-    else
+    elseif m.kind == "in" or m.kind == "out" then
       local side = m.kind == "in" and t.into or t.out
       side.gold, side.items = side.gold + (m.amount or 0), side.items + (m.qty or 0)
     end
