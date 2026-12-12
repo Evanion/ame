@@ -211,6 +211,75 @@ function Guild:Add(name, note)
   return done(self, e)
 end
 
+-- the game's own ignore list: names
+function Guild.Ignores()
+  local F = C_FriendList
+  local count = F and F.GetNumIgnores or GetNumIgnores
+  local nameAt = F and F.GetIgnoreName or GetIgnoreName
+  local out = {}
+  if not (count and nameAt) then
+    return out
+  end
+  for i = 1, count() or 0 do
+    local name = nameAt(i)
+    if type(name) == "string" and name ~= "" and name ~= UNKNOWN then
+      out[#out + 1] = name
+    end
+  end
+  return out
+end
+
+-- which of these { name, note } rows could go on the guild's list: not there yet, not me, each once; sorted.
+-- At most IMPORT_MAX at a time (one message a second goes out): also returns how many were left out.
+Guild.IMPORT_MAX = 200
+
+function Guild:Importable(rows)
+  local list, out, seen = self.list, {}, {}
+  if not list then
+    return out, 0
+  end
+  local me = list:KeyOf(ns.Me())
+  for _, r in ipairs(rows or {}) do
+    local key = list:KeyOf(r.name)
+    if key and key ~= me and not seen[key] and not list:Listed(r.name) then
+      seen[key] = true
+      out[#out + 1] = { name = List.Display(r.name, list.realm), note = List.Clean(r.note, List.NOTE_MAX) }
+    end
+  end
+  table.sort(out, function(a, b)
+    return a.name:lower() < b.name:lower()
+  end)
+  local over = math.max(0, #out - Guild.IMPORT_MAX)
+  for i = #out, Guild.IMPORT_MAX + 1, -1 do
+    out[i] = nil
+  end
+  return out, over
+end
+
+-- several players at once; `note` is for the rows without one of their own. Returns how many went on.
+function Guild:Import(rows, note)
+  local list = self.list
+  if not list then
+    ns.Print(L["You are not in a guild."])
+    return 0
+  end
+  local count = 0
+  for _, r in ipairs(rows) do
+    local e = list:Add(r.name, (r.note and r.note ~= "") and r.note or note, ns.Me(), ns.Now())
+    if e then
+      count = count + 1
+      if ns.sync then
+        ns.sync:Changed(e)
+      end
+    end
+  end
+  if count > 0 then
+    ns.Print((count == 1 and L["%d player added to the list."] or L["%d players added to the list."]):format(count))
+    ns.Fire("BLACKLIST_CHANGED")
+  end
+  return count
+end
+
 function Guild:Remove(key)
   local list = self.list
   local old = list and list:Get(key)

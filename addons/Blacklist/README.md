@@ -13,7 +13,9 @@ A World of Warcraft addon for WoW Forever (Interface 16001): a guild-wide ignore
 
 Open it with `/blacklist` (or `/bl`), the game's addon list, or the Blacklist tab in the Guild & Communities
 window. Add from the window, a player's right-click menu, or `/blacklist add Name why`
-(a two-word name goes in quotes: `/blacklist add "Two Names" why`).
+(a two-word name goes in quotes: `/blacklist add "Two Names" why`). Import on the List tab puts players
+from your own ignore list on the guild's, or from pasted lines of `Name, reason` (a CSV file, a spreadsheet,
+a Discord post).
 
 The list syncs between guild members over the guild's addon channel, the way Azeroth Mercantile Exchange's guild
 sync does (same design, own prefix); it needs no other addon. Members who were offline catch up within about a

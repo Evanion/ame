@@ -136,3 +136,38 @@ describe("the list", function()
     assert.equal("bertil", live[2].key)
   end)
 end)
+
+describe("pasted lists", function()
+  local List = require("spec.helpers.load")("Core/List.lua").List
+
+  it("reads a CSV file, with or without quotes and a title line", function()
+    local rows, skipped =
+      List.Parse('Player,Note\r\nSigge,Gold seller\r\n"Dag Jr","Ninja loot, ""twice"""\r\n\r\nMalva\r\n')
+    assert.same({
+      { name = "Sigge", note = "Gold seller" },
+      { name = "Dag Jr", note = 'Ninja loot, "twice"' },
+      { name = "Malva", note = "" },
+    }, rows)
+    assert.equal(0, skipped)
+  end)
+
+  it("reads what Discord and spreadsheets give: bullets, numbers, bold, tabs, dashes, colons", function()
+    local rows = List.Parse(
+      "- **Sigge** - gold seller\n2. Dag Jr: ninja loot\nMalva\tundercuts\n* `Ylva-Ironforge`; pulls extra packs\n"
+    )
+    assert.same({
+      { name = "Sigge", note = "gold seller" },
+      { name = "Dag Jr", note = "ninja loot" },
+      { name = "Malva", note = "undercuts" },
+      { name = "Ylva-Ironforge", note = "pulls extra packs" },
+    }, rows)
+  end)
+
+  it("leaves out a line that is not a player, and cuts a long note", function()
+    local rows, skipped =
+      List.Parse("This is the list of players our server has agreed to avoid\nSigge, " .. ("x"):rep(300))
+    assert.equal(1, #rows)
+    assert.equal(1, skipped)
+    assert.equal(List.NOTE_MAX, #rows[1].note)
+  end)
+end)

@@ -166,6 +166,12 @@ local function listTab(state)
           meta = { grow = 1 },
         },
         {
+          id = "import",
+          type = "button",
+          props = { label = L["Import"], action = "import", off = off },
+          meta = { h = 28 },
+        },
+        {
           id = "sync",
           type = "button",
           props = { label = L["Sync now"], action = "sync", off = off },
@@ -213,6 +219,140 @@ local function listTab(state)
       },
     },
     { id = "list", type = "box", props = { wheel = "scroll" }, meta = { grow = 1 }, children = list },
+  }
+end
+
+-- ------------------------------------------------------------------------------------------------ import
+
+-- players from somewhere else, to put on the guild's list: the game's own ignore list, or pasted lines
+-- (boards "Importing your ignore list", "Pasting a list")
+local function importTab(state)
+  local im = state.import
+  local top = {
+    id = "im.source",
+    type = "tabs",
+    props = {
+      tabs = {
+        { id = "ignores", label = L["My ignore list"] },
+        { id = "paste", label = L["Paste a list"] },
+      },
+      active = im.source,
+      action = "importSource",
+    },
+    meta = { h = 28 },
+  }
+  local cancel =
+    { id = "im.cancel", type = "button", props = { label = L["Cancel"], action = "importCancel" }, meta = { h = 28 } }
+  if im.stage == "paste" then
+    return {
+      top,
+      {
+        id = "im.paste",
+        type = "row",
+        props = { gap = 8, align = "center" },
+        meta = { h = 28 },
+        children = {
+          {
+            id = "im.hint",
+            type = "text",
+            props = {
+              text = L["One player per line: Name, reason. From a spreadsheet, a CSV file or Discord."],
+              color = "soft",
+            },
+            meta = { grow = 1, h = 16 },
+          },
+          {
+            id = "im.read",
+            type = "button",
+            props = { label = L["Read the list"], action = "importRead", variant = "primary", off = im.text == "" },
+            meta = { h = 28 },
+          },
+          cancel,
+        },
+      },
+      { id = "im.text", type = "textbox", props = { value = im.text, change = "importText" }, meta = { grow = 1 } },
+    }
+  end
+  local function label(id, text, w, justify)
+    return {
+      id = "head.im." .. id,
+      type = "text",
+      props = { text = text, size = 11, color = "dim", justify = justify },
+      meta = w and { w = w } or { grow = 1 },
+    }
+  end
+  local list = {
+    {
+      id = "head",
+      type = "listrow",
+      props = { gap = 8, padX = 8, line = "bottom" },
+      meta = { h = Window.HEAD },
+      children = { label("add", L["Add"], 40, "CENTER"), label("player", L["Player"], 150), label("why", L["Why"]) },
+    },
+  }
+  for _, r in ipairs(im.rows) do
+    local id = "im." .. r.name
+    local color = r.checked and "text" or "dim"
+    list[#list + 1] = {
+      id = id,
+      type = "listrow",
+      props = { gap = 8, padX = 8, align = "center", line = "top" },
+      meta = { h = Window.ROW },
+      children = {
+        {
+          id = id .. ".tick",
+          type = "check",
+          props = { checked = r.checked, action = "importTick", payload = r.name, center = true },
+          meta = { w = 40, h = 18 },
+        },
+        { id = id .. ".player", type = "text", props = { text = r.name, color = color }, meta = { w = 150, h = 18 } },
+        {
+          id = id .. ".why",
+          type = "text",
+          props = { text = r.note, color = r.checked and "soft" or "dim" },
+          meta = { grow = 1, h = 18 },
+        },
+      },
+    }
+  end
+  if im.empty then
+    list[#list + 1] = {
+      id = "im.empty",
+      type = "text",
+      props = { text = im.empty, color = "dim", wrap = true, justify = "CENTER" },
+      meta = { grow = 1 },
+    }
+  end
+  return {
+    top,
+    {
+      id = "im.tools",
+      type = "row",
+      props = { gap = 8 },
+      meta = { h = 28 },
+      children = {
+        {
+          id = "im.note",
+          type = "field",
+          props = {
+            value = im.note,
+            placeholder = L["Why, for players without a note of their own"],
+            max = List.NOTE_MAX,
+            change = "importNote",
+            action = "importEnter",
+          },
+          meta = { grow = 1 },
+        },
+        {
+          id = "im.go",
+          type = "button",
+          props = { label = im.go, action = "importGo", variant = "primary", off = im.count == 0 },
+          meta = { h = 28 },
+        },
+        cancel,
+      },
+    },
+    { id = "im.list", type = "box", props = { wheel = "scroll" }, meta = { grow = 1 }, children = list },
   }
 end
 
@@ -359,6 +499,8 @@ function Window.Tree(state)
     body = settingsTab(state)
   elseif state.tab == "guide" then
     body = guideTab()
+  elseif state.import then
+    body = importTab(state)
   else
     body = listTab(state)
   end
@@ -382,7 +524,7 @@ function Window.Tree(state)
         meta = { h = 28 },
       },
       {
-        id = "body." .. state.tab,
+        id = "body." .. (state.import and state.tab == "list" and "import" or state.tab),
         type = "column",
         props = { gap = 10, pad = 10 },
         meta = { grow = 1 },
@@ -420,7 +562,42 @@ function Window.Build(input)
   end
   local total = #(input.live or {})
   local visible = input.rows or Window.ROWS
-  local offset = math.max(0, math.min(input.offset or 0, #found - visible))
+  local importing = input.guild and input.importing or nil
+  local picking = importing and importing.stage ~= "paste"
+  local shown = importing and (picking and #importing.rows or 0) or #found
+  local offset = math.max(0, math.min(input.offset or 0, shown - visible))
+  local import
+  if importing then
+    local all, skip = importing.rows or {}, importing.skip or {}
+    local count = 0
+    for _, r in ipairs(all) do
+      if not skip[r.name] then
+        count = count + 1
+      end
+    end
+    local empty
+    if #all == 0 then
+      empty = importing.source == "paste" and L["No new player found in what you pasted."]
+        or L["Nobody to import: your ignore list is empty, or everyone on it is on the guild list already."]
+    end
+    import = {
+      source = importing.source or "ignores",
+      stage = picking and "pick" or "paste",
+      text = importing.text or "",
+      rows = {},
+      count = count,
+      note = importing.note or "",
+      go = (count == 1 and L["Add %d player"] or L["Add %d players"]):format(count),
+      empty = empty,
+    }
+    if picking then
+      for i = offset + 1, math.min(#all, offset + visible) do
+        import.rows[#import.rows + 1] =
+          { name = all[i].name, note = all[i].note or "", checked = not skip[all[i].name] }
+      end
+    end
+    found = {}
+  end
   local rows = {}
   for i = offset + 1, math.min(#found, offset + visible) do
     local key, e = found[i].key, found[i].entry
@@ -468,6 +645,7 @@ function Window.Build(input)
     tab = input.tab or "list",
     embedded = input.embedded or false,
     rows = rows,
+    import = import,
     empty = empty,
     offset = offset,
     search = input.search or "",
@@ -497,6 +675,7 @@ function Window.State(host)
     search = Window.search,
     offset = Window.offset,
     editing = Window.editing,
+    importing = Window.importing,
     draft = Window.draft,
     focusName = Window.focusName,
     optedOut = function(key)
@@ -534,7 +713,104 @@ local function add()
   Window:Refresh()
 end
 
+local function importGo()
+  unfocus()
+  local im = Window.importing
+  if not im or im.stage == "paste" then
+    return
+  end
+  local rows = {}
+  for _, r in ipairs(im.rows) do
+    if not im.skip[r.name] then
+      rows[#rows + 1] = r
+    end
+  end
+  Window.importing, Window.offset = nil, 0
+  ns.Guild:Import(rows, im.note)
+  Window:Refresh()
+end
+
+-- what an import shows: the rows that could go on the list
+local function importFrom(source, rows, skipped)
+  local im = Window.importing or { text = "", note = "" }
+  local over
+  im.rows, over = ns.Guild:Importable(rows)
+  im.source, im.stage, im.skip = source, "pick", {}
+  Window.importing, Window.offset = im, 0
+  if skipped and skipped > 0 then
+    ns.Print(L["%d lines were not a player and were left out."]:format(skipped))
+  end
+  if over and over > 0 then
+    ns.Print(L["Only the first %d players are taken at a time; %d are left for the next round."]:format(#im.rows, over))
+  end
+end
+
+local function importIgnores()
+  local rows = {}
+  for _, name in ipairs(ns.Guild.Ignores()) do
+    rows[#rows + 1] = { name = name, note = "" }
+  end
+  importFrom("ignores", rows)
+end
+
 local handlers = {
+  import = function()
+    unfocus()
+    Window.tab, Window.editing, Window.importing = "list", nil, nil
+    importIgnores()
+    Window:Refresh()
+  end,
+  importSource = function(id)
+    unfocus()
+    if not Window.importing then
+      return
+    end
+    if id == "paste" then
+      Window.importing.source, Window.importing.stage, Window.offset = "paste", "paste", 0
+    else
+      importIgnores()
+    end
+    Window:Refresh()
+  end,
+  importText = function(p)
+    if Window.importing then
+      Window.importing.text = p.text
+      if (p.text == "") ~= (Window.importing.empty == true) then -- the Read button turns on with the first text
+        Window.importing.empty = p.text == ""
+        Window:Refresh()
+      end
+    end
+  end,
+  importRead = function()
+    unfocus()
+    local im = Window.importing
+    if im and im.text ~= "" then
+      importFrom("paste", List.Parse(im.text))
+      Window:Refresh()
+    end
+  end,
+  importTick = function(p)
+    if Window.importing then
+      Window.importing.skip[p.payload] = not p.checked or nil
+      Window:Refresh()
+    end
+  end,
+  importNote = function(p)
+    if Window.importing then
+      Window.importing.note = p.text
+    end
+  end,
+  importEnter = function(p)
+    if p.entered then
+      importGo()
+    end
+  end,
+  importGo = importGo,
+  importCancel = function()
+    unfocus()
+    Window.importing, Window.offset = nil, 0
+    Window:Refresh()
+  end,
   close = function()
     Window:Hide()
   end,
@@ -544,7 +820,7 @@ local handlers = {
   end,
   tab = function(id)
     unfocus()
-    Window.tab, Window.editing = id, nil
+    Window.tab, Window.editing, Window.importing = id, nil, nil
     Window:Refresh()
   end,
   search = function(p)
@@ -743,6 +1019,9 @@ SlashCmdList.BLACKLIST = function(text)
     end
   elseif cmd == "sync" then
     handlers.sync()
+  elseif cmd == "import" then
+    Window:Show()
+    handlers.import()
   else
     Window:Toggle()
   end

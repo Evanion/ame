@@ -19,7 +19,7 @@ read_globals = {
   "DEFAULT_CHAT_FRAME", "UISpecialFrames", "InCombatLockdown", "IsInInstance", "IsInGuild", "IsInGroup", "IsInRaid",
   "GetGuildInfo", "GetNumGuildMembers", "GetGuildRosterInfo", "GuildControlGetRankName", "GetNumGroupMembers",
   "UnitName", "UnitExists", "GetUnitName", "GetRealmName", "GetNormalizedRealmName", "GetCurrentKeyBoardFocus",
-  "DeclineGroup", "CancelDuel", "CancelTrade", "CloseTrade", "StaticPopup_Hide", "Menu", "hooksecurefunc",
+  "C_FriendList", "GetNumIgnores", "GetIgnoreName", "UNKNOWN", "DeclineGroup", "CancelDuel", "CancelTrade", "CloseTrade", "StaticPopup_Hide", "Menu", "hooksecurefunc",
 }
 
 globals = { "SlashCmdList", "SLASH_BLACKLIST1", "SLASH_BLACKLIST2", "BlacklistDB", "_G" }
