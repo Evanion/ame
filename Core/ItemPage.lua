@@ -518,12 +518,11 @@ function ItemPage.Houses(list, own, labels)
   return rows, note
 end
 
--- Crafting: what makes it and what it goes into. c: { usedIn = key?, makers = { { name, profit } }, more = n }
+-- Crafting: what makes it and what it goes into, in the card's four rows.
+-- c: { makers = { { name, profit } }, more = n, uses = { { item, profit, known } } (best first) }
+ItemPage.CRAFT_ROWS = 4
 function ItemPage.CraftRows(c)
   local rows = {}
-  if c.usedIn then
-    rows[#rows + 1] = { label = L["Used in"], valueItem = c.usedIn }
-  end
   local maker = c.makers and c.makers[1]
   if maker then
     rows[#rows + 1] = {
@@ -534,12 +533,32 @@ function ItemPage.CraftRows(c)
       tone = maker.profit == nil and "dim" or nil,
     }
   end
-  if (c.more or 0) > 0 then
+  local uses, more = c.uses or {}, c.more or 0
+  local shown = 0
+  if #uses > 0 then
+    -- the heading, then as many as fit: the last row is kept for "and N more" when anything is left over
+    local room = ItemPage.CRAFT_ROWS - #rows - 1
+    shown = (more > 0 or #uses > room) and math.max(0, room - 1) or #uses
+    rows[#rows + 1] = { label = L["Used in"], text = L["profit per craft"], tone = "dim" }
+    for i = 1, shown do
+      local u = uses[i]
+      rows[#rows + 1] = {
+        item = u.item,
+        label = "",
+        copper = u.profit,
+        signed = u.profit ~= nil,
+        text = u.profit == nil and L["no price yet"] or nil,
+        tone = u.profit == nil and "dim" or nil,
+      }
+    end
+  end
+  local rest = more + #uses - shown
+  if rest > 0 then
     local label
-    if maker then
-      label = c.more == 1 and L["and 1 more recipe"] or L["and %d more recipes"]:format(c.more)
+    if maker or #uses > 0 then
+      label = rest == 1 and L["and 1 more recipe"] or L["and %d more recipes"]:format(rest)
     else
-      label = c.more == 1 and L["1 recipe makes it"] or L["%d recipes make it"]:format(c.more)
+      label = rest == 1 and L["1 recipe makes it"] or L["%d recipes make it"]:format(rest)
     end
     rows[#rows + 1] = {
       label = label,
@@ -551,6 +570,24 @@ function ItemPage.CraftRows(c)
     rows[1] = { label = L["No recipe of yours uses or makes it"], text = "" }
   end
   return rows
+end
+
+-- Pure: what an item goes into, in the card's order: recipes one of your characters knows first, then the most
+-- profit per craft, then the ones with no price yet
+function ItemPage.SortUses(uses)
+  table.sort(uses, function(a, b)
+    if (a.known and true or false) ~= (b.known and true or false) then
+      return a.known and true or false
+    end
+    if (a.profit ~= nil) ~= (b.profit ~= nil) then
+      return a.profit ~= nil
+    end
+    if a.profit ~= b.profit then
+      return a.profit > b.profit
+    end
+    return (a.item or 0) < (b.item or 0)
+  end)
+  return uses
 end
 
 -- ------------------------------------------------------------------------------------------------ listings
@@ -873,7 +910,7 @@ local function gatherHouses(key, own)
   return out
 end
 
--- recipe spell -> reagents, from the shipped data, reversed: item -> recipes it goes into (built once)
+-- recipe spell -> reagents, from the shipped data, reversed: item -> the recipes (spells) it goes into (built once)
 local usedBy, usedByData
 local function usedIn(key)
   local out = {}
@@ -885,7 +922,7 @@ local function usedIn(key)
         local r = ns.CraftingData:Recipe(spell)
         for _, g in ipairs(r and r.product and r.reagents or {}) do
           usedBy[g[1]] = usedBy[g[1]] or {}
-          table.insert(usedBy[g[1]], r.product)
+          table.insert(usedBy[g[1]], spell)
         end
       end
     end
@@ -897,11 +934,25 @@ local function usedIn(key)
 end
 
 local function gatherCraft(key)
-  local c = { makers = {}, more = 0 }
-  local uses = usedIn(key)
-  table.sort(uses)
-  c.usedIn = uses[1]
+  local c = { makers = {}, more = 0, uses = {} }
   local craft = ns.CraftModel and ns.CraftModel.Craft and ns.CraftModel.Craft()
+  -- what it goes into: each recipe's profit per craft, and whether one of your characters knows it
+  local known = {}
+  for _, ch in pairs(ns.Crafters and ns.Crafters.Mine and ns.Crafters.Mine() or {}) do
+    for _, p in pairs(ch.profs or {}) do
+      for id in pairs(p.ids or {}) do
+        known[id] = true
+      end
+    end
+  end
+  for _, spell in ipairs(usedIn(key)) do
+    local r = ns.Recipes and ns.Recipes.Get(spell)
+    if r and r.product then
+      local e = craft and craft:Evaluate(r, {})
+      c.uses[#c.uses + 1] = { item = r.product, profit = e and e.profit, known = known[spell], recipe = spell }
+    end
+  end
+  ItemPage.SortUses(c.uses)
   local producers = ns.Recipes and ns.Recipes.Producers(key) or {}
   for _, p in ipairs(producers) do
     local who = p.crafters and p.crafters[1]
