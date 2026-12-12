@@ -293,20 +293,24 @@ function Sync:OnMessage(text, sender)
   end
 end
 
--- how many members were heard lately, and the newest version among them
+-- how many members were heard lately, the newest version among them, and who: { { name, version }, ... }
 function Sync:Peers()
-  local now, n, newest = self.o.now(), 0, nil
+  local now, n, newest, who = self.o.now(), 0, nil, {}
   for name, peer in pairs(self.peers) do
     if now - peer.at > Sync.PEER_KEEP then
       self.peers[name] = nil
     else
       n = n + 1
+      who[n] = { name = name, version = peer.version }
       if peer.version and (not newest or P.CompareVersions(peer.version, newest) > 0) then
         newest = peer.version
       end
     end
   end
-  return n, newest
+  table.sort(who, function(a, b)
+    return a.name:lower() < b.name:lower()
+  end)
+  return n, newest, who
 end
 
 -- left the guild, or switched: nothing of the old one goes out

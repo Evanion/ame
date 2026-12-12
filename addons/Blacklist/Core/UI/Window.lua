@@ -530,7 +530,12 @@ function Window.Tree(state)
         meta = { grow = 1 },
         children = body,
       },
-      { id = "status", type = "statusbar", props = { left = state.left, right = state.right }, meta = { h = 26 } },
+      {
+        id = "status",
+        type = "statusbar",
+        props = { left = state.left, right = state.right, tip = state.peersTip },
+        meta = { h = 26 },
+      },
     },
   }
   if state.embedded then -- inside the Guild & Communities window the game's own title bar is above
@@ -623,7 +628,7 @@ function Window.Build(input)
   elseif #found == 0 then
     empty = L["No player or note matches."]
   end
-  local left, right = L["No guild"], ""
+  local left, right, tip = L["No guild"], "", nil
   if input.guild then
     left = (total == 1 and L["%s player"] or L["%s players"]):format(Kit.Color("text", total))
     if lifted > 0 then
@@ -636,6 +641,14 @@ function Window.Build(input)
       right = L["1 guild member with Blacklist online"]
     else
       right = L["%d guild members with Blacklist online"]:format(peers)
+    end
+    if peers > 0 and input.who then
+      local lines = { L["With Blacklist, heard in the last half hour:"] }
+      for _, peer in ipairs(input.who) do
+        local name = List.Display(peer.name, input.realm)
+        lines[#lines + 1] = peer.version and (name .. "  " .. Kit.Color("dim", peer.version)) or name
+      end
+      tip = table.concat(lines, "\n")
     end
     if input.newest and ns.Protocol.CompareVersions(input.newest, input.version or "0") > 0 then
       right = right .. " · " .. L["version %s is out"]:format(input.newest)
@@ -657,13 +670,14 @@ function Window.Build(input)
     officerRanks = input.officerRanks or "",
     left = left,
     right = right,
+    peersTip = tip,
   }
 end
 
 function Window.State(host)
   local Guild = ns.Guild
   local list = Guild:List()
-  local peers, newest = ns.sync:Peers()
+  local peers, newest, who = ns.sync:Peers()
   local ranks = Guild:OfficerRanks()
   local state = Window.Build({
     live = list and list:Live() or nil,
@@ -685,6 +699,8 @@ function Window.State(host)
       return Guild:CanChange(e)
     end,
     peers = peers,
+    who = who,
+    realm = ns.Realm(),
     newest = newest,
     version = ns.Version(),
     settings = ns.db.settings,
