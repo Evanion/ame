@@ -173,8 +173,8 @@ function Market.NewQuery()
 end
 
 -- the table's sort column for a query key, and the other way round (the Signal column sorts by its rank)
-local SORT_KEY = { signal = "signalRank", __name = "name" }
-local SORT_COLUMN = { signalRank = "signal" }
+local SORT_KEY = { signal = "signalRank", __name = "name", age = "day" }
+local SORT_COLUMN = { signalRank = "signal", day = "age" }
 function Market.SortKey(column)
   return SORT_KEY[column] or column
 end
@@ -487,7 +487,18 @@ local function screenerColumns(days)
     { key = "hold", label = L["You hold"], width = 64 },
     { key = "signal", label = L["Signal"], width = 70, format = "signal" },
     { key = "score", label = L["Score"], width = 54 },
+    { key = "age", label = L["Age"], width = 54, optional = true },
+    { key = "phase", label = L["Phase"], width = 110, optional = true },
   }
+end
+
+-- how old an item's price is: "today", "3d"; a dash before there is a day to count from
+function Market.PriceAge(today, day)
+  local d = today and day and today - day
+  if not d then
+    return "—"
+  end
+  return d <= 0 and L["today"] or L["%dd"]:format(d)
 end
 
 -- the columns for a state of the screen: "screener", "alerts", "ah", "compact", "ahcompact". chosen: the Columns
@@ -573,6 +584,30 @@ end
 
 -- ------------------------------------------------------------------------------------------------ rows
 
+-- who holds an item, as tooltip rows: characters by name A-Z, then guild banks as "<Guild>"
+--   chars, guilds: { [realm:name] = count } -> { { label, cells = { count } }, ... }
+function Market.HeldBy(chars, guilds)
+  local function sorted(t)
+    local keys = {}
+    for k in pairs(t or {}) do
+      keys[#keys + 1] = k
+    end
+    table.sort(keys)
+    return keys
+  end
+  local function short(key)
+    return (tostring(key):gsub("^[^:]*:", ""))
+  end
+  local rows = {}
+  for _, c in ipairs(sorted(chars)) do
+    rows[#rows + 1] = { label = short(c), cells = { count(chars[c]) } }
+  end
+  for _, g in ipairs(sorted(guilds)) do
+    rows[#rows + 1] = { label = "<" .. short(g) .. ">", cells = { count(guilds[g]) } }
+  end
+  return rows
+end
+
 local function held(f, key)
   local n = f.held and f.held[key]
   return n and n > 0 and count(n) or ""
@@ -586,10 +621,17 @@ function Market.ScreenerRows(list, f)
   for i, s in ipairs(list or {}) do
     local stale = f.today and s.day and f.today - s.day > Market.STALE_DAYS or nil
     local conf = ns.Analytics and ns.Analytics.Confidence and ns.Analytics.Confidence(s, f.today) or nil
-    rows[i] = setmetatable(
-      { key = s.itemID, item = s.itemID, hold = held(f, s.itemID), faded = stale, conf = conf },
-      { __index = s }
-    )
+    local labels = ns.Analytics and ns.Analytics.PHASE_LABEL or {}
+    rows[i] = setmetatable({
+      key = s.itemID,
+      item = s.itemID,
+      hold = held(f, s.itemID),
+      faded = stale,
+      conf = conf,
+      age = Market.PriceAge(f.today, s.day),
+      phase = s.phase and labels[s.phase] or "—",
+      summary = s, -- the item's own summary (the row's phase is its label)
+    }, { __index = s })
   end
   return rows
 end

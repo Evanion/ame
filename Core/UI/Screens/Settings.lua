@@ -159,6 +159,7 @@ local function general(env)
         }),
         check(L["Colour-blind friendly palette"], "colorBlind"),
         minimap,
+        check(L["Build market statistics for the Overview"], "marketOverview"),
       },
     },
     {
@@ -351,6 +352,7 @@ S.TIPS = {
   theme = L["AME's accent colour. Follow market takes the colour of the auction house you're looking at: red for Horde, blue for Alliance, gold for the goblin houses."],
   colorBlind = L["Draws rises and falls, and good and bad numbers, in blue and orange instead of green and red."],
   minimap = L["AME's button on the minimap. Left-click opens AME, right-click opens Settings."],
+  marketOverview = L["The Market tab's Overview shows a market index, listed value, turnover and categories for the whole auction house. Market data takes a little longer to update while this is on."],
   fontText = L["The font for all of AME's text. Inter is AME's own; fonts from your other addons are listed too."],
   fontHeading = L["The font for titles, tabs and headings. Marcellus is AME's own."],
   barTexture = L["How filled bars look, such as the skill bar on Crafting. Each texture in the list is drawn beside its name. Flat is AME's own."],
@@ -533,6 +535,21 @@ S.EFFECTS = {
   end,
   colorBlind = function()
     try(ns.UI and ns.UI.ApplyTheme) -- the palette, and what's tinted with it
+  end,
+  -- market statistics ride on the market index: on, every index is built again with them; off, they are dropped
+  marketOverview = function(on)
+    local AME = ns.AME
+    if not AME then
+      return
+    end
+    for shard, index in pairs(AME.indexes or {}) do
+      if on then
+        try(AME.RefreshIndex, AME, shard)
+      else
+        index.stats = nil
+      end
+    end
+    try(ns.App and ns.App.DataChanged, ns.App)
   end,
   baganator = function(on)
     local bag = ns.Baganator

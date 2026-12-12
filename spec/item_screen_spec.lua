@@ -559,7 +559,7 @@ describe("the Item page", function()
         ns.Settings:Set("marketOverview", false)
         local tree = screen(false)
         assert.same({}, ns.Layout.Validate(tree))
-        assert.matches("switch on", ns.Layout.Find(tree, "ov.message").props.text)
+        assert.matches("Tick Build market statistics", ns.Layout.Find(tree, "ov.message").props.text)
       end)
 
       it("the period and the category answer as actions", function()
