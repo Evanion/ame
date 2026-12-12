@@ -14,7 +14,7 @@
 --             wheel: an action that gets { delta } when the mouse wheel turns over it
 --   listrow   container: a row of a list; { line? "top"|"bottom", gap, pad... }
 --   titlebar  { title, action }        the warm bar: the title, a close button (action), drags the window
---   statusbar { left?, right? }        the row under the window
+--   statusbar { left?, right?, tip? }  the row under the window; tip: shown while the mouse is over it
 local _, ns = ...
 
 local Layout, Kit = ns.Layout, ns.Kit
@@ -534,9 +534,11 @@ Layout.Register("titlebar", {
 })
 
 Layout.Register("statusbar", {
-  props = { left = "string?", right = "string?" },
+  props = { left = "string?", right = "string?", tip = "string?" },
   create = function(parent)
     local f = CreateFrame("Frame", nil, parent)
+    f:EnableMouse(true)
+    tip(f)
     local bg = f:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     Kit.Fill(bg, "chromeBottom")
@@ -548,6 +550,7 @@ Layout.Register("statusbar", {
     return f
   end,
   update = function(f, p)
+    f.props = p
     f.left:SetText(p.left or "")
     f.right:SetText(p.right or "")
   end,

@@ -63,6 +63,13 @@ describe("the window", function()
     assert.is_false(state.rows[3].ignore) -- opted out
     assert.is_truthy(state.left:find("players · 1 lifted for you", 1, true))
     assert.equal("6 guild members with Blacklist online", state.right)
+    assert.is_nil(state.peersTip)
+    local named = Window.Build(input({
+      realm = "Stormwind",
+      who = { { name = "Cecilia-Stormwind", version = "0.1.0" }, { name = "Olof" } },
+    }))
+    assert.is_truthy(named.peersTip:find("half hour:\nCecilia  ", 1, true))
+    assert.is_truthy(named.peersTip:find("\nOlof$"))
   end)
 
   it("search narrows the list by player, note or adder", function()

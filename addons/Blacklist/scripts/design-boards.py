@@ -248,12 +248,23 @@ BOARDS["Main.dc.html"] = (
     "The list (B1, B2, B7)",
     W,
     H,
-    window(
+    '<div style="position: relative; flex: none">'
+    + window(
         "List",
         tools() + addrow() + listbox([row(*e) for e in ENTRIES]),
         STATUS_L,
         STATUS_R,
-    ),
+    )
+    # the mouse is over the status row
+    + tooltip(
+        "With Blacklist, heard in the last half hour:<br>"
+        + "<br>".join(f'{n}  <span style="color: {DIM}">0.1.0</span>'
+                      for n in ("Cecilia", "David", "Erik", "Frida", "Gunnar", "Olof")),
+        374,
+        322,
+        w=258,
+    )
+    + "</div>",
 )
 
 edit_rows = [row(*e, editing=(i == 0)) for i, e in enumerate(ENTRIES)]
