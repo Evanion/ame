@@ -59,7 +59,7 @@ function List.Key(name, realm)
   if type(name) ~= "string" then
     return nil
   end
-  local n, r = List.Split(name:gsub("[|:,\r\n]", ""))
+  local n, r = List.Split(name:gsub('[|:,"\r\n]', ""):gsub("%s+", " "))
   if n == "" then
     return nil
   end
@@ -72,7 +72,7 @@ end
 
 -- the name to show and store: the realm only when it is another one
 function List.Display(name, realm)
-  local n, r = List.Split(List.Clean(name, List.NAME_MAX):gsub("[:,]", ""))
+  local n, r = List.Split(List.Clean(name, List.NAME_MAX):gsub('[:,"]', ""):gsub("%s+", " "))
   local mine = realm and realm:gsub("%s+", ""):lower() or nil
   if r and r ~= "" and r:lower() ~= mine then
     return n .. "-" .. r
