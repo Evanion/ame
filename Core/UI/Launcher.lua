@@ -17,6 +17,9 @@ function Launcher:Init()
   if ns.Pending then -- the redesigned window: the minimap and data broker mark what waits on you
     ns.Pending.Attach()
   end
+  if ns.Toast then -- notices show as toasts, and the toasts join Edit Mode
+    ns.Toast.Start()
+  end
 end
 
 function Launcher:RegisterOptionsPage()

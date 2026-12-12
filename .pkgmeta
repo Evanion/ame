@@ -5,6 +5,8 @@ externals:
     url: https://github.com/WoWUIDev/Ace3.git
   Libs/LibDeflate:
     url: https://github.com/SafeteeWoW/LibDeflate.git
+  Libs/LibEditMode:
+    url: https://github.com/p3lim-wow/LibEditMode.git
 
   Libs/LibDataBroker-1.1:
     url: https://github.com/tekkub/libdatabroker-1-1.git

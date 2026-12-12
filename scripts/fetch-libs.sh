@@ -14,6 +14,8 @@ fetch() {
 }
 fetch Ace3 https://github.com/WoWUIDev/Ace3.git
 fetch LibDeflate https://github.com/SafeteeWoW/LibDeflate.git
+# LibEditMode's licence allows shipping it unmodified inside an addon and nothing else: never commit or change it.
+fetch LibEditMode https://github.com/p3lim-wow/LibEditMode.git
 fetch LibDataBroker-1.1 https://github.com/tekkub/libdatabroker-1-1.git
 # LibDBIcon-1.0 is SVN-only (WowAce); the packager fetches it for releases. For development, use svn if available,
 # otherwise copy Libs/LibDBIcon-1.0 from any installed addon that embeds it (BugSack, DBM, ...).

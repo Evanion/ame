@@ -28,6 +28,9 @@ S.DEFAULTS = {
   soundRequest = true, -- the sound plays when a craft request arrives
   soundAuction = false, -- and when an auction sells or is undercut
   pendingMark = true, -- mark the minimap button and the data broker when something is waiting
+  toastActions = true, -- toasts (Core/UI/Screens/Toasts.lua): what a click did
+  toastEvents = true, -- and what happens
+  toastHideChat = false, -- the game's chat line for a sold or expired auction goes when the toast shows it
 }
 
 S.SECTIONS = {
@@ -179,6 +182,9 @@ local function general(env)
         check(L["when a price alert fires"], "alertSound", { indent = true }),
         check(L["when a craft request arrives"], "soundRequest", { indent = true }),
         check(L["when an auction sells"], "soundAuction", { indent = true }),
+        check(L["Show a toast for what I do"], "toastActions"),
+        check(L["Show a toast for what happens"], "toastEvents"),
+        check(L["Hide the game's chat line when an auction sells or expires"], "toastHideChat", { indent = true }),
         check(L["Mark the minimap button and the data broker when something is waiting"], "pendingMark"),
         check(L["Tell me in my chat window when a full scan is read"], "announceScans"),
       },
@@ -359,6 +365,9 @@ S.TIPS = {
   alertSound = L["When an item crosses an alert price you set on a watchlist."],
   soundRequest = L["When someone in your guild asks you to craft, answers your request or agrees to make it."],
   soundAuction = L["When the game tells you one of your auctions sold."],
+  toastActions = L["A note on screen when a click adds to a shopping list or the craft queue. Move the toasts in the game's Edit Mode."],
+  toastEvents = L["A note on screen when a price alert fires, a craft request comes in, or an auction sells or expires. They are in the bell either way."],
+  toastHideChat = L["The toast and the bell say it instead."],
   pendingMark = L["A count on the minimap button and the data broker while alerts, requests or sold auctions wait for you. Opening the notifications clears it."],
   announceScans = L["A line in your own chat window when a full scan starts reading and when it's saved. Only you see it; nothing is sent to anyone. Sharing scans with your guild is on the Guild tab."],
   baganator = L["With Baganator, AME adds corners to its bag slots (signal, tip and value) and a sort by worth. Pick them in Baganator's settings."],

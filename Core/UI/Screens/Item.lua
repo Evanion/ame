@@ -643,12 +643,18 @@ S.actions = {
     if i then
       shopping:AddItem(i, key, 1)
       say(L["Added to %s"], shopping:Lists()[i] and shopping:Lists()[i].name or "")
+      if ns.Toast then
+        ns.Toast.Added(i, { { key, 1 } })
+      end
       app:Render()
     elseif p.key == "new" and W().Prompt then
       W().Prompt("AME_NEW_SHOP", L["Name for the new shopping list (what it's for):"], function(name)
         local n = shopping:AddList(name)
         if n then
           shopping:AddItem(n, key, 1)
+          if ns.Toast then
+            ns.Toast.Added(n, { { key, 1 } })
+          end
           app:Render()
         end
       end)

@@ -405,12 +405,18 @@ local function toList(app, e, kind, anchor)
   local name = ns.ItemCache and ns.ItemCache.Name and ns.ItemCache.Name(e.id)
   name = name or (kind == "crate" and L["Waylaid Crate"] or L["Craftsman's Writ"])
   Screen.ListMenu(app, anchor, name, function(shop, i)
+    local first = wanted(e, kind)
+    local items = {}
     for id, n in pairs(need) do
       shop:AddItem(i, id, n)
+      table.insert(items, id == first and 1 or #items + 1, { id, n })
     end
     if ns.UI and ns.UI.ShoppingChanged then
       ns.UI:ShoppingChanged(i)
     end
+    -- the crate or writ itself is left out when you hold one
+    local held = (e.have or 0) > 0
+    return items, held and (kind == "crate" and L["you hold the crate"] or L["you hold the writ"]) or nil
   end)
 end
 

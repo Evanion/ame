@@ -645,6 +645,13 @@ function handlers.PLAYER_LOGIN()
   if ns.RecipeSources then
     ns.RecipeSources:Start()
   end
+  -- the game's line for a sold or expired auction, when AME's toast says it instead (Settings, Notifications)
+  local hide = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or _G.ChatFrame_AddMessageEventFilter
+  if hide then
+    hide("CHAT_MSG_SYSTEM", function(_, _, msg)
+      return ns.Trading:HidesChat(msg)
+    end)
+  end
   if ns.SyncService:Init(AME, AME.syncTransport) then
     -- hide "No player named X is currently playing" when X logged off while AME was whispering them
     local addFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or _G.ChatFrame_AddMessageEventFilter
