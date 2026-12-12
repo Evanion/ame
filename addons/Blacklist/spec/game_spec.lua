@@ -319,6 +319,14 @@ describe("the tab in the Guild & Communities window", function()
     assert.same({}, anna.ns.Layout.Validate(tree))
   end)
 
+  it("draws its panel a layer above the game's window, so nothing of the window shows through", function()
+    local T = anna.ns.GuildTab
+    assert.equal("HIGH", T.Above("MEDIUM"))
+    assert.equal("DIALOG", T.Above("HIGH"))
+    assert.equal("DIALOG", T.Above("DIALOG"))
+    assert.equal("HIGH", T.Above(nil))
+  end)
+
   it("one of the game's tabs, or closing the window, puts it away", function()
     local T = anna.ns.GuildTab
     T.tab.scripts.OnClick(T.tab)
