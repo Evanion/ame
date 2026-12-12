@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: Blacklist
+## Notes: A guild-wide ignore list: add a player with a note, and every guild member running Blacklist ignores them too. /blacklist
+## Author: Evanion
+## Version: 0.1.0
+## IconTexture: Interface\Icons\Ability_Rogue_Disguise
+## SavedVariables: BlacklistDB
+## AddonCompartmentFunc: Blacklist_OnAddonCompartmentClick
+## X-License: LGPL-3.0-or-later
+
+Core\Locale.lua
+Core\List.lua
+Core\Protocol.lua
+Core\Sync.lua
+Core\Init.lua
+Core\Guild.lua
+Core\Comm.lua
+Core\Filter.lua
+Core\UI\Tokens.lua
+Core\UI\Kit.lua
+Core\UI\Layout.lua
+Core\UI\Widgets.lua
+Core\UI\Window.lua
+Core\UI\Menu.lua
+Core\UI\GuildTab.lua
