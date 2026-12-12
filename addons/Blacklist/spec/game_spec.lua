@@ -319,6 +319,18 @@ describe("the tab in the Guild & Communities window", function()
     assert.same({}, anna.ns.Layout.Validate(tree))
   end)
 
+  it("takes a two-word name in quotes on the command line", function()
+    local W = anna.ns.Window
+    assert.same({ "Bertil", "ninja looted" }, { W.ParseAdd("Bertil ninja looted") })
+    assert.same({ "Bertil Jr", "ninja looted" }, { W.ParseAdd('"Bertil Jr" ninja looted') })
+    assert.same({ "Bertil Jr", "ninja looted, no control" }, { W.ParseAdd('"Bertil Jr" "ninja looted, no control"') })
+    assert.same({ "Bertil Jr", "" }, { W.ParseAdd('"Bertil Jr"') })
+    assert.is_nil(W.ParseAdd(""))
+    local List = anna.ns.List
+    assert.equal("bertil jr", List.Key('"Bertil  Jr"', "Realm"))
+    assert.equal("Bertil Jr", List.Display('"Bertil Jr"', "Realm"))
+  end)
+
   it("draws its panel a layer above the game's window, so nothing of the window shows through", function()
     local T = anna.ns.GuildTab
     assert.equal("HIGH", T.Above("MEDIUM"))

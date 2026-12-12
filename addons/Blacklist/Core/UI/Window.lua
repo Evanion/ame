@@ -690,6 +690,25 @@ end)
 
 -- ------------------------------------------------------------------------------------------------ commands
 
+local function unquote(s)
+  s = s:gsub("^%s+", ""):gsub("%s+$", "")
+  return s:match('^"(.*)"$') or s
+end
+
+-- "Name why" or '"Two Names" why' -> name, note. Characters on Forever can have two names, so a name with a
+-- space goes in quotes; quotes around the note are dropped.
+function Window.ParseAdd(rest)
+  rest = tostring(rest or ""):gsub("^%s+", "")
+  local name, note = rest:match('^"([^"]+)"%s*(.*)$')
+  if not name then
+    name, note = rest:match("^(%S+)%s*(.*)$")
+  end
+  if not name or name:gsub("%s+", "") == "" then
+    return nil
+  end
+  return name, unquote(note)
+end
+
 SLASH_BLACKLIST1 = "/blacklist"
 SLASH_BLACKLIST2 = "/bl"
 SlashCmdList = SlashCmdList or {}
@@ -701,16 +720,17 @@ SlashCmdList.BLACKLIST = function(text)
   local cmd, rest = text:match("^(%S+)%s*(.*)$")
   cmd = cmd and cmd:lower()
   if cmd == "add" then
-    local name, note = rest:match("^(%S+)%s*(.*)$")
+    local name, note = Window.ParseAdd(rest)
     if name then
       ns.Guild:Add(name, note)
     else
-      ns.Print(L["/blacklist add Name why"])
+      ns.Print(L['/blacklist add Name why, or /blacklist add "Two Names" why'])
     end
   elseif cmd == "remove" then
     local list = ns.Guild:List()
     local e, key = nil, nil
     if list then
+      rest = unquote(rest)
       e, key = list:Listed(rest)
     end
     if e and ns.Guild:Remove(key) then

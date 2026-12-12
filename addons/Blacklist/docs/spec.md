@@ -13,7 +13,7 @@ IDs are stable: commits and the design boards refer to them.
 
 | ID | As a guild member I... | Done when |
 |---|---|---|
-| B1 | add a player with a note | the window's add row, `/blacklist add Name note`, or the player's right-click menu puts them on the list; everyone online with Blacklist has the entry within seconds |
+| B1 | add a player with a note | the window's add row, `/blacklist add Name note` (a two-word name in quotes), or the player's right-click menu puts them on the list; everyone online with Blacklist has the entry within seconds |
 | B2 | see who is listed and why | the window lists each player with the note, who added them and when; a search box narrows it |
 | B3 | am spared the listed players | their whispers, say, yell, emotes and channel chat are hidden; their group invites are declined; their trade and duel requests are cancelled; each kind has its own setting |
 | B4 | have my group told when one joins it | when a listed player is in my party or raid, the note is posted in party or raid chat, once, by one Blacklist user; with that setting off, only I get a chat line |
