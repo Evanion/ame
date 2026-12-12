@@ -131,6 +131,85 @@ describe("the window", function()
     end
   end)
 
+  it("imports the game's ignore list: who is not listed yet, minus the unticked, with one note", function()
+    game.use(anna)
+    local ignored = { "Bodil", "Alrik", "Anna", "Bertil", "Folke Jr" }
+    _G.C_FriendList = {
+      GetNumIgnores = function()
+        return #ignored
+      end,
+      GetIgnoreName = function(i)
+        return ignored[i]
+      end,
+    }
+    ns.Guild:Add("Bertil", "ninja looted")
+    Window:Show()
+    local ctx = Window.ctx
+    local function names()
+      local out = {}
+      for i, r in ipairs(Window.importing.rows) do
+        out[i] = r.name
+      end
+      return out
+    end
+    ctx:Dispatch("import")
+    assert.same({ "Alrik", "Bodil", "Folke Jr" }, names()) -- not me, not Bertil
+    local state = Window.State()
+    assert.same({}, ns.Layout.Validate(Window.Tree(state)))
+    assert.equal("Add 3 players", state.import.go)
+    ctx:Dispatch("importTick", { payload = "Bodil", checked = false })
+    assert.equal("Add 2 players", Window.State().import.go)
+    ctx:Dispatch("importNote", { text = "gold sellers" })
+    ctx:Dispatch("importGo")
+    assert.is_nil(Window.importing)
+    local list = ns.Guild:List()
+    assert.equal("gold sellers", list:Listed("Alrik").note)
+    assert.equal("gold sellers", list:Listed("folke jr").note)
+    assert.is_nil(list:Listed("Bodil"))
+    ctx:Dispatch("import")
+    assert.same({ "Bodil" }, names())
+    ctx:Dispatch("importCancel")
+    assert.is_nil(Window.importing)
+    _G.C_FriendList = {
+      GetNumIgnores = function()
+        return 0
+      end,
+    }
+    ctx:Dispatch("import")
+    assert.is_truthy(Window.State().import.empty)
+    ctx:Dispatch("tab", "guide")
+    assert.is_nil(Window.importing)
+    _G.C_FriendList = nil
+  end)
+
+  it("imports pasted lines, each with its own note", function()
+    game.use(anna)
+    ns.Guild:Add("Bertil", "ninja looted")
+    Window:Show()
+    local ctx = Window.ctx
+    ctx:Dispatch("import")
+    ctx:Dispatch("importSource", "paste")
+    local state = Window.State()
+    assert.equal("paste", state.import.stage)
+    assert.same({}, ns.Layout.Validate(Window.Tree(state)))
+    ctx:Dispatch(
+      "importText",
+      { text = 'Name,Reason\nSigge,Gold seller\n"Dag Jr","Ninja loot, no control"\nBertil,again\nMalva\n' }
+    )
+    ctx:Dispatch("importRead")
+    state = Window.State()
+    assert.equal("pick", state.import.stage)
+    assert.equal("Add 3 players", state.import.go)
+    assert.same({}, ns.Layout.Validate(Window.Tree(state)))
+    ctx:Dispatch("importNote", { text = "from the server list" })
+    ctx:Dispatch("importGo")
+    local list = ns.Guild:List()
+    assert.equal("Gold seller", list:Listed("Sigge").note)
+    assert.equal("Ninja loot, no control", list:Listed("dag jr").note)
+    assert.equal("from the server list", list:Listed("Malva").note)
+    assert.equal("ninja looted", list:Listed("Bertil").note)
+  end)
+
   it("draws, and its actions change the list", function()
     game.use(anna)
     Window:Show()
@@ -197,7 +276,40 @@ describe("the design boards", function()
         texts[#texts + 1] = item.props.text
       end
     end)
-    assert.is_true(#texts > 25)
+    local function gather(importing)
+      local st = ns.Window.Build({
+        live = {},
+        guild = "Stormwind Trading Company",
+        now = 1800000000,
+        tab = "list",
+        importing = importing,
+        optedOut = function() end,
+        canChange = function()
+          return true
+        end,
+        settings = ns.DEFAULTS,
+      })
+      ns.Layout.Each(ns.Window.Tree(st), function(item)
+        if item.type == "field" then
+          texts[#texts + 1] = item.props.placeholder
+        elseif item.type == "button" then
+          texts[#texts + 1] = item.props.label
+        elseif item.type == "tabs" then
+          for _, t in ipairs(item.props.tabs) do
+            texts[#texts + 1] = t.label
+          end
+        elseif item.id:find("^head%.") or item.id == "im.hint" then
+          texts[#texts + 1] = item.props.text
+        end
+      end)
+    end
+    local rows = {}
+    for _, name in ipairs({ "Alrik", "Bodil", "Dagny", "Folke", "Gerd", "Ivar", "Jorunn" }) do
+      rows[#rows + 1] = { name = name, note = "" }
+    end
+    gather({ source = "ignores", stage = "pick", rows = rows, skip = { Folke = true } })
+    gather({ source = "paste", stage = "paste", rows = {}, text = "x" })
+    assert.is_true(#texts > 40)
     for _, text in ipairs(texts) do
       assert.is_truthy(boards:find(text, 1, true), "not on the boards: " .. text)
     end

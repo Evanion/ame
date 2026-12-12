@@ -18,6 +18,8 @@ IDs are stable: commits and the design boards refer to them.
 | B3 | am spared the listed players | their whispers, say, yell, emotes and channel chat are hidden; their group invites are declined; their trade and duel requests are cancelled; each kind has its own setting |
 | B4 | have my group told when one joins it | when a listed player is in my party or raid, the note is posted in party or raid chat, once, by one Blacklist user; with that setting off, only I get a chat line |
 | B10 | open the list from the guild window | a Blacklist tab in the game's Guild & Communities window opens it |
+| B11 | import my own ignore list | Import (or `/blacklist import`) shows who on the game's ignore list is not on the guild's yet; the ticked ones go on with one shared note |
+| B12 | import a list from elsewhere | Import, Paste a list: lines of `Name, reason` pasted from a spreadsheet, a CSV file or Discord are read into the same tick list, each with its own note. An addon cannot open files or reach Discord, so the text is pasted. At most 200 players at a time |
 | B5 | take a player off, or fix a note | the member who added the entry, or an officer, removes it or edits its note; it changes for everyone |
 | B6 | catch up after being offline | within about a minute of logging in my list matches the guild's, removals included |
 | B7 | keep talking to someone on the list | "Ignore" unticked on a row lifts the entry for me only; nobody else sees that |
@@ -140,4 +142,5 @@ Nothing below is covered by the specs.
 - The right-click menu entry (`Menu.ModifyMenu`).
 - Posting to party and raid chat from an addon, and only one member posting.
 - The tab in the Guild & Communities window.
+- Reading the game's ignore list (`C_FriendList.GetNumIgnores`, `GetIgnoreName`), and how it spells names.
 - Reading the guild information text, and the ranks from `GetGuildRosterInfo`.

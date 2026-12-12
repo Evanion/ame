@@ -80,6 +80,52 @@ function List.Display(name, realm)
   return n
 end
 
+-- Pasted lines -> { { name, note }, ... }, and how many lines were not a player. One player per line:
+-- "Name, reason" (also ; tab | " - " ": " between them, quotes as in a CSV file, a list's bullets or numbers,
+-- Discord's ** and `). A first line of column titles is left out.
+local HEADERS = { name = true, player = true, players = true, character = true, char = true }
+
+local function unquote(s)
+  s = trim(s)
+  local inner = s:match('^"(.*)"$')
+  return inner and (inner:gsub('""', '"')) or s
+end
+
+function List.Parse(text)
+  local out, skipped = {}, 0
+  for line in (tostring(text or "") .. "\n"):gmatch("(.-)\r?\n") do
+    line = trim(line:gsub("%*%*", ""):gsub("[`|]", function(c)
+      return c == "|" and "\t" or ""
+    end))
+    line = line:gsub("^[%-%*•]+%s+", ""):gsub("^%d+[%.%)]%s+", "")
+    if line ~= "" then
+      local name, note = line:match('^"([^"]*)"%s*[,;\t:%-]?%s*(.*)$')
+      if not name then
+        name, note = line:match("^([^,;\t]-)%s*[,;\t]%s*(.*)$")
+      end
+      if not name then
+        name, note = line:match("^(.-)%s+%-%s+(.*)$")
+      end
+      if not name then
+        name, note = line:match("^([^:]-):%s+(.*)$")
+      end
+      if not name then
+        name, note = line, ""
+      end
+      name, note = trim(name), unquote(note)
+      if HEADERS[name:lower()] and #out == 0 then
+        name = nil
+      elseif name == "" or #name > List.NAME_MAX or not List.Key(name) then
+        name, skipped = nil, skipped + 1
+      end
+      if name then
+        out[#out + 1] = { name = name, note = List.Clean(note, List.NOTE_MAX) }
+      end
+    end
+  end
+  return out, skipped
+end
+
 function List.Checksum(s)
   local a, b = 1, 0
   for i = 1, #s do

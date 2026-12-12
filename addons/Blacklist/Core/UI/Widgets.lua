@@ -8,6 +8,7 @@
 --   field     { value?, placeholder?, max?, focus?, action?, change?, cancel?, payload?, tip? }   a line of text.
 --             change gets { text, payload } as it is typed; action gets it on Enter and when the box loses focus;
 --             Escape puts the old value back and sends cancel. focus: takes the keyboard when it appears
+--   textbox   { value?, placeholder?, change?, payload? }   several lines of text; change as for field
 --   tabs      { tabs = { { id, label }, ... }, active, action }       action gets the tab's id
 --   box       container: a flat framed block; { fill?, line?, layout? "column"|"row"|"fill", wheel?, gap, pad... }
 --             wheel: an action that gets { delta } when the mouse wheel turns over it
@@ -282,6 +283,82 @@ Layout.Register("field", {
 })
 
 -- ----------------------------------------------------------------------------------------------------- tabs
+
+-- several lines of text, to paste into
+Layout.Register("textbox", {
+  props = { value = "string?", placeholder = "string?", change = "string?", payload = "any?" },
+  create = function(parent, ctx)
+    local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    Kit.Box(f, "bg", "controlLine")
+    local scroll = CreateFrame("ScrollFrame", nil, f)
+    scroll:SetPoint("TOPLEFT", 8, -6)
+    scroll:SetPoint("BOTTOMRIGHT", -8, 6)
+    local box = CreateFrame("EditBox", nil, scroll)
+    box:SetMultiLine(true)
+    box:SetAutoFocus(false)
+    box:SetMaxBytes(0)
+    Kit.SetFont(box, "ui", 12)
+    Kit.SetColor(box, "text")
+    box:SetWidth(400)
+    scroll:SetScrollChild(box)
+    scroll:SetScript("OnSizeChanged", function(_, w)
+      box:SetWidth(w)
+    end)
+    local function scrollTo(y)
+      local max = scroll:GetVerticalScrollRange() or 0
+      scroll:SetVerticalScroll(math.max(0, math.min(max, y)))
+    end
+    scroll:EnableMouseWheel(true)
+    scroll:SetScript("OnMouseWheel", function(_, delta)
+      scrollTo((scroll:GetVerticalScroll() or 0) - delta * 32)
+    end)
+    box:SetScript("OnCursorChanged", function(_, _, y, _, h)
+      local top, view = scroll:GetVerticalScroll() or 0, scroll:GetHeight() or 0
+      y = -(y or 0)
+      if y < top then
+        scrollTo(y)
+      elseif y + (h or 0) > top + view then
+        scrollTo(y + (h or 0) - view)
+      end
+    end)
+    local function focus()
+      box:SetFocus()
+    end
+    f:EnableMouse(true)
+    f:SetScript("OnMouseDown", focus)
+    scroll:SetScript("OnMouseDown", focus)
+    f.hint = Kit.Text(f, { size = 12, color = "dim" })
+    f.hint:SetPoint("TOPLEFT", 8, -8)
+    box:SetScript("OnTextChanged", function(self, user)
+      f.hint:SetShown(self:GetText() == "")
+      if user then
+        dispatch(ctx, f.props.change, f.props.payload, { text = self:GetText() })
+      end
+    end)
+    box:SetScript("OnEscapePressed", function(self)
+      self:ClearFocus()
+    end)
+    box:SetScript("OnEditFocusGained", function()
+      Kit.Box(f, "bg", Kit.Accent())
+    end)
+    box:SetScript("OnEditFocusLost", function()
+      Kit.Box(f, "bg", "controlLine")
+    end)
+    f.box = box
+    return f
+  end,
+  update = function(f, p)
+    f.props = p
+    f.hint:SetText(p.placeholder or "")
+    if not f.box:HasFocus() then
+      f.box:SetText(p.value or "")
+    end
+    f.hint:SetShown(f.box:GetText() == "")
+  end,
+  size = function()
+    return 300, 120
+  end,
+})
 
 Layout.Register("tabs", {
   props = { tabs = "table", active = "string", action = "string" },

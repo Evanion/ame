@@ -195,11 +195,13 @@ def listbox(rows, empty=None):
     )
 
 
-def tools(search=""):
+def tools(search="", off=False):
+    kind = "off" if off else "normal"
     return (
         '<div style="display: flex; gap: 8px; flex: none; height: 28px">'
         + field("Search players and notes", "Search", value=search)
-        + button("Sync now", h=28)
+        + button("Import", kind, h=28)
+        + button("Sync now", kind, h=28)
         + "</div>"
     )
 
@@ -393,15 +395,112 @@ BOARDS["Empty.dc.html"] = (
     H,
     window(
         "List",
-        '<div style="display: flex; gap: 8px; flex: none; height: 28px">'
-        + field("Search players and notes", "Search")
-        + button("Sync now", "off", h=28)
-        + "</div>"
+        tools(off=True)
         + addrow(off=True)
         + listbox([], "You are not in a guild. Blacklist is a guild's shared list: it starts when you join one.<br>"
                   "A list you had in a guild you left is kept, and comes back if you rejoin."),
         "No guild",
         "",
+    ),
+)
+
+
+# made-up names on the game's own ignore list; one unticked
+IGNORED = [("Alrik", True), ("Bodil", True), ("Dagny", True), ("Folke", False), ("Gerd", True), ("Ivar", True),
+           ("Jorunn", True)]
+PASTED = [
+    ("Alrik", "Gold seller"),
+    ("Bodil Jr", "Ninja looted BoP he cannot use"),
+    ("Dagny", "Scammed a guild member on a crafting order"),
+    ("Folke", ""),
+    ("Gerd-Ironforge", "Griefs world bosses"),
+]
+
+
+def subtabs(active):
+    out = []
+    for name in ("My ignore list", "Paste a list"):
+        on = name == active
+        out.append(
+            f'<button style="height: 28px; box-sizing: border-box; padding: 0 12px; background: none; border: 0; '
+            f'border-bottom: 2px solid {ACCENT_HEX if on else "transparent"}; font-size: 12px; '
+            f'color: {HEADING if on else DIM}">{name}</button>'
+        )
+    return (
+        f'<div style="height: 28px; flex: none; box-sizing: border-box; display: flex; gap: 2px; '
+        f'border-bottom: 1px solid {LINE}">' + "".join(out) + "</div>"
+    )
+
+
+def import_row(name, note, ticked=True):
+    tick = " defaultChecked" if ticked else ""
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-top: 1px solid {LINE_SOFT}">'
+        f'<span style="width: 40px; display: flex; justify-content: center">'
+        f'<input type="checkbox"{tick} aria-label="Add {name}"></span>'
+        f'<span style="width: 150px; color: {TEXT if ticked else DIM}">{name}</span>'
+        f'<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; '
+        f'color: {SOFT if ticked else DIM}">{note}</span></div>'
+    )
+
+
+def import_pick(source, rows, note, go):
+    return (
+        subtabs(source)
+        + '<div style="display: flex; gap: 8px; flex: none; height: 28px">'
+        + field("Why, for players without a note of their own", "Why", value=note)
+        + button(go, "primary", h=28)
+        + button("Cancel", h=28)
+        + "</div>"
+        + f'<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; background: {PANEL}; '
+        f'border: 1px solid {LINE}">'
+        f'<div style="height: {HEAD}px; {COLS}; font-size: 11px; color: {DIM}; border-bottom: 1px solid {LINE}">'
+        '<span style="width: 40px; text-align: center">Add</span><span style="width: 150px">Player</span>'
+        '<span style="flex: 1">Why</span></div>'
+        + "".join(rows)
+        + "</div>"
+    )
+
+
+BOARDS["Import.dc.html"] = (
+    "Importing your ignore list (B11)",
+    W,
+    H,
+    window(
+        "List",
+        import_pick("My ignore list", [import_row(n, "", t) for n, t in IGNORED], "Gold sellers and spam", "Add 6 players"),
+        STATUS_L,
+        STATUS_R,
+    ),
+)
+
+PASTE_TEXT = "<br>".join(
+    ["Name, Reason"] + [f"{n}, {r}" if r else n for n, r in PASTED]
+)
+BOARDS["Paste.dc.html"] = (
+    "Pasting a list: the text, then what was read (B12)",
+    W * 2 + 12,
+    H,
+    window(
+        "List",
+        subtabs("Paste a list")
+        + '<div style="display: flex; gap: 8px; flex: none; height: 28px; align-items: center">'
+        + f'<span style="flex: 1; color: {SOFT}">'
+        + "One player per line: Name, reason. From a spreadsheet, a CSV file or Discord."
+        + "</span>"
+        + button("Read the list", "primary", h=28)
+        + button("Cancel", h=28)
+        + "</div>"
+        + f'<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 6px 8px; line-height: 16px; '
+        f'color: {TEXT}; background: {BG}; border: 1px solid {ACCENT_HEX}">{PASTE_TEXT}</div>',
+        STATUS_L,
+        STATUS_R,
+    )
+    + window(
+        "List",
+        import_pick("Paste a list", [import_row(n, r) for n, r in PASTED], "", "Add 5 players"),
+        STATUS_L,
+        STATUS_R,
     ),
 )
 
@@ -517,6 +616,8 @@ LAYOUT = {
     "Empty.dc.html": (720, 594),
     "Chat.dc.html": (1440, 594),
     "Tab.dc.html": (0, 1188),
+    "Import.dc.html": (940, 1188),
+    "Paste.dc.html": (0, 1700),
 }
 
 os.makedirs(OUT, exist_ok=True)
