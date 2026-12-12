@@ -123,12 +123,50 @@ describe("the Item page", function()
       assert.matches("goblin data 1 day old", note)
     end)
 
-    it("crafting: what it goes into, who of yours makes it, and the rest", function()
-      local rows = P.CraftRows({ usedIn = 2459, makers = { { name = "Kke", profit = 120 } }, more = 2 })
-      assert.equals(2459, rows[1].valueItem)
-      assert.equals("Kke makes it", rows[2].label)
-      assert.equals("and 2 more recipes", rows[3].label)
-      assert.equals("showRecipes", rows[3].action)
+    it("crafting: who of yours makes it, what it goes into, and the rest", function()
+      local rows = P.CraftRows({
+        makers = { { name = "Kke", profit = 120 } },
+        more = 2,
+        uses = { { item = 2459, profit = 300 }, { item = 3390, profit = 10 } },
+      })
+      assert.equals(4, #rows)
+      assert.equals("Kke makes it", rows[1].label)
+      assert.equals("Used in", rows[2].label)
+      assert.equals(2459, rows[3].item)
+      assert.equals(300, rows[3].copper)
+      assert.is_true(rows[3].signed)
+      assert.equals("and 3 more recipes", rows[4].label)
+      assert.equals("showRecipes", rows[4].action)
+    end)
+
+    it("crafting: a reagent lists what it goes into, as many as the card fits", function()
+      local three = P.CraftRows({ uses = { { item = 1, profit = 5 }, { item = 2, profit = 4 }, { item = 3 } } })
+      assert.equals(4, #three)
+      assert.equals(3, three[4].item)
+      assert.equals("no price yet", three[4].text)
+      local five = P.CraftRows({
+        uses = { { item = 1, profit = 5 }, { item = 2 }, { item = 3 }, { item = 4 }, { item = 5 } },
+      })
+      assert.equals(4, #five)
+      assert.equals(2, five[3].item)
+      assert.equals("and 3 more recipes", five[4].label)
+      assert.equals("No recipe of yours uses or makes it", P.CraftRows({})[1].label)
+    end)
+
+    it("crafting: uses are ordered known first, then by profit, unpriced last", function()
+      local uses = P.SortUses({
+        { item = 1, profit = 900 },
+        { item = 2, profit = 50, known = true },
+        { item = 3, known = true },
+        { item = 4, profit = 200, known = true },
+        { item = 5, profit = -10 },
+        { item = 6 },
+      })
+      local order = {}
+      for i, u in ipairs(uses) do
+        order[i] = u.item
+      end
+      assert.same({ 4, 2, 3, 1, 5, 6 }, order)
     end)
 
     it("listings: cheapest first, the rows an order takes from picked", function()
