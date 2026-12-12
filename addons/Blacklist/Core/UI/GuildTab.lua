@@ -16,6 +16,18 @@ GuildTab.ICON = "Interface\\Icons\\Ability_Rogue_Disguise"
 -- the game's side tabs, top to bottom (CommunitiesFrame.xml)
 GuildTab.TABS = { "ChatTab", "RosterTab", "GuildBenefitsTab", "GuildInfoTab", "GuildPreferredPlaySettingsTab" }
 
+local STRATA = { "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG" }
+
+-- the layer above a window's own (the game's windows are MEDIUM: then HIGH), never above DIALOG
+function GuildTab.Above(strata)
+  for i, name in ipairs(STRATA) do
+    if name == strata then
+      return STRATA[math.min(i + 1, #STRATA)]
+    end
+  end
+  return "HIGH"
+end
+
 local function host()
   return _G.CommunitiesFrame
 end
@@ -46,7 +58,10 @@ function GuildTab:Open()
     -- from the communities list to the window's right edge, under its title bar
     panel:SetPoint("TOPLEFT", frame.CommunitiesList or frame, frame.CommunitiesList and "TOPRIGHT" or "TOPLEFT", 22, 0)
     panel:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, 5)
-    panel:SetFrameLevel((frame:GetFrameLevel() or 1) + 400) -- over the content, under the side tabs (510)
+    -- Over all of the window's content: its scroll bars and chat box sit on levels of their own and showed through
+    -- a panel that was only a higher level, so the panel goes one layer up.
+    panel:SetFrameStrata(GuildTab.Above(frame.GetFrameStrata and frame:GetFrameStrata()))
+    panel:SetFrameLevel(10)
     panel:EnableMouse(true)
     local root = CreateFrame("Frame", nil, panel)
     root:SetPoint("TOPLEFT", 1, -1)
