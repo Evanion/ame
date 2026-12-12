@@ -719,6 +719,9 @@ SlashCmdList.BLACKLIST = function(text)
   text = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
   local cmd, rest = text:match("^(%S+)%s*(.*)$")
   cmd = cmd and cmd:lower()
+  if text:sub(1, 1) == '"' then -- /bl "Two Names" why, without the word add
+    cmd, rest = "add", text
+  end
   if cmd == "add" then
     local name, note = Window.ParseAdd(rest)
     if name then
