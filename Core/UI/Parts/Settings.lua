@@ -719,9 +719,13 @@ local function articleLayout(f)
       end)
       Kit.Fill(row.dot, "heading")
       row.dot:Show()
-      local text = ns.Help and ns.Help.LinkCommands and ns.Help.LinkCommands(b.li) or b.li
+      local link = ns.Help and ns.Help.LinkCommands or function(s)
+        return s
+      end
+      local text = link(b.li)
       row:SetWidth(w - 14)
-      row:SetText(b.term and (Kit.Color("white", b.term) .. "  " .. text) or text)
+      -- a term that is a command is its link, in the command colour
+      row:SetText(b.term and (Kit.Color("white", link(b.term)) .. "  " .. text) or text)
       row:SetPoint("TOPLEFT", page, "TOPLEFT", x + 14, -y)
       -- the last entry leaves a paragraph's gap under the list
       local nextBlock = p.blocks[i + 1]

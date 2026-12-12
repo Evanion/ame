@@ -213,7 +213,7 @@ function Sell:Build(parent)
   -- hover: what the posting price is, and the chance it sells in the listing time
   W.Tooltip(bar, function(tip)
     local term = ns.Help.TERMS.posting
-    W.TipText(tip, term[1], term[2])
+    W.TipText(tip, term[1], ns.Help.TermText(term))
     if Sell.chance then
       tip:AddLine(" ")
       tip:AddLine(L["%d%% chance to sell in %dh"]:format(Sell.chance, Sell.advice and Sell.advice.hours or 24), 1, 1, 1)

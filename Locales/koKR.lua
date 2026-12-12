@@ -82,10 +82,6 @@ L["A vendor pays more than the auction house nets after the cut and the deposit"
   "상인이 경매장 수수료와 보증금을 뺀 금액보다 더 많이 줍니다"
 L["AH cut"] = "수수료"
 L["AME alert: %s %s"] = "AME 알림: %s %s"
-L["AME listens to the game's own auction house APIs, so every scan and search you run is recorded - from the default auction house window or any scanning addon (it works well with addons like Auctionator). Nothing extra is scanned. History is kept per market (realm or Forever ruleset) and auction house, and guild members running AME share their full scans automatically."] =
-  "AME는 게임 자체의 경매장 API를 감지하므로, 당신이 실행하는 모든 스캔과 검색이 기록됩니다 - 기본 경매장 창이든 어떤 스캔 애드온이든 상관없습니다 (Auctionator 같은 애드온과 잘 작동합니다). 추가로 스캔하지는 않습니다. 기록은 시장(서버 또는 Forever 규칙 세트)과 경매장별로 보관되며, AME를 사용하는 길드원은 전체 스캔을 자동으로 공유합니다."
-L["AME remembers each listing you post and how fast it sold - or that it expired - and adjusts its estimates for that item. Items you sell often get advice of their own; others borrow from similar items."] =
-  "AME는 등록한 각 경매와 그것이 얼마나 빨리 팔렸는지 - 또는 만료되었는지 - 를 기억하고 그 아이템의 추정치를 조정합니다. 자주 파는 아이템은 고유한 조언을 받고, 나머지는 비슷한 아이템의 데이터를 빌려 씁니다."
 L["API + database found"] = "API + 데이터베이스 찾음"
 L["API found, database not readable (no backfill)"] =
   "API 찾음, 데이터베이스 읽을 수 없음 (기록 보충 없음)"
@@ -95,8 +91,6 @@ L["AceComm not available: sync disabled"] = "AceComm 사용 불가: 동기화 �
 L["Add to a watchlist"] = "관심 목록에 추가"
 L["Add to shopping list..."] = "구매 목록에 추가..."
 L["Add to watchlist"] = "관심 목록에 추가"
-L["After one scan you can browse the Market tab and see posting prices. Signals, trends and sell rates need history: they get better with a scan a day, and mean the most after a week."] =
-  "스캔 한 번이면 시장 탭을 둘러보고 등록 가격을 볼 수 있습니다. 신호, 추세, 판매 속도에는 기록이 필요합니다: 하루 한 번 스캔하면 점점 정확해지고, 일주일 뒤에 가장 의미가 있습니다."
 L["After your first scan"] = "첫 스캔 후"
 L["Age"] = "경과"
 L["Alert:"] = "알림:"
@@ -110,14 +104,11 @@ L["Alliance blue"] = "얼라이언스 파랑"
 L["Alt+Shift-click"] = "Alt+Shift-클릭"
 L["Alt-click"] = "Alt-클릭"
 L["Always show details (otherwise hold Shift)"] = "항상 상세 표시 (아니면 Shift 누르기)"
-L["An alert fires once when its condition comes true, and again only after the price has moved back past its line. Alerts are checked after scans, after prices arrive from guild members and at login, and show on screen as well as in chat; the sound can be turned off under Settings, General. Signal alerts fire on Buy and Sell."] =
-  "알림은 조건이 충족되면 한 번 울리고, 가격이 기준선을 다시 넘어 돌아간 뒤에만 다시 울립니다. 알림은 스캔 후, 길드원의 가격이 도착했을 때, 로그인 시 확인되며 화면과 대화창 모두에 표시됩니다. 소리는 설정 > 일반에서 끌 수 있습니다. 신호 알림은 매수와 매도에서 울립니다."
 L["An opportunity ranking from -100 to +100. Higher means the item is further below its usual price, on a stable item, with an upward trend. Around 0 means a normal price; negative means pricier than usual. Sort by it to find bargains quickly."] =
   "-100부터 +100까지의 기회 점수입니다. 높을수록 평소 가격보다 많이 싸고, 안정적이며, 상승 추세인 아이템입니다. 0 근처는 평소 가격, 음수는 평소보다 비싸다는 뜻입니다. 이 값으로 정렬하면 싼 매물을 빨리 찾을 수 있습니다."
 L["Any quality"] = "모든 등급"
 L["Approve"] = "승인"
 L["Arbitrage"] = "차익거래"
-L["Arbitrage tab"] = "차익거래 탭"
 L["Ask to share"] = "공유 요청"
 L["Auction house"] = "경매장"
 L["Auctionator not installed: nothing to import (scans are recorded from the game either way)"] =
@@ -131,8 +122,6 @@ L["Average period"] = "평균 기간"
 L["Avg cost"] = "평균 단가"
 L["BUY"] = "매수"
 L["BUY signal at %s"] = "%s에 매수 신호"
-L["BUY: today's price is unusually low for this item - at least 1.5 standard deviations below its own 30-day average. SELL: unusually high by the same measure. HOLD: within its normal range - keep it if you own it, no edge to buy. WAIT: cheap, but sellers are dumping - wait for the bottom. Needs 7+ days of history (\"-\" until then). The market phase reads the week's price move against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping. It compares the item with itself, and it's a hint, not financial advice."] =
-  "매수: 오늘 가격이 이 아이템치고 이례적으로 낮습니다 - 자체 30일 평균보다 표준편차 1.5배 이상 낮음. 매도: 같은 기준으로 이례적으로 높음. 보유: 정상 범위 - 갖고 있다면 보유하고, 살 이점은 없음. 관망: 싸지만 판매자들이 투매 중 - 바닥을 기다리세요. 7일 이상의 기록이 필요합니다 (그전엔 '-'). 시장 국면은 한 주의 가격 변동을 공급과 비교해 읽습니다: 품귀, 꾸준한 수요, 판매자 몰림, 공급 축소, 균형, 압력 누적, 판매자 철수, 약한 수요, 투매. 아이템을 자기 자신과 비교하는 참고 지표일 뿐, 투자 조언이 아닙니다."
 L["Balanced"] = "균형"
 L["Best recovery"] = "최대 회수"
 L["Biggest fallers"] = "최대 하락"
@@ -183,8 +172,6 @@ L["Commands"] = "명령어"
 L["Common+"] = "일반+"
 L["Confidence"] = "신뢰도"
 L["Confidence %s %s"] = "신뢰도 %s %s"
-L["Consumer price index: what playing costs. Only what players use up - consumables, trade goods, reagents, gems, ammo - weighted by how much gold is spent on each (sell rate x price), like a real CPI weighs what households buy. Sell rates need full scans a few hours apart; until there are enough, it weighs by listed value (the status line says which)."] =
-  "소비자물가지수: 게임을 하는 데 드는 비용입니다. 플레이어가 소모하는 것 - 소비용품, 직업용품, 재료, 보석, 탄약 - 만 대상으로, 실제 CPI가 가계 구매를 가중하듯 각 항목에 쓰이는 골드(판매 속도 x 가격)로 가중합니다. 판매 속도에는 몇 시간 간격의 전체 스캔이 필요하며, 충분해질 때까지는 등록 가치로 가중합니다 (상태 줄에 어느 쪽인지 표시)."
 L["Copy to my shopping lists"] = "내 구매 목록에 복사"
 L["Copy to my watchlists"] = "내 관심 목록에 복사"
 L["Cost"] = "비용"
@@ -200,8 +187,6 @@ L["Ctrl+C copies the selected text; paste it into a spreadsheet. Tabs show as bo
   "Ctrl+C로 선택한 텍스트를 복사해 스프레드시트에 붙여 넣으세요. 탭 문자는 여기서 네모로 보이지만 붙여 넣으면 열로 나뉩니다."
 L["Customers"] = "구매자"
 L["DE"] = "추출"
-L["DE: the enchanting materials it disenchants into are worth more than listing it nets (and than a vendor pays) - disenchant it, or sell it to an enchanter. Worked out from the classic disenchanting rules and today's material prices."] =
-  "추출: 마력 추출로 얻는 마법부여 재료가 등록 순수익(그리고 상인 판매가)보다 비쌉니다 - 마력 추출하거나 마법부여사에게 파세요. 클래식 마력 추출 규칙과 오늘의 재료 가격으로 계산합니다."
 L["Data"] = "데이터"
 L["Data age"] = "데이터 경과일"
 L["Data is %d days old"] = "데이터가 %d일 지났습니다"
@@ -216,8 +201,6 @@ L["Details"] = "상세"
 L["Disenchanting is worth about %s; listing nets %s after the cut and deposit"] =
   "마력 추출 가치는 약 %s; 등록하면 수수료와 보증금 후 %s"
 L["Down"] = "하락"
-L["Drag the title bar to move the window and the bottom-right corner to resize it. AME remembers the size, and where you put it with and without the auction house open. When the auction house opens and there's room beside it, AME docks next to it (Settings > Window)."] =
-  "제목 표시줄을 끌어 창을 옮기고, 오른쪽 아래 모서리를 끌어 크기를 바꾸세요. AME는 크기와, 경매장이 열려 있을 때와 닫혀 있을 때 창을 둔 위치를 기억합니다. 경매장이 열리고 옆에 공간이 있으면 AME가 그 옆에 붙습니다 (설정 > 창)."
 L["Dumping"] = "투매"
 L['Each suffix of this item ("of the Monkey", "of Magic"...) has its own prices. Shift-click one, or search its full name.'] =
   '이 아이템의 각 접두어("원숭이의", "마법의"...)마다 가격이 따로 있습니다. 해당 아이템을 Shift-클릭하거나 전체 이름으로 검색하세요.'
@@ -226,19 +209,13 @@ L["Everything listed at the last full scan at market price. Each item's price is
   "마지막 전체 스캔에 등록된 모든 것을 시장가로 합산합니다. 각 아이템 가격은 이상치 한도(설정 > 데이터) x 30일 평균으로 상한이 적용되므로, 터무니없는 매물이 합계를 부풀릴 수 없습니다. 평균이 생기기엔 너무 새로운 아이템은 상한을 적용할 수 없습니다: 가치 상위에서 합계의 주요 구성을 확인하세요."
 L["Everything on this list is covered."] = "이 목록의 모든 항목이 충족되었습니다."
 L["Export"] = "내보내기"
-L["Export copies the list you're looking at, as a spreadsheet (paste it into Excel or Google Sheets) or as CSV."] =
-  "내보내기는 보고 있는 목록을 스프레드시트(Excel이나 Google Sheets에 붙여 넣기) 또는 CSV로 복사합니다."
 L["Export: %s"] = "내보내기: %s"
 L["Faction AH cut"] = "진영 경매장 수수료"
 L["Fair numbers"] = "공정한 수치"
 L["Few recent scans: scan again."] = "최근 스캔 적음: 다시 스캔하세요."
 L["Fewest crafts"] = "최소 제작"
 L["Fill price"] = "가격 입력"
-L["Filtering by signal"] = "신호로 필터링"
-L["Filters and actions"] = "필터와 동작"
-L["Five views"] = "다섯 가지 보기"
 L["Follow market"] = "시장 따라가기"
-L["Following the auction house"] = "경매장 따라가기"
 L["For"] = "대상"
 L["From your auction sales: what you received after the AH cut, minus what you paid for those units (oldest purchases first). Sales of looted or crafted items count fully."] =
   "경매 판매에서: 경매장 수수료를 뗀 수령액에서 그 물량의 구매가를 뺀 값입니다 (먼저 산 것부터). 획득하거나 제작한 아이템의 판매는 전액 수익입니다."
@@ -257,11 +234,7 @@ L["Gold received from auction sales (after the cut) and gold spent on auction pu
   "선택한 기간 동안 경매 판매로 받은 골드(수수료 차감 후)와 경매 구매에 쓴 골드."
 L["Good time to post."] = "등록하기 좋은 때."
 L["Got it"] = "확인"
-L["Green: the price closed higher than it opened. Red: lower. The body is the move; the wicks are how far the price strayed. AME's candles open where the previous one closed, so they join up without gaps, and the lower wick is the cheapest listing anyone posted - which is why it's often long: a cheap copy or two shows up long before the market price follows. Hover a candle for its exact open, high, low and close."] =
-  "초록색: 시가보다 높게 마감. 빨간색: 낮게 마감. 몸통은 움직임이고, 꼬리는 가격이 얼마나 벗어났는지입니다. AME의 캔들은 이전 캔들의 종가에서 시작하므로 빈틈없이 이어지며, 아래꼬리는 누군가 올린 최저 등록가입니다 - 그래서 자주 깁니다: 시장가가 따라오기 훨씬 전에 싼 매물 한두 개가 먼저 나타나기 때문입니다. 캔들에 마우스를 올리면 정확한 시가, 고가, 저가, 종가가 보입니다."
 L["Guide"] = "안내서"
-L["Guild members running AME share their full scans automatically, so everyone's prices stay fresh. Players outside your guild can share too: add them under Trusted players; they get a request to approve."] =
-  "AME를 사용하는 길드원은 전체 스캔을 자동으로 공유하므로 모두의 가격이 최신으로 유지됩니다. 길드 밖의 플레이어도 공유할 수 있습니다: 신뢰하는 플레이어에 추가하면 상대가 승인 요청을 받습니다."
 L['Guild officers can block players for everyone: add a line "%s" to the guild info.'] =
   '길드 관리자는 모두를 대상으로 플레이어를 차단할 수 있습니다: 길드 정보에 "%s" 줄을 추가하세요.'
 L["Guild sharing"] = "길드 공유"
@@ -279,8 +252,6 @@ L["History not loaded yet."] = "기록이 아직 불러와지지 않았습니다
 L["Holdings value"] = "보유 자산 가치"
 L["Horde AH"] = "호드 경매장"
 L["Horde red"] = "호드 빨강"
-L["Hover the item's name or icon at the top for the game's own tooltip, with its stats."] =
-  "위쪽의 아이템 이름이나 아이콘에 마우스를 올리면 능력치가 포함된 게임 자체 툴팁이 표시됩니다."
 L["How long history is kept"] = "기록 보관 기간"
 L["How long selling everything you hold would take at the item's current sell rate (estimate)."] =
   "현재 판매 속도로 보유량을 모두 파는 데 걸리는 시간 (추정)."
@@ -292,8 +263,6 @@ L["How many steadily listed items rose against how many fell over the chosen per
   "선택한 기간 동안 꾸준히 등록되는 아이템 중 오른 것과 내린 것의 비율입니다. 지수가 오르는데 시장 폭이 약하면 소수의 아이템이 지수를 끌어올리고 있다는 뜻입니다."
 L["How many units at the buy house still pay after the cut, of how many are listed there. The first number needs the item's listings: search it at the buy house (it then stays for 6 hours)."] =
   "구매 경매장의 등록 수량 중 수수료 후에도 수익이 나는 수량입니다. 첫 번째 숫자는 아이템의 등록 목록이 필요합니다: 구매 경매장에서 검색하세요 (이후 6시간 동안 유지됩니다)."
-L["How many units you can buy at the buy auction house before the route stops paying, and the total profit: every listing priced below what one sells for after the cut. It needs the item's listings, so search the item at the buy house first (the Search button does it) - it then stays for 6 hours. Selling that many still takes time: check Sales/day."] =
-  "경로가 수익을 내는 동안 구매 경매장에서 살 수 있는 수량과 총 수익입니다: 수수료를 뗀 1개 판매가보다 싸게 등록된 모든 매물. 아이템의 매물 정보가 필요하므로 먼저 구매 경매장에서 아이템을 검색하세요 (검색 버튼이 해줍니다) - 이후 6시간 동안 유지됩니다. 그만큼 파는 데도 시간이 걸리니 일 판매량을 확인하세요."
 L["How much the market price moved compared with 7 days of data ago. Green is up, red is down."] =
   "7일치 데이터 이전과 비교한 시장가 변동입니다. 초록은 상승, 빨강은 하락."
 L["How much the price jumps from day to day (the spread of daily % changes over 30 days). Low numbers mean a stable, predictable item; high numbers mean risky swings - and bigger opportunities."] =
@@ -301,8 +270,6 @@ L["How much the price jumps from day to day (the spread of daily % changes over 
 L["How much to trust a number"] = "수치를 얼마나 믿을 수 있나"
 L["How much to trust the numbers: 3 green bars = plenty of recent scans, 2 amber = some, 1 red = few or old. More scans of the item (full scans or searches) raise it."] =
   "숫자를 얼마나 믿을 수 있는지: 초록 막대 3개 = 최근 스캔 많음, 주황 2개 = 일부, 빨강 1개 = 적거나 오래됨. 아이템을 더 스캔하면(전체 스캔이나 검색) 올라갑니다."
-L["How old the latest price for this item is. Rows older than 3 days fade: scan again (or let a guildmate's scan arrive) before trusting them."] =
-  "이 아이템의 최신 가격이 얼마나 오래됐는지입니다. 3일보다 오래된 행은 흐려집니다: 믿기 전에 다시 스캔하세요 (또는 길드원의 스캔을 기다리세요)."
 L["How old the older of the two prices is. Fresh data on both sides makes a route trustworthy - scan both auction houses (alts on this account count) before buying."] =
   "두 가격 중 오래된 쪽의 경과 시간입니다. 양쪽 데이터가 최신이어야 경로를 믿을 수 있습니다 - 사기 전에 두 경매장을 모두 스캔하세요 (이 계정의 부캐릭터도 됩니다)."
 L["How prices across the whole auction house moved, as one number: 100 thirty days ago. Each day it moves by the average price change of steadily listed items - listed on most days, at least 3 at a time - so one-off and fantasy listings can't move it. Above 100: things got more expensive."] =
@@ -316,14 +283,9 @@ L["Import from Auctionator"] = "Auctionator에서 가져오기"
 L["Importing from Auctionator"] = "Auctionator에서 가져오기"
 L["It learns from your sales"] = "판매에서 학습합니다"
 L["Item"] = "아이템"
-L["Item tab"] = "아이템 탭"
 L["Item tooltips"] = "아이템 툴팁"
 L["Items"] = "아이템"
 L["Items tracked"] = "추적 아이템"
-L["Items you can buy at one auction house and sell at another for a profit after the AH cut - e.g. your faction's AH and the goblin AH (cross-faction). Each auction house keeps its own history, so scan both (alts on this account count). Hover the columns for details."] =
-  "한 경매장에서 사서 다른 경매장에 팔아 수수료를 떼고도 수익이 나는 아이템 - 예: 진영 경매장과 고블린 경매장(진영 공용). 경매장마다 기록이 따로 있으니 양쪽을 모두 스캔하세요 (이 계정의 부캐릭터도 됩니다). 열에 마우스를 올리면 자세히 나옵니다."
-L["Items you never trade can be hidden - drinks you buy from a vendor, for example: right-click one in the Market, Arbitrage or Portfolio list and pick Hide from lists, or use the button on its item page. Hidden items leave those lists and their totals, on every auction house and character (Portfolio says how many it left out and what they're worth), but AME keeps recording their prices, your ledger keeps every sale and purchase, and their tooltips still work. They're listed under Hidden in the Market sidebar: right-click one there to unhide it, or unhide them all under Settings, Tooltips & charts."] =
-  "거래하지 않는 아이템은 숨길 수 있습니다 - 예를 들어 상인에게서 사는 음료: 시장, 차익거래 또는 포트폴리오 목록에서 오른쪽 클릭해 목록에서 숨기기를 고르거나, 아이템 페이지의 버튼을 사용하세요. 숨긴 아이템은 모든 경매장과 캐릭터에서 해당 목록과 그 합계에서 빠지지만(포트폴리오에는 제외된 개수와 가치가 표시됩니다), AME는 계속 가격을 기록하고, 거래 장부에는 모든 판매와 구매가 남으며, 툴팁도 그대로 작동합니다. 시장 사이드바의 숨김에 표시되며, 거기서 오른쪽 클릭해 숨김을 해제하거나 설정 > 툴팁 및 차트에서 모두 해제할 수 있습니다."
 L["Its enchanting materials are worth more than it sells for: disenchant it"] =
   "마법부여 재료가 판매가보다 비쌉니다: 마력 추출하세요"
 L["Just under %d listed at %s"] = "%d개 등록가 %s 바로 아래"
@@ -357,14 +319,11 @@ L["Margin"] = "마진"
 L["Market"] = "시장가"
 L["Market %s"] = "시세 %s"
 L["Market index"] = "시장 지수"
-L["Market index and CPI start at 100 thirty days ago. The market index follows every steadily listed item; the CPI only what players use up, weighted by what's spent on it. Listed value, Turnover and Auctions are the totals at the last full scan; Breadth is the share of items that rose. Each card's change is over the period picked on the right of the toolbar. Hover a card for how it's worked out."] =
-  "시장 지수와 CPI는 30일 전 100에서 시작합니다. 시장 지수는 꾸준히 등록되는 모든 아이템을, CPI는 플레이어가 소모하는 것만을 지출액으로 가중해 따라갑니다. 등록 가치, 거래 대금, 경매는 마지막 전체 스캔 시점의 합계이고, 시장 폭은 오른 아이템의 비중입니다. 각 카드의 변동은 도구 모음 오른쪽에서 고른 기간 기준입니다. 카드에 마우스를 올리면 계산 방식이 보입니다."
 L["Market overview"] = "시장 개요"
 L["Market phase"] = "시장 국면"
 L["Market phase: %s"] = "시장 국면: %s"
 L["Market phases"] = "시장 국면"
 L["Market price"] = "시장가"
-L["Market tab"] = "시장 탭"
 L["Material"] = "재료"
 L["Maximum price..."] = "최고 가격..."
 L["Minimum price..."] = "최저 가격..."
@@ -415,19 +374,13 @@ L["Notifications"] = "알림"
 L["Off"] = "끄기"
 L["Off by default: loot addons use modified clicks. Without one, Shift-click an item while AME shows its Item tab."] =
   "기본값은 끔: 전리품 애드온이 보조 키 클릭을 사용합니다. 그런 애드온이 없다면 AME가 아이템 탭을 보여주는 동안 아이템을 Shift-클릭하세요."
-L["On a narrow window the tabs switch to a compact layout: sidebars become a dropdown or a Details button. Window scale changes AME's size without touching the rest of your UI."] =
-  "창이 좁으면 탭이 간단한 배치로 바뀝니다: 사이드바가 드롭다운이나 상세 버튼이 됩니다. 창 크기 비율은 나머지 UI는 그대로 두고 AME의 크기만 바꿉니다."
 L["On a watchlist - click to change"] = "관심 목록에 있음 - 클릭하여 변경"
 L["One side is %d days old: scan both auction houses before you buy."] =
   "한쪽 데이터가 %d일 지났습니다: 구매 전에 두 경매장을 모두 스캔하세요."
-L["Only items listed at least 3 at a time on most days count for the indexes, risers and fallers, so one item reposted every day can't move them. Listed value caps each price at the outlier limit (Settings, Data) times its 30-day average. Totals come only from days with a full scan."] =
-  "지수, 최대 상승, 최대 하락에는 대부분의 날에 한 번에 3개 이상 등록되는 아이템만 포함되므로, 매일 다시 올리는 아이템 하나가 이를 움직일 수 없습니다. 등록 가치는 각 가격에 이상치 한도(설정 > 데이터) x 30일 평균의 상한을 적용합니다. 합계는 전체 스캔이 있는 날에서만 나옵니다."
 L["Open"] = "시가"
 L["Open AME settings"] = "AME 설정 열기"
 L["Open chart"] = "차트 열기"
 L["Open charts with"] = "차트 열기"
-L["Open the window with /ame, the minimap button, or set it to open with the auction house (Settings > Window)."] =
-  "/ame, 미니맵 버튼으로 창을 열거나, 경매장과 함께 열리도록 설정하세요 (설정 > 창)."
 L["Open: where the previous candle closed"] = "시가: 이전 캔들의 종가"
 L["Opening AME"] = "AME 열기"
 L["Other"] = "기타"
@@ -436,16 +389,11 @@ L["Overview"] = "개요"
 L["Patient"] = "느긋하게"
 L["Patient %s"] = "느긋 %s"
 L["Phase"] = "국면"
-L["Pick a goal: Cheapest counts only what you spend; Best recovery subtracts what the results sell for (only as many as the market takes in about three days; the rest go to a vendor, or are disenchanted if one of your characters has Enchanting); Fewest crafts saves time; My materials uses what the character holds first. Results a later step needs are kept for it, and big reagent buys are priced along the listings when AME has recorded them."] =
-  "목표를 고르세요: 최저 비용은 쓰는 금액만 계산합니다; 최대 회수는 결과물 판매액을 뺍니다 (시장이 약 3일 안에 소화하는 만큼만, 나머지는 상인에게 팔거나 캐릭터 중 마법부여가 있으면 마력 추출); 최소 제작은 시간을 아낍니다; 내 재료는 캐릭터가 가진 것을 먼저 씁니다. 다음 단계에 필요한 결과물은 그 단계를 위해 보관되며, 대량 재료 구매는 AME가 기록한 등록 목록을 따라 가격을 계산합니다."
-L["Pick a section on the left: General (the window and notifications), Tooltips & charts, Selling, Sharing and Data (importing from Auctionator, rebuilding market data, the self-test, and how outrageous prices are ignored)."] =
-  "왼쪽에서 섹션을 고르세요: 일반(창과 알림), 툴팁 및 차트, 판매, 공유, 데이터(Auctionator에서 가져오기, 시장 데이터 재구축, 자가 진단, 터무니없는 가격을 무시하는 방식)."
 L["Pick an item: search above, Shift-click one anywhere, or click a row on the Market tab."] =
   "아이템을 고르세요: 위에서 검색하거나, 아무 곳에서나 Shift-클릭하거나, 시장 탭에서 행을 클릭하세요."
 L["Pick two different auction houses."] = "서로 다른 경매장 두 곳을 고르세요."
 L["Player"] = "플레이어"
 L["Portfolio"] = "포트폴리오"
-L["Portfolio tab"] = "포트폴리오 탭"
 L["Positions"] = "보유 종목"
 L["Post anyway at %s"] = "그래도 %s에 등록"
 L["Post at"] = "등록가"
@@ -471,17 +419,13 @@ L["Qty"] = "수량"
 L["Quick"] = "빠르게"
 L["Quick %s"] = "빠름 %s"
 L["Random-suffix gear"] = "무작위 접두어 장비"
-L["Ranges"] = "기간"
 L["Rare+"] = "희귀+"
-L["Read candles together with the supply bars underneath: a price move on rising supply means sellers are piling in; on falling supply, it's buyers clearing the shelf. The verdict in the sidebar does that reading for you."] =
-  "캔들은 아래의 공급 막대와 함께 보세요: 공급이 늘면서 가격이 움직이면 판매자가 몰리는 것이고, 공급이 줄면서 움직이면 구매자가 물량을 쓸어 가는 것입니다. 사이드바의 판단이 이 해석을 대신해 줍니다."
 L["Reading candles"] = "캔들 읽기"
 L["Reading scan %s / %s"] = "스캔 읽는 중 %s / %s"
 L["Reading the numbers"] = "수치 읽는 법"
 L["Realized profit"] = "실현 수익"
 L["Rebuild market data"] = "시장 데이터 재구축"
 L["Recipe"] = "제작법"
-L["Recipes to buy"] = "구매할 제작법"
 L["Records auction house prices from every scan and search you run (native APIs; works with any scanning addon), per realm and auction house."] =
   "당신이 실행하는 모든 스캔과 검색에서 경매장 가격을 기록합니다 (기본 API, 어떤 스캔 애드온과도 작동), 서버와 경매장별로."
 L["Reload UI"] = "UI 재시작"
@@ -491,14 +435,6 @@ L["Rename..."] = "이름 변경..."
 L["Requests"] = "요청"
 L["Results"] = "결과물"
 L["Results get back"] = "결과물 회수"
-L["Right-click a guild member's shared list to copy it into your own watchlists."] =
-  "길드원이 공유한 목록을 오른쪽 클릭하면 내 관심 목록으로 복사할 수 있습니다."
-L["Right-click a list to add a recipe's reagents, rename it, share it with your guild or delete it. Guild members' shared lists appear under yours: right-click one to copy it into your own."] =
-  "목록을 오른쪽 클릭하면 제작법 재료 추가, 이름 변경, 길드와 공유, 삭제를 할 수 있습니다. 길드원이 공유한 목록은 내 목록 아래에 표시되며, 오른쪽 클릭해 내 목록으로 복사할 수 있습니다."
-L["Right-click an item on the list to change the quantity, set the most you'd pay for one (a star marks items at or under it right now) or remove it. Search the AH searches the open auction house for everything still needed - all at once with Auctionator."] =
-  "목록의 아이템을 오른쪽 클릭하면 수량 변경, 개당 최고가 설정(지금 그 가격 이하인 아이템에는 별 표시), 제거를 할 수 있습니다. 경매장 검색은 열려 있는 경매장에서 아직 필요한 모든 것을 검색합니다 - Auctionator가 있으면 한 번에 검색합니다."
-L["Right-click the minimap button for Settings; hover it for the last full scan and the top buy signals."] =
-  "미니맵 버튼을 오른쪽 클릭하면 설정이 열리고, 마우스를 올리면 마지막 전체 스캔과 상위 매수 신호가 보입니다."
 L["Right-click: open it in the Guide's glossary"] = "오른쪽 클릭: 안내서 용어집에서 열기"
 L["Run self-test"] = "자가 진단 실행"
 L["SELL"] = "매도"
@@ -506,8 +442,6 @@ L["SELL signal at %s"] = "%s에 매도 신호"
 L["Save these filters as a view..."] = "이 필터를 보기로 저장..."
 L["Scale"] = "크기"
 L["Scans from these players are ignored."] = "이 플레이어들의 스캔은 무시됩니다."
-L["Scans that disagree wildly with your own prices are rejected, and you can block players. Guild officers can block players for the whole guild with a line in the guild info. The cards at the top show how fresh each auction house's data is and who scanned it."] =
-  "내 가격과 크게 다른 스캔은 거부되며, 플레이어를 차단할 수도 있습니다. 길드 관리자는 길드 정보에 한 줄을 추가해 길드 전체에서 플레이어를 차단할 수 있습니다. 위쪽 카드에는 각 경매장 데이터가 얼마나 최신인지와 누가 스캔했는지가 표시됩니다."
 L["Score"] = "점수"
 L["Search"] = "검색"
 L["Search at the %s"] = "%s에서 검색"
@@ -516,11 +450,8 @@ L["Search for it at the auction house, or run a full scan."] =
 L["Search item, or Shift-click one"] = "아이템 검색 또는 Shift-클릭"
 L["Search items..."] = "아이템 검색..."
 L["Search the AH"] = "경매장 검색"
-L["Select a route to see what it pays after the cut and the deposit, and how fresh each side's price is. Routes paying over 2000% are gold transfers between factions, not trades: they're hidden and counted."] =
-  "경로를 선택하면 수수료와 보증금을 뺀 수익과 양쪽 가격이 얼마나 최신인지 볼 수 있습니다. 2000%를 넘는 경로는 거래가 아니라 진영 간 골드 이전이므로 숨기고 개수만 셉니다."
 L["Sell"] = "판매가"
 L["Sell at"] = "판매처"
-L["Sell or refine"] = "판매 또는 가공"
 L["Sell-side data"] = "판매처 데이터"
 L["Sellers piling in"] = "판매자 몰림"
 L["Sellers withdrawing"] = "판매자 철수"
@@ -533,16 +464,13 @@ L["Set quantity..."] = "수량 설정..."
 L["Set top price..."] = "최고가 설정..."
 L["Settings"] = "설정"
 L["Settings are saved per account"] = "설정은 계정별로 저장됩니다"
-L["Settings tab"] = "설정 탭"
 L["Share"] = "비중"
 L["Share full scans with my guild"] = "내 길드와 전체 스캔 공유"
 L["Share with my guild"] = "내 길드와 공유"
 L["Share with trusted players"] = "신뢰하는 플레이어와 공유"
 L["Sharing"] = "공유"
-L["Sharing is a section of the Settings tab."] = "공유는 설정 탭의 한 섹션입니다."
 L["Sharing prices"] = "가격 공유"
 L["Shift-click to search the auction house"] = "Shift-클릭으로 경매장 검색"
-L["Shift-clicks"] = "Shift-클릭"
 L["Shift: more"] = "Shift: 더 보기"
 L["Shopping list"] = "구매 목록"
 L["Shopping lists"] = "구매 목록"
@@ -551,8 +479,6 @@ L["Show minimap button"] = "미니맵 버튼 표시"
 L["Show them"] = "보기"
 L["Signal"] = "신호"
 L["Signals"] = "신호"
-L["Signals and score compare an item with its own history, so they need a week or more of data to mean anything. Items that are cheap AND stable (low volatility) score highest. Supply falling while the price is flat is often a good early sign. None of this is advice - markets can stay weird for a while."] =
-  "신호와 점수는 아이템을 자체 기록과 비교하므로 일주일 이상의 데이터가 있어야 의미가 있습니다. 싸면서 안정적인(변동성 낮은) 아이템이 가장 높은 점수를 받습니다. 가격은 그대로인데 공급이 줄면 좋은 초기 신호인 경우가 많습니다. 어느 것도 조언이 아닙니다 - 시장은 한동안 이상하게 움직일 수 있습니다."
 L["Skill"] = "숙련도"
 L["Small bodies, short wicks: a quiet, steady market. Its market price is a safe guide."] =
   "작은 몸통, 짧은 꼬리: 조용하고 안정적인 시장입니다. 시장가를 믿어도 좋습니다."
@@ -567,8 +493,6 @@ L["Supply"] = "공급"
 L["Swap"] = "교환"
 L["Swap scans with friends, or your own characters on other accounts."] =
   "친구나 다른 계정의 내 캐릭터와 스캔을 주고받으세요."
-L["Swap turns the route around. Minimum profit, margin and data age narrow the list. At the buy auction house, Search (or Shift-clicking a row) searches the item there, which also fills in how many units still pay; Chart opens it on the Item tab."] =
-  "교환은 경로를 뒤집습니다. 최소 수익, 마진, 데이터 경과로 목록을 좁힙니다. 구매 경매장에서 검색(또는 행 Shift-클릭)을 누르면 그곳에서 아이템을 검색하며, 아직 수익이 나는 수량도 채워집니다. 차트는 아이템 탭에서 엽니다."
 L["Sync is off: turn on guild or trusted sharing below"] =
   "동기화 꺼짐: 아래에서 길드 또는 신뢰 공유를 켜세요"
 L["Sync is on"] = "동기화 켜짐"
@@ -579,39 +503,17 @@ L["That's one of your characters: they already share AME's data"] =
   "내 캐릭터입니다: 이미 AME 데이터를 공유하고 있습니다"
 L["The AH nets %s a unit after the cut and the %s deposit  ·  a vendor pays %s"] =
   "경매장 개당 순수익 %s (수수료와 보증금 %s 제외)  ·  상인은 %s"
-L["The Overview is the whole auction house at a glance, like a stock exchange's indexes: is the market getting dearer or cheaper, how much is listed, and where the gold is. It's off by default: switch it on under Settings, General, and Overview appears next to Auctions on the Market tab's toolbar. Market data takes a little longer to update while it's on."] =
-  "개요는 증권 거래소의 지수처럼 경매장 전체를 한눈에 보여줍니다: 시장이 비싸지는지 싸지는지, 얼마나 등록되어 있는지, 골드가 어디에 몰려 있는지. 기본값은 꺼짐입니다: 설정 > 일반에서 켜면 시장 탭 도구 모음의 경매 옆에 개요가 나타납니다. 켜져 있는 동안에는 시장 데이터 업데이트가 조금 더 오래 걸립니다."
-L["The auction house cuts and the listing length under Selling count everywhere money is worked out: deposits, VENDOR calls, posting prices and arbitrage."] =
-  "판매 섹션의 경매장 수수료와 등록 기간은 금액을 계산하는 모든 곳에 적용됩니다: 보증금, 상인 판단, 등록 가격, 차익거래."
 L["The average daily market price over the chosen period (Settings > Average period, 7 days by default). Compare it with today's market price to see if the item is cheap or expensive right now."] =
   "선택한 기간의 일별 평균 시장가입니다 (설정 > 평균 기간, 기본 7일). 오늘 시장가와 비교해 지금 싼지 비싼지 확인하세요."
-L["The bar under the sell window"] = "판매 창 아래 막대"
-L["The button next to AME's title picks which auction house you're looking at: yours, the other faction's or the goblin AH. Each keeps its own history; scan there (any character on this account counts) to fill it."] =
-  "AME 제목 옆의 버튼으로 볼 경매장을 고릅니다: 내 진영, 상대 진영, 고블린 경매장. 각각 기록이 따로 있으니 그곳에서 스캔해 채우세요 (이 계정의 어느 캐릭터든 됩니다)."
 L["The cards"] = "카드"
 L["The chart"] = "차트"
 L["The cheapest listing at the auction house you buy from - what the first units cost you."] =
   "구매할 경매장의 최저 매물 - 첫 물량의 가격입니다."
 L["The cheapest single listing seen in the latest data."] = "최신 데이터에서 본 가장 싼 단일 매물."
-L["The cheapest way to raise a profession from where a character is to the skill you pick, recalculated from today's prices. For every skill point AME picks the recipe with the lowest expected cost per point: how many crafts a point takes (always one while a recipe is orange, more as it turns yellow and green) times what a craft costs, minus what its result gets back."] =
-  "캐릭터의 현재 숙련도에서 원하는 숙련도까지 전문 기술을 올리는 가장 싼 방법을 오늘 가격으로 다시 계산합니다. 숙련도 1포인트마다 AME는 포인트당 예상 비용이 가장 낮은 제작법을 고릅니다: 1포인트에 필요한 제작 횟수(주황색일 때는 항상 1회, 노란색과 초록색이 되면 더 많이) x 1회 제작 비용 - 결과물 회수액."
-L["The guild info line looks like this: AME block: Name, Name (any line, several allowed)."] =
-  "길드 정보 줄은 이렇게 생겼습니다: AME block: Name, Name (아무 줄이나, 여러 줄 가능)."
-L["The item menu"] = "아이템 메뉴"
 L["The most you'd pay for one, in gold (empty: no limit):"] =
   "개당 최고 지불액(골드, 비우면 제한 없음):"
-L["The sidebar opens with the call and why, in plain words: the price against its average, what supply is doing, how fast it sells and how much data it rests on."] =
-  "사이드바는 판단과 그 이유를 쉬운 말로 먼저 보여줍니다: 평균 대비 가격, 공급의 움직임, 판매 속도, 그리고 근거가 되는 데이터의 양."
-L["The sidebar's Post at card gives the same choices as the sell bar - Normal, Quick and Patient - with how long each takes to sell and what you net after the cut."] =
-  "사이드바의 등록가 카드는 판매 막대와 같은 선택지 - 보통, 빠르게, 느긋하게 - 를 각각의 판매 소요 시간과 수수료 후 순수익과 함께 보여줍니다."
 L["The status row"] = "상태 줄"
-L["The status row at the bottom says where the numbers come from, how old they are, and when a scan is being read or market data is being updated."] =
-  "아래쪽 상태 줄에는 수치의 출처와 경과 시간, 그리고 스캔을 읽는 중이거나 시장 데이터를 업데이트하는 중인지가 표시됩니다."
 L["The verdict"] = "판단"
-L["The week's price move read against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping."] =
-  "이번 주 가격 변동을 공급과 함께 읽은 결과: 품귀, 꾸준한 수요, 판매자 몰림, 공급 축소, 균형, 압력 누적, 판매자 철수, 약한 수요, 투매."
-L["The week's price move read against supply: shortage, steady demand, sellers piling in, tightening, balanced, pressure building, sellers withdrawing, weak demand or dumping. It shows beside the signal."] =
-  "이번 주 가격 변동을 공급과 함께 읽은 결과: 품귀, 꾸준한 수요, 판매자 몰림, 공급 축소, 균형, 압력 누적, 판매자 철수, 약한 수요, 투매. 신호 옆에 표시됩니다."
 L["The window"] = "창"
 L["This character"] = "현재 캐릭터"
 L["This list is empty."] = "이 목록은 비어 있습니다."
@@ -624,10 +526,7 @@ L["Today's market price against the average over the chosen period (Settings > A
 L["Tooltips"] = "툴팁"
 L["Tooltips & charts"] = "툴팁 및 차트"
 L["Top buy signals"] = "상위 매수 신호"
-L["Top earners"] = "수익 상위"
 L["Top price"] = "최고가"
-L["Top prices and searching"] = "최고가와 검색"
-L["Trading"] = "거래"
 L["Train %s at your trainer"] = "훈련사에게서 %s 습득"
 L["Trusted players"] = "신뢰하는 플레이어"
 L["Turnover"] = "거래 대금"
@@ -649,16 +548,12 @@ L["Up"] = "상승"
 L["Updating market data…"] = "시장 데이터 업데이트 중…"
 L["Usually"] = "평소"
 L["VENDOR"] = "상인"
-L["VENDOR: after the AH cut and the listing deposit, the auction house pays less than a vendor would - sell it to a vendor."] =
-  "상인: 경매장 수수료와 보증금을 빼면 경매장이 상인보다 덜 줍니다 - 상인에게 파세요."
 L["Value"] = "가치"
 L["Vendor it: a vendor pays %s"] = "상인에게 파세요: 상인은 %s 지불"
 L["Vendor it: a vendor pays more"] = "상인에게 파세요: 상인이 더 많이 줍니다"
 L["Verdict"] = "판단"
 L["Views"] = "보기"
 L["Views and columns"] = "보기와 열"
-L["Views saves the filters you use often and brings them back in one click. Columns picks which columns show; the button says how many are hidden."] =
-  "보기는 자주 쓰는 필터를 저장해 한 번에 불러옵니다. 열은 표시할 열을 고르며, 버튼에 숨긴 열 수가 표시됩니다."
 L["Views..."] = "보기..."
 L["Visit the %s to search and buy it there."] = "%s에 가서 검색하고 구매하세요."
 L["Volatile: its price swings a lot from day to day"] = "변동성 큼: 가격이 날마다 크게 오르내립니다"
@@ -670,12 +565,8 @@ L["Watchlists"] = "관심 목록"
 L["Watchlists and alerts"] = "관심 목록 및 알림"
 L["Watchlists..."] = "관심 목록..."
 L["Weak demand"] = "약한 수요"
-L["What all your characters hold, valued at your faction's market, with cost and unrealized profit for what you bought on the AH, the Buy/Hold/Sell signal and how long it would take to sell. The ledger lists your AH sales and purchases - recorded from auction mail when you open your mailbox."] =
-  "모든 캐릭터가 가진 것을 진영 시장가로 평가하고, 경매장에서 산 것의 단가와 미실현 수익, 매수/보유/매도 신호, 판매 소요 시간을 보여줍니다. 거래 장부는 경매장 판매와 구매를 보여주며, 우편함을 열 때 경매 우편에서 기록됩니다."
 L["What listing one at the sell house costs up front: a share of the item's vendor price (faction AH 5/20/60% for 2/8/24 hours, goblin AH five times that), at least 1 silver. You get it back when it sells and lose it if it doesn't - so a high deposit on a slow seller is real risk."] =
   "판매처에 하나 등록할 때 선지급하는 비용: 아이템 상점 판매가의 일정 비율 (진영 경매장 2/8/24시간에 5/20/60%, 고블린 경매장은 그 다섯 배), 최소 1실버. 팔리면 돌려받고 안 팔리면 잃습니다 - 그러니 느리게 팔리는 아이템의 높은 보증금은 실제 위험입니다."
-L["What the item typically sells for right now. From full listing data it's the average of the cheapest 15-30% of the supply on the auction house, which ignores a few cheap or absurd listings. From a browse summary (what many scanners do by default) only the cheapest listing is known, so then it's the lowest price."] =
-  "지금 이 아이템이 보통 팔리는 가격입니다. 전체 매물 데이터에서는 경매장 공급 중 가장 싼 15-30% 의 평균이며, 몇몇 싸거나 터무니없는 매물은 무시합니다. 둘러보기 요약(많은 스캐너의 기본값)에서는 최저 매물만 알 수 있으므로 그때는 최저가입니다."
 L["What you paid per unit for the units you bought on the auction house (oldest purchases are sold first). Items you looted or crafted have no cost."] =
   "경매장에서 산 물량의 개당 지불 가격입니다 (먼저 산 것부터 판매). 획득하거나 제작한 아이템은 비용이 없습니다."
 L["What's left to buy"] = "남은 구매 항목"
@@ -683,10 +574,6 @@ L["When"] = "시간"
 L["Where the data comes from"] = "데이터 출처"
 L["Whose, and since when"] = "누구의 데이터, 언제부터"
 L["Window"] = "창"
-L["With the Market overview switched on (Settings, General), the toolbar's first buttons switch the Market tab between Auctions (this list) and the Overview: indexes and totals for the whole auction house (see Market overview)."] =
-  "시장 개요를 켜면(설정 > 일반) 도구 모음의 첫 버튼들로 시장 탭을 경매(이 목록)와 개요 - 경매장 전체의 지수와 합계 - 사이에서 전환할 수 있습니다 (시장 개요 참고)."
-L["With the auction house open, Shift-click a row to search for it there. While the search box has focus, Shift-click an item link anywhere to search for it by name."] =
-  "경매장이 열려 있을 때 행을 Shift-클릭하면 그곳에서 검색합니다. 검색창에 커서가 있을 때 아무 곳의 아이템 링크를 Shift-클릭하면 이름으로 검색합니다."
 L["Within its usual range"] = "평소 범위 안"
 L["You bought"] = "내 구매"
 L["You net"] = "순수익"

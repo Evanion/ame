@@ -134,25 +134,111 @@ describe("Guide screen", function()
     assert.is_true(Guide.Matches(a, "buy searches"))
   end)
 
-  it("the Crafting article explains crates and writs with lists", function()
+  it("every article is in the sidebar, and every button and link leads somewhere", function()
     local groups = Guide.Groups()
-    local n = 0
-    for _, g in ipairs(groups) do
-      for _, a in ipairs(g.articles or {}) do
-        if Guide.Matches(a, "Merchant's Favor") then
-          for _, b in ipairs(Guide.Blocks(a, Guide.Index(groups))) do
-            n = n + (b.li and 1 or 0)
-          end
+    local byKey = Guide.Index(groups)
+    for _, g in ipairs(ns.Help.Articles()) do
+      if g[1] ~= "Glossary" then
+        for _, a in ipairs(g[2]) do
+          assert.is_not_nil(byKey[a.key], a.key .. " is not in Guide.ORDER")
         end
       end
     end
-    assert.is_true(n >= 10)
+    for _, spec in ipairs(Guide.ORDER) do
+      for _, key in ipairs(spec.keys) do
+        assert.is_not_nil(byKey[key], key .. " has no article")
+      end
+    end
+    -- the screens of the window (this spec loads only the Guide's)
+    local screens = {}
+    for id in
+      ("home market item crafting professions leveling commerce guild requests offers sharing portfolio settings notifications"):gmatch(
+        "%S+"
+      )
+    do
+      screens[id] = true
+    end
+    for key, open in pairs(Guide.OPEN) do
+      assert.is_not_nil(byKey[key], key)
+      for _, o in ipairs(open) do
+        assert.is_true(screens[o[2]] or false, o[2] .. " is not a screen")
+      end
+    end
+    for key, see in pairs(Guide.SEE) do
+      assert.is_not_nil(byKey[key], key)
+      for _, other in ipairs(see) do
+        assert.is_not_nil(byKey[other], other)
+      end
+    end
+  end)
+
+  -- the Guide is for scanning: no wall of text. A paragraph or a list entry stays short, and an article breaks its
+  -- text up with lists or drawn examples.
+  it("no article is a wall of text", function()
+    local LIMIT = 330
+    for _, g in ipairs(Guide.Groups()) do
+      for _, a in ipairs(g.terms or g.articles) do
+        local broken, long = 0, 0
+        for _, b in ipairs(a.body) do
+          if type(b) == "string" then
+            assert.is_true(#b <= LIMIT, a.key .. ": a paragraph of " .. #b .. " characters: " .. b:sub(1, 60))
+            long = long + (#b > 200 and 1 or 0)
+          elseif b.list then
+            broken = broken + 1
+            for _, item in ipairs(b.list) do
+              local text = type(item) == "table" and item[2] or item
+              assert.is_true(
+                #text <= LIMIT,
+                a.key .. ": a list entry of " .. #text .. " characters: " .. text:sub(1, 60)
+              )
+            end
+          elseif b.example then
+            broken = broken + 1
+          end
+        end
+        -- more than one long paragraph needs something to break them up
+        assert.is_true(long <= 1 or broken > 0, a.key .. " is prose only")
+      end
+    end
+  end)
+
+  it("explains crates and writs, the craft queue and craft requests", function()
+    local byKey = Guide.Index(Guide.Groups())
+    assert.is_true(Guide.Matches(byKey.crates, "Merchant's Favor"))
+    assert.is_true(Guide.Matches(byKey.craftQueue, "Craft next"))
+    assert.is_true(Guide.Matches(byKey.requests, "Accept as asked"))
+    assert.is_true(Guide.Matches(byKey.vendor, "Sell to this vendor"))
+    assert.is_true(Guide.Matches(byKey.session, "/ame session"))
+  end)
+
+  it("a long glossary term has its text, then lists; a tooltip reads them as one text", function()
+    local Help = ns.Help
+    local signal = Help.TERMS.signal
+    local body = Help.TermBody(signal)
+    assert.equals(signal[2], body[1])
+    assert.is_not_nil(body[2].list)
+    local text = Help.TermText(signal)
+    assert.is_truthy(text:find(signal[2], 1, true))
+    assert.is_truthy(text:find("BUY: today's price is unusually low", 1, true))
+    assert.equals(Help.TERMS.min[2], Help.TermText(Help.TERMS.min)) -- a short term is its text
+  end)
+
+  it("commands in the text are links, the tester's command whole", function()
+    local Help = ns.Help
+    assert.equals(Help.CommandLink("/ame scan") .. " now", Help.LinkCommands("/ame scan now"))
+    assert.equals(Help.CommandLink("/ame") .. " <item link>", Help.LinkCommands("/ame <item link>"))
+    assert.equals(Help.CommandLink("/ame session"), Help.LinkCommands("/ame session"))
+    assert.equals(Help.CommandLink("/amedev on") .. " starts", Help.LinkCommands("/amedev on starts"))
+    assert.equals(Help.CommandLink("/amedev") .. " lists", Help.LinkCommands("/amedev lists"))
   end)
 
   describe("the screen", function()
     for _, case in ipairs({
       { "an article", { article = "tabItem" } },
       { "an article with lists", { article = "crafting" } },
+      { "crates and writs", { article = "crates" } },
+      { "craft requests", { article = "requests" } },
+      { "commands", { article = "commands" } },
       { "the auction house", { article = "ah" } },
       { "a glossary term", { article = "candles" } },
       { "a search", { search = "scan" } },
