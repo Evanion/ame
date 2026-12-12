@@ -97,6 +97,35 @@ function AME:HistoryLoaded()
   return self.history ~= nil
 end
 
+-- What every region uses: settings, where the window sits, what AME knows about items, and your own lists. All else
+-- AME saves belongs to one region (ns.RegionSwap).
+AME.SHARED = {
+  v = true,
+  settings = true,
+  app = true,
+  dev = true,
+  selftest = true,
+  craftingPage = true,
+  recentSearches = true,
+  variants = true,
+  suffixMap = true,
+  variantStrings = true,
+  variantsPacked = true,
+  variantStringsPacked = true,
+  recipeSources = true,
+  watch = true,
+  shopping = true,
+}
+local HISTORY_SHARED = { v = true }
+
+-- "EU", "US"...: nil when the game doesn't say
+function AME:Region()
+  local portal = GetCVar and GetCVar("portal")
+  local realm = GetRealmName and GetRealmName()
+  local id = GetCurrentRegion and GetCurrentRegion()
+  return ns.RegionOf(portal, realm, id)
+end
+
 function AME:LoadHistory()
   if self.history then
     return true
@@ -109,6 +138,7 @@ function AME:LoadHistory()
     return false
   end
   AME_HistoryDB = AME_HistoryDB or {}
+  ns.RegionSwap(AME_HistoryDB, AME:Region(), HISTORY_SHARED) -- each region its own price history
   AME_HistoryDB.v = AME_HistoryDB.v or 1
   AME_HistoryDB.shards = AME_HistoryDB.shards or {}
   self.history = AME_HistoryDB
@@ -499,6 +529,8 @@ function handlers.ADDON_LOADED(name)
     return
   end
   AME_DB = AME_DB or {}
+  -- before anything reads it: the data of the region you are in (your characters, ledger, prices, who you share with)
+  ns.RegionSwap(AME_DB, AME:Region(), AME.SHARED)
   AME_DB.v = AME_DB.v or 1
   AME_DB.stats = AME_DB.stats or {}
   AME_DB.backfilled = AME_DB.backfilled or {}
