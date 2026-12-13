@@ -1003,7 +1003,8 @@ end
 
 SLASH_BLACKLIST1 = "/blacklist"
 SLASH_BLACKLIST2 = "/bl"
-SlashCmdList = SlashCmdList or {}
+-- never assign the game's SlashCmdList itself: an addon writing that global taints it, and with it everything typed
+-- in the chat box (the game then fails on "a secret number value ... tainted by Blacklist")
 SlashCmdList.BLACKLIST = function(text)
   if not ns.db then
     return
