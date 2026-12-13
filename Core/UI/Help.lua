@@ -774,7 +774,7 @@ function Help.Articles()
             L["On Auctions:"],
             UL({
               L["The sidebar"],
-              L["All items, a watchlist, your alerts, or a category: click one to open its subcategories."],
+              L["All items, a watchlist, your alerts, or a category: click one to open its subcategories. Armor opens to Cloth, Leather, Mail and Plate, and each of those to its slots (Head, Chest, Hands...)."],
             }, {
               L["Search"],
               L["by name. Double-click the box to clear the search and every filter."],

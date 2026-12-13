@@ -184,7 +184,6 @@ function Side.Opened()
   if Screen then
     Screen.Dirty()
   end
-  Side.HideOldBar()
   if Side.Mode() == "takeover" then
     Side.TakeOver()
   else
@@ -257,20 +256,6 @@ function Side.Closed()
 end
 
 -- ------------------------------------------------------------------------------------------------ the frame
-
--- the bar under the window and the old queue panel give way to the frame
-function Side.HideOldBar()
-  local PB = ns.ProfessionBar
-  if not PB then
-    return
-  end
-  if PB.bar then
-    PB.bar:Hide()
-  end
-  if PB.panel then
-    PB.panel:Hide()
-  end
-end
 
 -- the Crafting screen's actions, run against this frame (it answers what they ask of an app)
 local handlers = setmetatable({}, {
@@ -633,27 +618,20 @@ local function hookPB()
     return
   end
   Side.pbHooked = true
-  -- the picked recipe changed, or what you hold did: the frame follows; the bar stays hidden
+  -- the picked recipe changed: the frame follows
   if PB.RenderBar then
     hooksecurefunc(PB, "RenderBar", function()
-      Side.HideOldBar()
       if Side.frame and Side.frame:IsShown() then
         Side:Redraw()
       end
     end)
   end
-  if PB.ShowQueue then
-    hooksecurefunc(PB, "ShowQueue", function()
-      Side.HideOldBar()
-    end)
-  end
+  -- prices, the queue or what you hold changed: the Crafting screen's facts are stale too (Refresh calls
+  -- RenderBar, which redraws the frame)
   if PB.Refresh then
     hooksecurefunc(PB, "Refresh", function()
       if Screen then
         Screen.Dirty()
-      end
-      if Side.frame and Side.frame:IsShown() then
-        Side:Redraw()
       end
     end)
   end
@@ -728,7 +706,6 @@ function Side.Start()
   end)
   hookPB()
   hookGame()
-  Side.HideOldBar()
 end
 
 -- combat is over: what it held back. The takeover only if the game's window is still open (and AME still wanted)
