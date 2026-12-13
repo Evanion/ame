@@ -192,6 +192,59 @@ function ns.MarketRealm(realm, rules)
   return realm
 end
 
+-- Regions. A market is named by its ruleset and house ("PvP|Horde"), the same in every region, and one game account
+-- folder can hold characters of more than one region. So what AME saves is kept per region: at login the data of
+-- the region you are in is the one in use, and the other regions' data waits, set aside under `regions`.
+--
+--   ns.RegionOf(portal, realm, id) -> "EU" | "US" | ... | nil      portal: the "portal" CVar; realm: the realm name
+--                                     (Forever's start "CAMWOWEU..."); id: GetCurrentRegion() (the least reliable)
+--   ns.RegionSwap(db, region, shared) -> true when another region's data was set aside and this one's brought in
+--                                     shared: the keys every region uses (settings, item facts, your lists)
+local REGION_IDS = { "US", "KR", "EU", "TW", "CN" }
+local REGIONS = { US = true, KR = true, EU = true, TW = true, CN = true }
+
+function ns.RegionOf(portal, realm, id)
+  local p = type(portal) == "string" and portal:upper() or nil
+  if p and REGIONS[p] then
+    return p
+  end
+  local r = type(realm) == "string" and realm:match("^CAMWOW(%u%u)") or nil
+  if r and REGIONS[r] then
+    return r
+  end
+  return REGION_IDS[id]
+end
+
+function ns.RegionSwap(db, region, shared)
+  if type(db) ~= "table" or not region then
+    return false -- the region can't be told: leave the data as it is
+  end
+  if db.region == nil then
+    db.region = region -- what is saved so far belongs to the region you are in now
+    return false
+  end
+  if db.region == region then
+    return false
+  end
+  db.regions = db.regions or {}
+  local aside = {}
+  for k, v in pairs(db) do
+    if k ~= "region" and k ~= "regions" and not (shared and shared[k]) then
+      aside[k] = v
+    end
+  end
+  for k in pairs(aside) do
+    db[k] = nil
+  end
+  db.regions[db.region] = aside
+  for k, v in pairs(db.regions[region] or {}) do
+    db[k] = v
+  end
+  db.regions[region] = nil
+  db.region = region
+  return true
+end
+
 ns.HOUSE_LABEL = { Alliance = L["Alliance AH"], Horde = L["Horde AH"], Neutral = L["Goblin AH"] }
 
 -- Human-readable market name: "PvP · Goblin AH". Never show raw shard keys: WoW treats "|N" (as in "|Neutral")
