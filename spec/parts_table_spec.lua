@@ -73,6 +73,21 @@ describe("the table widget", function()
     assert.is_false(dt.opts.columns[4].button.shown(dt.source[2]))
   end)
 
+  it("rowTip names a source that adds lines to a row's tooltip", function()
+    local seen
+    ctx.sources.why = function(tip, row)
+      seen = { tip, row.key }
+    end
+    local dt = draw({ { key = "a", item = 13444, profit = 1 } }, { rowTip = "why" })
+    dt.opts.tooltip("the tip", dt.source[1])
+    assert.same({ "the tip", "a" }, seen)
+    -- without one, a row's tooltip is the item's alone
+    seen = nil
+    dt = draw({ { key = "a", item = 13444, profit = 1 } })
+    dt.opts.tooltip("the tip", dt.source[1])
+    assert.is_nil(seen)
+  end)
+
   it("reports a row click and a row button as actions with the row's key", function()
     local dt = draw({ { key = "a", item = 13444, profit = 1 } })
     dt.opts.onClick(dt.source[1], "LeftButton")

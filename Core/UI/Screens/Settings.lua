@@ -151,6 +151,11 @@ local function general(env)
           "openWithAH",
           { indent = true, off = S.Get("ahMode") ~= "game" }
         ),
+        check(
+          L["With the game's window: keep AME against it"],
+          "dockBesideAH",
+          { indent = true, off = S.Get("ahMode") ~= "game" }
+        ),
         check(L["Search the auction house for the item on screen"], "autoSearch", { indent = true }),
         field(L["Opening a profession"], "professionMode", where),
         check(L["Show the queue's missing reagents in the objectives tracker"], "queueTracker"),
@@ -162,6 +167,7 @@ local function general(env)
         }),
         check(L["Colour-blind friendly palette"], "colorBlind"),
         minimap,
+        check(L["Build market statistics for the Overview"], "marketOverview"),
       },
     },
     {
@@ -351,12 +357,14 @@ S.TIPS = {
   windowScale = L["How big the AME window draws, apart from the game's UI scale."],
   ahMode = L["What opens when you talk to an auctioneer: the AME window, which buys, sells and shows your auctions, or the game's own auction house window. The button on each swaps to the other, and AME remembers the last one you used."],
   openWithAH = L["When the game's auction house window opens, AME's window opens next to it."],
+  dockBesideAH = L["With the game's auction house window, AME's window sits against its right edge while there is room on screen. It goes back to its own place when the auction house closes."],
   autoSearch = L["At the auction house, Sell and the Item page look up what's on sale for the item you're on, to price it. Off: they wait until you press Search. Full scans only ever start from Full scan."],
   professionMode = L["What opens with a profession: AME's Crafting tab, with its recipe list and Create, or the game's own profession window with AME's bar under it and your queue beside it."],
   queueTracker = L["Lists what your craft queue still needs in the game's objectives tracker, counting up as you gather or buy, the way the game's Track Recipe does for one recipe."],
   theme = L["AME's accent colour. Follow market takes the colour of the auction house you're looking at: red for Horde, blue for Alliance, gold for the goblin houses."],
   colorBlind = L["Draws rises and falls, and good and bad numbers, in blue and orange instead of green and red."],
   minimap = L["AME's button on the minimap. Left-click opens AME, right-click opens Settings."],
+  marketOverview = L["The Market tab's Overview shows a market index, listed value, turnover and categories for the whole auction house. Market data takes a little longer to update while this is on."],
   fontText = L["The font for all of AME's text. Inter is AME's own; fonts from your other addons are listed too."],
   fontHeading = L["The font for titles, tabs and headings. Marcellus is AME's own."],
   barTexture = L["How filled bars look, such as the skill bar on Crafting. Each texture in the list is drawn beside its name. Flat is AME's own."],
@@ -542,6 +550,27 @@ S.EFFECTS = {
   end,
   colorBlind = function()
     try(ns.UI and ns.UI.ApplyTheme) -- the palette, and what's tinted with it
+  end,
+  dockBesideAH = function(on)
+    local T = ns.AHTakeover
+    if T then
+      try(on and T.Dock or T.Undock)
+    end
+  end,
+  -- market statistics ride on the market index: on, every index is built again with them; off, they are dropped
+  marketOverview = function(on)
+    local AME = ns.AME
+    if not AME then
+      return
+    end
+    for shard, index in pairs(AME.indexes or {}) do
+      if on then
+        try(AME.RefreshIndex, AME, shard)
+      else
+        index.stats = nil
+      end
+    end
+    try(ns.App and ns.App.DataChanged, ns.App)
   end,
   baganator = function(on)
     local bag = ns.Baganator
