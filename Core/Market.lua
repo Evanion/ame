@@ -35,6 +35,8 @@ Market.VIEW_FIELDS = {
   "signal",
   "classID",
   "subClassID",
+  "slot",
+  "slotIn",
   "minLevel",
   "maxLevel",
   "minItemLevel",
@@ -214,6 +216,7 @@ function Market.FilterQuery(q, opts)
   else
     out.minQuality = (q.minQuality or 0) > 0 and q.minQuality or nil
     out.classID, out.subClassID = q.classID, q.subClassID
+    out.slot = Market.Slot(q)
   end
   out.only = opts.only
   if q.list ~= "hidden" then
@@ -238,9 +241,20 @@ end
 
 -- ------------------------------------------------------------------------------------------------ the sidebar
 
+-- The picked armour slot (the list's third level), or nil. A slot belongs to the kind it was picked in (q.slotIn,
+-- "class:sub"): whatever changes the category leaves it behind without having to know about it.
+function Market.Slot(q)
+  if q.slot and q.classID and q.subClassID and q.slotIn == (q.classID .. ":" .. q.subClassID) then
+    return q.slot
+  end
+  return nil
+end
+
 -- f: { total, lists = { {name, count, shared?} }, guild = { {key, name, owner, count} }, hidden (count),
---      alerts (count), categories = { {classID, name, count, subs = { {subClassID, name, count} }} }, star? }
--- keys: "all", "list:<i>", "newlist", "hidden", "guild:<key>", "alerts", "class:<id>", "sub:<id>:<sub>"
+--      alerts (count), categories = { {classID, name, count, subs = { {subClassID, name, count,
+--      slots = { {slot, name, count} }? } }} }, star? }
+-- keys: "all", "list:<i>", "newlist", "hidden", "guild:<key>", "alerts", "class:<id>", "sub:<id>:<sub>",
+--       "slot:<id>:<sub>:<slot>". A category opens to its kinds when picked, and a kind of armour to its slots.
 function Market.Sidebar(f, q, view)
   local alerts = view == "alerts"
   local entries = {}
@@ -297,8 +311,19 @@ function Market.Sidebar(f, q, view)
           label = "   " .. (s.name or tostring(s.subClassID)),
           count = thousands(s.count or 0),
           tone = "dim",
-          selected = none and q.subClassID == s.subClassID,
+          selected = none and q.subClassID == s.subClassID and Market.Slot(q) == nil,
         })
+        if q.subClassID == s.subClassID then
+          for _, t in ipairs(s.slots or {}) do
+            add({
+              key = "slot:" .. c.classID .. ":" .. s.subClassID .. ":" .. t.slot,
+              label = "      " .. (t.name or tostring(t.slot)),
+              count = thousands(t.count or 0),
+              tone = "dim",
+              selected = none and Market.Slot(q) == t.slot,
+            })
+          end
+        end
       end
     end
   end
@@ -316,6 +341,13 @@ function Market.PickEntry(q, key, f)
     return "alerts"
   end
   q.list, q.only = nil, nil
+  local slotClass, slotSub, slot = key:match("^slot:(%-?%d+):(%-?%d+):(%d+)$")
+  if slot then
+    q.classID, q.subClassID = tonumber(slotClass), tonumber(slotSub)
+    q.slot, q.slotIn = tonumber(slot), slotClass .. ":" .. slotSub
+    return nil
+  end
+  q.slot, q.slotIn = nil, nil
   local i = tonumber(key:match("^list:(%d+)$"))
   local guild = key:match("^guild:(.+)$")
   local class, sub = key:match("^sub:(%-?%d+):(%-?%d+)$")
@@ -425,6 +457,7 @@ function Market.ClearChip(q, key)
     q.list, q.only = nil, nil
   elseif key == "class" then
     q.classID, q.subClassID = nil, nil
+    q.slot, q.slotIn = nil, nil
   end
 end
 
@@ -763,6 +796,8 @@ function Market.AHRows(found, items, q, info, days)
     elseif q.classID and i.classID ~= q.classID then
       ok = false
     elseif q.subClassID and i.subClassID ~= q.subClassID then
+      ok = false
+    elseif q.slot and ns.MarketFilter.SlotOf(i) ~= q.slot then
       ok = false
     elseif q.only and not q.only[r.key] then
       ok = false

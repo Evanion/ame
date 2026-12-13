@@ -54,6 +54,7 @@ Core\Shopping.lua
 Core\Arbitrage.lua
 Core\Depth.lua
 Core\Ledger.lua
+Core\Accounts.lua
 Core\Portfolio.lua
 Core\Sync.lua
 Core\Trust.lua

@@ -780,7 +780,7 @@ function Help.Articles()
             L["On Auctions:"],
             UL({
               L["The sidebar"],
-              L["All items, a watchlist, your alerts, or a category: click one to open its subcategories."],
+              L["All items, a watchlist, your alerts, or a category: click one to open its subcategories. Armor opens to Cloth, Leather, Mail and Plate, and each of those to its slots (Head, Chest, Hands...)."],
             }, {
               L["Search"],
               L["by name. Double-click the box to clear the search and every filter."],
@@ -1878,6 +1878,33 @@ function Help.Articles()
             H(L["Export"]),
             L["Export CSV copies the view you're looking at: as a spreadsheet, to paste into Excel or Google Sheets, or as CSV."],
             L["Hidden items are left out of Positions and its totals; the status row says how many."],
+            H(L["Trading for a guild bank"]),
+            L["A guild's banker can keep the guild's trades apart from their own. Tick Keep a guild bank's trades apart from mine under Settings, General."],
+            UL({
+              L["For"],
+              L["a switch in the title bar. While it says your guild, what you buy and the auctions you post are the guild's; a sale follows its auction."],
+            }, {
+              L["The guild bank"],
+              L["items you take out are the guild's, so selling them counts for it whatever the switch says. Gold and items you put in or take out are listed in its Ledger."],
+            }, {
+              L["The account picker"],
+              L["on Portfolio: Everything, Me, or the guild. The guild's view counts its bank and what you carry for it."],
+            }, {
+              L["Guild's gold with you"],
+              L["how much of its gold you hold. A minus means you laid out your own."],
+            }, {
+              L["Listing deposits"],
+              L["a guild auction's deposit is paid from the guild's gold when you post, and comes back with the sale's mail. One that expires or is cancelled is the guild's loss."],
+            }, {
+              L["Report"],
+              L["the guild's figures as text to copy."],
+            }, {
+              L["Move"],
+              L["right-click a sale or purchase in the Ledger to put it on the other account."],
+            }, {
+              L["Assign"],
+              L["right-click an item in Positions to mark what you already hold as the guild's: all of it, or a number you type. Selling it then counts for the guild."],
+            }),
           },
         },
       },
