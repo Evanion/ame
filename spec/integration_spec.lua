@@ -879,6 +879,63 @@ describe("addon in a stubbed client", function()
       _G.InCombatLockdown = nil
     end)
 
+    it("logging in in a dungeon: prices you have load (in combat too); new work waits until you're out", function()
+      seeded()
+      local shard = ns.AME:FactionShard()
+      env:fire("PLAYER_LOGOUT")
+      local db, combat = AME_DB, false
+      boot({
+        pre = function()
+          _G.AME_DB = db
+          _G.IsInInstance = function()
+            return true, "party"
+          end
+          _G.InCombatLockdown = function()
+            return combat
+          end
+        end,
+      })
+      finally(function()
+        _G.IsInInstance, _G.InCombatLockdown = nil, nil
+      end)
+      env:advance(4) -- the login timer: the history loads in the dungeon
+      assert.is_true(ns.AME:HistoryLoaded())
+      combat = true -- last session's market data is read in combat too, a little each frame
+      local stored = false
+      ns.AME.jobs:Add("store-test", function()
+        stored = true
+      end)
+      env:update(200)
+      assert.is_not_nil(ns.AME:FactionIndex())
+      assert.is_not_nil(ns.Tooltip and ns.AME:CachedIndex(shard))
+      assert.is_false(stored) -- new work waits
+      assert.are.equal(ns.AME.COMBAT_JOB_BUDGET, ns.AME.jobs.budgetMs)
+      combat = false
+      _G.IsInInstance = function()
+        return false, "none"
+      end
+      env:update(1)
+      assert.is_true(stored)
+    end)
+
+    it("a market with no saved data, opened in a dungeon: its first build runs; a newer one waits", function()
+      seeded()
+      local shard = ns.AME:FactionShard()
+      ns.AME.indexes[shard], ns.AME.index = nil, nil
+      _G.IsInInstance = function()
+        return true, "raid"
+      end
+      finally(function()
+        _G.IsInInstance = nil
+      end)
+      ns.AME:FactionIndex() -- the tooltip asks
+      env:update(500)
+      assert.is_not_nil(ns.AME:CachedIndex(shard))
+      ns.AME:RefreshIndex(shard) -- e.g. new data arrived
+      env:update(50)
+      assert.is_true(ns.AME:IndexBusy())
+    end)
+
     it("saves the big tables packed at logout, and unpacks them in the background after the next login", function()
       seeded()
       local shard = ns.AME:CurrentShard()
