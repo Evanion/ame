@@ -1,5 +1,6 @@
 -- Settings: defaults and saved values (AME_DB.settings). Not UI: the scan pipeline, pricing and sync read them too.
--- The Settings tab (UI/SettingsView.lua) edits them; UI/Launcher.lua has the minimap button and the game options page.
+-- The Settings screen (UI/Screens/Settings.lua) edits them; UI/Launcher.lua has the minimap button and the game
+-- options page.
 local _, ns = ...
 
 local Settings = {}
@@ -9,17 +10,15 @@ Settings.DEFAULTS = {
   tooltip = true,
   tooltipAvgDays = 7, -- average period shown in tooltips, the screener and the item page: 3 / 7 / 14 / 30
   tooltipDetail = false, -- full tooltip without holding Shift
-  chartStyle = "line", -- "line" | "candles"
   theme = "auto", -- window colours: "auto" (follow the viewed market) | "Horde" | "Alliance" | "Neutral"
   -- open an item's chart with a modified click on items and links: "none" | "alt" | "altshift" | "ctrlalt". Off by
   -- default: loot and raid addons (Gargul, AHDB...) use modified clicks on items and item links.
   clickModifier = "none",
   announceScans = true,
   openWithAH = false, -- open the AME window when the auction house opens
-  dockToAH = true, -- place AME beside the auction house window when there's room
+  dockBesideAH = true, -- with the game's auction house window: AME's window sits against its right edge
   windowScale = 1, -- AME's own scale (0.7-1.2), on top of the game's UI scale
   colorBlind = false, -- blue / orange instead of green / red for gains, losses and signals
-  sellSwitchesTab = true, -- putting an item up for sale switches an open AME window to the Item tab for it
   alertSound = true,
   cutFaction = 5, -- seller's cut in % at faction auction houses
   cutNeutral = 15, -- and at goblin (neutral) auction houses
@@ -48,14 +47,14 @@ Settings.DEFAULTS = {
   soundRequest = true, -- play it when a craft request arrives
   soundAuction = false, -- and when an auction sells or is undercut
   pendingMark = true, -- mark the minimap button and data broker when something waits
+  toastActions = true, -- a toast for what a click did (added to a list, queued)
+  toastEvents = true, -- a toast for what happens (an alert, a craft request, an auction sold or expired)
+  toastHideChat = false, -- with it: hide the game's own chat line for a sold or expired auction
   cooldownAlerts = true, -- tell me when a profession cooldown is ready
   autoSearch = true, -- at the auction house, Sell and the Item page search the item on screen (off: Search does)
   sellRange = "7D", -- the Sell page's chart span (2D, 7D, 30D, 90D, 1Y, All), as last picked
-  -- the new window's Market mode when it opens (overview, screener, arbitrage, lists), as last used
+  -- the Market mode when the window opens (overview, screener, arbitrage, lists), as last used
   appMarketMode = "overview",
-  -- the previous window instead of the redesigned one (/ame old; /ame new comes back). A new key, so everyone starts
-  -- on the new window, whatever the preview's newWindow said
-  oldWindow = false,
   minimap = { hide = false },
 }
 
@@ -65,6 +64,11 @@ function Settings:Init()
   for _, k in ipairs({ "priceCheck", "priceCheckWhisper", "priceCheckCooldown" }) do
     AME_DB.settings[k] = nil
   end
+  -- the previous window was removed: its switch, and the settings only it read; charts draw candles (no style)
+  for _, k in ipairs({ "oldWindow", "dockToAH", "sellSwitchesTab", "chartStyle" }) do
+    AME_DB.settings[k] = nil
+  end
+  AME_DB.window = nil -- where the previous window sat, per character
   if AME_DB.stats then
     AME_DB.stats.priceCheckLog, AME_DB.stats.priceChecks = nil, nil
   end
@@ -123,11 +127,9 @@ function Settings:ClickModifierDown()
   return false
 end
 
--- /ame config: the Settings tab of the AME window
+-- /ame config: the Settings screen of the AME window
 function Settings:Open()
-  if ns.UI then
-    ns.UI:Create()
-    ns.UI.frame:Show()
-    ns.UI:ShowTab("settings")
+  if ns.App then
+    ns.App:Go("settings")
   end
 end

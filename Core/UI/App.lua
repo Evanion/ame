@@ -1,4 +1,4 @@
--- The redesigned window (feature/redesign): one frame drawn by the layout engine. The chrome (title bar, status row,
+-- AME's window: one frame drawn by the layout engine. The chrome (title bar, status row,
 -- the auction house's tabs) is the same for every screen; the body is the current screen's tree.
 --
 --   App.Screen(id, def)   def = { tab = "home", Build = function(app, params) -> tree,
@@ -10,7 +10,7 @@
 --                         its own data did (def.Stamp(app) -> a value that changes with it)
 --   App:Toggle(), App:Show(), App:Hide()
 --
--- This is AME's window; Settings.oldWindow (or /ame old) opens the previous one instead, and /ame new comes back.
+
 local _, ns = ...
 local L = ns.L
 
@@ -64,7 +64,7 @@ App.Screen("soon", {
           id = "soon.text",
           type = "text",
           props = {
-            text = L["This screen is part of the redesign and isn't built yet. /ame new switches back to the current window."],
+            text = L["This screen isn't built yet."],
             color = "dim",
             wrap = true,
           },
@@ -357,7 +357,7 @@ local function saved()
 end
 
 -- the status row's right side: what AME is busy with ("Storing scan…", "Reading scan 1,200 / 30,000", "Updating
--- market data…"), a newer version a guild member runs, then the version (the old window's own words, UI:FooterRight)
+-- market data…"), a newer version a guild member runs, then the version (UI:FooterRight, Core/UI/Common.lua)
 function App.StatusRight()
   local Scan = ns.ScanButton
   local progress
@@ -435,12 +435,13 @@ function App:Create()
   end)
   table.insert(_G.UISpecialFrames or {}, "AMEWindow")
   -- closed while it is the auction house: the visit ends with it (AHTakeover)
+  -- (hidden first: a new frame is shown, and hiding it after the hook would end the visit the window is opening for)
+  f:Hide()
   f:HookScript("OnHide", function()
     if ns.AHTakeover then
       ns.AHTakeover.WindowHidden()
     end
   end)
-  f:Hide()
   self.frame = f
   self.compact = f:GetWidth() < App.COMPACT_W
   self.ctx = Layout.Context(handlers, { app = self, sources = {} })
@@ -495,29 +496,27 @@ function App:Create()
   return f
 end
 
--- The switch (Settings in both windows, /ame new, /ame old): the new window on, the old one closed - or back
-function App.UseNew(on)
-  on = on and true or false
-  ns.Settings:Set("oldWindow", not on)
-  local UI = ns.UI
-  if on then
-    if UI and UI.frame then
-      UI.frame:Hide()
-    end
-    App:Show()
-  else
-    App:Hide()
-    if UI and UI.Create then
-      UI:Create()
-      UI.frame:Show()
-    end
-  end
-end
-
 function App:SavePlace()
   local f, pos = self.frame, saved()
-  pos.x, pos.y = f:GetLeft(), f:GetTop()
+  -- against the game's auction house window (AHTakeover.Dock): that place is the dock's, not yours to keep
+  if not (ns.AHTakeover and ns.AHTakeover.docked) then
+    pos.x, pos.y = f:GetLeft(), f:GetTop()
+  end
   pos.w, pos.h = f:GetWidth(), self.grown or f:GetHeight() -- the AH's extra height isn't yours to keep
+end
+
+-- back where you last put it (centred until you have)
+function App:Place()
+  local f, pos = self.frame, saved()
+  if not f then
+    return
+  end
+  f:ClearAllPoints()
+  if pos.x then
+    f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pos.x, pos.y)
+  else
+    f:SetPoint("CENTER")
+  end
 end
 
 -- taller at the auction house (the Buy card, the price ladder and the AH's tabs need the room); the size you chose
@@ -645,6 +644,9 @@ function App:Show()
   self:Create()
   if not self.frame:IsShown() then
     self.frame:Show()
+    if ns.AHTakeover and ns.AHTakeover.Dock then
+      ns.AHTakeover.Dock() -- opened beside the game's auction house window
+    end
   end
   self:Render()
 end
@@ -665,9 +667,4 @@ function App:Toggle()
   else
     self:Show()
   end
-end
-
--- the new window is the one in use (not Settings.oldWindow)
-function App.Enabled()
-  return not (ns.Settings and ns.Settings:Get("oldWindow"))
 end

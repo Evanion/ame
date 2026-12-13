@@ -4,7 +4,6 @@
 --   chart { source = "name",          -- ctx.sources[name]: a table, or a function returning one (below)
 --           kind = "item" | "index" | "spark",
 --           range?,                   -- "2D" ... "All" (item) or a number of days: the span shown (else the data's)
---           style? "line" | "candles",-- item only
 --           legend?,                  -- item: draw the legend box (default true); index / spark: none
 --           compact?,                 -- the narrow window: the legend folds into a "Legend" button
 --           hidden?,                  -- { [layer key] = true }: legend layers switched off
@@ -18,7 +17,7 @@
 --   index: { xs, ys, base? (a dashed level, 100), label?, message? }
 --   spark: { xs, ys, avg? (aligned with xs), label?, format? ("money"), hourly? (the hover shows the hour) }
 --
--- The item chart merges every series into one grid of time slots (Analytics.Slot), so candles, lines, the average
+-- The item chart merges every series into one grid of time slots (Analytics.Slot), so candles, the averages
 -- and supply sit at the same x and hovering a slot shows them all; zooming far enough changes the slot size.
 local _, ns = ...
 local L = ns.L
@@ -45,8 +44,6 @@ end
 local function colors()
   local chart = W and W.COLORS and W.COLORS.chart or {}
   return {
-    market = Kit.C("chartMarket"),
-    lowest = Kit.C("chartLowest"),
     average = Kit.C("chartAverage"),
     fast = Kit.C("chartFast"),
     supply = Kit.C("chartSupply"),
@@ -103,7 +100,7 @@ end
 -- Pure: the item chart's series and legend, from the source and the slot size.
 -- -> { series = { { id, spec }, ... }, legend = { entry, ... }, slots, size, vendor }
 --   legend entry: { color, label, kind = "line" | "dash" | "square" | "dot", key? } or { note = text }
-function Chart.ItemSeries(data, size, style, hidden)
+function Chart.ItemSeries(data, size, hidden)
   hidden = hidden or {}
   local c = colors()
   local s = ns.Analytics.Slot(data.points or {}, size)
@@ -124,31 +121,23 @@ function Chart.ItemSeries(data, size, style, hidden)
   end
   local qxs, qys = present(s.qty)
   add("qty", { xs = qxs, ys = qys, kind = "bars", axis = "volume", color = c.supply })
-  if style == "candles" then
-    add("candles", {
-      kind = "candles",
-      axis = "price",
-      xs = s.xs,
-      open = s.open,
-      high = s.high,
-      low = s.low,
-      close = s.close,
-      period = size,
-      marker = true,
-      color = c.up,
-      upColor = c.up,
-      downColor = c.down,
-    })
-    legend[#legend + 1] = { c.up, L["Up"], kind = "square" }
-    legend[#legend + 1] = { c.down, L["Down"], kind = "square" }
-    legend[#legend + 1] = { note = L["wick = cheapest listing"] }
-  else
-    add("market", { xs = s.xs, ys = s.market, kind = "area", axis = "price", color = c.market, marker = true })
-    local lxs, lys = present(s.min)
-    add("min", { xs = lxs, ys = lys, kind = "line", axis = "price", color = rgba(c.lowest, 0.9), width = 1.2 })
-    legend[#legend + 1] = { c.market, L["Market"], kind = "line", key = "market" }
-    legend[#legend + 1] = { c.lowest, L["Lowest"], kind = "line", key = "min" }
-  end
+  add("candles", {
+    kind = "candles",
+    axis = "price",
+    xs = s.xs,
+    open = s.open,
+    high = s.high,
+    low = s.low,
+    close = s.close,
+    period = size,
+    marker = true,
+    color = c.up,
+    upColor = c.up,
+    downColor = c.down,
+  })
+  legend[#legend + 1] = { c.up, L["Up"], kind = "square" }
+  legend[#legend + 1] = { c.down, L["Down"], kind = "square" }
+  legend[#legend + 1] = { note = L["wick = cheapest listing"] }
   local axs, ays = present(s.avg)
   if #axs > 1 then
     add("sma", { xs = axs, ys = ays, kind = "line", axis = "price", color = rgba(c.average, 0.9), width = 1.5 })
@@ -249,8 +238,6 @@ local function itemHover(f)
       lines[#lines + 1] = { W.Dim(L["Close"]), money(s.close[i]) }
     end
     for _, r in ipairs({
-      { "market", L["Market"] },
-      { "min", L["Lowest"] },
       { "sma", L["7-day average"] },
       { "fast", f.fastLabel or "" },
     }) do
@@ -457,7 +444,7 @@ function Chart.Draw(f)
     end
     c:SetMessage(data.message)
     local size = Chart.SlotSize(data, f.view)
-    local built = Chart.ItemSeries(data, size, p.style, p.hidden)
+    local built = Chart.ItemSeries(data, size, p.hidden)
     f.size, f.slots, f.vendorLine, f.fastLabel = size, built.slots, built.vendor, built.fastLabel
     for _, s in ipairs(built.series) do
       c:SetSeries(s[1], s[2])
@@ -521,7 +508,6 @@ Layout.Register("chart", {
     source = "string",
     kind = "string",
     range = "any?",
-    style = "string?",
     legend = "boolean?",
     compact = "boolean?",
     hidden = "table?",

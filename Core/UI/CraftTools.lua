@@ -1,4 +1,4 @@
--- The tools a recipe needs, and how to get them (the Crafting tab's Top earners sidebar, its Tools section): each tool
+-- The tools a recipe needs, and how to get them (the Crafting screen, Core/CraftingPage.lua): each tool
 -- the profession window named (Professions: recipe.tools, item IDs in recipe.toolIDs), whether one of your characters
 -- has it, and the ways to get one - make it (a recipe of yours; else the pattern that teaches it, with its price and
 -- where it's sold), buy it from a vendor (who and where, as seen; else "vendors" and the shipped price), or the
@@ -12,9 +12,7 @@
 --   env: what it reads, injectable for tests - market(id), held(id), recipesFor(id), producers(id), recipe(id),
 --        taughtBy(spell), vendorPrice(id), sources(id), profession(skillLine), keyByName(name)
 local _, ns = ...
-local L = ns.L
 
-local W = ns.Widgets
 local UI = ns.UI
 
 local function charName(key)
@@ -146,67 +144,4 @@ function UI.CraftTools(recipe, env)
     out.tools[#out.tools + 1] = tool
   end
   return out
-end
-
--- the Tools section's blocks for UI:LayoutCraftingDetail: a heading, a card per tool (the tool a link; whether yours
--- has one; each way to get one as a row, a pattern as a link with its price and where it's sold), and the place to
--- make it
-function UI.CraftToolBlocks(t)
-  if not t then
-    return {}
-  end
-  local blocks = { { heading = L["Tools"] } }
-  for _, tool in ipairs(t.tools) do
-    local have = tool.held and W.Color("good", L["%s has one"]:format(table.concat(tool.held.chars, ", ")))
-      or W.Color("warn", L["none of yours has one"])
-    local rows = {}
-    for _, w in ipairs(tool.ways) do
-      if w.kind == "known" then
-        rows[#rows + 1] = {
-          label = L["Make it: %s knows it"]:format(w.who)
-            .. (w.profession and W.Dim(" (" .. w.profession .. ")") or ""),
-        }
-      elseif w.kind == "make" then
-        local what = w.profession and (w.skill and ("%s %d"):format(w.profession, w.skill) or w.profession)
-        rows[#rows + 1] = {
-          label = L["Make it: %s"]:format(what or L["a recipe"]) .. " " .. W.Dim(L["(none of yours knows it)"]),
-        }
-        for _, p in ipairs(w.patterns) do
-          rows[#rows + 1] = {
-            item = p.item,
-            label = "",
-            copper = p.price,
-            text = not p.price and W.Dim(L["not on the AH"]) or nil,
-          }
-          if p.source then
-            local where = p.source.npc .. (p.source.zone and (", " .. p.source.zone) or "")
-            rows[#rows + 1] = { label = "   " .. W.Dim(L["Sold by %s"]:format(where)), copper = p.source.price }
-          end
-        end
-      elseif w.kind == "vendor" then
-        local where = w.npc .. (w.zone and (", " .. w.zone) or "")
-        rows[#rows + 1] = { label = L["Sold by %s"]:format(where), copper = w.price }
-      elseif w.kind == "vendors" then
-        rows[#rows + 1] = { label = L["Sold by vendors"], copper = w.price }
-      elseif w.kind == "ah" then
-        rows[#rows + 1] = { label = L["On the auction house"], copper = w.price }
-      end
-    end
-    if #rows == 0 and not tool.held then
-      rows[1] = { label = W.Dim(L["AME doesn't know where to get one yet."]) }
-    end
-    blocks[#blocks + 1] = {
-      card = {
-        item = tool.id,
-        title = not tool.id and tool.name or nil,
-        subtitle = have,
-        rows = rows,
-      },
-    }
-  end
-  if t.at and #t.at > 0 then
-    -- where it's made, in the game's words ("Requires Anvil")
-    blocks[#blocks + 1] = { card = { title = L["Requires %s"]:format(table.concat(t.at, ", ")) } }
-  end
-  return blocks
 end

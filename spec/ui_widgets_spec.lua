@@ -70,9 +70,9 @@ describe("frame widgets", function()
     local shown
     before_each(function()
       shown = {}
-      ns.UI = {
-        ShowItem = function(_, key)
-          shown[#shown + 1] = key
+      ns.App = {
+        Go = function(_, _, params)
+          shown[#shown + 1] = params.item
         end,
       }
     end)

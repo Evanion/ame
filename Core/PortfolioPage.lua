@@ -584,7 +584,7 @@ function P.AuctionRows(auctions, books, opts)
       sum.chars[#sum.chars + 1] = a.char
     end
     if a.sold then
-      local net = P.Net(a.unit, a.qty, opts.cut) or 0
+      local net = P.Net(a.total or (a.unit or 0) * (a.qty or 1), 1, opts.cut) or 0 -- on what it sold for in all
       sum.sold, sum.coming = sum.sold + 1, sum.coming + net
       if not opts.undercutOnly and (not opts.char or a.char == opts.char) then
         rows[#rows + 1] = {
@@ -654,8 +654,8 @@ function P.AuctionDetail(row, advice, hours, cut, t)
   local a, st = row.a or {}, row.st or {}
   local d = {}
   if row.sold then
-    local gross = (a.unit or 0) * (a.qty or 1)
-    local net = P.Net(a.unit, a.qty, cut) or 0
+    local gross = a.total or (a.unit or 0) * (a.qty or 1)
+    local net = P.Net(gross, 1, cut) or 0
     local left = (a.mailAt or 0) - (t or now())
     d.sold, d.title = true, L["Sold"]
     d.posted = L["Sold at %s each"]:format(money(a.unit))

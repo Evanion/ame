@@ -571,5 +571,76 @@ describe("Guild", function()
       draws("guildlists", { list = "mw:1" })
       draws("sharing")
     end)
+
+    it(
+      "Sharing: someone asking can be approved, declined or blocked; it says what last came in or was rejected",
+      function()
+        local calls = {}
+        local pending = { { name = "Yuki" } }
+        local function list()
+          return {}
+        end
+        ns.SyncService = {
+          enabled = true,
+          IsMine = function()
+            return false
+          end,
+          trust = {
+            PendingList = function()
+              return pending
+            end,
+            TrustedList = function()
+              return { { name = "Mistwalker", mutual = true } }
+            end,
+            BlockedList = list,
+            PeerList = list,
+            LastHeard = function() end,
+            IsBlocked = function()
+              return false
+            end,
+          },
+          Decline = function(_, name)
+            calls[#calls + 1] = "decline " .. name
+          end,
+          Block = function(_, name)
+            calls[#calls + 1] = "block " .. name
+          end,
+        }
+        finally(function()
+          ns.SyncService = nil
+          AME_DB.stats = nil
+        end)
+        AME_DB.stats = {
+          lastSyncReceived = { items = 6782, from = "Klydig", at = GetServerTime() - 180 },
+          lastSyncRejection = "Spamtrader: blocked",
+        }
+        local inGuild = _G.IsInGuild
+        _G.IsInGuild = function()
+          return true
+        end
+        finally(function()
+          _G.IsInGuild = inGuild
+        end)
+        local tree = draws("sharing")
+        local rows = App.ctx.sources["guild.trusted"]
+        assert.equals("p:Yuki", rows[1].key)
+        assert.is_nil(rows[1].decline) -- shown
+        assert.is_false(rows[2].decline) -- a trusted player has Remove alone
+        assert.is_false(rows[2].block)
+        assert.equals(5, #ns.Layout.Find(tree, "share.t.list").props.columns)
+        assert.matches("Last received: 6782 items from Klydig", ns.Layout.Find(tree, "share.g.note").props.text)
+        assert.is_not_nil(ns.Layout.Find(tree, "share.g.peers"))
+        assert.equals("Last rejected: Spamtrader: blocked", ns.Layout.Find(tree, "share.b.last").props.text)
+        App.ctx:Dispatch("peerDecline", { key = "p:Yuki" })
+        App.ctx:Dispatch("peerBlock", { key = "p:Yuki" })
+        App.ctx:Dispatch("peerBlock", { key = "t:Mistwalker" }) -- only for someone asking
+        assert.same({ "decline Yuki", "block Yuki" }, calls)
+        -- why sharing can't work comes first
+        local G = ns.GuildScreen
+        assert.matches("AceComm", (G.SharingNote({ service = true, enabled = false, guildOn = true })))
+        assert.equals("You're not in a guild.", (G.SharingNote({ service = true, enabled = true, guildOn = true })))
+        assert.is_nil(G.SharingNote({ service = true, enabled = true, guildOn = true, inGuild = true }))
+      end
+    )
   end)
 end)

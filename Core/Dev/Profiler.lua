@@ -162,7 +162,7 @@ for event, fn in pairs(AME.handlers or {}) do
   end
 end
 
--- The new window (Core/UI/App.lua): each draw by its screen ("render home"), the screen's tree on its own ("build
+-- AME's window (Core/UI/App.lua): each draw by its screen ("render home"), the screen's tree on its own ("build
 -- home"), and the status row's half-second refresh. Home's facts: the whole gather and each of its pieces.
 local App = ns.App
 if App then
@@ -192,22 +192,6 @@ if Home and Home.Gather then
   end
   Home.Timed = function(label, fn, ...)
     return timed("ui", "home " .. label, fn, ...)
-  end
-end
--- the old window: its Render* and Refresh* methods ("old RenderMarket"), for sessions with both windows open
-local UI = ns.UI
-if UI then
-  local names = {}
-  for name, fn in pairs(UI) do
-    if type(fn) == "function" and (name:match("^Render") or name:match("^Refresh")) then
-      names[#names + 1] = name
-    end
-  end
-  for _, name in ipairs(names) do
-    local fn = UI[name]
-    UI[name] = function(...)
-      return timed("ui", "old " .. name, fn, ...)
-    end
   end
 end
 
@@ -329,9 +313,6 @@ local function sizes()
     )
   end
   add("item cache", ns.ItemCache and ns.ItemCache.info)
-  if ns.UI then
-    add("market list", ns.UI.list)
-  end
   for key, value in pairs(AME_DB or {}) do
     if key ~= "dev" then
       add("saved " .. key, value)

@@ -11,7 +11,7 @@
 --   alert    a price alert fired: the item, then text ("dropped to 62g (alert at 65g)")
 --   request  who asks to share prices with you          update  a newer AME is out: text the version, who has it
 --   craft    a craft request: who, text ("asks for 5"), the item
---   sold     an auction sold: the item, then text ("sold for 12g")
+--   sold     an auction sold: the item, then text ("sold"); expired: the same for one that ran out
 --   undercut your auctions are undercut: text ("3 of your auctions are undercut"), the item
 --   cooldown text ("Transmute is ready on Kke")         scan   text ("Zakzu's full scan was recorded")
 local _, ns = ...
@@ -53,7 +53,10 @@ local KINDS = {
     return L["REQUEST"], Kit.Accent(), title
   end,
   sold = function(e)
-    return L["SOLD"], "gold", { { item = e.itemID }, " " .. (e.text or "") }
+    return L["SOLD"], "gold", e.itemID and { { item = e.itemID }, " " .. (e.text or "") } or (e.text or "")
+  end,
+  expired = function(e)
+    return L["EXPIRED"], nil, e.itemID and { { item = e.itemID }, " " .. (e.text or "") } or (e.text or "")
   end,
   undercut = function(e)
     return L["AUCTIONS"], "bad", e.text or L["Your auctions are undercut"], e.itemID and { { item = e.itemID } } or nil
@@ -108,8 +111,10 @@ end
 
 function Notify.Target(e)
   local kind = e.kind
-  if (kind == "alert" or kind == "sold") and e.itemID then
+  if kind == "alert" and e.itemID then
     return "item", { item = e.itemID }
+  elseif kind == "sold" or kind == "expired" then
+    return "auctions", {}
   elseif kind == "undercut" then
     return "auctions", {}
   elseif kind == "request" or kind == "update" then

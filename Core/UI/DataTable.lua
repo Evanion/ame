@@ -330,7 +330,7 @@ function DataTable.New(parent, opts)
       if opts.onClick then
         opts.onClick(self.data, button)
       elseif self.itemID then
-        ns.UI:ShowItem(self.itemID)
+        ns.App:Go("item", { item = self.itemID })
       end
     end)
     W.Tooltip(row, function(tip, self)

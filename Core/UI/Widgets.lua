@@ -166,7 +166,7 @@ end
 
 W.buttons = setmetatable({}, { __mode = "k" }) -- every W.Button, for re-tinting on a theme change
 W.checks = setmetatable({}, { __mode = "k" }) -- every W.Check, likewise
-W.sideLists = setmetatable({}, { __mode = "k" }) -- every UI.SideList (Shell.lua), for its selection's tint
+W.sideLists = setmetatable({}, { __mode = "k" }) -- every UI.SideList (Common.lua), for its selection's tint
 
 -- "ffRRGGBB" for |c escapes
 function W.Hex(c)
@@ -1190,10 +1190,8 @@ function W.ItemLinkClicked(key)
   local modified = IsModifiedClick and (IsModifiedClick("CHATLINK") or IsModifiedClick("DRESSUP"))
   if link and modified and HandleModifiedItemClick then
     HandleModifiedItemClick(link)
-  elseif ns.App and ns.App.Enabled() and ns.App.frame and ns.App.frame:IsShown() then
-    ns.App:Go("item", { item = key }) -- the redesigned window opens it on its own Item page
-  elseif ns.UI and ns.UI.ShowItem then
-    ns.UI:ShowItem(key)
+  elseif ns.App then
+    ns.App:Go("item", { item = key }) -- its Item page
   end
 end
 

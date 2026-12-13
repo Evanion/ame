@@ -282,14 +282,10 @@ function Vendor:Create(host)
   return f
 end
 
-function Vendor.Enabled()
-  return ns.App and ns.App.Enabled and ns.App.Enabled() or false
-end
-
 -- shown only at a merchant, while your bags hold something to sell there
 function Vendor:Refresh()
   local host = _G.MerchantFrame
-  if not (Vendor.Enabled() and host and host.IsShown and host:IsShown()) or Vendor.closed then
+  if not (host and host.IsShown and host:IsShown()) or Vendor.closed then
     if self.frame then
       self.frame:Hide()
     end

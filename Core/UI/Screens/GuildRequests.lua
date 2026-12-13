@@ -238,9 +238,7 @@ App.Screen("requests", {
       app.state.params.request = nil
     end),
     req_whisper = act(function(_, r)
-      if ns.CraftersView and ns.CraftersView.Whisper then
-        ns.CraftersView.Whisper(r.side == "crafter" and r.asker or r.crafter, r.recipe)
-      end
+      ns.Crafters.Whisper(r.side == "crafter" and r.asker or r.crafter, r.recipe)
     end),
   }),
 })
