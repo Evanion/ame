@@ -950,6 +950,28 @@ describe("Crafting", function()
       assert.equals(20, AME_DB.craftQueue.items[1].count)
     end)
 
+    it("Leveling at the auction house buys what the path needs, less what you hold, vendor items left off", function()
+      addon.load({ "Core/Shopping.lua", "Core/Market.lua", "Core/UI/Parts/Market.lua" }, ns)
+      local Lv = ns.CraftingLevelingScreen
+      local entry = { recipe = { id = 101, product = 1001, reagents = { { 2001, 2 }, { 3001, 1 } } }, known = true }
+      local plan = { steps = { { from = 110, to = 130, entry = entry, crafts = 20, results = { sell = 20 } } } }
+      local rows, fromVendor = Lv.BuyRows(plan, { [2001] = { qty = 15 } }, function(id)
+        return id == 3001 and 10 or nil
+      end)
+      assert.equals(1, #rows)
+      assert.same({ 2001, 40, 25 }, { rows[1].itemID, rows[1].need, rows[1].missing })
+      assert.equals(1, fromVendor)
+      facts.m = {}
+      CP.LevelingPlans = function()
+        return { cheapest = plan, recovery = plan, fewest = plan, materials = plan }
+      end
+      Lv.cache = nil
+      ns.AME.ahOpen = true
+      local tree = valid("leveling", { who = "R:Kke", profession = 171 })
+      assert.is_not_nil(ns.Layout.Find(tree, "lv.buybar"))
+      assert.is_not_nil(ns.Layout.Find(tree, "lv.search"))
+    end)
+
     it("Crates and writs: the crates you hold or could buy, the picked one's bundles, then the writs", function()
       local Cm, Commerce = ns.CraftingCommerceScreen, ns.Commerce
       local HERBS, ORE, WRIT = 248696, 248697, 264122

@@ -1491,6 +1491,15 @@ function Help.Articles()
               L["Mats, recipes to a list"],
               L["puts what the path buys on a shopping list: the reagents, less what earlier steps make, and the recipes."],
             }),
+            H(L["At the auction house"]),
+            L["A bar over the steps buys what the path needs, the recipes and the reagents, less what your characters hold. What a vendor sells is left off: the vendor panel buys it at a merchant."],
+            UL({
+              L["Search all"],
+              L["looks each one up."],
+            }, {
+              L["Confirm"],
+              L["buys the next one and moves on; Skip leaves it."],
+            }),
           },
         },
         {
