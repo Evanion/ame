@@ -267,9 +267,48 @@ local handlers = setmetatable({}, {
   end,
 })
 
+-- Pure: the height a column's content needs (its padding, its children's heights and the gaps between them)
+function Side.Needed(kids, props)
+  props = props or {}
+  local pad = props.pad or 0
+  local need = 2 * pad
+  for i, kid in ipairs(kids or {}) do
+    need = need + (kid.h or 0) + (i > 1 and (props.gap or 0) or 0)
+  end
+  return math.ceil(need)
+end
+
+-- the frame runs the game window's height, and further down when its content needs more (a long queue)
+function Side.Fit()
+  local f, pf, top = Side.frame, gameFrame(), Side.renderer and Side.renderer.top
+  if not (f and pf and top) then
+    return
+  end
+  local need = Side.Needed(top.kids, top.item and top.item.props)
+  local tall = need > (pf:GetHeight() or 0) + 0.5
+  if tall == (Side.tall or false) and (not tall or math.abs((f:GetHeight() or 0) - need) < 1) then
+    return
+  end
+  Side.tall = tall
+  Side.Place()
+  if tall then
+    -- keep the top corner Place picked, let the bottom go
+    for i = 1, (f.GetNumPoints and f:GetNumPoints() or 0) do
+      local point, rel, relPoint, x, y = f:GetPoint(i)
+      if point == "TOPLEFT" then
+        f:ClearAllPoints()
+        f:SetPoint(point, rel, relPoint, x, y)
+        break
+      end
+    end
+    f:SetHeight(need)
+  end
+end
+
 function Side:Render()
   if self.frame and self.frame:IsShown() then
     self.renderer:Render(Side.Tree())
+    Side.Fit()
   end
 end
 
