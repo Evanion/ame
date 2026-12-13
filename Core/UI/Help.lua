@@ -2224,7 +2224,14 @@ function Help.Articles()
               { "/ame help", L["the commands, in chat."] }
             ),
             H(L["In combat and in instances"]),
-            L["In combat, and in dungeons, raids, battlegrounds, arenas and scenarios, AME's background work - building market data, unpacking its saved data after login - waits until you're out. What you ask for in its window still runs."],
+            L["In combat, and in dungeons, raids, battlegrounds, arenas and scenarios, AME keeps its work small:"],
+            UL({
+              L["Prices you have"],
+              L["the tooltip and the window show them as usual. After logging in there, AME reads them in small steps."],
+            }, {
+              L["New data"],
+              L["storing scans, data from your guild and rebuilding market data wait until you're out. What you ask for in the window still runs."],
+            }),
             H(L["Testing and troubleshooting"]),
             UL({
               "/amedev on",

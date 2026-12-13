@@ -162,7 +162,7 @@ function AME:RefreshIndex(shard)
   local shown = self:CachedIndex(shard) ~= nil
   self.indexBuilding[shard] = true
   local t0 = debugprofilestop()
-  self:WithStore("index-" .. shard, shard, function(store, job)
+  local job = self:WithStore("index-" .. shard, shard, function(store, job)
     AME.indexStarted[shard] = true
     local rev = store.data.rev or 0
     local index = AME:BuildIndex(store, shard, job)
@@ -188,6 +188,11 @@ function AME:RefreshIndex(shard)
       self:RefreshIndex(shard)
     end
   end, shown and AME.INDEX_LOW_BUDGET or nil)
+  -- a market with no index yet: building it is reading what AME has (in a dungeon, in combat too); a newer one for
+  -- a market already shown waits
+  if job and not shown then
+    job.reads = true
+  end
 end
 
 -- put an index in use (built, or restored at login) and tell whoever shows it
@@ -210,13 +215,15 @@ function AME:IndexFor(shard, cb)
   if cached then
     return cb(cached)
   end
-  if not self:LoadHistory() or not self.history.shards[shard] then
+  if not self:OpenHistory() or not self.history.shards[shard] then
     return cb(nil)
   end
   local waiting = self.indexWaiters[shard] or {}
   self.indexWaiters[shard] = waiting
   waiting[#waiting + 1] = cb
-  self:RefreshIndex(shard)
+  if not self.restoring then -- else the restore answers, or builds it
+    self:RefreshIndex(shard)
+  end
 end
 
 -- Your faction's auction house index (the market you trade in): tooltips and the portfolio value things here, never
@@ -322,7 +329,8 @@ function AME:RestoreIndexes()
   local saved = AME_DB.indexCache or {}
   AME_DB.indexCache = nil -- in memory now; written again at logout
   local today = ns.Today(GetServerTime())
-  self:WithStore("index-restore", self:CurrentShard(), function(_, job)
+  self.restoring = true
+  local job = self:WithStore("index-restore", self:CurrentShard(), function(_, job)
     local restored = {}
     local function checkpoint()
       job:Checkpoint()
@@ -353,12 +361,27 @@ function AME:RestoreIndexes()
       local index = self.indexes[shard]
       local outdated = index and index.saveVersion and index.saveVersion ~= ns.MarketIndex.SAVE_VERSION
       if not index or outdated or index.rev ~= (data.rev or 0) or index.day ~= today then
-        if index or shard == self:CurrentShard() or self:HasData(shard) then
+        if index or shard == self:CurrentShard() or self:HasData(shard) or self.indexWaiters[shard] then
           self:RefreshIndex(shard)
         end
       end
     end
+    -- whoever asked meanwhile, for a market that's restored and current (the others hear from its build)
+    self.restoring = nil
+    for shard, cbs in pairs(self.indexWaiters) do
+      if not self.indexBuilding[shard] then
+        self.indexWaiters[shard] = nil
+        for _, cb in ipairs(cbs) do
+          cb(self:CachedIndex(shard))
+        end
+      end
+    end
   end)
+  if job then
+    job.reads = true -- last session's market data: the tooltip needs it in a dungeon and in combat too
+  else
+    self.restoring = nil
+  end
 end
 
 -- ItemCache facts (class, name, quality) for every item in the index, a few per frame, so the first Market screen
