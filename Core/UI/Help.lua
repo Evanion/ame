@@ -567,6 +567,12 @@ function Help.Articles()
             L["AME's own full scan (the Full scan button, /ame scan) is detailed by default: every listing, once per 15 minutes. Settings, Data can make it fast instead: each item's cheapest listing, any time."],
             H(L["Other auction houses"]),
             L["The button in the title bar picks which auction house you're looking at: yours, the other faction's or the goblin AH. Each keeps its own history; scan there (any character on this account counts) to fill it."],
+            H(L["Regions"]),
+            L["Characters in more than one region (US and EU, say) each see their own region's data. AME switches when you log in."],
+            UL(
+              { L["Kept per region"], L["prices and history, your ledger, your characters and their professions."] },
+              { L["Shared"], L["settings, watchlists and shopping lists."] }
+            ),
             H(L["Importing from Auctionator"]),
             L["If Auctionator is installed, AME imports its recent daily prices for days it has no data for, once, when you open the auction house - your faction's only. The Import button under Settings, Data does it again."],
             H(L["Random-suffix gear"]),
@@ -1097,7 +1103,7 @@ function Help.Articles()
               L["its price at each, and how much more or less a listing there nets after the cut."],
             }, {
               L["Crafting"],
-              L["what it's used in, and who of yours makes it with the profit. Show opens the recipes."],
+              L["who of yours makes it with the profit per craft, and the recipes it's used in with theirs: the ones your characters know first, then the most profitable. Show opens Crafting searched for the item."],
             }),
             H(L["On a narrow window"]),
             L["The chart keeps its place and the rest folds: Details opens the price, the posting prices and the verdict. The buttons and the cards under the chart need a wider window."],
