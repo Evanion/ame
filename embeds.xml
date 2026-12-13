@@ -5,6 +5,7 @@
   <Include file="Libs\Ace3\AceComm-3.0\AceComm-3.0.xml"/>
   <Include file="Libs\Ace3\AceLocale-3.0\AceLocale-3.0.xml"/>
   <Include file="Libs\LibDeflate\lib.xml"/>
+  <Include file="Libs\LibEditMode\embed.xml"/>
   <Script file="Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua"/>
   <!-- LibSharedMedia: fonts, bar textures and sounds from other addons (Settings: Fonts and bars, Sound). WowAce SVN
        like LibDBIcon below: .pkgmeta fetches it; in development scripts/fetch-libs.sh (svn) or copy it in. -->
