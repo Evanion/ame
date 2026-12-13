@@ -175,6 +175,9 @@ function Quote:Disenchant(id)
   if not (info.classID == 2 or info.classID == 4) or not ns.Disenchant then
     return nil
   end
+  if ns.Disenchant.Refused(id, ns.CraftingData and ns.CraftingData.data) then
+    return nil -- an enchanter's wand
+  end
   local quality = info.quality
   local outcomes = quality and quality >= 2 and ns.Disenchant.Outcomes(info.level, quality, info.classID)
   if not outcomes then
