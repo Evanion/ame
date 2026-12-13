@@ -295,9 +295,43 @@ end
 
 -- ------------------------------------------------------------------------------------------------ kpis
 
+-- The Listed card's hover, as tooltip sections (Tooltip.AddRows): the totals three ways, then each character's
+-- auctions A-Z with the house they're on. Nothing listed: no sections.
+--   l: Portfolio.Listed -> { { section = { heading, rows = { { label, cells } } } }, ... }
+function P.ListedSections(l)
+  if not (l and (l.count or 0) > 0) then
+    return {}
+  end
+  local chars, rows = {}, {}
+  for char in pairs(l.chars or {}) do
+    chars[#chars + 1] = char
+  end
+  table.sort(chars)
+  for i, char in ipairs(chars) do
+    local c = l.chars[char]
+    rows[i] = {
+      label = ("%s (%s)"):format(short(char), ns.HOUSE_LABEL and ns.HOUSE_LABEL[c.house] or c.house or "?"),
+      cells = { tostring(c.count), money(c.value) },
+    }
+  end
+  return {
+    {
+      section = {
+        heading = L["Listed"],
+        rows = {
+          { label = L["Asking prices"], cells = { money(l.value) } },
+          { label = L["You'd receive (after the cut)"], cells = { money(l.net) } },
+          { label = L["At market price"], cells = { money(l.market) } },
+        },
+      },
+    },
+    { section = { heading = L["By character"], rows = rows } },
+  }
+end
+
 function P.Kpis(f, rangeLabel, undercut)
   local t, l, s = f.totals or {}, f.listed or { count = 0, value = 0 }, f.summary or {}
-  local listed = { label = L["Listed on the AH now"] }
+  local listed = { label = L["Listed on the AH now"], tip = "portfolio.listedTip" }
   if (l.count or 0) > 0 then
     listed.copper = l.value
     local d = L["%d auctions"]:format(l.count)

@@ -51,6 +51,8 @@ Guide.ORDER = {
   },
 }
 
+Guide.CREDIT = L["Created by Tyken Evanion"] .. "\n" .. L["PvP Horde, WoW Forever"]
+
 -- sidebar names where they differ from the article's own
 Guide.LABELS = { selling = L["Posting prices"] }
 
@@ -307,6 +309,13 @@ local function build(app, params)
                 props = { entries = Guide.Entries(groups, a.key, params.search), action = "article" },
               },
             },
+          },
+          -- who made AME: one dim line under the article list
+          {
+            id = "guide.credit",
+            type = "text",
+            props = { text = Guide.CREDIT, color = "dim", size = 11, wrap = true },
+            meta = { h = 28 },
           },
         },
       },

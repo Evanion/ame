@@ -251,13 +251,22 @@ local function columnsFor(_f, specs, ctx)
       sortKey = spec.sortKey,
     }
     if type(spec.item) == "string" then
-      -- a second item in the row, from another field (a crate's cheapest bundle): its suffix is <field>Suffix
+      -- another item than the row's own, from the row field spec.item (a crate's cheapest bundle, a material's best
+      -- use): its suffix is <field>Suffix; where the row has no such item, the column's own field is the text
+      -- ("Sell it raw")
       local field = spec.item
       col.item = function(d)
         return d[field]
       end
       col.suffix = function(d)
         return d[field .. "Suffix"] or ""
+      end
+      col.fallback = function(d)
+        local v = d[spec.key]
+        if type(v) == "table" then
+          return v.color and Kit.Color(v.color, v.text or "") or (v.text or "")
+        end
+        return v or ""
       end
     elseif spec.item then
       col.item = true

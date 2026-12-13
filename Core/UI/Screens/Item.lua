@@ -712,8 +712,14 @@ S.actions = {
       app:Render()
     end
   end,
+  -- Crafting, searched for this item: the recipes that make it and the ones it goes into
   showRecipes = function(app)
-    app:Go("crafting", { filter = "all", item = (current(app)) })
+    local key = current(app)
+    local name = key and ns.ItemCache and ns.ItemCache.Name(key)
+    if name and ns.CraftingPage and ns.CraftingPage.State then
+      ns.CraftingPage.State().search = name
+    end
+    app:Go("crafting", { filter = "all", item = key })
   end,
   details = function(app)
     local _, params = app:Current()
