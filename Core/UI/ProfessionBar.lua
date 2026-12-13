@@ -198,11 +198,16 @@ function PB:RecipeToShopping(recipe, count, anchor)
     return
   end
   local function fill(i)
+    local items = {}
     for _, g in ipairs(recipe.reagents) do
       shop:AddItem(i, g[1], g[2] * count)
+      items[#items + 1] = { g[1], g[2] * count }
     end
     if ns.UI.ShoppingChanged then
       ns.UI:ShoppingChanged(i)
+    end
+    if ns.Toast then
+      ns.Toast.Added(i, items)
     end
   end
   local entries = {}

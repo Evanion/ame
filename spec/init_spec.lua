@@ -124,3 +124,44 @@ describe("money typed into a box", function()
     assert.are.equal("12g", ns.MoneyInputText(120000))
   end)
 end)
+
+describe("regions", function()
+  local ns
+  before_each(function()
+    ns = addon.load({ "Core/Init.lua" })
+  end)
+
+  it("tells the region from the portal, then the realm name, then the region number", function()
+    assert.are.equal("EU", ns.RegionOf("eu", "CAMWOWUS1Realm2PvE", 1))
+    assert.are.equal("US", ns.RegionOf(nil, "CAMWOWUS1Realm2PvE", 3))
+    assert.are.equal("EU", ns.RegionOf("", "Somewhere", 3))
+    assert.is_nil(ns.RegionOf("test", "Somewhere", nil))
+  end)
+
+  it("what is saved so far belongs to the region you are in, and stays put there", function()
+    local db = { ledger = { 1 }, settings = { a = 1 } }
+    assert.is_false(ns.RegionSwap(db, "EU", { settings = true }))
+    assert.are.equal("EU", db.region)
+    assert.are.same({ 1 }, db.ledger)
+    assert.is_false(ns.RegionSwap(db, "EU", { settings = true }))
+    assert.is_false(ns.RegionSwap(db, nil, { settings = true })) -- region unknown: nothing moves
+    assert.are.same({ 1 }, db.ledger)
+  end)
+
+  it("another region gets its own data; the shared keys stay; coming back restores yours", function()
+    local shared = { settings = true }
+    local db = { region = "EU", ledger = { "eu" }, holdings = { x = 1 }, settings = { a = 1 } }
+    assert.is_true(ns.RegionSwap(db, "US", shared))
+    assert.is_nil(db.ledger)
+    assert.is_nil(db.holdings)
+    assert.are.same({ a = 1 }, db.settings)
+    assert.are.same({ "eu" }, db.regions.EU.ledger)
+    db.ledger = { "us" }
+    assert.is_true(ns.RegionSwap(db, "EU", shared))
+    assert.are.same({ "eu" }, db.ledger)
+    assert.are.same({ x = 1 }, db.holdings)
+    assert.are.same({ "us" }, db.regions.US.ledger)
+    assert.is_nil(db.regions.EU)
+    assert.are.equal("EU", db.region)
+  end)
+end)

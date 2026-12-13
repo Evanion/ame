@@ -28,6 +28,9 @@ S.DEFAULTS = {
   soundRequest = true, -- the sound plays when a craft request arrives
   soundAuction = false, -- and when an auction sells or is undercut
   pendingMark = true, -- mark the minimap button and the data broker when something is waiting
+  toastActions = true, -- toasts (Core/UI/Screens/Toasts.lua): what a click did
+  toastEvents = true, -- and what happens
+  toastHideChat = false, -- the game's chat line for a sold or expired auction goes when the toast shows it
 }
 
 S.SECTIONS = {
@@ -148,6 +151,11 @@ local function general(env)
           "openWithAH",
           { indent = true, off = S.Get("ahMode") ~= "game" }
         ),
+        check(
+          L["With the game's window: keep AME against it"],
+          "dockBesideAH",
+          { indent = true, off = S.Get("ahMode") ~= "game" }
+        ),
         check(L["Search the auction house for the item on screen"], "autoSearch", { indent = true }),
         field(L["Opening a profession"], "professionMode", where),
         check(L["Show the queue's missing reagents in the objectives tracker"], "queueTracker"),
@@ -159,6 +167,7 @@ local function general(env)
         }),
         check(L["Colour-blind friendly palette"], "colorBlind"),
         minimap,
+        check(L["Build market statistics for the Overview"], "marketOverview"),
       },
     },
     {
@@ -179,6 +188,9 @@ local function general(env)
         check(L["when a price alert fires"], "alertSound", { indent = true }),
         check(L["when a craft request arrives"], "soundRequest", { indent = true }),
         check(L["when an auction sells"], "soundAuction", { indent = true }),
+        check(L["Show a toast for what I do"], "toastActions"),
+        check(L["Show a toast for what happens"], "toastEvents"),
+        check(L["Hide the game's chat line when an auction sells or expires"], "toastHideChat", { indent = true }),
         check(L["Mark the minimap button and the data broker when something is waiting"], "pendingMark"),
         check(L["Tell me in my chat window when a full scan is read"], "announceScans"),
       },
@@ -345,12 +357,14 @@ S.TIPS = {
   windowScale = L["How big the AME window draws, apart from the game's UI scale."],
   ahMode = L["What opens when you talk to an auctioneer: the AME window, which buys, sells and shows your auctions, or the game's own auction house window. The button on each swaps to the other, and AME remembers the last one you used."],
   openWithAH = L["When the game's auction house window opens, AME's window opens next to it."],
+  dockBesideAH = L["With the game's auction house window, AME's window sits against its right edge while there is room on screen. It goes back to its own place when the auction house closes."],
   autoSearch = L["At the auction house, Sell and the Item page look up what's on sale for the item you're on, to price it. Off: they wait until you press Search. Full scans only ever start from Full scan."],
   professionMode = L["What opens with a profession: AME's Crafting tab, with its recipe list and Create, or the game's own profession window with AME's bar under it and your queue beside it."],
   queueTracker = L["Lists what your craft queue still needs in the game's objectives tracker, counting up as you gather or buy, the way the game's Track Recipe does for one recipe."],
   theme = L["AME's accent colour. Follow market takes the colour of the auction house you're looking at: red for Horde, blue for Alliance, gold for the goblin houses."],
   colorBlind = L["Draws rises and falls, and good and bad numbers, in blue and orange instead of green and red."],
   minimap = L["AME's button on the minimap. Left-click opens AME, right-click opens Settings."],
+  marketOverview = L["The Market tab's Overview shows a market index, listed value, turnover and categories for the whole auction house. Market data takes a little longer to update while this is on."],
   fontText = L["The font for all of AME's text. Inter is AME's own; fonts from your other addons are listed too."],
   fontHeading = L["The font for titles, tabs and headings. Marcellus is AME's own."],
   barTexture = L["How filled bars look, such as the skill bar on Crafting. Each texture in the list is drawn beside its name. Flat is AME's own."],
@@ -358,6 +372,9 @@ S.TIPS = {
   alertSound = L["When an item crosses an alert price you set on a watchlist."],
   soundRequest = L["When someone in your guild asks you to craft, answers your request or agrees to make it."],
   soundAuction = L["When the game tells you one of your auctions sold."],
+  toastActions = L["A note on screen when a click adds to a shopping list or the craft queue. Move the toasts in the game's Edit Mode."],
+  toastEvents = L["A note on screen when a price alert fires, a craft request comes in, or an auction sells or expires. They are in the bell either way."],
+  toastHideChat = L["The toast and the bell say it instead."],
   pendingMark = L["A count on the minimap button and the data broker while alerts, requests or sold auctions wait for you. Opening the notifications clears it."],
   announceScans = L["A line in your own chat window when a full scan starts reading and when it's saved. Only you see it; nothing is sent to anyone. Sharing scans with your guild is on the Guild tab."],
   baganator = L["With Baganator, AME adds corners to its bag slots (signal, tip and value) and a sort by worth. Pick them in Baganator's settings."],
@@ -533,6 +550,27 @@ S.EFFECTS = {
   end,
   colorBlind = function()
     try(ns.UI and ns.UI.ApplyTheme) -- the palette, and what's tinted with it
+  end,
+  dockBesideAH = function(on)
+    local T = ns.AHTakeover
+    if T then
+      try(on and T.Dock or T.Undock)
+    end
+  end,
+  -- market statistics ride on the market index: on, every index is built again with them; off, they are dropped
+  marketOverview = function(on)
+    local AME = ns.AME
+    if not AME then
+      return
+    end
+    for shard, index in pairs(AME.indexes or {}) do
+      if on then
+        try(AME.RefreshIndex, AME, shard)
+      else
+        index.stats = nil
+      end
+    end
+    try(ns.App and ns.App.DataChanged, ns.App)
   end,
   baganator = function(on)
     local bag = ns.Baganator

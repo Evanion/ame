@@ -29,8 +29,8 @@ function Ledger:Add(e, key)
   if key and self.db.keys[key] then
     return false
   end
-  if e.kind == "sale" then
-    self:Settle(e)
+  if e.kind == "sale" and self:Settle(e) then
+    e.settled = true -- it accounted for its pending sale (SettleLate leaves it be)
   end
   local list = self.db.entries
   local pos = #list + 1
@@ -70,20 +70,84 @@ function Ledger:AddInvoice(e, claimed)
   return true
 end
 
--- the mail for a sale arrived: drop the oldest pending sale of that item (and character) near its time
+Ledger.SETTLE_WITHIN = 31 * 86400 -- an auction mail is kept this long at most: its sale can be no older
+
+-- a pending sale a sale's mail can settle: the same item and character, sold before the mail was read. The mail's
+-- time is when it arrived as far as the game says; where it doesn't, it is when the mailbox was read, which can be
+-- days after the sale.
+local function settles(e, sale)
+  return e.kind == "pending"
+    and e.name == sale.name
+    and (not sale.char or not e.char or e.char == sale.char)
+    and e.t - sale.t <= Ledger.PENDING_WINDOW
+    and sale.t - e.t <= Ledger.SETTLE_WITHIN
+end
+
+-- the same auction: a pending sale read from your auction list knows its quantity and what it sold for
+local function sameAuction(e, sale)
+  return e.qty ~= nil and e.qty == sale.qty and e.amount ~= nil and e.amount == sale.amount
+end
+
+-- the mail for a sale arrived: drop the pending sale it is - the one of that item (and character) with its quantity
+-- and amount, else the oldest
 function Ledger:Settle(sale)
   local list = self.db.entries
+  local pick
   for k, e in ipairs(list) do
-    if
-      e.kind == "pending"
-      and e.name == sale.name
-      and (not sale.char or not e.char or e.char == sale.char)
-      and math.abs(e.t - sale.t) <= Ledger.PENDING_WINDOW
-    then
-      table.remove(list, k)
-      return e
+    if settles(e, sale) then
+      if sameAuction(e, sale) then
+        pick = k
+        break
+      end
+      pick = pick or k
     end
   end
+  if pick then
+    return table.remove(list, pick)
+  end
+end
+
+-- Pending sales whose mail was already recorded without settling them (a mail read long after its sale), and ones
+-- too old for their mail to still come: dropped. Each recorded sale accounts for one pending sale: the one with its
+-- quantity and amount, else its quantity, else any of the item (a pending sale's price can be a unit price or
+-- unknown, from the game's message). -> how many
+function Ledger:SettleLate(now)
+  local list = self.db.entries
+  local drop = {}
+  for _, e in ipairs(list) do
+    if e.kind == "pending" then
+      local found
+      for pass = 1, 3 do
+        for _, s in ipairs(list) do
+          if
+            not found
+            and s.kind == "sale"
+            and not s.settled
+            and settles(e, s)
+            and s.t >= e.t
+            and (pass == 3 or (pass == 2 and e.qty == s.qty) or sameAuction(e, s))
+          then
+            found = s
+          end
+        end
+      end
+      if found then
+        found.settled, drop[e] = true, true
+      elseif now - e.t > Ledger.SETTLE_WITHIN then
+        drop[e] = true
+      end
+    end
+  end
+  local keep, n = {}, 0
+  for _, e in ipairs(list) do
+    if drop[e] then
+      n = n + 1
+    else
+      keep[#keep + 1] = e
+    end
+  end
+  self.db.entries = keep
+  return n
 end
 
 function Ledger:Pending()

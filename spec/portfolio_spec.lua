@@ -83,13 +83,46 @@ describe("Ledger", function()
     assert.are.equal("sale", recent[1].kind)
   end)
 
+  it("a mail read long after its sale still settles it: the auction with its quantity and amount first", function()
+    l:Add({ t = 1000, kind = "pending", name = "Silk", qty = 1, amount = 50, char = "Tyken" })
+    l:Add({ t = 2000, kind = "pending", name = "Silk", qty = 3, amount = 120, char = "Tyken" })
+    -- read 18 hours later, and dated then
+    l:Add({ t = 2000 + 18 * 3600, kind = "sale", name = "Silk", qty = 3, amount = 120, cut = 6, char = "Tyken" })
+    local pending = l:Pending()
+    assert.equals(1, #pending)
+    assert.equals(50, pending[1].amount)
+    -- a sale dated before the pending one is not its mail
+    l:Add({ t = 1000 - 13 * 3600, kind = "sale", name = "Silk", qty = 9, amount = 9, char = "Tyken" })
+    assert.equals(1, #l:Pending())
+  end)
+
+  it("SettleLate drops pending sales whose mail was recorded without settling them, and ones too old", function()
+    local db = l.db
+    db.entries = {
+      { t = 100, kind = "pending", name = "Old", char = "Tyken" }, -- its mail can no longer come
+      { t = 40 * 86400, kind = "pending", name = "Stone", qty = 3, amount = 2961, char = "Tyken" },
+      { t = 40 * 86400 + 60, kind = "pending", name = "Earth", char = "Tyken" }, -- from the game's message alone
+      { t = 40 * 86400 + 120, kind = "pending", name = "Water", qty = 2, amount = 500, char = "Tyken" }, -- still out
+      -- the pending sale's amount was a unit price: the quantity says it is this auction
+      { t = 41 * 86400, kind = "sale", name = "Stone", qty = 3, amount = 8883, char = "Tyken" },
+      { t = 41 * 86400, kind = "sale", name = "Earth", qty = 1, amount = 10800, char = "Tyken" },
+      -- another auction of Water, whose own pending sale its mail settled
+      { t = 41 * 86400, kind = "sale", name = "Water", qty = 10, amount = 314900, char = "Tyken", settled = true },
+    }
+    assert.equals(3, l:SettleLate(41 * 86400 + 10))
+    local pending = l:Pending()
+    assert.equals(1, #pending)
+    assert.equals("Water", pending[1].name)
+    assert.equals(0, l:SettleLate(41 * 86400 + 10))
+  end)
+
   it("keeps a pending sale until its mail arrives, without counting it as income", function()
     l:Add({ t = 1000, kind = "pending", name = "Silk", amount = 120, char = "Tyken" })
     assert.are.equal(0, l:Summary(0).income)
     assert.are.equal(1, #l:Pending())
-    -- a mail for another item doesn't settle it; one for Silk far later doesn't either
+    -- a mail for another item doesn't settle it; nor does one for Silk on another character
     l:Add({ t = 1100, kind = "sale", name = "Wool", qty = 1, amount = 50, cut = 2, char = "Tyken" }, "w")
-    l:Add({ t = 1000 + 13 * 3600, kind = "sale", name = "Silk", qty = 3, amount = 360, cut = 18, char = "Tyken" }, "x")
+    l:Add({ t = 1150, kind = "sale", name = "Silk", qty = 3, amount = 360, cut = 18, char = "Kke" }, "x")
     assert.are.equal(1, #l:Pending())
     -- the right mail settles it
     l:Add({ t = 1200, kind = "sale", name = "Silk", qty = 3, amount = 360, cut = 18, char = "Tyken" }, "s")
