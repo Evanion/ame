@@ -154,9 +154,11 @@ function SelfTest.Run(AME)
 
   check(L["chart library + window"], function()
     assert(LibStub("LibAMEChart-1.0", true), L["LibAMEChart-1.0 not loaded"])
-    ns.UI:Create()
-    ns.UI:ShowTab("market")
-    ns.UI.frame:Hide()
+    local wasShown = ns.App.frame and ns.App.frame:IsShown()
+    ns.App:Go(ns.App:TabScreen("market"))
+    if not wasShown then
+      ns.App:Hide()
+    end
     return "PASS", L["window created, market tab rendered"]
   end)
 

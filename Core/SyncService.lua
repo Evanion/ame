@@ -29,8 +29,10 @@ local function aceTransport()
         handler(msg, distribution, sender)
       end)
     end,
-    Send = function(_, prefix, msg, distribution, target)
-      t:SendCommMessage(prefix, msg, distribution, target, "BULK")
+    -- prio: ChatThrottleLib's. Price data is BULK; what a player waits for (a craft request) goes as NORMAL, which
+    -- the library sends alongside the bulk queue instead of behind it
+    Send = function(_, prefix, msg, distribution, target, prio)
+      t:SendCommMessage(prefix, msg, distribution, target, prio or "BULK")
     end,
   }
 end
@@ -73,7 +75,7 @@ function Service:WrapTransport(raw)
     Register = function(_, ...)
       return raw:Register(...)
     end,
-    Send = function(_, prefix, msg, distribution, target)
+    Send = function(_, prefix, msg, distribution, target, prio)
       if distribution == "WHISPER" then
         local k = ns.Trust.Key(target)
         local gone = self.gone[k]
@@ -83,7 +85,7 @@ function Service:WrapTransport(raw)
         self.sentTo[k] = GetTime()
       end
       self:Trace("out", msg, target, distribution)
-      return raw:Send(prefix, msg, distribution, target)
+      return raw:Send(prefix, msg, distribution, target, prio)
     end,
   }
 end
@@ -849,9 +851,6 @@ function Service:HeardVersion(sender, version)
     end
   end
   self:Changed()
-  if ns.UI and ns.UI.UpdateFooter then
-    ns.UI:UpdateFooter()
-  end
 end
 
 -- the version a player runs (heard within VERSION_FORGET), or nil

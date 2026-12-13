@@ -25,6 +25,7 @@ function Trading:Init()
   self.ledger = ns.Ledger.New(AME_DB.ledger)
   ns.AME.ledger = self.ledger
   self.ledger:Prune(GetServerTime())
+  self.ledger:SettleLate(GetServerTime())
 end
 
 function Trading:Holdings()
@@ -392,7 +393,7 @@ Trading.MAIL_DELAY = 3600
 -- A sold auction in your owned list: its sale is pending until the mail. The game's chat message usually recorded
 -- it already (that pending sale takes this auction); missed (in a dungeon, offline), it's recorded from here. Each
 -- auction once (the ledger's keys), however often the list is read. -> when AME first saw it sold
-function Trading:SoldListed(id, qty, unit, key, t)
+function Trading:SoldListed(id, qty, total, key, t)
   local keys = self.ledger.db.keys
   if keys[key] then
     return keys[key]
@@ -415,7 +416,7 @@ function Trading:SoldListed(id, qty, unit, key, t)
     end
   end
   self.ledger:Add(
-    { t = t, kind = "pending", name = name, itemID = id, qty = qty, amount = unit, char = me, listed = key },
+    { t = t, kind = "pending", name = name, itemID = id, qty = qty, amount = total, char = me, listed = key },
     key
   )
   return t
@@ -475,12 +476,14 @@ function Trading:ScanAuctions()
         timeLeftBand = info.timeLeft,
       }
     elseif isSold and id then
-      local qty, unit = info.quantity or 1, info.buyoutAmount or info.bidAmount
+      -- a sold auction's amount is what the whole auction sold for (an active one's buyout is per unit)
+      local qty, total = info.quantity or 1, info.buyoutAmount or info.bidAmount
+      local unit = total and math.floor(total / qty + 0.5)
       local key = "sold:"
         .. charKey()
         .. ":"
-        .. (info.auctionID and tostring(info.auctionID) or (tostring(id) .. ":" .. qty .. ":" .. tostring(unit)))
-      local first = self:SoldListed(id, qty, unit, key, t)
+        .. (info.auctionID and tostring(info.auctionID) or (tostring(id) .. ":" .. qty .. ":" .. tostring(total)))
+      local first = self:SoldListed(id, qty, total, key, t)
       -- the game's time left on a sold auction is the mail's, when it gives one; else an hour from the sale
       local left = info.timeLeftSeconds
       local mailAt = (left and left > 0 and left <= Trading.MAIL_DELAY) and t + left or first + Trading.MAIL_DELAY
@@ -488,7 +491,7 @@ function Trading:ScanAuctions()
         itemID = id,
         qty = qty,
         unit = unit,
-        total = unit and unit * qty,
+        total = total,
         auctionID = info.auctionID,
         mailAt = mailAt,
       }
@@ -570,6 +573,22 @@ local function listedUnit(name)
   return unit
 end
 
+-- true for the game's own line about a sold or expired auction, when Settings has AME's toast say it instead (a chat
+-- filter: Core/Main.lua)
+function Trading:HidesChat(msg)
+  local secret = _G.issecretvalue
+  if type(msg) ~= "string" or (secret and secret(msg)) then
+    return false
+  end
+  local s = ns.Settings
+  if not (s and s:Get("toastHideChat") and s:Get("toastEvents") ~= false and ns.Toast) then
+    return false
+  end
+  self.soldPattern = self.soldPattern or pattern(ERR_AUCTION_SOLD_S, "A buyer has been found for your auction of %s.")
+  self.expiredPattern = self.expiredPattern or pattern(ERR_AUCTION_EXPIRED_S, "Your auction of %s has expired.")
+  return (msg:match(self.soldPattern) or msg:match(self.expiredPattern)) ~= nil
+end
+
 -- System chat: your auction sold or expired. The game shows the message; AME records a pending sale in the ledger
 -- (quantity and price come with the auction mail, which settles it).
 function Trading:OnSystemMessage(msg)
@@ -605,9 +624,19 @@ function Trading:OnSystemMessage(msg)
       })
     end
   end
-  -- the game already announces it in chat; AME only records the sale until its mail arrives
-  if (sold or expired) and ns.UI and ns.UI.RefreshPortfolio then
-    ns.UI:RefreshPortfolio()
+  -- the bell keeps it, and a toast shows it (Core/UI/Screens/Toasts.lua)
+  local notices = (sold or expired) and ns.AME and ns.AME.notices
+  if notices and notices.Add then
+    local name = sold or expired
+    local id = Trading.IDFromName and Trading.IDFromName(name)
+    local what = sold and ns.L["sold"] or ns.L["expired"]
+    notices:Add(
+      { kind = sold and "sold" or "expired", itemID = id, text = id and what or (name .. " " .. what) },
+      GetServerTime()
+    )
+  end
+  if (sold or expired) and ns.App and ns.App.DataChanged then
+    ns.App:DataChanged()
   end
 end
 
@@ -800,8 +829,10 @@ function Trading:ScanMail()
       self:ExpiredMail(i, now, expiredClaimed)
     end
   end
-  if (added > 0 or self:ResolveLedger() > 0) and ns.UI and ns.UI.RefreshPortfolio then
-    ns.UI:RefreshPortfolio()
+  if (added > 0 or self:ResolveLedger() > 0) and ns.App and ns.App.DataChanged then
+    ns.App:DataChanged()
   end
   return added
 end
+
+Trading.IDFromName = idFromName

@@ -73,7 +73,7 @@ local function menuEntries(kind, f)
     out[#out + 1] = { key = "new", label = L["New list..."] }
   elseif kind == "alert" then
     for _, c in ipairs(ItemPage.AlertChoices(f.sum, f.alert)) do
-      out[#out + 1] = { key = c.key, label = c.label, checked = c.checked }
+      out[#out + 1] = { key = c.key, label = c.label, checked = c.checked, separator = c.separator }
     end
   end
   return out
@@ -138,7 +138,7 @@ local function header(f, compact, sub)
   }
 end
 
-local function chartBar(range, style, compact)
+local function chartBar(range, compact)
   return {
     id = "item.bar",
     type = "row",
@@ -149,12 +149,6 @@ local function chartBar(range, style, compact)
         id = "item.ranges",
         type = "segmented",
         props = { options = ItemPage.RangeOptions(compact), selected = range, action = "range" },
-      },
-      spacer("item.bar.gap"),
-      {
-        id = "item.style",
-        type = "segmented",
-        props = { options = { { "line", L["Line"] }, { "candles", L["Candles"] } }, selected = style, action = "style" },
       },
     },
   }
@@ -171,7 +165,7 @@ local function hiddenLayers()
   return out
 end
 
-local function chart(range, style, compact)
+local function chart(range, compact)
   return {
     id = "item.chart",
     type = "chart",
@@ -179,7 +173,6 @@ local function chart(range, style, compact)
       source = "item.chart",
       kind = "item",
       range = range,
-      style = style,
       compact = compact,
       hidden = hiddenLayers(),
       action = "layer",
@@ -314,7 +307,7 @@ local function rightColumn(f, params, atAH, w)
   return { id = "item.right", type = "column", props = { gap = 8 }, meta = { w = w or 280 }, children = kids }
 end
 
-local function wide(f, params, atAH, range, style, sub)
+local function wide(f, params, atAH, range, sub)
   return {
     id = "item",
     type = "column",
@@ -333,7 +326,7 @@ local function wide(f, params, atAH, range, style, sub)
             type = "column",
             props = { gap = 6 },
             meta = { grow = 1 },
-            children = { chartBar(range, style, false), chart(range, style, false), lowerCards(f) },
+            children = { chartBar(range, false), chart(range, false), lowerCards(f) },
           },
           rightColumn(f, params, atAH),
         },
@@ -382,7 +375,7 @@ local function summaryBar(f, details)
   return card("item.summary", nil, kids, { h = 36 }, { layout = "row", gap = 12, pad = 6, align = "center" })
 end
 
-local function compactLayout(f, params, atAH, range, style, sub)
+local function compactLayout(f, params, atAH, range, sub)
   local kids = { header(f, true, sub) }
   local main
   if atAH then
@@ -412,7 +405,7 @@ local function compactLayout(f, params, atAH, range, style, sub)
       },
     }
     if pane == "chart" then
-      main = chart(range, style, true)
+      main = chart(range, true)
     else
       local listings = ItemPage.Listings(f.book, params.qty or 1, f.now)
       App:Source("item.listings", listings)
@@ -443,7 +436,7 @@ local function compactLayout(f, params, atAH, range, style, sub)
       end
     end
   else
-    kids[#kids + 1] = chartBar(range, style, true)
+    kids[#kids + 1] = chartBar(range, true)
     if params.details then
       main = {
         id = "item.detailsrow",
@@ -451,7 +444,7 @@ local function compactLayout(f, params, atAH, range, style, sub)
         props = { gap = 8 },
         meta = { grow = 1 },
         children = {
-          chart(range, style, true),
+          chart(range, true),
           {
             id = "item.right",
             type = "column",
@@ -462,7 +455,7 @@ local function compactLayout(f, params, atAH, range, style, sub)
         },
       }
     else
-      main = chart(range, style, true)
+      main = chart(range, true)
     end
   end
   kids[#kids + 1] = main
@@ -531,7 +524,6 @@ function S.Build(app, params)
   local f = ItemPage.Gather(app, key, redraw(app))
   S.facts = f
   local range = ItemPage.Range(params.range or S.picked, f.entry and f.entry.latest, f.now, compact)
-  local style = ns.Settings and ns.Settings:Get("chartStyle") == "candles" and "candles" or "line"
   app:Source("item.chart", ItemPage.ChartData(f.entry, f.sum, range, f.now, { vendor = f.vendor, trades = f.trades }))
   local sub = ItemPage.Subtitle({
     category = f.category,
@@ -544,9 +536,9 @@ function S.Build(app, params)
     loading = f.loading,
   }, compact)
   if compact then
-    return compactLayout(f, params, atAH, range, style, sub)
+    return compactLayout(f, params, atAH, range, sub)
   end
-  return wide(f, params, atAH, range, style, sub)
+  return wide(f, params, atAH, range, sub)
 end
 
 function S.Status(app, params)
@@ -610,10 +602,6 @@ S.actions = {
     S.picked = p.key
     app:Set({ range = p.key })
   end,
-  style = function(app, p)
-    ns.Settings:Set("chartStyle", p.key)
-    app:Render()
-  end,
   layer = function(app, p)
     local t = ns.Settings:Table("chartLayers")
     t[p.key] = t[p.key] == false and true or false
@@ -643,12 +631,18 @@ S.actions = {
     if i then
       shopping:AddItem(i, key, 1)
       say(L["Added to %s"], shopping:Lists()[i] and shopping:Lists()[i].name or "")
+      if ns.Toast then
+        ns.Toast.Added(i, { { key, 1 } })
+      end
       app:Render()
     elseif p.key == "new" and W().Prompt then
       W().Prompt("AME_NEW_SHOP", L["Name for the new shopping list (what it's for):"], function(name)
         local n = shopping:AddList(name)
         if n then
           shopping:AddItem(n, key, 1)
+          if ns.Toast then
+            ns.Toast.Added(n, { { key, 1 } })
+          end
           app:Render()
         end
       end)
@@ -681,10 +675,24 @@ S.actions = {
       return
     end
     local kind, copper = tostring(p.key):match("^(%a+):(%d+)$")
-    if kind == "below" then
-      watch:SetAlert(key, { below = tonumber(copper), above = false })
+    local side = p.key == "askBelow" and "below" or p.key == "askAbove" and "above" or nil
+    if side then
+      -- a price of your own: typed as 4g 50s or 4.5; empty takes that side off
+      if W().Prompt then
+        local ask = side == "below"
+            and L["Alert when it falls below this price, e.g. 4g 50s or 4.5 (empty: no lower alert):"]
+          or L["Alert when it rises above this price, e.g. 4g 50s or 4.5 (empty: no upper alert):"]
+        W().Prompt("AME_ALERT_" .. side:upper(), ask, function(typed)
+          local price = ns.ParseMoney and ns.ParseMoney(typed or "")
+          watch:SetAlert(key, { [side] = price and price > 0 and price or false })
+          app:Render()
+        end)
+      end
+      return
+    elseif kind == "below" then
+      watch:SetAlert(key, { below = tonumber(copper) })
     elseif kind == "above" then
-      watch:SetAlert(key, { above = tonumber(copper), below = false })
+      watch:SetAlert(key, { above = tonumber(copper) })
     elseif p.key == "signal" then
       local a = watch:Alert(key)
       watch:SetAlert(key, { signal = not (a and a.signal) })
@@ -749,7 +757,7 @@ App.Screen("item", {
 
 -- ------------------------------------------------------------------------------------------------ Shift-click
 
--- Shift-click on an item in your bags or a chat link while no chat box is open opens it here (while the new window
+-- Shift-click on an item in your bags or a chat link while no chat box is open opens it here (while AME's window
 -- shows); with a chat box open the click is the chat's. Several hooks can report one click.
 local last, lastAt
 function S.OnModifiedClick(link)

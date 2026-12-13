@@ -639,6 +639,18 @@ local function screenerBody(app, params)
       or L["Click a row to open the item; right-click for its menu. Faded rows: data older than 3 days."]
   end
   app:Source("market.rows", rows)
+  app:Source("market.rowTip", function(tip, row)
+    local s = row and row.summary
+    local reasons = s and ns.UI and ns.UI.SignalReasons
+    if not reasons then
+      return
+    end
+    tip:AddLine(" ")
+    tip:AddLine(W().Signal(s.signal) .. "  " .. W().Dim(L["why:"]))
+    for _, line in ipairs(reasons(s, idx and idx.day or today())) do
+      tip:AddLine(line, 0.85, 0.85, 0.85, true)
+    end
+  end)
   local tbl = {
     id = "market.table",
     type = "table",
@@ -651,6 +663,7 @@ local function screenerBody(app, params)
       note = note,
       empty = empty,
       confidence = not ah and not alerts or nil,
+      rowTip = (not ah and not alerts) and "market.rowTip" or nil,
       sort = (not ah and not alerts)
           and { key = Market.SortColumn(q.sortKey or "score"), ascending = q.ascending or false }
         or nil,
@@ -774,6 +787,14 @@ local function listsBody(app, params)
     shown[i] = d
   end
   app:Source("market.list", shown)
+  app:Source("market.listTip", function(tip, r)
+    local lines = Market.HeldBy(r and r.chars, r and r.guilds)
+    if #lines == 0 or not (ns.Tooltip and ns.Tooltip.AddRows) then
+      return
+    end
+    tip:AddLine(" ")
+    ns.Tooltip.AddRows(tip, { { section = { heading = L["Held by"], rows = lines } } })
+  end)
   S.status = Market.ListStatus(totals, ah and at or nil, houseLabel(app:House()))
   local columns = {
     { key = "name", label = L["Item"], width = 220, item = true },
@@ -848,6 +869,7 @@ local function listsBody(app, params)
         source = "market.list",
         columns = columns,
         action = "listRow",
+        rowTip = "market.listTip",
         note = ah
             and L["Click a row to open the item, set to buy what the list still needs. Dearer than your top price: skipped while the box above is ticked."]
           or L["Right-click an item to change the quantity, set a top price or remove it."],
@@ -1508,7 +1530,14 @@ A.openItem = function(app, p)
   end
 end
 
+local watchMenu -- (a watchlist's right-click menu, defined with the lists further down)
+
 A.side = function(app, p)
+  local listI = tonumber(tostring(p.key):match("^list:(%d+)$"))
+  if listI and p.button == "RightButton" then
+    watchMenu(app, listI)
+    return
+  end
   if app:AtAH() then
     S.ah.at = nil
   end
@@ -1803,6 +1832,46 @@ local function listMenu(app, i)
   }, true)
 end
 
+-- a watchlist: share it with the guild, or delete it (never the last one: a star needs somewhere to go)
+watchMenu = function(app, i)
+  local w = watch()
+  local l = w and w:Lists()[i]
+  if not l then
+    return
+  end
+  menu(app, {
+    { text = ns.Kit.Color("gold", l.name), disabled = true },
+    {
+      text = l.shared and L["Stop sharing with my guild"] or L["Share with my guild"],
+      func = function()
+        w:SetShared(i, not l.shared)
+        shareChanged(l.shared and { l.name } or nil)
+        redraw()
+      end,
+    },
+    { separator = true },
+    {
+      text = ns.Kit.Color(#w:Lists() > 1 and "bad" or "dim", L["Delete"]),
+      disabled = #w:Lists() <= 1,
+      func = function()
+        local wasShared = l.shared and l.name
+        if w:RemoveList(i) then
+          if wasShared then
+            shareChanged({ wasShared })
+          end
+          if S.q.list == i then
+            S.q.list, S.q.only = nil, nil -- the screener was showing it
+          elseif type(S.q.list) == "number" and S.q.list > i then
+            S.q.list = S.q.list - 1 -- the lists after it moved up one
+          end
+          S.cache = {}
+          redraw()
+        end
+      end,
+    },
+  }, true)
+end
+
 A.listSide = function(app, p)
   local key = tostring(p.key)
   local shop, w = shopping(), watch()
@@ -1844,6 +1913,8 @@ A.listSide = function(app, p)
       S.q.list, S.q.classID, S.q.subClassID = "g:" .. key:sub(4), nil, nil
       app:Go("market", { mode = "screener" })
     end
+  elseif watchI and p.button == "RightButton" then
+    watchMenu(app, watchI)
   elseif watchI then
     S.q.list, S.q.classID, S.q.subClassID = watchI, nil, nil
     app:Go("market", { mode = "screener" })
@@ -2157,6 +2228,22 @@ A.arbRow = function(app, p)
   app:Set({ route = p.key })
 end
 
+-- At the auction house: look one item up in this window's own search, with its row picked. Any category picked on
+-- the left is let go: the search is for this item, wherever it is filed. false: no search of its own to use.
+function S.SearchFor(app, key)
+  if not (key and ns.AHBrowse and ns.AHBrowse.Search) then
+    return false
+  end
+  S.q.classID, S.q.subClassID = nil, nil
+  S.ah.text = itemName(key) or ""
+  app:Go("market", { mode = "screener", pick = key })
+  searchAH(app, true, key)
+  if ns.AHSearch and ns.AHSearch.Push then
+    try(ns.AHSearch.Push, ns.AHSearch, key, redraw)
+  end
+  return true
+end
+
 -- search the buy house: in this window's own auction house search, with the item picked
 A.arbSearch = function(app, p)
   local key = type(p) == "table" and (p.key or p.payload) or p
@@ -2167,12 +2254,7 @@ A.arbSearch = function(app, p)
     say(L["Visit the %s to search and buy it there."], houseLabel(arbState().buy))
     return
   end
-  S.ah.text = itemName(key) or ""
-  app:Go("market", { mode = "screener", pick = key })
-  searchAH(app, true, key)
-  if ns.AHSearch and ns.AHSearch.Push then
-    try(ns.AHSearch.Push, ns.AHSearch, key, redraw)
-  end
+  S.SearchFor(app, key)
 end
 
 -- ------------------------------------------------------------------------------------------------ the screen
@@ -2199,7 +2281,7 @@ App.Screen("market", {
   actions = A,
 })
 
--- a list changed anywhere (the craft queue, an item's menu, the old window): drawn again if it's on screen
+-- a list changed anywhere (the craft queue, an item's menu): drawn again if it's on screen
 if ns.Events and ns.Events.On then
   ns.Events.On("ShoppingChanged", function()
     local id = App:Current()

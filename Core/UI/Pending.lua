@@ -135,9 +135,9 @@ function Pending.FillTooltip(tt)
   end
 end
 
--- left-click with something waiting: the new window on the notifications; otherwise the launcher's own click
+-- left-click with something waiting: AME's window on the notifications; otherwise the launcher's own click
 function Pending.Click(button)
-  if button ~= "RightButton" and Pending.Count() > 0 and ns.App and ns.App.Enabled and ns.App.Enabled() then
+  if button ~= "RightButton" and Pending.Count() > 0 and ns.App then
     ns.App:Go("notifications")
     return
   end

@@ -1,6 +1,6 @@
 -- CraftModel: the Crafting tab's model, built in core so every view that needs it (the Crafting pages, "craft it
--- instead" on the item page and the Selling tab) gets the same one. (Data core, step 7: moved from
--- Core/UI/CraftingView.lua unchanged; docs/plans/data-core.md.)
+-- instead" on the item page and the Selling tab) gets the same one. (Data core, step 7;
+-- docs/plans/data-core.md.)
 --
 --   CraftModel.Build(only) -> { hasData, index, quote, craft, entries, held, heldSet, uses, chars } or nil, "loading"
 --     only: one character's key (nil: every character). entries: the recipes your characters know, one per recipe

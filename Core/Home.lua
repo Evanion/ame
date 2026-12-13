@@ -677,19 +677,34 @@ local function gatherWorth(f, holdings, index, q, keep)
   local _, _ = holdings, keep
 end
 
--- the stacks you hold that gain from refining, the most first: { { item, qty, recipe = recipeID, product, gain } }.
--- m: CraftModel.Build's model (held, uses, craft). SellOrRefine's options carry the recipe itself, not its id.
+-- the stacks you hold that gain from refining, the most first:
+--   { { item, qty, recipe = recipeID, product, gain, crafters, profession } }
+-- One for every way of a stack that gains, so a stack with two is there twice: Home.ReadyRefines keeps the first of
+-- each a character can make now. crafters: the characters who know the recipe (keys), with its profession.
+-- m: CraftModel.Build's model (held, uses, craft, entries). SellOrRefine's options carry the recipe itself, not its id.
 function Home.Refines(m)
+  local known = {}
+  for _, e in ipairs(m.entries or {}) do
+    known[e.recipe.id] = e
+  end
   local out = {}
   for id, n in pairs(m.held or {}) do
     local recipes = m.uses and m.uses[id]
     if recipes and n > 0 then
       local r = m.craft:SellOrRefine(id, n, recipes)
-      local o = r and r.best
-      if o and o.gain and o.gain > 0 then
+      for _, o in ipairs(r and r.options or {}) do
         local rec = type(o.recipe) == "table" and o.recipe or ns.Recipes.Get(o.recipe)
-        if rec and rec.id then
-          out[#out + 1] = { item = id, qty = n, recipe = rec.id, product = rec.product, gain = o.gain }
+        if o.gain and o.gain > 0 and rec and rec.id then
+          local e = known[rec.id]
+          out[#out + 1] = {
+            item = id,
+            qty = n,
+            recipe = rec.id,
+            product = rec.product,
+            gain = o.gain,
+            crafters = e and e.crafters or {},
+            profession = e and e.profession,
+          }
         end
       end
     end
@@ -698,9 +713,35 @@ function Home.Refines(m)
     if a.gain ~= b.gain then
       return a.gain > b.gain
     end
-    return tostring(a.item) < tostring(b.item)
+    if a.item ~= b.item then
+      return tostring(a.item) < tostring(b.item)
+    end
+    return a.recipe < b.recipe
   end)
   return out
+end
+
+-- Pure: of Home.Refines' rows, each stack's best way a character can make now, up to n. A way on a cooldown for
+-- everyone who knows it (a transmute used today) gives way to the stack's next one, or the stack is left out.
+-- -> rows, soonest (when the first of the ones passed over is ready, or nil)
+function Home.ReadyRefines(refines, chars, now, n)
+  local out, taken, soonest = {}, {}, nil
+  for _, r in ipairs(refines or {}) do
+    if #out >= (n or Home.PER_KIND) then
+      break
+    end
+    if not taken[r.item] then
+      local crafters = r.crafters or {}
+      local char, readyAt = Home.ReadyCrafter(chars, crafters, r.profession, r.recipe, now)
+      if char or #crafters == 0 then
+        taken[r.item] = true
+        out[#out + 1] = r
+      elseif readyAt then
+        soonest = math.min(soonest or readyAt, readyAt)
+      end
+    end
+  end
+  return out, soonest
 end
 
 -- the one that gains most, or nil
@@ -748,7 +789,7 @@ local function gatherCrafting(index)
       end
     end
   end
-  local out = { m = m, crafts = crafts, refines = top(Home.Refines(m)) }
+  local out = { m = m, crafts = crafts, refines = Home.Refines(m) }
   -- recipes on the auction house your characters could learn
   if ns.CraftingData and ns.CraftingData.Teaches then
     local listings = {}
@@ -784,8 +825,9 @@ function Home.ReadyCrafter(chars, crafters, profession, recipeID, now)
   return nil, soonest
 end
 
--- the crafting rows into the facts: the best ones a character can make now (not on a cooldown: a transmute used
--- today comes back when it's ready), and the recipes to buy filtered to what this character's gold covers
+-- the crafting rows into the facts: the best crafts and refines a character can make now (not on a cooldown: a
+-- transmute used today comes back when it's ready), and the recipes to buy filtered to what this character's gold
+-- covers
 local function applyCrafting(f, c)
   local chars = ns.Professions and ns.Professions:Characters() or {}
   local crafts = {}
@@ -807,8 +849,9 @@ local function applyCrafting(f, c)
     end
   end
   f.crafts, f.bestCraft = crafts, crafts[1]
-  f.refines = c.refines
-  f.bestRefine = f.refines[1]
+  local refines, refineAt = Home.ReadyRefines(c.refines, chars, f.now or 0)
+  Home.Until(f, refineAt)
+  f.refines, f.bestRefine = refines, refines[1]
   if c.toBuy then
     local learns = {}
     for _, r in ipairs(c.toBuy) do

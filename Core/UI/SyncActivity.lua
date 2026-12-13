@@ -1,26 +1,71 @@
--- Sync activity (the Sharing section, under the freshness cards): when the next announcement goes out, what's being
--- sent and received right now (a progress bar each), and what others announced that you don't have yet - per
--- player and auction house, with its size and how long it takes to come (SyncService:V2Missing).
+-- What sharing is doing, as data for the Guild screen's Sharing page (Core/UI/Screens/GuildSharing.lua): how fresh
+-- each auction house's data is, when the next announcement goes out, what's being sent and received right now, and
+-- what others announced that you don't have yet - per player and auction house, with its size and how long it takes
+-- to come (SyncService:V2Missing).
 local _, ns = ...
 local L = ns.L
 
 local W = ns.Widgets
 local UI = ns.UI
 
-local MAX_MOVING, MAX_MISSING = 6, 8
-local ROW_H, LINE_GAP = 18, 4
--- Missing here: the columns (width; nil: the rest); the numbers right-aligned
-local COLUMNS = {
-  { key = "from", label = L["From"], width = 110 },
-  { key = "house", label = L["Auction house"], width = 90 },
-  { key = "scan", label = L["Their scan"], width = 80, right = true },
-  { key = "hours", label = L["Hours"], width = 44, right = true },
-  { key = "days", label = L["Days"], width = 40, right = true },
-  { key = "size", label = L["Size"], width = 64, right = true },
-  { key = "time", label = L["Takes"], width = 60, right = true },
-  { key = "state", label = L["State"] },
-}
-local COL_GAP = 10
+local MAX_MISSING = 8
+
+-- the auction houses in the order a player cares about: their own faction's, the goblin one, the other faction's
+function UI:SyncHouses()
+  local own = UnitFactionGroup and UnitFactionGroup("player") or "Horde"
+  if own ~= "Alliance" and own ~= "Horde" then
+    own = "Horde"
+  end
+  return { own, "Neutral", own == "Horde" and "Alliance" or "Horde" }
+end
+
+-- How fresh each auction house's data is: the newest full scan kept for it, when, who ran it, how many items.
+--   { { house, t, src, items }, ... }
+function UI:Freshness()
+  local AME, out = ns.AME, {}
+  local realm = AME:MarketRealmName()
+  for _, house in ipairs(self:SyncHouses()) do
+    local shard = ns.ShardKey(realm, house)
+    local data = AME:HistoryLoaded() and AME.history.shards[shard]
+    local best
+    for _, e in ipairs(data and data.raw or {}) do
+      if e.k == "full" and (not best or e.t > best.t) then
+        best = e
+      end
+    end
+    local index = AME.CachedIndex and AME:CachedIndex(shard)
+    out[#out + 1] = { house = house, t = best and best.t, src = best and best.src, items = index and index.count }
+  end
+  return out
+end
+
+-- a player's AME version for their row, then a separator: "0.4.2 (newer)  ·  " - newer than mine in the warning
+-- colour, older dim; "" when they haven't said
+function UI.SyncVersionText(name)
+  local svc = ns.SyncService
+  local version = svc.VersionOf and svc:VersionOf(name)
+  if not version then
+    return ""
+  end
+  local cmp = ns.Sync.CompareVersions(version, ns.VERSION)
+  if cmp == 1 then
+    return "|r" .. W.Color("warn", version .. " " .. L["(newer)"]) .. "|cff" .. ns.HEX.dim .. "  ·  "
+  end
+  return version .. "  ·  "
+end
+
+-- a wait in seconds, roughly: "40 s", "12 min", "1 h 50 min"
+function UI.Duration(seconds)
+  seconds = math.max(0, math.floor(seconds or 0))
+  if seconds < 60 then
+    return L["%d s"]:format(seconds)
+  elseif seconds < 3600 then
+    return L["%d min"]:format(math.ceil(seconds / 60))
+  end
+  local h = math.floor(seconds / 3600)
+  local m = math.floor((seconds % 3600) / 60)
+  return m > 0 and L["%d h %d min"]:format(h, m) or L["%d h"]:format(h)
+end
 
 -- bytes, roughly: "12 KB", "1.4 MB"
 function UI.SyncBytes(bytes)
@@ -171,270 +216,6 @@ function UI.SyncMissingTotal(total)
     text = text .. " " .. L["(players send at once)"]
   end
   return text
-end
-
----------------------------------------------------------------------------------------------------------------------
--- the card
-
--- holder: the frame under the freshness cards; returns the card (card:Fit(width) lays it out at that width)
-function UI:CreateSyncActivity(v, holder)
-  local svc = ns.SyncService
-  local stack = UI.Stack(holder, 0)
-  local card = stack:Card(0)
-  local body = card.stack:Row(1, 0)
-  body.fits = true
-  local a = { moving = {}, rows = {}, cells = {} }
-  v.act = a
-
-  a.title = W.Text(body, "GameFontNormal")
-  a.title:SetText(L["Sync activity"])
-  a.syncNow = W.Button(body, L["Sync now"], 90, 20, function()
-    local ok, why = svc:SyncNow()
-    a.message = ok and L["Asked everyone for their latest data."] or W.Color("bad", why or "")
-    UI:RefreshSync()
-  end)
-  a.syncNow:SetWidth(math.ceil(a.syncNow.label:GetStringWidth() or 60) + 16)
-  v.syncNow = a.syncNow
-  a.bar = CreateFrame("Frame", nil, body)
-  a.bar:SetSize(110, 5)
-  a.bar.bg = a.bar:CreateTexture(nil, "BACKGROUND")
-  a.bar.bg:SetAllPoints()
-  a.bar.bg:SetColorTexture(1, 1, 1, 0.08)
-  a.bar.fill = a.bar:CreateTexture(nil, "ARTWORK")
-  a.bar.fill:SetPoint("TOPLEFT")
-  a.bar.fill:SetPoint("BOTTOMLEFT")
-  a.bar.fill:SetColorTexture(W.RGB("wait")[1], W.RGB("wait")[2], W.RGB("wait")[3], 1)
-  a.next = W.Text(body, "GameFontDisableSmall", "RIGHT")
-  a.status = W.Text(body, "GameFontHighlightSmall")
-  a.status:SetWordWrap(true)
-
-  local function progress(parent)
-    local b = CreateFrame("Frame", nil, parent)
-    b:SetSize(140, 6)
-    b.bg = b:CreateTexture(nil, "BACKGROUND")
-    b.bg:SetAllPoints()
-    b.bg:SetColorTexture(1, 1, 1, 0.08)
-    b.fill = b:CreateTexture(nil, "ARTWORK")
-    b.fill:SetPoint("TOPLEFT")
-    b.fill:SetPoint("BOTTOMLEFT")
-    local c = W.COLORS.accent
-    b.fill:SetColorTexture(c[1], c[2], c[3], 1)
-    return b
-  end
-  for i = 1, MAX_MOVING do
-    local r = CreateFrame("Frame", nil, body)
-    r:SetHeight(ROW_H)
-    r.who = W.Text(r, "GameFontHighlightSmall")
-    r.who:SetPoint("TOPLEFT", 0, -3)
-    r.who:SetWidth(150)
-    r.who:SetWordWrap(false)
-    -- Retry and Cancel on a transfer from someone (not on what you send)
-    r.cancel = W.Button(r, L["Cancel"], 56, 18, function()
-      if r.from then
-        local n = ns.SyncService:V2Cancel(r.from)
-        a.message = L["Cancelled %d from %s; asked for again later."]:format(n, r.from)
-        UI:RefreshSync()
-      end
-    end)
-    r.cancel:SetPoint("TOPRIGHT", 0, 0)
-    r.retry = W.Button(r, L["Retry"], 50, 18, function()
-      if r.from then
-        local n = ns.SyncService:V2Retry(r.from)
-        a.message = L["Asked %s again (%d)."]:format(r.from, n)
-        UI:RefreshSync()
-      end
-    end)
-    r.retry:SetPoint("RIGHT", r.cancel, "LEFT", -4, 0)
-    r.left = W.Text(r, "GameFontDisableSmall", "RIGHT")
-    r.left:SetWidth(110)
-    r.pct = W.Text(r, "GameFontHighlightSmall", "RIGHT")
-    r.pct:SetPoint("RIGHT", r.left, "LEFT", -8, 0)
-    r.pct:SetWidth(36)
-    r.bar = progress(r)
-    r.bar:SetPoint("RIGHT", r.pct, "LEFT", -8, 0)
-    r.what = W.Text(r, "GameFontHighlightSmall")
-    r.what:SetPoint("LEFT", r.who, "RIGHT", 8, 0)
-    r.what:SetPoint("RIGHT", r.bar, "LEFT", -10, 0)
-    -- why it isn't moving, under the row (after what it is: it's anchored to it)
-    r.why = W.Text(r, "GameFontDisableSmall")
-    r.why:SetPoint("TOPLEFT", r.what, "BOTTOMLEFT", 0, -3) -- under what it is (the design)
-    r.why:SetPoint("RIGHT", r.retry, "LEFT", -8, 0)
-    r.why:SetWordWrap(false)
-    W.Truncated(r.why)
-    r.what:SetWordWrap(false)
-    W.Truncated(r.what)
-    a.moving[i] = r
-  end
-
-  a.missHead = W.Text(body, "GameFontNormalSmall")
-  a.missHead:SetText(L["Missing here"])
-  a.missNote = W.Text(body, "GameFontDisableSmall")
-  a.missNote:SetText(L["what others have that you don't"])
-  a.missNote:SetWordWrap(false)
-  a.empty = W.Text(body, "GameFontDisableSmall")
-  -- the table: a header line, then a row per player and auction house (the DataTable's look: gold headers, a line
-  -- under each row, every other row tinted)
-  local function line(header)
-    local r = CreateFrame("Frame", nil, body)
-    r:SetHeight(ROW_H)
-    r.cells = {}
-    for k, c in ipairs(COLUMNS) do
-      local fs = W.Text(r, header and "GameFontNormalSmall" or "GameFontHighlightSmall", c.right and "RIGHT" or "LEFT")
-      fs:SetWordWrap(false)
-      r.cells[k] = fs
-      if header then
-        fs:SetText(c.label)
-      end
-    end
-    r.rule = r:CreateTexture(nil, "BORDER")
-    r.rule:SetPoint("BOTTOMLEFT")
-    r.rule:SetPoint("BOTTOMRIGHT")
-    r.rule:SetHeight(1)
-    r.rule:SetColorTexture(1, 1, 1, header and 0.12 or 0.05)
-    r.tint = r:CreateTexture(nil, "BACKGROUND")
-    r.tint:SetAllPoints()
-    r.tint:SetColorTexture(1, 1, 1, 0.025)
-    r.tint:Hide()
-    return r
-  end
-  a.head = line(true)
-  for i = 1, MAX_MISSING do
-    a.rows[i] = line(false)
-    a.rows[i].tint:SetShown(i % 2 == 0)
-  end
-  a.more = W.Text(body, "GameFontDisableSmall")
-  a.total = W.Text(body, "GameFontDisableSmall")
-  a.total:SetWordWrap(true)
-
-  -- lay it all out at the card's inner width, top to bottom; the body's height is what that takes
-  function body:Fit(width)
-    width = math.max(200, width or 600)
-    local d = a.data or {}
-    local y = 0
-    a.title:ClearAllPoints()
-    a.title:SetPoint("TOPLEFT", 0, -3)
-    a.syncNow:ClearAllPoints()
-    a.syncNow:SetPoint("TOPRIGHT", 0, 0)
-    a.bar:ClearAllPoints()
-    a.bar:SetPoint("RIGHT", a.syncNow, "LEFT", -10, 0)
-    a.next:ClearAllPoints()
-    a.next:SetPoint("RIGHT", a.bar, "LEFT", -8, 0)
-    a.next:SetText(d.next or "")
-    a.bar:SetShown(d.nextFrac ~= nil)
-    a.bar.fill:SetWidth(math.max(1, 110 * (d.nextFrac or 0)))
-    y = y + 24
-    if a.message and a.message ~= "" then
-      a.status:SetText(a.message)
-      a.status:ClearAllPoints()
-      a.status:SetPoint("TOPLEFT", 0, -y)
-      a.status:SetWidth(width)
-      a.status:Show()
-      y = y + math.ceil(a.status:GetStringHeight() or 12) + LINE_GAP
-    else
-      a.status:Hide()
-    end
-    local moving = d.moving or {}
-    for i, r in ipairs(a.moving) do
-      local m = moving[i]
-      r:SetShown(m ~= nil)
-      if m then
-        r:ClearAllPoints()
-        r:SetPoint("TOPLEFT", 0, -y)
-        r:SetWidth(width)
-        r.who:SetText(m.mine and W.Dim(m.who) or m.who)
-        r.what:SetText(m.what)
-        r.pct:SetText(math.floor(100 * m.frac + 0.5) .. "%")
-        r.left:SetText(m.left)
-        r.bar.fill:SetWidth(math.max(1, 140 * math.min(1, m.frac)))
-        r.from = m.from
-        r.left:ClearAllPoints()
-        if m.from then
-          r.left:SetPoint("RIGHT", r.retry, "LEFT", -8, 0)
-        else
-          r.left:SetPoint("TOPRIGHT", 0, -3)
-        end
-        r.retry:SetShown(m.from ~= nil)
-        r.cancel:SetShown(m.from ~= nil)
-        r.why:SetText(m.why or "")
-        r.why:SetShown(m.why ~= nil)
-        local h = m.why and (ROW_H + 14) or ROW_H
-        r:SetHeight(h)
-        y = y + h
-      end
-    end
-    y = y + LINE_GAP
-    a.missHead:ClearAllPoints()
-    a.missHead:SetPoint("TOPLEFT", 0, -y)
-    a.missNote:ClearAllPoints()
-    a.missNote:SetPoint("LEFT", a.missHead, "RIGHT", 8, 0)
-    a.missNote:SetPoint("RIGHT", body, "RIGHT", 0, 0)
-    y = y + 18
-    local rows = d.rows or {}
-    a.empty:SetShown(#rows == 0)
-    a.head:SetShown(#rows > 0)
-    if #rows == 0 then
-      for _, r in ipairs(a.rows) do -- (rows drawn while there were some)
-        r:Hide()
-      end
-      a.empty:SetText(d.emptyText or "")
-      a.empty:ClearAllPoints()
-      a.empty:SetPoint("TOPLEFT", 0, -y)
-      y = y + 16
-    else
-      -- the columns: fixed widths, the state gets the rest
-      local fixed = 0
-      for _, c in ipairs(COLUMNS) do
-        fixed = fixed + (c.width or 0) + COL_GAP
-      end
-      local rest = math.max(80, width - fixed)
-      local function place(r)
-        r:ClearAllPoints()
-        r:SetPoint("TOPLEFT", 0, -y)
-        r:SetWidth(width)
-        local x = 4
-        for k, c in ipairs(COLUMNS) do
-          local w = c.width or rest
-          r.cells[k]:ClearAllPoints()
-          r.cells[k]:SetPoint("LEFT", x, 0)
-          r.cells[k]:SetWidth(w)
-          x = x + w + COL_GAP
-        end
-        y = y + ROW_H
-      end
-      place(a.head)
-      for i, r in ipairs(a.rows) do
-        local cells = rows[i]
-        r:SetShown(cells ~= nil)
-        if cells then
-          place(r)
-          for k, fs in ipairs(r.cells) do
-            fs:SetText(cells[k] or "")
-          end
-        end
-      end
-    end
-    a.more:SetShown((d.more or 0) > 0)
-    if (d.more or 0) > 0 then
-      a.more:SetText(L["+ %d more"]:format(d.more))
-      a.more:ClearAllPoints()
-      a.more:SetPoint("TOPLEFT", 0, -y - 2)
-      y = y + 16
-    end
-    a.total:SetShown(d.total ~= nil)
-    if d.total then
-      a.total:SetText(d.total)
-      a.total:ClearAllPoints()
-      a.total:SetPoint("TOPLEFT", 0, -y - LINE_GAP)
-      a.total:SetWidth(width)
-      y = y + LINE_GAP + math.ceil(a.total:GetStringHeight() or 12)
-    end
-    self:SetHeight(math.max(1, y + 2))
-  end
-
-  function a:Height(width)
-    return stack:Height(width)
-  end
-  return a
 end
 
 -- what the card shows now (RefreshSync calls it; the layout happens when the section measures itself)

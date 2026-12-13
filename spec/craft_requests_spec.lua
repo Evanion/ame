@@ -262,8 +262,8 @@ describe("CraftRequests", function()
         PREFIX = "AME1",
         enabled = true,
         transport = {
-          Send = function(_, _prefix, msg, dist, to)
-            sent[#sent + 1] = { msg = msg, dist = dist, to = to }
+          Send = function(_, _prefix, msg, dist, to, prio)
+            sent[#sent + 1] = { msg = msg, dist = dist, to = to, prio = prio }
           end,
         },
         IsMine = function(_, name)
@@ -283,6 +283,7 @@ describe("CraftRequests", function()
       assert.equals("new", R.Get(r.id).state)
       assert.equals("crafter", R.Get(r.id).side)
       assert.equals(1, #sent)
+      assert.equals("NORMAL", sent[1].prio) -- ahead of price data, which goes as BULK
       assert.equals("WHISPER", sent[1].dist)
       assert.equals("Zakzu", sent[1].to)
       assert.equals("craft", ns.Sync.Decode(sent[1].msg).type)

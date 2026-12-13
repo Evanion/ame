@@ -487,9 +487,6 @@ function Service:Received(shard, sender, done, result, scanned)
     end
   end
   self:Changed()
-  if ns.UI and ns.UI.frame and ns.UI.frame:IsShown() then
-    ns.UI:RefreshViewOptions()
-  end
   if scanned then -- fresh prices: now
     AME:InvalidateIndex(shard)
     if shard == AME:CurrentShard() then

@@ -35,9 +35,6 @@ function AME:CheckAlerts(index)
   elseif #fired > 0 and ns.Settings:Get("alertSound") and PlaySound and SOUNDKIT then
     PlaySound(SOUNDKIT.RAID_WARNING or SOUNDKIT.TELL_MESSAGE or 3081)
   end
-  if #fired > 0 and ns.UI and ns.UI.RefreshMarket then
-    ns.UI:RefreshMarket()
-  end
 end
 
 AME.INDEX_DAYS = 30
@@ -363,3 +360,32 @@ function AME:RestoreIndexes()
     end
   end)
 end
+
+-- ItemCache facts (class, name, quality) for every item in the index, a few per frame, so the first Market screen
+-- doesn't look them all up at once. Run a few seconds after login and whenever an index is built or restored.
+function AME:WarmItemFacts()
+  self.factsWarming = true -- from the first call on (after login's rush), each new index is warmed too
+  local index = self:CachedIndex(self:CurrentShard())
+  if not index or self.factsWarmed == index then
+    return
+  end
+  -- not while the saved variant names are still unpacking: the first variant looked up would unpack the rest at
+  -- once (a 96 ms frame after login)
+  if ns.Packed and ns.Packed.tasks and next(ns.Packed.tasks) then
+    return C_Timer.After(1, function()
+      self:WarmItemFacts()
+    end)
+  end
+  self.factsWarmed = index
+  self.jobs:Add("item-facts", function(job)
+    for id in pairs(index.items) do
+      ns.ItemCache.Get(id)
+      job:Checkpoint() -- after each: one item can cost a few ms (the game's item data), so 100 at once made 300 ms
+    end
+  end)
+end
+ns.Events.On("IndexReady", function()
+  if AME.factsWarming then
+    AME:WarmItemFacts()
+  end
+end)
