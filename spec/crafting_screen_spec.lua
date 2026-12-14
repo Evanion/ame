@@ -586,6 +586,10 @@ describe("Crafting", function()
       assert.equals("lv:train:2", rows[3].key)
       local d = CP.LevelingDetail(plan.steps[1])
       assert.equals(120, d.bar.green)
+      assert.is_nil(d.bar.at)
+      local mine = CP.LevelingDetail(plan.steps[1], 95) -- your skill: marked, and inside the bar
+      assert.equals(95, mine.bar.at)
+      assert.is_true(mine.bar.lo <= 95)
       assert.equals(44, d.mats[1].count)
     end)
 

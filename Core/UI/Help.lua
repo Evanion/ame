@@ -1484,7 +1484,7 @@ function Help.Articles()
               L["where the path reaches the skill cap: visit your trainer for the next rank."],
             }, {
               L["Click a step"],
-              L["for its skill colours and reagents."],
+              L["for its reagents and a bar of the recipe's skill colours: the step shaded white, and a white line where your skill is now."],
             }, {
               L["Queue the steps"],
               L["puts the whole path's crafts on the craft queue."],
