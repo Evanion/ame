@@ -13,7 +13,7 @@
 --                action?, empty? }
 --   makebar    { count?, label?, recipe?, buttons = { { key, label, variant?, call? } }, action? }
 --   craftbutton { label, variant?, call?, payload?, action? }
---   skillbar   { lo, yellow, green, grey, hi, from?, to? }
+--   skillbar   { lo, yellow, green, grey, hi, from?, to?, at? }   from-to: the step, shaded; at: your skill, a marker
 -- A button with `call` runs the game's own action from the click (CraftingUI.Calls: create, createAll, craftNext),
 -- then dispatches its action with { key, count, recipe, ran } to report it.
 local _, ns = ...
@@ -741,6 +741,7 @@ Layout.Register("skillbar", {
     hi = "number",
     from = "number?",
     to = "number?",
+    at = "number?",
   },
   create = function(parent)
     local f = CreateFrame("Frame", nil, parent)
@@ -751,6 +752,9 @@ Layout.Register("skillbar", {
       f.parts[i] = t
     end
     f.mark = f:CreateTexture(nil, "OVERLAY")
+    -- your skill: a white line standing out of the bar, edged dark so it shows on the white step too
+    f.atEdge = f:CreateTexture(nil, "OVERLAY", nil, 6)
+    f.at = f:CreateTexture(nil, "OVERLAY", nil, 7)
     return f
   end,
   update = function(f, p)
@@ -763,17 +767,32 @@ Layout.Register("skillbar", {
     for i, t in ipairs(f.parts) do
       Kit.Bar(t, CraftingUI.DiffColor(t.diff))
       t:ClearAllPoints()
-      t:SetPoint("TOPLEFT", (edges[i] - p.lo) * scale, 0)
+      t:SetPoint("TOPLEFT", (edges[i] - p.lo) * scale, -3)
       t:SetSize(math.max(1, (edges[i + 1] - edges[i]) * scale), 14)
     end
     local white = Kit.C("white")
     f.mark:SetColorTexture(white[1], white[2], white[3], 0.35)
     f.mark:ClearAllPoints()
-    f.mark:SetPoint("TOPLEFT", ((p.from or p.lo) - p.lo) * scale, 0)
+    f.mark:SetPoint("TOPLEFT", ((p.from or p.lo) - p.lo) * scale, -3)
     f.mark:SetSize(math.max(2, ((p.to or p.from or p.lo) - (p.from or p.lo)) * scale), 14)
     f.mark:SetShown(p.from ~= nil)
+    local at = p.at and math.max(p.lo, math.min(p.hi, p.at))
+    if at then
+      local x = math.min(w - 2, (at - p.lo) * scale)
+      local dark = Kit.C("bg")
+      f.atEdge:SetColorTexture(dark[1], dark[2], dark[3], 1)
+      f.atEdge:ClearAllPoints()
+      f.atEdge:SetPoint("TOPLEFT", x - 1, 0)
+      f.atEdge:SetSize(4, 20)
+      f.at:SetColorTexture(white[1], white[2], white[3], 1)
+      f.at:ClearAllPoints()
+      f.at:SetPoint("TOPLEFT", x, -1)
+      f.at:SetSize(2, 18)
+    end
+    f.atEdge:SetShown(at ~= nil)
+    f.at:SetShown(at ~= nil)
   end,
   size = function()
-    return 270, 14
+    return 270, 20 -- the bar 14 high, with room above and below for your skill's marker
   end,
 })

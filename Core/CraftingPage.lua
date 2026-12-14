@@ -1287,8 +1287,9 @@ function CP.LevelingRows(plan, recipeName)
   return rows
 end
 
--- the picked step's right column: card, the colour bar's edges, reagents, the step's net
-function CP.LevelingDetail(st)
+-- the picked step's right column: card, the colour bar's edges (and where your skill is now: at), reagents, the
+-- step's net
+function CP.LevelingDetail(st, skill)
   if not (st and st.entry) then
     return nil
   end
@@ -1299,7 +1300,8 @@ function CP.LevelingDetail(st)
     or ""
   local yellow, grey = c.yellow or st.from, c.grey or st.to
   local green = math.floor((yellow + grey) / 2)
-  local lo = math.min(st.from, c.learnAt or st.from, yellow)
+  -- your skill a little in from the left edge, so its marker shows
+  local lo = math.min(st.from, c.learnAt or st.from, yellow, skill and skill - 3 or st.from)
   local mats = {}
   for _, g in ipairs(c.recipe.reagents or {}) do
     mats[#mats + 1] = { key = "lvm:" .. g[1], item = g[1], count = g[2] * st.crafts }
@@ -1307,7 +1309,16 @@ function CP.LevelingDetail(st)
   return {
     item = c.recipe.product,
     subtitle = L["Skill %d to %d · %s · ~%d crafts"]:format(st.from, st.to, known, st.crafts),
-    bar = { lo = lo, yellow = yellow, green = green, grey = grey, hi = grey + 10, from = st.from, to = st.to },
+    bar = {
+      lo = lo,
+      yellow = yellow,
+      green = green,
+      grey = grey,
+      hi = math.max(grey + 10, skill or 0),
+      from = st.from,
+      to = st.to,
+      at = skill,
+    },
     crafts = st.crafts,
     mats = mats,
     net = st.net,
