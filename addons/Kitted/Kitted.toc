@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Kitted
+## Notes: Gear scores, upgrade arrows and best-in-slot lists with where each item drops. /kitted
+## Author: Evanion
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Chest_Plate06
+## SavedVariables: KittedDB
+## OptionalDeps: Kitted_Data
+## X-License: LGPL-3.0-or-later
+
+Core\Init.lua

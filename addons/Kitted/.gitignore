@@ -1,0 +1,7 @@
+Libs/
+.release/
+.vscode/
+Thumbs.db
+.DS_Store
+.cache/
+.cache/

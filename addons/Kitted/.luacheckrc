@@ -1,0 +1,25 @@
+-- luacheck config. WoW runs Lua 5.1.
+std = "lua51"
+max_line_length = 120
+max_string_line_length = false
+max_code_line_length = false
+codes = true
+
+exclude_files = { "Libs/**", ".release/**", ".cache/**", "Kitted_Data/Generated/**" }
+
+ignore = {
+  "212/self", -- unused self argument (method style)
+  "432/self", -- shadowing self in nested script handlers
+  "21./_.+", -- unused, named so on purpose
+}
+
+read_globals = {
+  "SlashCmdList", "print", "CreateFrame", "C_Timer", "UIParent", "GameTooltip", "hooksecurefunc",
+  "C_Item", "C_TooltipInfo", "TooltipDataProcessor", "C_Container", "C_Spell", "C_Traits", "C_AddOns", "Enum",
+  "GetItemStats", "GetItemSpell", "GetInventoryItemLink", "GetInventorySlotInfo", "UnitClass", "InCombatLockdown",
+}
+
+-- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table
+globals = { "SLASH_KITTED1", "KittedDB", "SlashCmdList.KITTED" }
+
+files["spec/**"] = { std = "+busted" }
