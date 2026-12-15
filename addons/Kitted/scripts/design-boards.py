@@ -158,7 +158,7 @@ def window(tab, body, left, right, w=W, h=H):
 
 
 COLS = "display: flex; align-items: center; gap: 10px; padding: 0 8px; box-sizing: border-box; flex: none"
-STATUS_L = f'Scale <span style="color: {TEXT}">Restoration</span> · Druid, from your talents'
+STATUS_L = f'Scale <span style="color: {TEXT}">Restoration</span> · from your Resto set'
 STATUS_R = "Item data: WoWSims Forever, 2026-12-15"
 
 
@@ -344,17 +344,16 @@ def segmented(options, active):
 def doll_tools():
     return (
         '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
-        + dropdown("Druid · Restoration", 160)
-        + dropdown("Phase 1 · Dungeons", 190)
-        + segmented(("Loadout", "What I wear"), "Loadout")
+        + dropdown("Set: Resto · Restoration", 190)
+        + dropdown("Loadout: Phase 1 · Dungeons", 210)
+        + segmented(("Loadout", "My set"), "Loadout")
         + '<span style="flex: 1"></span>'
         + f'<span style="color: {DIM}">Score</span><span style="color: {TEXT}">482.0</span>'
-        + f'<span style="color: {DIM}">· yours 371.5 (77%)</span>'
+        + f'<span style="color: {DIM}">· Resto set 371.5 (77%)</span>'
         + "</div>"
     )
 
-
-# the loadout menu, open: each spec's loadouts; WoWSims' are read-only, a copy is yours to change
+# the set menu, open: each equipment set with its loadouts; WoWSims' are read-only, a copy is yours to change
 def menu_head(text):
     return (
         f'<div style="height: 22px; line-height: 22px; padding: 0 10px; font-size: 11px; font-weight: 600; '
@@ -372,22 +371,20 @@ def menu_row(name, note, on=False):
 
 
 LOADOUT_MENU = (
-    f'<div style="position: absolute; left: 178px; top: 100px; width: 300px; box-sizing: border-box; '
+    f'<div style="position: absolute; left: 10px; top: 100px; width: 320px; box-sizing: border-box; '
     f'padding: 6px 0; background: {PANEL}; border: 1px solid {CONTROL_LINE}; box-shadow: 0 6px 18px #000000">'
-    + menu_head("Restoration")
+    + menu_head("Resto · Restoration")
     + menu_row("Phase 1 · Dungeons", "WoWSims", True)
     + menu_row("Phase 2 · Onyxia", "WoWSims")
-    + menu_row("My resto set", "yours")
-    + menu_head("Feral (cat)")
+    + menu_row("My resto goal", "yours")
+    + menu_head("Bear · Feral (bear)")
     + menu_row("Phase 1 · Dungeons", "WoWSims")
-    + menu_row("Cat", "yours")
-    + menu_head("Feral (bear)")
+    + menu_row("Fire resistance for Onyxia", "yours")
+    + menu_head("Cat · Feral (cat)")
     + menu_row("Phase 1 · Dungeons", "WoWSims")
-    + menu_row("Bear", "yours")
-    + menu_head("Equipment sets (the game's)")
-    + menu_row("Resto", "Restoration scale")
-    + menu_row("Bear", "Feral (bear) scale")
-    + menu_row("Cat", "Feral (cat) scale")
+    + menu_head("Not in a set")
+    + menu_row("Balance · Phase 1 · Dungeons", "WoWSims")
+    + menu_row("Another class or spec…", "")
     + f'<div style="margin: 6px 0 0; padding: 8px 10px 2px; display: flex; flex-wrap: wrap; gap: 6px; '
     f'border-top: 1px solid {LINE}">'
     + button("New")
@@ -396,11 +393,11 @@ LOADOUT_MENU = (
     + button("Delete")
     + button("Import")
     + button("Export")
-    + button("Save as equipment set")
     + "</div>"
     + f'<div style="padding: 6px 10px 2px; font-size: 11px; line-height: 14px; color: {DIM}">WoWSims\' loadouts '
-    "are read-only: Copy one to change it. In your own, click a slot and pick any item and enchant. Your "
-    "equipment sets come from the game's Equipment Manager; Copy one to start a loadout from it.</div>"
+    "are read-only: Copy one to change it. In your own, click a slot and pick any item and enchant. The sets "
+    "are the game's, from the Equipment Manager: a set decides the spec and scale, and My set shows it, even "
+    "from the bank.</div>"
     + "</div>"
 )
 
@@ -470,7 +467,7 @@ BOARDS["Slot.dc.html"] = (
 )
 
 BOARDS["Loadouts.dc.html"] = (
-    "Loadouts per spec: WoWSims' and yours (G11)",
+    "Loadouts per equipment set: WoWSims' and yours (G11)",
     W,
     DOLL_H,
     '<div style="position: relative; flex: none">'
@@ -884,15 +881,16 @@ BOARDS["Guide.dc.html"] = (
             "Scores",
             [
                 "An item's score is each stat times its weight in your scale, added up.",
-                "Your scale follows your talents: the tree with the most points (Feral: cat until you pick bear).",
+                "Each equipment set has its scale: Resto scores as Restoration, Bear as Feral (bear). Without sets, your talents decide.",
                 "Weights come from WoWSims. Edit them, or paste a Pawn scale string under Import.",
             ],
         )
         + guide(
             "Loadouts",
             [
-                "A loadout is a full set of gear and enchants for one spec. The model shows you wearing it.",
+                "A loadout is the gear and enchants you aim for with one of your equipment sets. The model wears it.",
                 "WoWSims' loadouts per spec and phase are read-only. Copy one, then click a slot to change it.",
+                "My set shows the set as it is, its items in your bags or bank, against the loadout.",
             ],
         )
         + guide(
