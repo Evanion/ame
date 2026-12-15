@@ -11,4 +11,5 @@ Every item name is a link: quality colour, icon, tooltip, Shift-click.
 | Upgrade arrow on bag items | G2 |
 | Scales: editor and Pawn import | G3 |
 | BiS window | G6 |
+| Comparison view and the WoWSims export button | G9, G10 |
 | Guide | G8 |

@@ -61,6 +61,12 @@ Working name **Kitted** (`/armory`; to be decided). Two addons, built like AME:
 | G6 | see my BiS list | a window per class/spec and phase/raid tier: one row per slot, ranked items with source (instance, boss, drop %, vendor, quest, craft), a tick when I own it (bags/bank, via Syndicator if present) |
 | G7 | know where an item drops | the tooltip shows "BiS for <spec> (rank N)" and its source |
 | G8 | read how it works | a Guide: scales and Pawn import, how sets and procs are valued and what is not, where the data comes from |
+| G9 | see what changes before I equip an item | a comparison view (from the tooltip or the BiS window) shows the new item against what it would replace: each stat up or down, the score change, a set bonus it completes or breaks, procs and on-use effects marked "estimated"; both rings and both trinkets offered, a two-hander weighed against main hand + off hand |
+| G10 | get a real sim of the change | a button copies my gear, with the new item swapped in, as a WoWSims import string to paste on the WoWSims site, which sims both setups. Kitted runs no combat sim itself |
+
+Not planned: a combat sim inside the addon. It would need a rotation and formulas per class and spec (Forever
+reworked every class's talents), would go stale with each balance patch, and cannot run long in game; WoWSims
+already does it (G10).
 
 ### Scoring rules
 - Score = sum(stat x weight) + socket/enchant values (later) + set delta + proc estimate.
@@ -89,5 +95,7 @@ Working name **Kitted** (`/armory`; to be decided). Two addons, built like AME:
 4. **Tooltip + bag arrows** (TooltipDataProcessor, ContainerFrame hooks, Baganator plug-in), spec detection.
 5. **Scale editor** and Pawn import.
 6. **BiS window** with sources and ownership.
-7. **Guide**.
-8. In-game probe: spec detection via C_Traits, tooltip in compare frames, combat secrets.
+7. **Comparison view** (G9).
+8. **WoWSims export** (G10): first check WoWSims Forever's import format and whether it models Forever's talents.
+9. **Guide**.
+10. In-game probe: spec detection via C_Traits, tooltip in compare frames, combat secrets.
