@@ -195,113 +195,288 @@ def tick(on):
     )
 
 
-# --- Best in slot (G6, G7) -----------------------------------------------------------------------------------------
-# Real classic items, used as examples only; scores are illustrative. The real lists come from Kitted_Data.
-BIS = [
-    ("Head", "Lionheart Helm", "epic", "Blacksmithing", "crafted", "38.4", True, 2),
-    ("Neck", "Onyxia Tooth Pendant", "epic", "Onyxia's Lair · quest for the head", "", "21.0", False, 3),
-    ("Back", "Cape of the Black Baron", "epic", "Stratholme · Baron Rivendare", "12%", "17.2", True, 1),
-    ("Chest", "Savage Gladiator Chain", "epic", "Blackrock Depths · Gorosh the Dervish", "14%", "40.1", True, 2),
-    ("Hands", "Devilsaur Gauntlets", "rare", "Leatherworking", "crafted", "24.6", False, 1),
-    ("Waist", "Brigam Girdle", "rare", "Dire Maul · tribute chest", "", "19.8", False, 2),
-    ("Legs", "Devilsaur Leggings", "rare", "Leatherworking", "crafted", "33.5", True, 1),
-    ("Finger", "Tarnished Elven Ring", "rare", "Dire Maul · tribute chest", "", "16.9", False, 2),
-    ("Trinket", "Hand of Justice", "rare", "Blackrock Depths · trash", "0.1%", "22.4 est.", False, 1),
-    ("Trinket", "Blackhand's Breadth", "epic", "Upper Blackrock Spire · Drakkisath", "9%", "20.0", True, 0),
-    ("Main hand", "Dal'Rend's Sacred Charge", "rare", "Upper Blackrock Spire · Rend", "16%", "35.7 +set", True, 1),
-    ("Off hand", "Dal'Rend's Tribal Guardian", "rare", "Upper Blackrock Spire · Rend", "16%", "31.2 +set", False, 1),
+# --- Best in slot: the character screen (G6, G7) -------------------------------------------------------------------
+# Laid out like the game's character window: eight slots down each side, the weapons below, the model between. A
+# small slot beside each enchantable slot holds the enchant. Real classic items and enchants, used as examples only;
+# sources and scores are illustrative. The real lists come from Kitted_Data.
+DOLL_H = 640
+OWNED = f'<span style="color: {ACCENT_HEX}">Owned</span> · '
+
+# slot, item, quality, source, owned, enchant (None: the slot takes none)
+LEFT = [
+    ("Head", "Lionheart Helm", "epic", "Blacksmithing", True, "Lesser Arcanum of Voracity"),
+    ("Neck", "Onyxia Tooth Pendant", "epic", "Onyxia's Lair · quest", False, None),
+    ("Shoulder", "Black Dragonscale Shoulders", "rare", "Leatherworking", False, ""),
+    ("Back", "Cape of the Black Baron", "epic", "Stratholme · Baron Rivendare", True, "Lesser Agility"),
+    ("Chest", "Savage Gladiator Chain", "epic", "Blackrock Depths · Gorosh", True, "Greater Stats"),
+    ("Shirt", None, None, None, False, None),
+    ("Tabard", None, None, None, False, None),
+    ("Wrist", "Imperial Plate Bracers", "rare", "Blacksmithing", False, "Superior Strength"),
+]
+RIGHT = [
+    ("Hands", "Devilsaur Gauntlets", "rare", "Leatherworking", False, "Greater Strength"),
+    ("Waist", "Brigam Girdle", "rare", "Dire Maul · tribute", False, None),
+    ("Legs", "Devilsaur Leggings", "rare", "Leatherworking", True, "Lesser Arcanum of Voracity"),
+    ("Feet", "Black Dragonscale Boots", "rare", "Leatherworking", False, "Greater Agility"),
+    ("Finger", "Tarnished Elven Ring", "rare", "Dire Maul · tribute", False, None),
+    ("Finger", "Magni's Will", "rare", "Blackrock Depths · quest", True, None),
+    ("Trinket", "Hand of Justice", "rare", "Blackrock Depths · trash", False, None),
+    ("Trinket", "Blackhand's Breadth", "epic", "Upper Blackrock Spire · Drakkisath", True, None),
+]
+WEAPONS = [
+    ("Main hand", "Dal'Rend's Sacred Charge", "rare", "Upper Blackrock Spire · Rend", True, "Crusader"),
+    ("Off hand", "Dal'Rend's Tribal Guardian", "rare", "Upper Blackrock Spire · Rend", False, "Crusader"),
+    ("Ranged", "Satyr's Bow", "rare", "Dire Maul · Zevrim Thornhoof", False, "Sniper Scope"),
 ]
 
 
-def bis_row(slot, name, quality, source, chance, score, owned, more, open_=False):
-    alt = f"+{more} more" if more else ""
+def big_slot(slot, quality, picked=False):
+    if not quality:
+        return (
+            f'<div title="{slot}" style="width: 37px; height: 37px; flex: none; box-sizing: border-box; '
+            f'background: #151515; border: 1px solid #2c2c2c; opacity: 0.6"></div>'
+        )
+    ring = f"; box-shadow: 0 0 0 2px {ACCENT_HEX}" if picked else ""
     return (
-        f'<div style="height: {ROW}px; {COLS}; border-top: 1px solid {LINE_SOFT}'
-        f'{"; background: " + CONTROL if open_ else ""}">'
-        + cell(64, slot, DIM)
-        + cell(0, item(name, quality), grow=True)
-        + cell(236, source, SOFT)
-        + cell(52, chance, DIM, "right")
-        + cell(70, score, TEXT, "right")
-        + cell(30, tick(owned), align="center")
-        + cell(52, f'<span style="color: {DIM}; font-size: 11px">{alt}</span>', align="right")
+        f'<a href="#" aria-label="{slot}" style="width: 37px; height: 37px; flex: none; box-sizing: border-box; '
+        f"display: block; background: linear-gradient(180deg, #3b3f48, #1b1d22); "
+        f'border: 1px solid {Q[quality]}{ring}"></a>'
+    )
+
+
+def enchant_slot(enchant):
+    """The small slot: the enchant's icon; empty and dashed when the list names none; absent if the slot takes none."""
+    if enchant is None:
+        return '<span style="width: 18px; flex: none"></span>'
+    if enchant == "":
+        return (
+            f'<span title="No enchant in this list" style="width: 18px; height: 18px; flex: none; box-sizing: '
+            f'border-box; border: 1px dashed {CONTROL_LINE}"></span>'
+        )
+    return (
+        f'<a href="#" aria-label="Enchant: {enchant}" title="{enchant}" style="width: 18px; height: 18px; flex: none; '
+        f"box-sizing: border-box; display: block; background: linear-gradient(180deg, #4a4f5a, #22252b); "
+        f'border: 1px solid {Q["uncommon"]}"></a>'
+    )
+
+
+def slot_text(name, quality, source, owned, enchant, right=False):
+    if not name:
+        return '<span style="flex: 1; min-width: 0"></span>'
+    align = "flex-end" if right else "flex-start"
+    ench = f'<span style="color: {Q["uncommon"]}">{enchant}</span>' if enchant else ""
+    return (
+        f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: {align}; gap: 1px; '
+        f'text-align: {"right" if right else "left"}">'
+        f'<a href="#" style="max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; '
+        f'text-decoration: none; color: {Q[quality]}">[{name}]</a>'
+        f'<span style="max-width: 100%; font-size: 11px; white-space: nowrap; overflow: hidden; '
+        f'text-overflow: ellipsis; color: {DIM}">{OWNED if owned else ""}{source}</span>'
+        f'<span style="max-width: 100%; font-size: 11px; white-space: nowrap; overflow: hidden; '
+        f'text-overflow: ellipsis">{ench}</span>'
+        "</span>"
+    )
+
+
+def doll_slot(slot, name, quality, source, owned, enchant, right=False, picked=False, w=250):
+    parts = [big_slot(slot, quality, picked), enchant_slot(enchant), slot_text(name, quality, source, owned, enchant, right)]
+    if right:
+        parts.reverse()
+    return (
+        f'<div style="width: {w}px; height: 46px; flex: none; display: flex; align-items: center; gap: 6px">'
+        + "".join(parts)
         + "</div>"
     )
 
 
-BIS_HEAD = (
-    cell(64, "Slot", DIM)
-    + cell(0, "Item", DIM, grow=True)
-    + cell(236, "Source", DIM)
-    + cell(52, "Drop", DIM, "right")
-    + cell(70, "Score", DIM, "right")
-    + cell(30, "Have", DIM, "center")
-    + cell(52, "", DIM)
-)
+def model(inner=None):
+    if inner is None:
+        inner = (
+            f'<div style="margin: auto; padding: 0 16px; text-align: center; line-height: 16px; color: {DIM}">'
+            "Your character in this loadout: the game's own model, every item tried on. Drag to turn, wheel to "
+            "zoom.</div>"
+        )
+    return (
+        f'<div style="flex: 1; min-width: 0; align-self: stretch; box-sizing: border-box; display: flex; '
+        f"flex-direction: column; background: linear-gradient(180deg, #23252b, #101114); "
+        f'border: 1px solid {LINE}">{inner}</div>'
+    )
 
 
-def bis_tools():
+def doll(picked=None, centre=None):
+    def col(rows, right):
+        return (
+            '<div style="width: 250px; flex: none; display: flex; flex-direction: column; justify-content: '
+            'space-between">'
+            + "".join(doll_slot(*r, right=right, picked=(r[1] == picked)) for r in rows)
+            + "</div>"
+        )
+
+    weapons = (
+        '<div style="display: flex; justify-content: space-between; flex: none; height: 46px">'
+        + "".join(doll_slot(*r, picked=(r[1] == picked), w=250) for r in WEAPONS)
+        + "</div>"
+    )
+    return (
+        '<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">'
+        '<div style="flex: 1; min-height: 0; display: flex; gap: 12px">'
+        + col(LEFT, False)
+        + model(centre)
+        + col(RIGHT, True)
+        + "</div>"
+        + weapons
+        + "</div>"
+    )
+
+
+def segmented(options, active):
+    out = []
+    for name in options:
+        on = name == active
+        out.append(
+            f'<button style="height: 24px; padding: 0 10px; font-size: 12px; '
+            f"background: {PRIMARY if on else CONTROL}; border: 1px solid {ACCENT_HEX if on else CONTROL_LINE}; "
+            f'color: {WHITE if on else SOFT}">{name}</button>'
+        )
+    return '<div style="display: flex; flex: none">' + "".join(out) + "</div>"
+
+
+def doll_tools():
     return (
         '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
-        + dropdown("Warrior · Fury", 150)
-        + dropdown("Phase 1 · Dungeons", 170)
-        + f'<label style="display: flex; align-items: center; gap: 6px; color: {SOFT}">'
-        '<input type="checkbox"> Only what I lack</label>'
+        + dropdown("Warrior · Fury", 140)
+        + dropdown("Phase 1 · Dungeons", 190)
+        + segmented(("Loadout", "What I wear"), "Loadout")
         + '<span style="flex: 1"></span>'
-        + button("Compare with what I wear")
+        + f'<span style="color: {DIM}">Score</span><span style="color: {TEXT}">482.0</span>'
+        + f'<span style="color: {DIM}">· yours 371.5 (77%)</span>'
         + "</div>"
     )
+
+
+# the loadout menu, open: each spec's loadouts; WoWSims' are read-only, a copy is yours to change
+def menu_head(text):
+    return (
+        f'<div style="height: 22px; line-height: 22px; padding: 0 10px; font-size: 11px; font-weight: 600; '
+        f'color: {HEADING}">{text}</div>'
+    )
+
+
+def menu_row(name, note, on=False):
+    return (
+        f'<button style="width: 100%; height: 24px; box-sizing: border-box; display: flex; align-items: center; '
+        f"justify-content: space-between; gap: 8px; padding: 0 10px; border: 0; font-size: 12px; text-align: left; "
+        f'background: {CONTROL if on else "transparent"}; color: {WHITE if on else TEXT}">'
+        f'<span>{name}</span><span style="font-size: 11px; color: {DIM}">{note}</span></button>'
+    )
+
+
+LOADOUT_MENU = (
+    f'<div style="position: absolute; left: 160px; top: 100px; width: 300px; box-sizing: border-box; '
+    f'padding: 6px 0; background: {PANEL}; border: 1px solid {CONTROL_LINE}; box-shadow: 0 6px 18px #000000">'
+    + menu_head("Fury")
+    + menu_row("Phase 1 · Dungeons", "WoWSims", True)
+    + menu_row("Phase 2 · Onyxia", "WoWSims")
+    + menu_row("My raid set", "yours")
+    + menu_row("Pre-raid on a budget", "yours")
+    + menu_head("Protection")
+    + menu_row("Phase 1 · Dungeons", "WoWSims")
+    + menu_row("Tank set", "yours")
+    + f'<div style="margin: 6px 0 0; padding: 8px 10px 2px; display: flex; flex-wrap: wrap; gap: 6px; '
+    f'border-top: 1px solid {LINE}">'
+    + button("New")
+    + button("Copy")
+    + button("Rename")
+    + button("Delete")
+    + button("Import")
+    + button("Export")
+    + "</div>"
+    + f'<div style="padding: 6px 10px 2px; font-size: 11px; line-height: 14px; color: {DIM}">WoWSims\' loadouts '
+    "are read-only: Copy one to change it. In your own, click a slot and pick any item and enchant.</div>"
+    + "</div>"
+)
 
 
 BOARDS = {}
 
 BOARDS["Main.dc.html"] = (
-    "Best in slot (G6)",
+    "Best in slot, on the character screen (G6)",
     W,
-    H,
+    DOLL_H,
     window(
         "Best in slot",
-        bis_tools() + table(BIS_HEAD, [bis_row(*r) for r in BIS]),
-        f'<span style="color: {TEXT}">6</span> of 12 in your bags or bank',
+        doll_tools() + doll(),
+        f'<span style="color: {TEXT}">7</span> of 17 owned · click a slot for every choice',
         "List: WoWSims preset, ranked by your Fury scale",
+        h=DOLL_H,
     ),
 )
 
 ALTS = [
-    ("Onyxia Tooth Pendant", "epic", "Onyxia's Lair · quest for the head", "", "21.0", False),
-    ("Mark of Fordring", "rare", "Eastern Plaguelands · quest", "", "19.6", False),
-    ("Barbed Choker", "rare", "Lower Blackrock Spire · Overlord Wyrmthalak", "9%", "18.1", True),
-    ("Imperial Jewel", "rare", "Blackrock Depths · Princess Moira", "15%", "15.3", False),
+    ("Onyxia Tooth Pendant", "epic", "Onyxia's Lair · quest", "21.0", False, True),
+    ("Mark of Fordring", "rare", "Eastern Plaguelands · quest", "19.6", False, False),
+    ("Barbed Choker", "rare", "Lower Blackrock Spire · Wyrmthalak", "18.1", True, False),
+    ("Imperial Jewel", "rare", "Blackrock Depths · Princess Moira", "15.3", False, False),
+    ("Amulet of the Moon", "uncommon", "World drop", "11.2", False, False),
 ]
 
 
-def alt_row(rank, name, quality, source, chance, score, owned):
+def choice(rank, name, quality, source, score, owned, picked):
+    back = f"; background: {CONTROL}" if picked else ""
     return (
-        f'<div style="height: {ROW}px; {COLS}; border-top: 1px solid {LINE_SOFT}; background: {CONTROL}">'
-        + cell(64, f"#{rank}", DIM, "right")
-        + cell(0, item(name, quality), grow=True)
-        + cell(236, source, SOFT)
-        + cell(52, chance, DIM, "right")
-        + cell(70, score, TEXT, "right")
-        + cell(30, tick(owned), align="center")
-        + cell(52, "", DIM)
-        + "</div>"
+        f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 8px; '
+        f'padding: 0 8px; border-top: 1px solid {LINE_SOFT}{back}">'
+        f'<span style="width: 18px; flex: none; text-align: right; color: {DIM}">{rank}</span>'
+        + icon(quality, 24)
+        + '<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">'
+        f'<a href="#" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; '
+        f'color: {Q[quality]}">[{name}]</a>'
+        f'<span style="font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {DIM}">'
+        f'{OWNED if owned else ""}{source}</span></span>'
+        f'<span style="flex: none; color: {TEXT}">{score}</span>'
+        "</div>"
     )
 
 
-open_rows = [bis_row(*r, open_=(r[0] == "Neck")) for r in BIS[:2]]
-open_rows += [alt_row(i + 1, *a) for i, a in enumerate(ALTS)]
-open_rows += [bis_row(*r) for r in BIS[2:8]]
+PICKER = (
+    f'<div style="flex: none; height: 30px; box-sizing: border-box; display: flex; align-items: center; '
+    f'justify-content: space-between; padding: 0 8px; border-bottom: 1px solid {LINE}">'
+    f'<span style="font-weight: 600; color: {HEADING}">Neck · every choice</span>'
+    f'<span style="font-size: 11px; color: {DIM}">by your Fury score</span></div>'
+    + "".join(choice(i + 1, *a) for i, a in enumerate(ALTS))
+    + f'<div style="margin-top: auto; padding: 8px; display: flex; gap: 6px; border-top: 1px solid {LINE}">'
+    + button("Compare with mine")
+    + button("Back")
+    + "</div>"
+)
+
 BOARDS["Slot.dc.html"] = (
     "A slot opened: every choice, ranked (G6, G7)",
     W,
-    H,
+    DOLL_H,
     window(
         "Best in slot",
-        bis_tools() + table(BIS_HEAD, open_rows),
-        f'<span style="color: {TEXT}">6</span> of 12 in your bags or bank',
+        doll_tools() + doll(picked="Onyxia Tooth Pendant", centre=PICKER),
+        f'<span style="color: {TEXT}">7</span> of 17 owned · click a slot for every choice',
         "List: WoWSims preset, ranked by your Fury scale",
+        h=DOLL_H,
     ),
+)
+
+BOARDS["Loadouts.dc.html"] = (
+    "Loadouts per spec: WoWSims' and yours (G11)",
+    W,
+    DOLL_H,
+    '<div style="position: relative; flex: none">'
+    + window(
+        "Best in slot",
+        doll_tools() + doll(),
+        f'<span style="color: {TEXT}">7</span> of 17 owned · click a slot for every choice',
+        "List: WoWSims preset, ranked by your Fury scale",
+        h=DOLL_H,
+    )
+    + LOADOUT_MENU
+    + "</div>",
 )
 
 
@@ -632,6 +807,13 @@ BOARDS["Guide.dc.html"] = (
             ],
         )
         + guide(
+            "Loadouts",
+            [
+                "A loadout is a full set of gear and enchants for one spec. The model shows you wearing it.",
+                "WoWSims' loadouts per spec and phase are read-only. Copy one, then click a slot to change it.",
+            ],
+        )
+        + guide(
             "Set bonuses",
             [
                 "Kitted counts the pieces you wear, with the new item in its slot.",
@@ -668,12 +850,13 @@ BOARDS["Guide.dc.html"] = (
 LAYOUT = {
     "Main.dc.html": (0, 0),
     "Slot.dc.html": (920, 0),
-    "Tooltip.dc.html": (0, 640),
-    "Bags.dc.html": (1044, 640),
-    "Compare.dc.html": (0, 1020),
-    "Scales.dc.html": (920, 1020),
-    "Import.dc.html": (1840, 1020),
-    "Guide.dc.html": (1840, 0),
+    "Loadouts.dc.html": (1840, 0),
+    "Tooltip.dc.html": (0, 760),
+    "Bags.dc.html": (1044, 760),
+    "Compare.dc.html": (0, 1140),
+    "Scales.dc.html": (920, 1140),
+    "Import.dc.html": (1840, 1140),
+    "Guide.dc.html": (0, 1780),
 }
 
 os.makedirs(OUT, exist_ok=True)
