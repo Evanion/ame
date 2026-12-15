@@ -382,6 +382,9 @@ LOADOUT_MENU = (
     + menu_head("Protection")
     + menu_row("Phase 1 · Dungeons", "WoWSims")
     + menu_row("Tank set", "yours")
+    + menu_head("Equipment sets (the game's)")
+    + menu_row("Fury DPS", "Fury scale")
+    + menu_row("Tank", "Protection scale")
     + f'<div style="margin: 6px 0 0; padding: 8px 10px 2px; display: flex; flex-wrap: wrap; gap: 6px; '
     f'border-top: 1px solid {LINE}">'
     + button("New")
@@ -390,9 +393,11 @@ LOADOUT_MENU = (
     + button("Delete")
     + button("Import")
     + button("Export")
+    + button("Save as equipment set")
     + "</div>"
     + f'<div style="padding: 6px 10px 2px; font-size: 11px; line-height: 14px; color: {DIM}">WoWSims\' loadouts '
-    "are read-only: Copy one to change it. In your own, click a slot and pick any item and enchant.</div>"
+    "are read-only: Copy one to change it. In your own, click a slot and pick any item and enchant. Your "
+    "equipment sets come from the game's Equipment Manager; Copy one to start a loadout from it.</div>"
     + "</div>"
 )
 
@@ -514,12 +519,13 @@ TIP_UPGRADE = game_tip(
     kitted_head("Fury")
     + tip_line("Score", "31.2", SOFT, WHITE)
     + tip_line(
-        f'<span>Against <span style="color: {Q["uncommon"]}">[Thrash Blade]</span></span>',
+        f'<span>Set Fury DPS: <span style="color: {Q["uncommon"]}">[Thrash Blade]</span></span>',
         "▲ +6.8 (28%)",
         SOFT,
         UP,
     )
     + tip_line("Completes Dal'Rend's Arms (2/2)", "+2.5", SOFT, UP)
+    + tip_line("Set Tank (Protection)", "▼ −14.2", SOFT, DOWN)
     + tip_line("Best in slot for Fury", "Off hand #1", SOFT, HEADING)
     + tip_line("Upper Blackrock Spire · Warchief Rend Blackhand", "", DIM),
 )
@@ -555,11 +561,31 @@ TIP_WORSE = game_tip(
     + tip_line("Its healing effect is not scored", "", DIM),
 )
 
+TIP_OTHER_SET = game_tip(
+    "Draconian Deflector",
+    "epic",
+    tip_line(f'<span><span style="color: {ACCENT_HEX}">Kitted</span> · your equipment sets</span>', "", WHITE)
+    + tip_line(
+        f'<span>Set Tank: <span style="color: {Q["epic"]}">[Skullflame Shield]</span></span>',
+        "▲ +9.3",
+        SOFT,
+        UP,
+    )
+    + tip_line("Its Skullflame Shield is in your bank", "", DIM)
+    + tip_line("Set Fury DPS: no shield in this set", "", DIM)
+    + tip_line("Wearing now: Fury DPS. The Tank set counts anyway.", "", DIM),
+)
+
 BOARDS["Tooltip.dc.html"] = (
-    "Tooltip lines: score, change, set, proc, BiS (G1, G4, G5, G7)",
-    3 * 300 + 4 * 16,
-    250,
-    '<div style="display: flex; gap: 16px; padding: 16px">' + TIP_UPGRADE + TIP_PROC + TIP_WORSE + "</div>",
+    "Tooltip lines: score, change, sets, proc, BiS (G1, G4, G5, G7, G12)",
+    4 * 300 + 5 * 16,
+    280,
+    '<div style="display: flex; gap: 16px; padding: 16px">'
+    + TIP_UPGRADE
+    + TIP_PROC
+    + TIP_WORSE
+    + TIP_OTHER_SET
+    + "</div>",
 )
 
 
@@ -589,9 +615,9 @@ BAG = [
 ]
 
 BOARDS["Bags.dc.html"] = (
-    "Upgrade arrows in the bags (G2)",
+    "Upgrade arrows in the bags (G2, G12)",
     520,
-    260,
+    340,
     '<div style="display: flex; gap: 24px; padding: 16px">'
     '<div style="flex: none; padding: 8px; background: #1b1b1b; border: 1px solid #666666">'
     f'<div style="height: 20px; line-height: 20px; color: {HEADING}; font-size: 12px">Backpack</div>'
@@ -601,7 +627,8 @@ BOARDS["Bags.dc.html"] = (
     f'<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; line-height: 16px; color: {SOFT}">'
     f'<div style="font-weight: 600; color: {HEADING}">The arrow</div>'
     "<div>The bag is the game's own. Kitted shows the arrow each bag button already has, on items that beat what "
-    "you wear for your active scale.</div>"
+    "you wear, or any of your equipment sets, each scored with its own scale.</div>"
+    "<div>A tank piece shows the arrow while you wear your healing set, even with the Tank set in the bank.</div>"
     "<div>The same arrow in Baganator's bags, and on loot, vendor and auction rows where the game shows an item "
     "button.</div>"
     f'<div style="color: {DIM}">Rings, trinkets and weapons count both slots: an item is an upgrade if it beats '
@@ -632,15 +659,15 @@ def section(title):
 
 COMPARE = (
     '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
-    + dropdown("Off hand", 110)
-    + f'<span style="color: {DIM}">Wearing</span>'
+    + dropdown("Off hand", 100)
+    + dropdown("Against: Fury DPS", 170)
     + item("Thrash Blade", "uncommon")
     + f'<span style="color: {DIM}">→ trying</span>'
     + item("Dal'Rend's Tribal Guardian", "rare")
     + "</div>"
     + table(
         cell(0, "", DIM, grow=True)
-        + cell(110, "Wearing", DIM, "right")
+        + cell(110, "Fury DPS", DIM, "right")
         + cell(110, "Trying", DIM, "right")
         + cell(90, "Change", DIM, "right"),
         [
@@ -663,6 +690,55 @@ COMPARE = (
     + button("Copy for WoWSims", "primary")
     + button("Equip")
     + "</div>"
+)
+
+def set_row(name, scale, replaces, quality, change, good):
+    color = UP if good is True else DOWN if good is False else DIM
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-top: 1px solid {LINE_SOFT}">'
+        + cell(130, name, TEXT)
+        + cell(110, scale, SOFT if scale != "no scale" else DIM)
+        + cell(0, item(replaces, quality) if replaces else "", grow=True)
+        + cell(110, change, color, "right")
+        + "</div>"
+    )
+
+
+SETS = (
+    '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
+    + dropdown("Off hand", 100)
+    + dropdown("Against: every set", 170)
+    + f'<span style="color: {DIM}">→ trying</span>'
+    + item("Dal'Rend's Tribal Guardian", "rare")
+    + "</div>"
+    + table(
+        cell(130, "Equipment set", DIM)
+        + cell(110, "Scored with", DIM)
+        + cell(0, "It would replace", DIM, grow=True)
+        + cell(110, "Change", DIM, "right"),
+        [
+            set_row("Fury DPS", "Fury", "Thrash Blade", "uncommon", "▲ +6.8", True),
+            set_row("Fury, Onyxia", "Fury", "Dal'Rend's Tribal Guardian", "rare", "same item", None),
+            set_row("Tank", "Protection", "Skullflame Shield", "epic", "▼ −14.2 · in your bank", False),
+            set_row("Fishing", "no scale", "", "common", "not scored", None),
+            "<div style=\"flex: 1\"></div>",
+            f'<div style="flex: none; padding: 8px; line-height: 16px; color: {DIM}; border-top: 1px solid {LINE}">'
+            "Sets are the game's own, from the Equipment Manager in the character window. Each is scored with the "
+            "scale you give it: click Scored with to change it. Pick a set above for the stat by stat "
+            "comparison.</div>",
+        ],
+    )
+    + '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
+    + '<span style="flex: 1"></span>'
+    + button("Put it in Fury DPS", "primary")
+    + "</div>"
+)
+
+BOARDS["Sets.dc.html"] = (
+    "Compare against your equipment sets (G12)",
+    W,
+    H,
+    window("Compare", SETS, STATUS_L, STATUS_R),
 )
 
 BOARDS["Compare.dc.html"] = (
@@ -793,7 +869,7 @@ def guide(title, points):
 BOARDS["Guide.dc.html"] = (
     "Guide (G8)",
     W,
-    H,
+    DOLL_H,
     window(
         "Guide",
         f'<div style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; '
@@ -811,6 +887,13 @@ BOARDS["Guide.dc.html"] = (
             [
                 "A loadout is a full set of gear and enchants for one spec. The model shows you wearing it.",
                 "WoWSims' loadouts per spec and phase are read-only. Copy one, then click a slot to change it.",
+            ],
+        )
+        + guide(
+            "Equipment sets",
+            [
+                "An item is compared with each set from the game's Equipment Manager, scored with that set's scale, "
+                "even a set whose items are in your bank.",
             ],
         )
         + guide(
@@ -844,6 +927,7 @@ BOARDS["Guide.dc.html"] = (
         + "</div>",
         STATUS_L,
         STATUS_R,
+        h=DOLL_H,
     ),
 )
 
@@ -852,10 +936,11 @@ LAYOUT = {
     "Slot.dc.html": (920, 0),
     "Loadouts.dc.html": (1840, 0),
     "Tooltip.dc.html": (0, 760),
-    "Bags.dc.html": (1044, 760),
+    "Bags.dc.html": (1360, 760),
     "Compare.dc.html": (0, 1140),
     "Scales.dc.html": (920, 1140),
     "Import.dc.html": (1840, 1140),
+    "Sets.dc.html": (920, 1780),
     "Guide.dc.html": (0, 1780),
 }
 

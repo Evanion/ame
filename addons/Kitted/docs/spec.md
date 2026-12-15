@@ -34,6 +34,9 @@ and where each item drops) on WoW Forever (Interface 16001). Research notes: `do
   `C_Spell.GetSpellDescription`, `C_Container.*`, `C_Traits`.
 - **Bags**: retail `ContainerFrameMixin`; every button has an unused `UpgradeIcon`. Hook `UpdateItems` with
   `hooksecurefunc` (as Pawn does) and only toggle our own icon. Baganator needs its own plug-in hook.
+- **Equipment Manager**: Forever's own character window (Blizzard_UIPanels_Game/Camelot/PaperDollFrame) has the
+  Equipment Manager pane and uses `C_EquipmentSet` (GetEquipmentSetIDs, GetItemIDs, GetItemLocations,
+  UseEquipmentSet). Pawn assumes Forever has none: check in game.
 - **Absent**: classic talent-tab API, a built-in "is upgrade" API, the Encounter Journal UI (journal loot calls exist
   but are unreliable). So drop sources must ship in our data addon.
 - **Spec**: no usable spec API. Detect by summing points per Legacy tree via `C_Traits` (as TalentsForeverBook
@@ -60,6 +63,7 @@ Working name **Kitted** (`/armory`; to be decided). Two addons, built like AME:
 | G5 | have procs and on-use effects counted | where the data has a rate (PPM, chance + ICD) and the effect is a stat aura, the score adds uptime x stat value; the tooltip marks such a value "estimated", and says "not scored" for effects we cannot model (e.g. damage procs, healing, mechanics) |
 | G6 | see my BiS loadout | the main tab is laid out like the game's character window: each slot shows the loadout's item (a link) with where it drops and whether I own it, and a small slot beside it holds the enchant; the centre is my character's model wearing the loadout (the game's model, every item tried on). Clicking a slot lists every choice for it, ranked by my score; "What I wear" switches the slots to my gear |
 | G11 | keep loadouts per spec | a loadout menu lists each spec's loadouts: WoWSims' per phase (read-only) and my own. New, Copy, Rename, Delete, Import, Export; in my own, picking a slot's item or enchant changes it. Any class and spec can be viewed; mine is the default |
+| G12 | compare against my equipment sets | every set in the game's Equipment Manager is scored with the scale I give it (guessed from its name, changeable). A tooltip shows the change against each set the item fits; the bag and loot arrow shows when an item beats what I wear or any set, even a set whose items are in my bank (the game keeps each set's item IDs; Kitted remembers the full item, enchant included, when it last saw it). The Compare tab compares against a chosen set or every set. Loadouts can be copied from, or saved as, an equipment set |
 | G7 | know where an item drops | the tooltip shows "BiS for <spec> (rank N)" and its source |
 | G8 | read how it works | a Guide: scales and Pawn import, how sets and procs are valued and what is not, where the data comes from |
 | G9 | see what changes before I equip an item | a comparison view (from the tooltip or the BiS window) shows the new item against what it would replace: each stat up or down, the score change, a set bonus it completes or breaks, procs and on-use effects marked "estimated"; both rings and both trinkets offered, a two-hander weighed against main hand + off hand |
@@ -80,7 +84,8 @@ already does it (G10).
 2. Data: wowsims/forever (MIT) + the game's DB2 tables. AtlasLoot (GPLv2) only to cross-check, never copied.
 3. BiS lists: seeded from wowsims' preset gear per spec, ranked by our own score per phase; users can add lists
    that cite their source. Fojji's and Wowhead's lists are not copied.
-4. Upgrade arrows: the active spec's scale only.
+4. Upgrade arrows: an item gets the arrow when it beats what I wear or any of my equipment sets, each scored
+   with its own scale (changed 2026-12-16, G12: a tank piece is an upgrade while wearing the healing set).
 5. UI: AME's design and components: its tokens (`Core/UI/Tokens.lua`), Kit, data-driven Layout and Widgets, copied
    from AME as Blacklist does (same author and licence), and AME's board conventions on the design canvas.
 
@@ -96,7 +101,7 @@ already does it (G10).
 4. **Tooltip + bag arrows** (TooltipDataProcessor, ContainerFrame hooks, Baganator plug-in), spec detection.
 5. **Scale editor** and Pawn import.
 6. **BiS window** with sources and ownership.
-7. **Comparison view** (G9).
+7. **Comparison view** (G9) and **equipment sets** (G12): sets scored per scale, items remembered from the bank.
 8. **WoWSims export** (G10): first check WoWSims Forever's import format and whether it models Forever's talents.
 9. **Guide**.
 10. In-game probe: spec detection via C_Traits, tooltip in compare frames, combat secrets.
