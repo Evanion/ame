@@ -1,0 +1,8 @@
+- Do not push to `main` or `release/*` directly; change them through a pull request.
+- Do not hand-edit `Kitted_Data/Generated/`; it comes from `scripts/build-data.py`. Fixes go in its overrides file.
+- Run `bash scripts/fetch-libs.sh` before luacheck and busted, as CI does.
+- Run `luacheck . && busted && stylua --check .` for lint, tests and format checks (luacheck and busted run in WSL).
+- Make every commit a conventional commit; commitlint checks each one on pull requests.
+- A UI change starts on the design canvas (`docs/design/README.md`); the code follows the board.
+- Never write the game's globals: add only our own entries (`SlashCmdList.KITTED`), never `SlashCmdList = ...`.
+- Do not read or copy Fojji's addons, Pawn's code or scales, or Wowhead guides (licences: see `docs/spec.md`).
