@@ -158,7 +158,7 @@ def window(tab, body, left, right, w=W, h=H):
 
 
 COLS = "display: flex; align-items: center; gap: 10px; padding: 0 8px; box-sizing: border-box; flex: none"
-STATUS_L = f'Scale <span style="color: {TEXT}">Fury</span> · Warrior, from your talents'
+STATUS_L = f'Scale <span style="color: {TEXT}">Restoration</span> · Druid, from your talents'
 STATUS_R = "Item data: WoWSims Forever, 2026-12-15"
 
 
@@ -204,29 +204,29 @@ OWNED = f'<span style="color: {ACCENT_HEX}">Owned</span> · '
 
 # slot, item, quality, source, owned, enchant (None: the slot takes none)
 LEFT = [
-    ("Head", "Lionheart Helm", "epic", "Blacksmithing", True, "Lesser Arcanum of Voracity"),
-    ("Neck", "Onyxia Tooth Pendant", "epic", "Onyxia's Lair · quest", False, None),
-    ("Shoulder", "Black Dragonscale Shoulders", "rare", "Leatherworking", False, ""),
-    ("Back", "Cape of the Black Baron", "epic", "Stratholme · Baron Rivendare", True, "Lesser Agility"),
-    ("Chest", "Savage Gladiator Chain", "epic", "Blackrock Depths · Gorosh", True, "Greater Stats"),
+    ("Head", "Wildheart Cowl", "rare", "Scholomance · Darkmaster Gandling", True, "Lesser Arcanum of Voracity"),
+    ("Neck", "Animated Chain Necklace", "rare", "Stratholme", False, None),
+    ("Shoulder", "Wildheart Spaulders", "rare", "Upper Blackrock Spire · Gyth", False, ""),
+    ("Back", "Hide of the Wild", "rare", "Leatherworking", True, "Greater Resistance"),
+    ("Chest", "Wildheart Vest", "rare", "Upper Blackrock Spire · Drakkisath", True, "Greater Stats"),
     ("Shirt", None, None, None, False, None),
     ("Tabard", None, None, None, False, None),
-    ("Wrist", "Imperial Plate Bracers", "rare", "Blacksmithing", False, "Superior Strength"),
+    ("Wrist", "Wildheart Bracers", "rare", "World drop", False, "Superior Spirit"),
 ]
 RIGHT = [
-    ("Hands", "Devilsaur Gauntlets", "rare", "Leatherworking", False, "Greater Strength"),
-    ("Waist", "Brigam Girdle", "rare", "Dire Maul · tribute", False, None),
-    ("Legs", "Devilsaur Leggings", "rare", "Leatherworking", True, "Lesser Arcanum of Voracity"),
-    ("Feet", "Black Dragonscale Boots", "rare", "Leatherworking", False, "Greater Agility"),
-    ("Finger", "Tarnished Elven Ring", "rare", "Dire Maul · tribute", False, None),
-    ("Finger", "Magni's Will", "rare", "Blackrock Depths · quest", True, None),
-    ("Trinket", "Hand of Justice", "rare", "Blackrock Depths · trash", False, None),
-    ("Trinket", "Blackhand's Breadth", "epic", "Upper Blackrock Spire · Drakkisath", True, None),
+    ("Hands", "Wildheart Gloves", "rare", "Scholomance", False, ""),
+    ("Waist", "Wildheart Belt", "rare", "World drop", False, None),
+    ("Legs", "Wildheart Kilt", "rare", "Scholomance", True, "Lesser Arcanum of Voracity"),
+    ("Feet", "Wildheart Boots", "rare", "Lower Blackrock Spire · Mother Smolderweb", False, "Minor Speed"),
+    ("Finger", "Maiden's Circle", "rare", "Stratholme", False, None),
+    ("Finger", "Rosewine Circle", "rare", "Dire Maul", True, None),
+    ("Trinket", "Royal Seal of Eldre'Thalas", "rare", "Dire Maul · class quest", True, None),
+    ("Trinket", "Briarwood Reed", "rare", "Stratholme", False, None),
 ]
 WEAPONS = [
-    ("Main hand", "Dal'Rend's Sacred Charge", "rare", "Upper Blackrock Spire · Rend", True, "Crusader"),
-    ("Off hand", "Dal'Rend's Tribal Guardian", "rare", "Upper Blackrock Spire · Rend", False, "Crusader"),
-    ("Ranged", "Satyr's Bow", "rare", "Dire Maul · Zevrim Thornhoof", False, "Sniper Scope"),
+    ("Main hand", "Rod of the Ogre Magi", "rare", "Dire Maul · King Gordok", True, "Major Intellect"),
+    ("Off hand", None, None, None, False, None),
+    ("Relic", "Idol of Rejuvenation", "rare", "Dire Maul · quest", False, None),
 ]
 
 
@@ -344,7 +344,7 @@ def segmented(options, active):
 def doll_tools():
     return (
         '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
-        + dropdown("Warrior · Fury", 140)
+        + dropdown("Druid · Restoration", 160)
         + dropdown("Phase 1 · Dungeons", 190)
         + segmented(("Loadout", "What I wear"), "Loadout")
         + '<span style="flex: 1"></span>'
@@ -372,19 +372,22 @@ def menu_row(name, note, on=False):
 
 
 LOADOUT_MENU = (
-    f'<div style="position: absolute; left: 160px; top: 100px; width: 300px; box-sizing: border-box; '
+    f'<div style="position: absolute; left: 178px; top: 100px; width: 300px; box-sizing: border-box; '
     f'padding: 6px 0; background: {PANEL}; border: 1px solid {CONTROL_LINE}; box-shadow: 0 6px 18px #000000">'
-    + menu_head("Fury")
+    + menu_head("Restoration")
     + menu_row("Phase 1 · Dungeons", "WoWSims", True)
     + menu_row("Phase 2 · Onyxia", "WoWSims")
-    + menu_row("My raid set", "yours")
-    + menu_row("Pre-raid on a budget", "yours")
-    + menu_head("Protection")
+    + menu_row("My resto set", "yours")
+    + menu_head("Feral (cat)")
     + menu_row("Phase 1 · Dungeons", "WoWSims")
-    + menu_row("Tank set", "yours")
+    + menu_row("Cat", "yours")
+    + menu_head("Feral (bear)")
+    + menu_row("Phase 1 · Dungeons", "WoWSims")
+    + menu_row("Bear", "yours")
     + menu_head("Equipment sets (the game's)")
-    + menu_row("Fury DPS", "Fury scale")
-    + menu_row("Tank", "Protection scale")
+    + menu_row("Resto", "Restoration scale")
+    + menu_row("Bear", "Feral (bear) scale")
+    + menu_row("Cat", "Feral (cat) scale")
     + f'<div style="margin: 6px 0 0; padding: 8px 10px 2px; display: flex; flex-wrap: wrap; gap: 6px; '
     f'border-top: 1px solid {LINE}">'
     + button("New")
@@ -411,18 +414,16 @@ BOARDS["Main.dc.html"] = (
     window(
         "Best in slot",
         doll_tools() + doll(),
-        f'<span style="color: {TEXT}">7</span> of 17 owned · click a slot for every choice',
-        "List: WoWSims preset, ranked by your Fury scale",
+        f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
+        "List: WoWSims preset, ranked by your Restoration scale",
         h=DOLL_H,
     ),
 )
 
 ALTS = [
-    ("Onyxia Tooth Pendant", "epic", "Onyxia's Lair · quest", "21.0", False, True),
-    ("Mark of Fordring", "rare", "Eastern Plaguelands · quest", "19.6", False, False),
-    ("Barbed Choker", "rare", "Lower Blackrock Spire · Wyrmthalak", "18.1", True, False),
-    ("Imperial Jewel", "rare", "Blackrock Depths · Princess Moira", "15.3", False, False),
-    ("Amulet of the Moon", "uncommon", "World drop", "11.2", False, False),
+    ("Animated Chain Necklace", "rare", "Stratholme", "21.0", False, True),
+    ("Mark of Fordring", "rare", "Eastern Plaguelands · quest", "17.6", False, False),
+    ("Amulet of the Moon", "uncommon", "World drop", "11.2", True, False),
 ]
 
 
@@ -447,7 +448,7 @@ PICKER = (
     f'<div style="flex: none; height: 30px; box-sizing: border-box; display: flex; align-items: center; '
     f'justify-content: space-between; padding: 0 8px; border-bottom: 1px solid {LINE}">'
     f'<span style="font-weight: 600; color: {HEADING}">Neck · every choice</span>'
-    f'<span style="font-size: 11px; color: {DIM}">by your Fury score</span></div>'
+    f'<span style="font-size: 11px; color: {DIM}">by your Restoration score</span></div>'
     + "".join(choice(i + 1, *a) for i, a in enumerate(ALTS))
     + f'<div style="margin-top: auto; padding: 8px; display: flex; gap: 6px; border-top: 1px solid {LINE}">'
     + button("Compare with mine")
@@ -461,9 +462,9 @@ BOARDS["Slot.dc.html"] = (
     DOLL_H,
     window(
         "Best in slot",
-        doll_tools() + doll(picked="Onyxia Tooth Pendant", centre=PICKER),
-        f'<span style="color: {TEXT}">7</span> of 17 owned · click a slot for every choice',
-        "List: WoWSims preset, ranked by your Fury scale",
+        doll_tools() + doll(picked="Animated Chain Necklace", centre=PICKER),
+        f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
+        "List: WoWSims preset, ranked by your Restoration scale",
         h=DOLL_H,
     ),
 )
@@ -476,8 +477,8 @@ BOARDS["Loadouts.dc.html"] = (
     + window(
         "Best in slot",
         doll_tools() + doll(),
-        f'<span style="color: {TEXT}">7</span> of 17 owned · click a slot for every choice',
-        "List: WoWSims preset, ranked by your Fury scale",
+        f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
+        "List: WoWSims preset, ranked by your Restoration scale",
         h=DOLL_H,
     )
     + LOADOUT_MENU
@@ -514,66 +515,71 @@ def kitted_head(scale):
 
 
 TIP_UPGRADE = game_tip(
-    "Dal'Rend's Tribal Guardian",
+    "Wildheart Spaulders",
     "rare",
-    kitted_head("Fury")
-    + tip_line("Score", "31.2", SOFT, WHITE)
+    kitted_head("Restoration")
+    + tip_line("Score", "24.0", SOFT, WHITE)
     + tip_line(
-        f'<span>Set Fury DPS: <span style="color: {Q["uncommon"]}">[Thrash Blade]</span></span>',
+        f'<span>Set Resto: <span style="color: {Q["uncommon"]}">[Living Shoulders]</span></span>',
         "▲ +6.8 (28%)",
         SOFT,
         UP,
     )
-    + tip_line("Completes Dal'Rend's Arms (2/2)", "+2.5", SOFT, UP)
-    + tip_line("Set Tank (Protection)", "▼ −14.2", SOFT, DOWN)
-    + tip_line("Best in slot for Fury", "Off hand #1", SOFT, HEADING)
-    + tip_line("Upper Blackrock Spire · Warchief Rend Blackhand", "", DIM),
+    + tip_line("Wildheart Raiment, 4 of 8 with it", "+2.5", SOFT, UP)
+    + tip_line("Set Cat (Feral, cat)", "▼ −4.1", SOFT, DOWN)
+    + tip_line("Best in slot for Restoration", "Shoulder #1", SOFT, HEADING)
+    + tip_line("Upper Blackrock Spire · Gyth", "", DIM),
 )
 
 TIP_PROC = game_tip(
     "Hand of Justice",
     "rare",
-    kitted_head("Fury")
+    kitted_head("Feral (cat)")
     + tip_line("Score", "22.4", SOFT, WHITE)
     + tip_line("of which the extra attack, estimated", "4.1", SOFT, DIM)
     + tip_line(
-        f'<span>Against <span style="color: {Q["rare"]}">[Blackhand\'s Breadth]</span></span>',
+        f'<span>Set Cat: <span style="color: {Q["epic"]}">[Blackhand\'s Breadth]</span></span>',
         "▲ +2.4",
         SOFT,
         UP,
     )
-    + tip_line("Best in slot for Fury", "Trinket #1", SOFT, HEADING)
+    + tip_line("Best in slot for Feral (cat)", "Trinket #1", SOFT, HEADING)
     + tip_line("Blackrock Depths · any trash · 0.1%", "", DIM),
 )
 
 TIP_WORSE = game_tip(
     "Lifeforce Dirk",
     "rare",
-    kitted_head("Fury")
+    kitted_head("Restoration")
     + tip_line("Score", "12.9", SOFT, WHITE)
     + tip_line(
-        f'<span>Against <span style="color: {Q["rare"]}">[Dal\'Rend\'s Sacred Charge]</span></span>',
+        f'<span>Set Resto: <span style="color: {Q["rare"]}">[Rod of the Ogre Magi]</span></span>',
         "▼ −22.8",
         SOFT,
         DOWN,
     )
-    + tip_line("Breaks Dal'Rend's Arms (1/2)", "−2.5", SOFT, DOWN)
+    + tip_line("With an empty off hand", "", DIM)
     + tip_line("Its healing effect is not scored", "", DIM),
 )
 
 TIP_OTHER_SET = game_tip(
-    "Draconian Deflector",
+    "Warden Staff",
     "epic",
     tip_line(f'<span><span style="color: {ACCENT_HEX}">Kitted</span> · your equipment sets</span>', "", WHITE)
     + tip_line(
-        f'<span>Set Tank: <span style="color: {Q["epic"]}">[Skullflame Shield]</span></span>',
+        f'<span>Set Bear: <span style="color: {Q["rare"]}">[Staff of Jordan]</span></span>',
         "▲ +9.3",
         SOFT,
         UP,
     )
-    + tip_line("Its Skullflame Shield is in your bank", "", DIM)
-    + tip_line("Set Fury DPS: no shield in this set", "", DIM)
-    + tip_line("Wearing now: Fury DPS. The Tank set counts anyway.", "", DIM),
+    + tip_line("Its Staff of Jordan is in your bank", "", DIM)
+    + tip_line(
+        f'<span>Set Resto: <span style="color: {Q["rare"]}">[Rod of the Ogre Magi]</span></span>',
+        "▼ −11.0",
+        SOFT,
+        DOWN,
+    )
+    + tip_line("Wearing now: Resto. The Bear set counts anyway.", "", DIM),
 )
 
 BOARDS["Tooltip.dc.html"] = (
@@ -592,7 +598,7 @@ BOARDS["Tooltip.dc.html"] = (
 # --- Bags (G2) ------------------------------------------------------------------------------------------------------
 def arrow():
     return (
-        '<svg aria-label="An upgrade for Fury" role="img" width="14" height="16" viewBox="0 0 14 16" '
+        '<svg aria-label="An upgrade for one of your sets" role="img" width="14" height="16" viewBox="0 0 14 16" '
         'style="position: absolute; left: 2px; top: 2px">'
         f'<path d="M7 1 13 8H9.5V15H4.5V8H1Z" fill="{UP}" stroke="#0b2a10" stroke-width="1"></path></svg>'
     )
@@ -628,7 +634,7 @@ BOARDS["Bags.dc.html"] = (
     f'<div style="font-weight: 600; color: {HEADING}">The arrow</div>'
     "<div>The bag is the game's own. Kitted shows the arrow each bag button already has, on items that beat what "
     "you wear, or any of your equipment sets, each scored with its own scale.</div>"
-    "<div>A tank piece shows the arrow while you wear your healing set, even with the Tank set in the bank.</div>"
+    "<div>A bear piece shows the arrow while you wear your resto set, even with the Bear set in the bank.</div>"
     "<div>The same arrow in Baganator's bags, and on loot, vendor and auction rows where the game shows an item "
     "button.</div>"
     f'<div style="color: {DIM}">Rings, trinkets and weapons count both slots: an item is an upgrade if it beats '
@@ -659,29 +665,29 @@ def section(title):
 
 COMPARE = (
     '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
-    + dropdown("Off hand", 100)
-    + dropdown("Against: Fury DPS", 170)
-    + item("Thrash Blade", "uncommon")
+    + dropdown("Shoulder", 100)
+    + dropdown("Against: Resto", 170)
+    + item("Living Shoulders", "uncommon")
     + f'<span style="color: {DIM}">→ trying</span>'
-    + item("Dal'Rend's Tribal Guardian", "rare")
+    + item("Wildheart Spaulders", "rare")
     + "</div>"
     + table(
         cell(0, "", DIM, grow=True)
-        + cell(110, "Fury DPS", DIM, "right")
+        + cell(110, "Resto", DIM, "right")
         + cell(110, "Trying", DIM, "right")
         + cell(90, "Change", DIM, "right"),
         [
             section("Stats"),
-            cmp_row("Strength", "—", "+4", "+4", True),
-            cmp_row("Agility", "+5", "—", "−5", False),
-            cmp_row("Critical strike", "—", "1%", "+1%", True),
-            cmp_row("Weapon damage per second", "47.2", "48.6", "+1.4", True),
+            cmp_row("Intellect", "+8", "+12", "+4", True),
+            cmp_row("Spirit", "+10", "+9", "−1", False),
+            cmp_row("Healing", "—", "+13", "+13", True),
+            cmp_row("Armor", "120", "151", "+31", True),
             section("Set bonuses"),
-            cmp_row("Dal'Rend's Arms (2/2): +50 attack power", "1/2", "2/2", "+2.5", True),
+            cmp_row("Wildheart Raiment: 4 of 8", "3/8", "4/8", "+2.5", True),
             section("Effects"),
-            cmp_row("Thrash Blade: extra attack, estimated", "3.0", "—", "−3.0", False),
-            section("Score, Fury"),
-            cmp_row("Score", "24.4", "31.2", "▲ +6.8", True),
+            cmp_row("Living Shoulders: nature resistance, not scored", "—", "—", "not scored", None),
+            section("Score, Restoration"),
+            cmp_row("Score", "17.2", "24.0", "▲ +6.8", True),
         ],
     )
     + '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
@@ -706,10 +712,10 @@ def set_row(name, scale, replaces, quality, change, good):
 
 SETS = (
     '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
-    + dropdown("Off hand", 100)
+    + dropdown("Main hand", 100)
     + dropdown("Against: every set", 170)
     + f'<span style="color: {DIM}">→ trying</span>'
-    + item("Dal'Rend's Tribal Guardian", "rare")
+    + item("Warden Staff", "epic")
     + "</div>"
     + table(
         cell(130, "Equipment set", DIM)
@@ -717,9 +723,9 @@ SETS = (
         + cell(0, "It would replace", DIM, grow=True)
         + cell(110, "Change", DIM, "right"),
         [
-            set_row("Fury DPS", "Fury", "Thrash Blade", "uncommon", "▲ +6.8", True),
-            set_row("Fury, Onyxia", "Fury", "Dal'Rend's Tribal Guardian", "rare", "same item", None),
-            set_row("Tank", "Protection", "Skullflame Shield", "epic", "▼ −14.2 · in your bank", False),
+            set_row("Resto", "Restoration", "Rod of the Ogre Magi", "rare", "▼ −11.0", False),
+            set_row("Bear", "Feral (bear)", "Staff of Jordan", "rare", "▲ +9.3 · in your bank", True),
+            set_row("Cat", "Feral (cat)", "Staff of Jordan", "rare", "▲ +1.2 · in your bank", True),
             set_row("Fishing", "no scale", "", "common", "not scored", None),
             "<div style=\"flex: 1\"></div>",
             f'<div style="flex: none; padding: 8px; line-height: 16px; color: {DIM}; border-top: 1px solid {LINE}">'
@@ -730,7 +736,7 @@ SETS = (
     )
     + '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
     + '<span style="flex: 1"></span>'
-    + button("Put it in Fury DPS", "primary")
+    + button("Put it in Bear", "primary")
     + "</div>"
 )
 
@@ -777,11 +783,11 @@ SCALES = (
     '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     f'<div style="width: 200px; flex: none; display: flex; flex-direction: column; background: {PANEL}; '
     f'border: 1px solid {LINE}">'
-    + scale_item("Fury", "Warrior · from WoWSims", True)
-    + scale_item("Fury, my weights", "Warrior · yours")
-    + scale_item("Arms", "Warrior · from WoWSims")
-    + scale_item("Protection", "Warrior · from WoWSims")
-    + scale_item("Tank set, imported", "Warrior · Pawn string")
+    + scale_item("Restoration", "Druid · from WoWSims", True)
+    + scale_item("Restoration, my weights", "Druid · yours")
+    + scale_item("Feral (cat)", "Druid · from WoWSims")
+    + scale_item("Feral (bear)", "Druid · from WoWSims")
+    + scale_item("Bear, imported", "Druid · Pawn string")
     + '<span style="flex: 1"></span>'
     + '<div style="display: flex; gap: 6px; padding: 8px">'
     + button("New")
@@ -789,25 +795,25 @@ SCALES = (
     + "</div></div>"
     + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">'
     + '<div style="display: flex; gap: 8px; align-items: center; height: 24px; flex: none">'
-    + f'<span style="flex: 1; font-weight: 600; color: {HEADING}">Fury</span>'
+    + f'<span style="flex: 1; font-weight: 600; color: {HEADING}">Restoration</span>'
     + f'<label style="display: flex; align-items: center; gap: 6px; color: {SOFT}">'
-    '<input type="checkbox" defaultChecked> Active for Fury</label>'
+    '<input type="checkbox" defaultChecked> Active for Restoration</label>'
     + button("Export")
     + button("Reset")
     + "</div>"
     + table(
         cell(0, "Stat", DIM, grow=True) + cell(64, "Weight", DIM, "right") + cell(70, "", DIM),
         [
-            weight("Strength", "1.00"),
-            weight("Agility", "0.92"),
-            weight("Attack power", "0.45"),
-            weight("Hit", "14.20", True),
-            weight("Critical strike", "12.60"),
-            weight("Weapon skill (swords)", "4.80"),
-            weight("Main hand damage per second", "6.10"),
-            weight("Off hand damage per second", "3.40"),
+            weight("Healing", "1.00"),
+            weight("Intellect", "0.55"),
+            weight("Spirit", "0.45", True),
+            weight("Mana every 5 seconds", "2.10"),
+            weight("Spell critical strike", "6.00"),
             weight("Stamina", "0.10"),
             weight("Armor", "0.01"),
+            weight("Agility", "0.00"),
+            weight("Strength", "0.00"),
+            weight("Spell damage", "0.00"),
         ],
     )
     + "</div></div>"
@@ -820,7 +826,7 @@ BOARDS["Scales.dc.html"] = (
     window("Scales", SCALES, STATUS_L, STATUS_R),
 )
 
-PAWN = '( Pawn: v1: "Tank set": Class=Warrior, Stamina=1, Armor=0.12, DefenseRating=1.4, Dodge=0.9, Parry=0.8 )'
+PAWN = '( Pawn: v1: "Bear": Class=Druid, Stamina=1, Armor=0.12, Agility=0.6, DefenseRating=1.4, Dodge=0.9 )'
 IMPORT = (
     f'<div style="font-weight: 600; color: {HEADING}; flex: none">Import a scale</div>'
     f'<div style="color: {SOFT}; flex: none">Paste a Pawn scale string, or one exported from Kitted.</div>'
@@ -833,12 +839,12 @@ IMPORT = (
             + cell(0, s, SOFT, grow=True)
             + cell(80, v, TEXT, "right")
             + "</div>"
-            for s, v in [("Stamina", "1.00"), ("Armor", "0.12"), ("Defense", "1.40"), ("Dodge", "0.90"),
-                         ("Parry", "0.80")]
+            for s, v in [("Stamina", "1.00"), ("Armor", "0.12"), ("Agility", "0.60"), ("Defense", "1.40"),
+                         ("Dodge", "0.90")]
         ],
     )
     + '<div style="display: flex; gap: 8px; flex: none; align-items: center">'
-    + f'<span style="flex: 1; color: {DIM}">Named "Tank set", for Warrior. Stats Kitted does not know are '
+    + f'<span style="flex: 1; color: {DIM}">Named "Bear", for Druid. Stats Kitted does not know are '
     "listed and skipped.</span>"
     + button("Add scale", "primary")
     + button("Cancel")
@@ -878,7 +884,7 @@ BOARDS["Guide.dc.html"] = (
             "Scores",
             [
                 "An item's score is each stat times its weight in your scale, added up.",
-                "Your scale follows your talents: the tree with the most points. Pick another on the Scales tab.",
+                "Your scale follows your talents: the tree with the most points (Feral: cat until you pick bear).",
                 "Weights come from WoWSims. Edit them, or paste a Pawn scale string under Import.",
             ],
         )
