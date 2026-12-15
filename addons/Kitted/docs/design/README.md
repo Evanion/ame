@@ -15,8 +15,9 @@ The items on the boards are real classic items used as examples; scores and drop
 | Best in slot, on the character screen (Main) | G6 |
 | A slot opened: every choice, ranked (Slot) | G6, G7 |
 | Loadouts per spec: WoWSims' and yours (Loadouts) | G11 |
-| Tooltip lines: score, change, set, proc, BiS (Tooltip) | G1, G4, G5, G7 |
-| Upgrade arrows in the bags (Bags) | G2 |
+| Tooltip lines: score, change, sets, proc, BiS (Tooltip) | G1, G4, G5, G7, G12 |
+| Upgrade arrows in the bags (Bags) | G2, G12 |
+| Compare against your equipment sets (Sets) | G12 |
 | Compare before you equip, and the WoWSims export (Compare) | G9, G10 |
 | Scales: the weights, and yours (Scales) | G3 |
 | Importing a Pawn string (Import) | G3 |
