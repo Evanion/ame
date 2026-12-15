@@ -283,17 +283,18 @@ Help.TERMS = {
         L["how fast the item sells."],
         L["how often new listings undercut you."]
       ),
-      L["It weighs the chance of selling against the deposit you lose if it doesn't. How far the item's price swings in a day (from your scans of it, else its 30-day volatility) sets the choices apart:"],
+      L["From that it works out your chance of selling within the listing time at each price:"],
       UL({
         L["Quick"],
-        L["goes under where the cheapest listing usually dips within a few hours. It only shows when it's cheaper than Normal."],
+        L["1c under the cheapest listing: nobody is ahead of you. It only shows when it's clearly cheaper than Normal."],
       }, {
         L["Normal"],
-        L["the best price for the chance."],
+        L["the highest price, up to the usual one, that still sells 3 times in 4. When none does, the best price for the chance, counting the deposit you lose if it doesn't sell."],
       }, {
         L["Patient"],
-        L["waits for the usual peak within the listing time; nothing above it is suggested."],
+        L["the highest that sells half the time, up to where the price usually peaks within the listing time. How far it swings comes from your scans of the item, else its 30-day volatility."],
       }),
+      L["A few cheap listings that will be bought within the hour don't pull Normal and Patient down with them; Quick still goes under them."],
       L["It learns every item's pattern from your scans (busy hours, weekdays, how hard sellers compete) and from your own posts: if items keep expiring at its prices it gets more careful for that item. With little data it borrows from similar items; the bars show how much it knows."],
     },
   },

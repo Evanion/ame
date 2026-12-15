@@ -706,6 +706,14 @@ describe("Crafting", function()
       end
     )
 
+    it("the frame beside the game's window is as tall as its content needs", function()
+      local Side = ns.CraftingSidecar
+      local kids = { { h = 22 }, { h = 24 }, { h = 300 }, { h = 28 } }
+      -- 10 padding top and bottom, four children, three gaps of 6
+      assert.equals(20 + 374 + 18, Side.Needed(kids, { gap = 6, pad = 10 }))
+      assert.equals(0, Side.Needed({}, {}))
+    end)
+
     it("draws a valid tree at the auction house, narrow, and before any prices", function()
       ns.AME.ahOpen = true
       App.compact = true

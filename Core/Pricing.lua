@@ -35,13 +35,16 @@ Pricing.LEARN_RATE = 0.3 -- calibration step per listing outcome
 Pricing.SPEED_RATE = 0.3 -- speed step per listing outcome (in log units: 0.3 of the log of predicted / actual hours)
 Pricing.SPEED_WEIGHT = 5 -- listing outcomes before an item's own speed outweighs its category's
 Pricing.SPEED_LIMIT = 2 -- speed factor kept within e^-2 .. e^2 (about 7x slower .. 7x faster than the scans say)
-Pricing.QUICK_HOURS, Pricing.QUICK_CHANCE = 4, 0.85 -- "Quick": sells within this many hours this surely
+Pricing.QUICK_HOURS, Pricing.QUICK_CHANCE = 4, 0.85 -- nothing listed: "Quick" sells within this many hours this surely
+Pricing.NORMAL_CHANCE = 0.75 -- "Normal": the highest price that still sells within the listing time this surely
 Pricing.PATIENT_CHANCE = 0.5 -- "Patient": the highest price that still sells within the listing time half the time
+Pricing.WALL_HOURS = 2 -- listings cheaper than what sells in this many hours are gone before yours: the swing is
+-- measured from the first price past them (the wall), not from a lone cheap listing
 Pricing.HOLD_CHANCE = 0.25 -- below this at the best price: advise holding
 -- The swing: how far an item's cheapest listing moves in a day (the standard deviation of its log change), learned
 -- from consecutive scans at least SWING_MIN_GAP hours apart (closer ones are mostly one listing bought), fading
--- over SWING_HALF_LIFE; until SWING_SAMPLES of them, the index's 30-day volatility stands in. Quick and Patient are
--- anchored to it: over t hours the cheapest listing typically dips (and peaks) by SWING_REACH x swing x sqrt(t / 24)
+-- over SWING_HALF_LIFE; until SWING_SAMPLES of them, the index's 30-day volatility stands in. Patient is anchored
+-- to it: over t hours the cheapest listing typically peaks (and dips) by SWING_REACH x swing x sqrt(t / 24)
 -- (the expected running extreme of a random walk is ~0.8 sigma sqrt(t)).
 Pricing.SWING_MIN_GAP, Pricing.SWING_HALF_LIFE, Pricing.SWING_SAMPLES = 1, 48, 3
 Pricing.SWING_REACH = 0.8
@@ -463,6 +466,16 @@ function Pricing.Suggest(book, params, opts)
   -- cheapest), so it isn't offered
   local swing = params.swing
   local wall = book.prices[1] or ref
+  if book.prices[1] then
+    local soon, units = Pricing.Capacity(params, Pricing.WALL_HOURS, now), 0
+    for i, price in ipairs(book.prices) do
+      wall = price
+      units = units + book.qtys[i]
+      if units > soon then
+        break
+      end
+    end
+  end
   local peak
   if swing and swing > 0 and wall then
     peak = floor(wall * (1 + Pricing.SWING_REACH * swing * math.sqrt(hours / 24)))
@@ -532,19 +545,14 @@ function Pricing.Suggest(book, params, opts)
     rows[i] = row(p)
   end
 
-  local normal = rows[1]
-  for _, r in ipairs(rows) do
-    if r.ev > normal.ev or (r.ev == normal.ev and r.chance > normal.chance) then
-      normal = r
-    end
-  end
-  -- Quick: the highest price (not above Normal) that sells within QUICK_HOURS surely. When none does - more units
-  -- than sell in that time, whatever the price - the price that gives the best chance, highest first: going under
-  -- a price with nobody ahead of it doesn't sell any faster, it only gives money away.
-  local quick, patient = nil, normal
-  local best
-  for _, r in ipairs(rows) do
-    if r.price <= normal.price then
+  -- Quick: 1c under the cheapest listing, so nobody is ahead of you (never under the vendor price). With nothing
+  -- listed: the highest price that sells within QUICK_HOURS surely, else the one most likely to.
+  local quick
+  if prices[1] then
+    quick = row(max(lo, prices[1] - 1))
+  else
+    local best
+    for _, r in ipairs(rows) do
       if r.quickChance >= Pricing.QUICK_CHANCE then
         quick = r
       end
@@ -552,23 +560,34 @@ function Pricing.Suggest(book, params, opts)
         best = r
       end
     end
+    quick = quick or best or rows[1]
   end
-  quick = quick or best or rows[1]
+  -- Normal: the highest price, no lower than Quick and no higher than the usual price (or the wall, when that is
+  -- higher), that still sells within the listing time NORMAL_CHANCE surely; when none does, the best for the chance
+  -- (what it earns, less the deposit lost when it doesn't sell). Higher than that is Patient's.
+  local usual = max(ref or 0, wall or 0)
+  local normal, best
+  for _, r in ipairs(rows) do
+    if r.price >= quick.price then
+      local fits = usual <= 0 or r.price <= usual
+      if fits and r.chance >= Pricing.NORMAL_CHANCE and (not normal or r.price > normal.price) then
+        normal = r
+      end
+      if not best or r.ev > best.ev or (r.ev == best.ev and r.chance > best.chance) then
+        best = r
+      end
+    end
+  end
+  normal = normal or best or quick
+  local patient = normal
   for _, r in ipairs(rows) do
     if r.chance >= Pricing.PATIENT_CHANCE and r.price > patient.price then
       patient = r
     end
   end
-  -- the swing makes three real options: Quick goes under where the cheapest listing typically dips within
-  -- QUICK_HOURS (it sells then, even if the price slides), Patient up to where it typically peaks within the
-  -- listing time (it sells when the market swings back up; "sells in" is how long that usually takes)
+  -- the swing: Patient goes up to where the cheapest listing past the thin ones typically peaks within the listing
+  -- time (it sells when the market swings back up; "sells in" is how long that usually takes)
   if peak then
-    local dip = floor(wall * (1 - Pricing.SWING_REACH * swing * math.sqrt(min(hours, Pricing.QUICK_HOURS) / 24)))
-    dip = max(lo, dip)
-    if dip < quick.price then
-      quick = row(dip)
-      quick.swing = true
-    end
     peak = floor(min(hi, peak))
     if peak > patient.price then
       local r = row(peak)
