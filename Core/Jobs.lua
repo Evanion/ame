@@ -71,16 +71,20 @@ end
 
 -- Run one job per tick (keeps frames predictable) until it yields (budget spent) or finishes: the first normal job,
 -- or, when there is none, the first low-priority one (a budgetMs of its own) - so a long background rebuild never
--- holds up what you just asked for (a chart, storing a search).
-function Jobs:Tick()
-  local pick = 1
+-- holds up what you just asked for (a chart, storing a search). only (optional): job -> true for the jobs that may
+-- run now; the others wait.
+function Jobs:Tick(only)
+  local pick
   for i, j in ipairs(self.queue) do
-    if not j.budgetMs then
-      pick = i
-      break
+    if not only or only(j) then
+      if not j.budgetMs then
+        pick = i
+        break
+      end
+      pick = pick or i
     end
   end
-  local job = self.queue[pick]
+  local job = pick and self.queue[pick]
   if not job then
     return
   end

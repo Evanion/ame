@@ -84,6 +84,18 @@ describe("Quote nets", function()
     assert.is_nil(quote({}):Disenchant(50).value) -- a material without a price: no value
     assert.is_nil(quote(items):Disenchant(1)) -- not gear
   end)
+
+  it("doesn't disenchant what an enchanter makes: the game refuses", function()
+    info[11287] = { classID = 2, quality = 2, level = 15 } -- Lesser Magic Wand, a green weapon
+    local data = { recipes = { [14293] = { 333, 900001, 1, 75, 115, 4470, 1, 10938, 1 } } }
+    assert.is_true(ns.Disenchant.Refused(900001, data)) -- anything an Enchanting recipe makes
+    assert.is_false(ns.Disenchant.Refused(50, data))
+    assert.is_false(ns.Disenchant.Refused(900001, nil)) -- before the recipe data loads: only the known wands
+    assert.is_true(ns.Disenchant.Refused(11287, nil))
+    ns.CraftingData = { data = data }
+    assert.is_nil(quote({}):Disenchant(11287))
+    ns.CraftingData = nil
+  end)
 end)
 
 describe("Quote.PostNet", function()

@@ -39,6 +39,26 @@ describe("Jobs", function()
     assert.is_nil(runner.current)
   end)
 
+  it("with a filter, runs only the jobs it lets through (a low-priority one too); the others wait", function()
+    local ran = {}
+    runner:Add("store", function()
+      ran[#ran + 1] = "store"
+    end)
+    local restore = runner:Add("restore", function()
+      ran[#ran + 1] = "restore"
+    end, nil, 2)
+    restore.reads = true
+    local function reads(job)
+      return job.reads
+    end
+    runner:Tick(reads)
+    runner:Tick(reads)
+    assert.same({ "restore" }, ran)
+    assert.are.equal("store", runner.queue[1].name)
+    runner:Tick()
+    assert.same({ "restore", "store" }, ran)
+  end)
+
   it("runs a job to completion over several ticks, respecting the frame budget", function()
     local done = false
     runner:Add("work", function(job)

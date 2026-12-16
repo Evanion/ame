@@ -2073,6 +2073,7 @@ A.searchAll = function(app)
   changed(app)
 end
 S.autoSearch = A.searchAll
+S.HookBought = hookBought -- other screens buying through the same bar (Leveling) record purchases the same way
 
 A.onlyTop = function(app, p)
   S.lists.onlyTop = p.checked and true or false

@@ -63,7 +63,9 @@ function ns.Quiet()
 end
 
 -- Background work (rebuilding market data, storing a scan received from the guild...) waits while ns.Quiet(). With
--- AME's window open you asked for something, so it carries on: on a smaller budget in combat.
+-- AME's window open you asked for something, so it carries on: on a smaller budget in combat. Reading what AME already
+-- has (job.reads: last session's market data, a market's first build) never waits: the tooltip quotes it in a dungeon
+-- and in combat too.
 function AME:JobsMayRun()
   local quiet, why = ns.Quiet()
   if not quiet then
@@ -78,9 +80,18 @@ function AME:JobsMayRun()
   return false
 end
 local driver = CreateFrame("Frame")
+local function reads(job)
+  return job.reads
+end
 driver:SetScript("OnUpdate", function()
-  if AME.jobs:Busy() and AME:JobsMayRun() then
+  if not AME.jobs:Busy() then
+    return
+  end
+  if AME:JobsMayRun() then
     AME.jobs:Tick()
+  else
+    AME.jobs.budgetMs = AME.COMBAT_JOB_BUDGET
+    AME.jobs:Tick(reads)
   end
 end)
 
@@ -95,6 +106,19 @@ end
 
 function AME:HistoryLoaded()
   return self.history ~= nil
+end
+
+-- the history, and last session's market indexes put back in use (once; rebuilt in the background where the
+-- history changed since). True once the history is loaded.
+function AME:OpenHistory()
+  if not self:LoadHistory() then
+    return false
+  end
+  if not self.indexesRestored then
+    self.indexesRestored = true
+    self:RestoreIndexes()
+  end
+  return true
 end
 
 -- What every region uses: settings, where the window sits, what AME knows about items, and your own lists. All else
@@ -250,7 +274,7 @@ function AME:Store(shardKey)
   return store
 end
 
--- run fn(store) as a background job with time slicing inside the store
+-- run fn(store) as a background job with time slicing inside the store; returns the job
 -- budgetMs (optional): time per frame for low-priority jobs (see Jobs:Add)
 function AME:WithStore(name, shardKey, fn, onDone, budgetMs)
   local store = self:Store(shardKey)
@@ -259,7 +283,7 @@ function AME:WithStore(name, shardKey, fn, onDone, budgetMs)
   end
   -- No pcall in here: WoW's Lua 5.1 can't yield across pcall; coroutine.resume already catches errors. The store
   -- yields for whichever job is running (AME:Store).
-  self.jobs:Add(name, function(job)
+  return self.jobs:Add(name, function(job)
     return fn(store, job)
   end, function(ok, result)
     if onDone then
@@ -663,17 +687,14 @@ function handlers.PLAYER_LOGIN()
   if ns.Baganator then
     ns.Baganator:Install() -- Baganator's icon corners and junk plugin, when it's installed
   end
-  -- load history shortly after login (not during it, nor in combat or an instance) so tooltips have market data;
-  -- anything that needs it sooner loads it then (LoadHistory)
+  -- load history shortly after login (not during it, nor in combat: loading it holds up a frame) so tooltips have
+  -- market data, in a dungeon too; anything that needs it sooner loads it then (LoadHistory)
   local function loadHistory()
-    if ns.Quiet() and not AME:HistoryLoaded() then
+    if InCombatLockdown and InCombatLockdown() and not AME:HistoryLoaded() then
       C_Timer.After(2, loadHistory)
       return
     end
-    if AME:LoadHistory() and not AME.indexesRestored then
-      AME.indexesRestored = true
-      -- last session's market indexes right away; rebuilt in the background where the history changed since
-      AME:RestoreIndexes()
+    if AME:OpenHistory() then
       AME:WarmCharts() -- queued after the indexes, at a low priority
     end
   end
