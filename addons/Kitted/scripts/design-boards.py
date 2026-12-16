@@ -28,6 +28,21 @@ UP_ARROW = (
     f'<path d="M6 1 L11 7 H8 V11 H4 V7 H1 Z" fill="{UP}" stroke="#0b3d12" stroke-width="1"/></svg> '
 )
 
+# GearScore (G14): fixed colours, 200 a colour, the game's quality colours; 1000 and up stays orange
+GS_BANDS = [(0, "#9d9d9d"), (200, "#ffffff"), (400, "#1eff00"), (600, "#0070dd"), (800, "#a335ee"), (1000, "#ff8000")]
+
+
+def gs_color(score):
+    color = GS_BANDS[0][1]
+    for floor, c in GS_BANDS:
+        if score >= floor:
+            color = c
+    return color
+
+
+
+MY_GS = 776  # the score the boards show as yours
+
 W, H = 840, 520
 ROW, HEAD = 28, 24
 
@@ -149,7 +164,7 @@ def window(tab, body, left, right, w=W, h=H):
         f'<div style="height: 36px; flex: none; box-sizing: border-box; display: flex; align-items: center; '
         f"justify-content: space-between; padding: 0 8px 0 14px; "
         f"background: linear-gradient(180deg, {CHROME_TOP}, {CHROME_BOTTOM}); border-bottom: 1px solid {FRAME_LIT}; "
-        f'box-shadow: inset 4px 0 0 {ACCENT_HEX}">'
+        f'box-shadow: inset 4px 0 0 {gs_color(MY_GS)}">'
         f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">Kitted</span>'
         f'<button aria-label="Close" style="width: 24px; height: 24px; padding: 0; background: none; border: 0; '
         f'color: {TAB}; font-size: 16px">×</button></div>'
@@ -1071,18 +1086,6 @@ BOARDS["Guide.dc.html"] = (
     ),
 )
 
-# GearScore (G14): fixed colours, 200 a colour, the game's quality colours; 1000 and up stays orange
-GS_BANDS = [(0, "#9d9d9d"), (200, "#ffffff"), (400, "#1eff00"), (600, "#0070dd"), (800, "#a335ee"), (1000, "#ff8000")]
-
-
-def gs_color(score):
-    color = GS_BANDS[0][1]
-    for floor, c in GS_BANDS:
-        if score >= floor:
-            color = c
-    return color
-
-
 def gs(score, size=12):
     return f'<span style="font-size: {size}px; color: {gs_color(score)}">{score}</span>'
 
@@ -1166,7 +1169,7 @@ BROKER_BAR = (
 TITLE_GS = (
     f'<div style="width: 420px; height: 36px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
     f"padding: 0 8px 0 14px; background: linear-gradient(180deg, {CHROME_TOP}, {CHROME_BOTTOM}); "
-    f'border: 1px solid {FRAME}; box-shadow: inset 4px 0 0 {ACCENT_HEX}">'
+    f'border: 1px solid {FRAME}; box-shadow: inset 4px 0 0 {gs_color(MY_GS)}">'
     f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">Kitted</span>'
     '<span style="flex: 1"></span>'
     f'<span style="font-size: 11px; color: {DIM}">GS</span>{gs(776, 13)}'

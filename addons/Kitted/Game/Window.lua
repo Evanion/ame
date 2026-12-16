@@ -481,7 +481,11 @@ function Window.Tree()
     body = ns.Guide.Tree({ plater = Window.plater and ns.GearScoreLive.PLATER, offset = Window.guideOffset })
   end
   -- your GearScore in the title, unless another GearScore addon shows it
-  local gsText
+  local gsText, stripe
+  if ns.GearScoreLive then
+    -- the title's stripe is your GearScore's colour, always; the number only when no other addon shows it
+    stripe = { ns.GearScore.Color(ns.GearScoreLive.Entry("player").score) }
+  end
   if ns.GearScoreLive and not ns.GearScoreLive.Other() then
     local me = ns.GearScoreLive.Entry("player")
     gsText = ("|cff9a9fa8GS|r |cff%s%d|r |cff9a9fa8\194\183 iLvl %d|r"):format(
@@ -498,7 +502,7 @@ function Window.Tree()
       {
         id = "title",
         type = "titlebar",
-        props = { title = "Kitted", action = "close", right = gsText },
+        props = { title = "Kitted", action = "close", right = gsText, stripe = stripe },
         meta = { h = 36 },
       },
       { id = "tabs", type = "tabs", props = { tabs = TABS, active = Window.tab, action = "tab" }, meta = { h = 28 } },
