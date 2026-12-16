@@ -90,6 +90,9 @@ local function loadoutsFor(ctx)
   for _, l in ipairs(ns.Loadouts.WoWSims(ctx.spec, KittedData or {})) do
     list[#list + 1] = l
   end
+  for _, l in ipairs(ns.Loadouts.Yours(KittedDB.loadouts and KittedDB.loadouts[ctx.name])) do
+    list[#list + 1] = l
+  end
   return list
 end
 
@@ -132,8 +135,8 @@ local function bisState()
   local lastBy
   for _, l in ipairs(list) do
     if l.by ~= lastBy then
-      s.loadouts[#s.loadouts + 1] =
-        { head = true, key = "head." .. l.by, label = l.by == "kitted" and "Kitted" or "WoWSims" }
+      local head = ({ kitted = "Kitted", wowsims = "WoWSims", yours = "Yours" })[l.by]
+      s.loadouts[#s.loadouts + 1] = { head = true, key = "head." .. l.by, label = head }
       lastBy = l.by
     end
     s.loadouts[#s.loadouts + 1] = { key = l.key, label = l.name }
@@ -142,12 +145,25 @@ local function bisState()
     end
   end
   s.loadout, s.loadoutLabel = loadout.key, "Loadout: " .. loadout.name
+  local actions = { { "new", "New, from my set" }, { "copy", "Copy this loadout" } }
+  if loadout.by == "yours" then
+    actions[#actions + 1] = { "rename", "Rename" }
+    actions[#actions + 1] = { "delete", "Delete" }
+  end
+  actions[#actions + 1] = { "import", "Import from WoWSims" }
+  actions[#actions + 1] = { "export", "Export for WoWSims" }
+  s.loadouts[#s.loadouts + 1] = { divider = true, key = "divider" }
+  for _, a in ipairs(actions) do
+    s.loadouts[#s.loadouts + 1] = { button = true, key = "act:" .. a[1], label = a[2] }
+  end
+  s.editing = Window.editing
 
   -- what the slots show
   local shown, count, have = {}, 0, 0
   if Window.mode == "mine" then
     for slot, it in pairs(ctx.gear) do
-      shown[slot] = { id = it.id }
+      local enchant = it.link and tonumber(it.link:match("item:%d+:(%d+)"))
+      shown[slot] = { id = it.id, enchant = enchant ~= 0 and enchant or nil }
     end
   else
     for slot, v in pairs(loadout.slots) do
@@ -222,9 +238,10 @@ local function bisState()
     )
   end
 
-  local by = loadout.by == "kitted" and "Kitted's" or "WoWSims'"
+  local by = ({ kitted = "Kitted's", wowsims = "WoWSims'", yours = "yours," })[loadout.by]
+  local hint = loadout.by == "yours" and "to change it" or "for every choice"
   s.left = Window.mode == "mine" and "Your set, as the Equipment Manager has it"
-    or (Kit.Color("text", have) .. (" of %d owned \194\183 click a slot for every choice"):format(count))
+    or (Kit.Color("text", have) .. (" of %d owned \194\183 click a slot %s"):format(count, hint))
   s.right = ("Loadout: %s %s, from your %s scale"):format(by, loadout.name, ns.Specs.Name(ctx.spec))
   Window.ctx, Window.loadoutNow = ctx, loadout
   return s
@@ -511,12 +528,126 @@ function handlers.tab(id)
 end
 
 function handlers.set(p)
-  Window.set, Window.loadout, Window.picked, Window.tried = p.key, nil, nil, {}
+  Window.set, Window.loadout, Window.picked, Window.tried, Window.editing = p.key, nil, nil, {}, nil
   Window:Refresh()
 end
 
+local function mine()
+  local set = Window.ctx and Window.ctx.name or ""
+  KittedDB.loadouts = KittedDB.loadouts or {}
+  KittedDB.loadouts[set] = KittedDB.loadouts[set] or {}
+  return KittedDB.loadouts[set]
+end
+
+local function freeName(base)
+  local stored, name, n = mine(), base, 2
+  while stored[name] do
+    name, n = base .. " " .. n, n + 1
+  end
+  return name
+end
+
+local function slotsOf(loadout)
+  local out = {}
+  for slot, v in pairs(loadout.slots) do
+    out[slot] = { id = v.id, e = v.e }
+  end
+  for slot, id in pairs(Window.tried) do
+    out[slot] = id and { id = id } or nil
+  end
+  return out
+end
+
+-- the menu's plain rows: New, Copy, Rename and Import ask for a name or text in the toolbar
+local ACTIONS = {
+  new = function()
+    Window.editing = { kind = "new", text = freeName("My set's goal"), hint = "Name your loadout" }
+  end,
+  copy = function()
+    Window.editing = { kind = "copy", text = freeName(Window.loadoutNow.name .. ", mine"), hint = "Name your loadout" }
+  end,
+  rename = function()
+    Window.editing = { kind = "rename", text = Window.loadoutNow.name, hint = "Name your loadout" }
+  end,
+  delete = function()
+    mine()[Window.loadoutNow.name] = nil
+    Window.loadout = nil
+  end,
+  import = function()
+    Window.editing =
+      { kind = "import", text = "", placeholder = '{"items":[{"id":...}]}', hint = "Paste WoWSims' gear JSON" }
+  end,
+  export = function()
+    local gear = {}
+    for slot, v in pairs(slotsOf(Window.loadoutNow)) do
+      gear[slot] = { id = v.id, enchant = v.e }
+    end
+    Window.editing = { kind = "export", text = ns.Compare.Export(gear), hint = "Ctrl+C copies it", keep = "Done" }
+  end,
+}
+
 function handlers.loadout(p)
-  Window.loadout, Window.tried, Window.offset = p.key, {}, 0
+  local act = p.key:match("^act:(%a+)$")
+  if act then
+    if ACTIONS[act] and Window.loadoutNow then
+      ACTIONS[act]()
+    end
+  else
+    Window.loadout, Window.tried, Window.offset = p.key, {}, 0
+  end
+  Window:Refresh()
+end
+
+function handlers.editText(p)
+  if Window.editing then
+    Window.editing.text = p.text
+  end
+end
+
+function handlers.editKeep(p)
+  local e = Window.editing
+  if not e then
+    return
+  end
+  local text = ((p and p.text) or e.text or ""):match("^%s*(.-)%s*$")
+  local stored = mine()
+  if e.kind == "export" then
+    Window.editing = nil
+  elseif e.kind == "import" then
+    local slots = ns.Loadouts.FromWoWSims(text)
+    if not slots then
+      e.text, e.hint = text, Kit.Color("down", "Not WoWSims' gear JSON")
+      Window:Refresh()
+      return
+    end
+    local name = freeName("Imported")
+    stored[name] = { slots = slots }
+    Window.loadout, Window.editing = "yours:" .. name, nil
+  elseif text ~= "" then
+    if e.kind == "rename" then
+      local old = Window.loadoutNow.name
+      if text ~= old then
+        text = freeName(text)
+        stored[text], stored[old] = stored[old], nil
+      end
+    elseif e.kind == "new" then
+      local slots = {}
+      for slot, it in pairs(Window.ctx.gear) do
+        slots[slot] = { id = it.id }
+      end
+      text = freeName(text)
+      stored[text] = { slots = slots }
+    else -- copy
+      text = freeName(text)
+      stored[text] = { slots = slotsOf(Window.loadoutNow) }
+    end
+    Window.loadout, Window.editing, Window.tried = "yours:" .. text, nil, {}
+  end
+  Window:Refresh()
+end
+
+function handlers.editCancel()
+  Window.editing = nil
   Window:Refresh()
 end
 
@@ -687,6 +818,18 @@ function handlers.choose(i)
     return
   end
   local slot = Window.picked
+  local own = Window.loadoutNow and Window.loadoutNow.by == "yours" and mine()[Window.loadoutNow.name]
+  if own then -- your own loadout: the pick changes it
+    if slot == 16 or slot == 17 then
+      own.slots[16] = { id = ch.items[1].id }
+      own.slots[17] = ch.items[2] and { id = ch.items[2].id } or nil
+    else
+      own.slots[slot] = { id = ch.items[1].id }
+    end
+    Window.mode = "loadout"
+    Window:Refresh()
+    return
+  end
   if slot == 16 or slot == 17 then
     Window.tried[16] = ch.items[1].id
     Window.tried[17] = ch.items[2] and ch.items[2].id or false -- a two-hander empties the off hand

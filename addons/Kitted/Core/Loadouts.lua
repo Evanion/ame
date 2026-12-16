@@ -55,3 +55,35 @@ function Loadouts.Gear(loadout, item)
   end
   return gear
 end
+
+-- Yours(stored) -> the player's loadouts for a set, by name. stored = KittedDB.loadouts[set name]
+function Loadouts.Yours(stored)
+  local out = {}
+  for name, row in pairs(stored or {}) do
+    out[#out + 1] = { key = "yours:" .. name, name = name, by = "yours", slots = row.slots }
+  end
+  table.sort(out, function(a, b)
+    return a.name < b.name
+  end)
+  return out
+end
+
+-- FromWoWSims(text) -> { [slot] = { id, e } } from WoWSims' gear JSON ({ "items": [ { "id", "enchant" }, ... ] }),
+-- or nil when the text is not that
+function Loadouts.FromWoWSims(text)
+  local list = type(text) == "string" and text:match('"items"%s*:%s*(%b[])')
+  if not list then
+    return nil
+  end
+  local slots, i, any = {}, 0, false
+  for entry in list:gmatch("%b{}") do
+    i = i + 1
+    local id = tonumber(entry:match('"id"%s*:%s*(%d+)'))
+    local slot = Loadouts.FROM_WOWSIMS[i]
+    if id and slot then
+      slots[slot] = { id = id, e = tonumber(entry:match('"enchant"%s*:%s*(%d+)')) }
+      any = true
+    end
+  end
+  return any and slots or nil
+end
