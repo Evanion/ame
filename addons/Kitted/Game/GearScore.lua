@@ -210,8 +210,45 @@ local function onUnit(tooltip)
   tooltip:AddDoubleLine("Item level", tostring(e.ilvl), 0.81, 0.8, 0.78, 1, 1, 1)
 end
 
+-- the line under the model on the character and inspect windows (board "Character and inspect windows")
+local lines = {}
+local function windowLine(model, entry)
+  if not model then
+    return
+  end
+  local fs = lines[model]
+  if not fs then
+    fs = model:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    fs:SetPoint("BOTTOM", model, "BOTTOM", 0, 12)
+    lines[model] = fs
+  end
+  if not entry or Live.Other() then
+    fs:Hide()
+    return
+  end
+  fs:SetText(("GearScore %s |cff9a9fa8\194\183 iLvl %d|r"):format(colored(entry.score), entry.ilvl))
+  fs:Show()
+end
+
+local function characterLine()
+  local model = _G.CharacterModelScene or PaperDollFrame
+  if model and model:IsVisible() then
+    windowLine(model, Live.Entry("player"))
+  end
+end
+
+local function inspectLine()
+  local unit = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
+  windowLine(_G.InspectModelFrame, unit and Live.Entry(unit))
+end
+
 local function onEvent(_, event, guid)
   if event == "INSPECT_READY" then
+    local shown = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
+    if shown and UnitGUID(shown) == guid then -- the game's inspect window: read the player it shows
+      store(shown, guid)
+      C_Timer.After(0.5, inspectLine)
+    end
     if waiting and waiting.guid == guid then
       local unit = waiting.unit
       waiting = nil
@@ -222,6 +259,7 @@ local function onEvent(_, event, guid)
     end
   elseif event == "PLAYER_EQUIPMENT_CHANGED" then
     updateBroker()
+    characterLine()
     notify(UnitGUID("player"), Live.Entry("player"))
   elseif event == "GROUP_ROSTER_UPDATE" then
     for _, m in ipairs(Live.Group()) do
@@ -236,6 +274,12 @@ function Live.Install()
   frame:RegisterEvent("INSPECT_READY")
   frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
   frame:RegisterEvent("GROUP_ROSTER_UPDATE")
+  if PaperDollFrame then
+    PaperDollFrame:HookScript("OnShow", characterLine)
+  end
+  listeners[#listeners + 1] = function()
+    inspectLine()
+  end
   C_Timer.NewTicker(THROTTLE, function()
     if waiting and GetTime() - lastInspect > 5 then
       waiting = nil -- the server never answered: move on
