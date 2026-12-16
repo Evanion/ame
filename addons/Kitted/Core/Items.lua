@@ -58,6 +58,13 @@ function Items.FromData(id, row)
     setId = row.set,
     unique = row.u or false,
     effects = row.fx,
+    reqLevel = row.r or 0,
+    phase = row.p or 1,
+    armorType = row.a, -- WoWSims' ArmorType: 1 cloth, 2 leather, 3 mail, 4 plate
+    weaponType = row.w, -- WoWSims' WeaponType (1 axe ... 9 sword)
+    rangedType = row.g, -- WoWSims' RangedWeaponType (1 bow ... 9 sigil)
+    classes = row.cls, -- WoWSims' Class numbers that may use it, or nil for all
+    sources = row.src or {},
   }
   if row.dmg and row.spd then
     item.speed = row.spd

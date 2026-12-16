@@ -345,7 +345,7 @@ def doll_tools():
     return (
         '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
         + dropdown("Set: Resto · Restoration", 190)
-        + dropdown("Loadout: Phase 1 · Dungeons", 210)
+        + dropdown("Loadout: Raid BiS · phase 2", 210)
         + segmented(("Loadout", "My set"), "Loadout")
         + '<span style="flex: 1"></span>'
         + f'<span style="color: {DIM}">Score</span><span style="color: {TEXT}">482.0</span>'
@@ -374,16 +374,19 @@ LOADOUT_MENU = (
     f'<div style="position: absolute; left: 10px; top: 100px; width: 320px; box-sizing: border-box; '
     f'padding: 6px 0; background: {PANEL}; border: 1px solid {CONTROL_LINE}; box-shadow: 0 6px 18px #000000">'
     + menu_head("Resto · Restoration")
-    + menu_row("Phase 1 · Dungeons", "WoWSims", True)
-    + menu_row("Phase 2 · Onyxia", "WoWSims")
+    + menu_row("Raid BiS · phase 2", "Kitted", True)
+    + menu_row("Pre-raid BiS", "Kitted")
+    + menu_row("Low effort", "Kitted")
     + menu_row("My resto goal", "yours")
     + menu_head("Bear · Feral (bear)")
-    + menu_row("Phase 1 · Dungeons", "WoWSims")
+    + menu_row("Raid BiS · phase 2", "Kitted")
+    + menu_row("Pre-raid BiS", "Kitted")
+    + menu_row("Low effort", "Kitted")
+    + menu_row("Bear", "WoWSims")
     + menu_row("Fire resistance for Onyxia", "yours")
     + menu_head("Cat · Feral (cat)")
-    + menu_row("Phase 1 · Dungeons", "WoWSims")
+    + menu_row("Raid BiS, Pre-raid BiS, Low effort, Cat ▸", "")
     + menu_head("Not in a set")
-    + menu_row("Balance · Phase 1 · Dungeons", "WoWSims")
     + menu_row("Another class or spec…", "")
     + f'<div style="margin: 6px 0 0; padding: 8px 10px 2px; display: flex; flex-wrap: wrap; gap: 6px; '
     f'border-top: 1px solid {LINE}">'
@@ -394,10 +397,10 @@ LOADOUT_MENU = (
     + button("Import")
     + button("Export")
     + "</div>"
-    + f'<div style="padding: 6px 10px 2px; font-size: 11px; line-height: 14px; color: {DIM}">WoWSims\' loadouts '
-    "are read-only: Copy one to change it. In your own, click a slot and pick any item and enchant. The sets "
-    "are the game's, from the Equipment Manager: a set decides the spec and scale, and My set shows it, even "
-    "from the bank.</div>"
+    + f'<div style="padding: 6px 10px 2px; font-size: 11px; line-height: 14px; color: {DIM}">Kitted builds three from the set\'s scale: '
+    "raid BiS (current phase), pre-raid BiS (no raid drops) and low effort (quests, dungeons, Booty Bay badges, "
+    "crafting; bind-on-pickup crafts only with the profession). Kitted's and WoWSims' are read-only: Copy one to "
+    "change it. Sets come from the Equipment Manager.</div>"
     + "</div>"
 )
 
@@ -412,7 +415,7 @@ BOARDS["Main.dc.html"] = (
         "Best in slot",
         doll_tools() + doll(),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
-        "List: WoWSims preset, ranked by your Restoration scale",
+        "Loadout: Kitted's raid BiS, from your Restoration scale",
         h=DOLL_H,
     ),
 )
@@ -511,7 +514,7 @@ BOARDS["Slot.dc.html"] = (
         "Best in slot",
         doll_tools() + doll(picked="Rod of the Ogre Magi", centre=PICKER),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
-        "List: WoWSims preset, ranked by your Restoration scale",
+        "Loadout: Kitted's raid BiS, from your Restoration scale",
         h=DOLL_H,
     ),
 )
@@ -525,7 +528,7 @@ BOARDS["Loadouts.dc.html"] = (
         "Best in slot",
         doll_tools() + doll(),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
-        "List: WoWSims preset, ranked by your Restoration scale",
+        "Loadout: Kitted's raid BiS, from your Restoration scale",
         h=DOLL_H,
     )
     + LOADOUT_MENU
@@ -939,7 +942,8 @@ BOARDS["Guide.dc.html"] = (
             "Loadouts",
             [
                 "A loadout is the gear and enchants you aim for with one of your equipment sets. The model wears it.",
-                "WoWSims' loadouts per spec and phase are read-only. Copy one, then click a slot to change it.",
+                "Kitted builds three from your scale: raid BiS, pre-raid BiS and low effort. WoWSims' are there too. "
+                "Copy one to change it.",
                 "My set shows the set as it is, its items in your bags or bank, against the loadout.",
             ],
         )
