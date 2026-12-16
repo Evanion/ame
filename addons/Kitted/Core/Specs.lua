@@ -1,6 +1,6 @@
--- A character's spec, as WoWSims numbers it (Scales.SPECS), from the talent tree the game gives (1-3), and for an
--- equipment set from the tree the game assigns it. Feral druids are cat unless the set is named for a bear or a
--- tank, or the player picked; the player can pick for any set. Pure.
+-- A character's spec, as WoWSims numbers it (Scales.SPECS): for an equipment set from its name (Forever's
+-- Equipment Manager cannot give a set a spec), for a talent group from the tree with the most points. The player's
+-- pick for a set or talent group wins over both. Pure.
 local _, ns = ...
 
 local Specs = {}
@@ -19,25 +19,50 @@ Specs.TREES = {
   WARRIOR = { 16, 16, 17 },
 }
 
-local CAT, BEAR = 2, 3
-local TANK_WORDS = { "bear", "tank" }
+-- words in a set's name -> spec, per class, checked in order (the first match wins). Forever's Equipment Manager
+-- offers no way to give a set a spec, so the name is the best guess until the player picks.
+Specs.WORDS = {
+  DRUID = {
+    { 3, { "bear", "tank", "prot" } },
+    { 2, { "cat", "feral", "dps", "kitty" } },
+    { 4, { "resto", "heal", "tree" } },
+    { 1, { "balance", "boomkin", "moonkin", "owl", "caster" } },
+  },
+  PALADIN = { { 8, { "prot", "tank" } }, { 7, { "holy", "heal" } }, { 9, { "ret", "dps" } } },
+  PRIEST = { { 10, { "shadow", "dps" } }, { 18, { "holy", "disc", "heal" } } },
+  SHAMAN = { { 14, { "resto", "heal" } }, { 13, { "enh", "melee" } }, { 12, { "elem", "caster" } } },
+  WARRIOR = { { 17, { "prot", "tank" } }, { 16, { "fury", "arms", "dps" } } },
+}
 
--- For(class, tree, name, picked) -> spec; picked (the player's choice for this set) wins
+local function byName(class, name)
+  local lower = name:lower()
+  for _, rule in ipairs(Specs.WORDS[class] or {}) do
+    for _, word in ipairs(rule[2]) do
+      if lower:find(word, 1, true) then
+        return rule[1]
+      end
+    end
+  end
+  return nil
+end
+
+-- single-spec classes: every set is that spec
+local ONLY = { HUNTER = 5, MAGE = 6, ROGUE = 11, WARLOCK = 15 }
+
+-- For(class, tree, name, picked) -> spec. A set: the player's pick, else its name, else the tree the game assigned
+-- it. A talent group (no name): the pick, else the tree with the most points (Feral as cat).
 function Specs.For(class, tree, name, picked)
   if picked then
     return picked
   end
-  local trees = Specs.TREES[class]
-  local spec = trees and trees[tree or 0]
-  if spec == CAT and name then
-    local lower = name:lower()
-    for _, word in ipairs(TANK_WORDS) do
-      if lower:find(word, 1, true) then
-        return BEAR
-      end
+  if name then
+    local spec = byName(class, name) or ONLY[class]
+    if spec then
+      return spec
     end
   end
-  return spec
+  local trees = Specs.TREES[class]
+  return trees and trees[tree or 0]
 end
 
 -- Name(spec) -> "Restoration", "Feral (cat)", ...
