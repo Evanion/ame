@@ -1,0 +1,155 @@
+local load = require("spec.helpers.load")
+
+local CORE = {
+  "Core/Stats.lua",
+  "Core/Pawn.lua",
+  "Core/Scales.lua",
+  "Core/Items.lua",
+  "Core/Procs.lua",
+  "Core/Gear.lua",
+  "Core/Usable.lua",
+  "Core/Recommend.lua",
+}
+
+local function item(id, equipLoc, stats, extra)
+  local out = { id = id, equipLoc = equipLoc, stats = stats or {}, reqLevel = 0, phase = 1, sources = { { "q" } } }
+  for k, v in pairs(extra or {}) do
+    out[k] = v
+  end
+  return out
+end
+
+local DRUID = { class = "DRUID", level = 60, phase = 1 }
+
+describe("Usable", function()
+  local ns = load(CORE)
+
+  it("keeps a druid out of mail, and a level 30 hunter too", function()
+    local mail = item(1, "INVTYPE_CHEST", {}, { armorType = 3 })
+    assert.is_false(ns.Usable.Check(mail, { class = "DRUID", level = 60 }))
+    assert.is_false(ns.Usable.Check(mail, { class = "HUNTER", level = 30 }))
+    assert.is_true(ns.Usable.Check(mail, { class = "HUNTER", level = 40 }))
+  end)
+
+  it("knows which weapons a class can learn, and says which skill to train", function()
+    local dagger = item(1, "INVTYPE_WEAPON", {}, { weaponType = 2 })
+    local sword = item(2, "INVTYPE_WEAPON", {}, { weaponType = 9 })
+    local who = {
+      class = "DRUID",
+      level = 60,
+      knows = function(weaponType)
+        return weaponType ~= 2
+      end,
+    }
+    local ok, learn = ns.Usable.Check(dagger, who)
+    assert.is_true(ok)
+    assert.equals(2, learn)
+    assert.is_false(ns.Usable.Check(sword, who))
+  end)
+
+  it("respects the level and class limits", function()
+    assert.is_false(ns.Usable.Check(item(1, "INVTYPE_NECK", {}, { reqLevel = 61 }), DRUID))
+    assert.is_false(ns.Usable.Check(item(1, "INVTYPE_NECK", {}, { classes = { 5 } }), DRUID))
+    assert.is_true(ns.Usable.Check(item(1, "INVTYPE_NECK", {}, { classes = { 5, 11 } }), DRUID))
+  end)
+end)
+
+describe("Recommend", function()
+  local ns = load(CORE)
+  local scale = { name = "test", weights = { intellect = 1 } }
+
+  it("puts raid drops only in raid BiS, world drops and reputation not in low effort", function()
+    local raid = item(1, "INVTYPE_NECK", { intellect = 30 }, { sources = { { "d", 1, 409, 2 } } })
+    local world = item(2, "INVTYPE_NECK", { intellect = 20 }, { sources = { { "d", 1, 33 } } })
+    local rep = item(3, "INVTYPE_NECK", { intellect = 15 }, { sources = { { "r", 529, 7 } } })
+    local quest = item(4, "INVTYPE_NECK", { intellect = 10 })
+    local items = { raid, world, rep, quest }
+    assert.equals(1, ns.Recommend.Build(scale, items, "raid", DRUID)[2].id)
+    assert.equals(2, ns.Recommend.Build(scale, items, "preRaid", DRUID)[2].id)
+    assert.equals(4, ns.Recommend.Build(scale, items, "lowEffort", DRUID)[2].id)
+  end)
+
+  it("leaves out bind-on-pickup crafts from professions the character lacks", function()
+    local craft = item(1, "INVTYPE_HEAD", { intellect = 30 }, { sources = { { "c", 11, 123 } } })
+    local quest = item(2, "INVTYPE_HEAD", { intellect = 10 })
+    local opts = {
+      class = "DRUID",
+      level = 60,
+      isBoP = function(id)
+        return id == 1
+      end,
+    }
+    assert.equals(2, ns.Recommend.Build(scale, { craft, quest }, "lowEffort", opts)[1].id)
+    opts.professions = { [11] = true }
+    assert.equals(1, ns.Recommend.Build(scale, { craft, quest }, "lowEffort", opts)[1].id)
+    opts.isBoP = function()
+      return false
+    end
+    opts.professions = nil
+    assert.equals(1, ns.Recommend.Build(scale, { craft, quest }, "lowEffort", opts)[1].id)
+  end)
+
+  it("leaves out PvP rewards and later phases", function()
+    local pvp = item(1, "INVTYPE_NECK", { intellect = 30 }, { sources = { { "p" }, { "v", 1, 1 } } })
+    local later = item(2, "INVTYPE_NECK", { intellect = 20 }, { phase = 2 })
+    local quest = item(3, "INVTYPE_NECK", { intellect = 10 })
+    assert.equals(3, ns.Recommend.Build(scale, { pvp, later, quest }, "raid", DRUID)[2].id)
+  end)
+
+  it("takes the two best different rings", function()
+    local items = {
+      item(1, "INVTYPE_FINGER", { intellect = 5 }),
+      item(2, "INVTYPE_FINGER", { intellect = 9 }),
+      item(3, "INVTYPE_FINGER", { intellect = 7 }),
+    }
+    local gear = ns.Recommend.Build(scale, items, "raid", DRUID)
+    assert.equals(2, gear[11].id)
+    assert.equals(3, gear[12].id)
+  end)
+
+  it("weighs a staff against a main hand and off hand pair", function()
+    local staff = item(1, "INVTYPE_2HWEAPON", { intellect = 25 }, { weaponType = 8 })
+    local mace = item(2, "INVTYPE_WEAPON", { intellect = 15 }, { weaponType = 4 })
+    local tome = item(3, "INVTYPE_HOLDABLE", { intellect = 12 }, { weaponType = 5 })
+    local gear, total = ns.Recommend.Build(scale, { staff, mace, tome }, "raid", DRUID)
+    assert.equals(2, gear[16].id)
+    assert.equals(3, gear[17].id)
+    assert.equals(27, total)
+    staff.stats.intellect = 30
+    gear = ns.Recommend.Build(scale, { staff, mace, tome }, "raid", DRUID)
+    assert.equals(1, gear[16].id)
+    assert.is_nil(gear[17])
+  end)
+end)
+
+describe("Recommend, on Kitted_Data", function()
+  local ns = load(CORE)
+  _G.KittedData = nil
+  local toc = assert(io.open("Kitted_Data/Kitted_Data.toc")):read("*a")
+  for file in toc:gmatch("\n([%w_\\]+%.lua)") do
+    assert(loadfile("Kitted_Data/" .. file:gsub("\\", "/")))()
+  end
+  local items = {}
+  for id, row in pairs(_G.KittedData.items) do
+    items[#items + 1] = ns.Items.FromData(id, row)
+  end
+  local resto = ns.Scales.Default(4)
+  local opts = { class = "DRUID", level = 60, phase = 2 }
+
+  it("fills every slot of a Restoration druid, in cloth or leather, for each stage", function()
+    for _, stage in ipairs(ns.Recommend.STAGES) do
+      local gear = ns.Recommend.Build(resto, items, stage, opts)
+      for _, slot in ipairs({ 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18 }) do
+        assert.is_table(gear[slot], stage .. " slot " .. slot)
+        assert.is_true((gear[slot].armorType or 0) <= 2, stage .. " slot " .. slot)
+      end
+    end
+  end)
+
+  it("ranks the stages: raid BiS above pre-raid above low effort", function()
+    local _, raid = ns.Recommend.Build(resto, items, "raid", opts)
+    local _, pre = ns.Recommend.Build(resto, items, "preRaid", opts)
+    local _, low = ns.Recommend.Build(resto, items, "lowEffort", opts)
+    assert.is_true(raid > pre and pre >= low, ("%g %g %g"):format(raid, pre, low))
+  end)
+end)
