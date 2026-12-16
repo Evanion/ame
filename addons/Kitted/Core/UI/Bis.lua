@@ -55,7 +55,7 @@ local function slot(s, n, right)
       slot = Bis.NAMES[n],
       id = v.id,
       enchant = v.enchant,
-      enchantable = Bis.ENCHANTABLE[n] and s.mode == "loadout" or nil,
+      enchantable = Bis.ENCHANTABLE[n] and s.mode == "loadout" or nil, -- your set: only the enchants it has
       source = v.source,
       owned = v.owned,
       right = right or nil,
@@ -156,9 +156,11 @@ function Bis.Tree(s)
       weapons[#weapons + 1] = { id = "weapons.gap" .. i, type = "row", meta = { grow = 1 } }
     end
   end
-  return {
-    {
-      id = "tools",
+  local tools
+  if s.editing then
+    -- naming a loadout, or pasting or copying one: the toolbar asks (board "Naming a loadout of yours")
+    tools = {
+      id = "tools.edit",
       type = "row",
       props = { gap = 8, align = "center" },
       meta = { h = 24 },
@@ -169,19 +171,55 @@ function Bis.Tree(s)
           props = { label = s.setLabel, options = s.sets, selected = s.set, action = "set", w = 200 },
         },
         {
-          id = "tools.loadout",
-          type = "dropdown",
-          props = { label = s.loadoutLabel, options = s.loadouts, selected = s.loadout, action = "loadout", w = 230 },
+          id = "tools.text",
+          type = "field",
+          props = {
+            value = s.editing.text,
+            placeholder = s.editing.placeholder,
+            focus = true,
+            change = "editText",
+            action = "editKeep",
+          },
+          meta = { w = 330 },
         },
         {
-          id = "tools.mode",
-          type = "segmented",
-          props = { options = { { "loadout", "Loadout" }, { "mine", "My set" } }, selected = s.mode, action = "mode" },
+          id = "tools.keep",
+          type = "button",
+          props = { label = s.editing.keep or "Keep", variant = "primary", action = "editKeep" },
         },
+        { id = "tools.cancel", type = "button", props = { label = "Cancel", action = "editCancel" } },
         { id = "tools.gap", type = "row", meta = { grow = 1 } },
-        { id = "tools.score", type = "text", props = { text = s.score or "" } },
+        { id = "tools.hint", type = "text", props = { text = s.editing.hint, color = "dim" } },
       },
-    },
+    }
+  end
+  return {
+    tools
+      or {
+        id = "tools",
+        type = "row",
+        props = { gap = 8, align = "center" },
+        meta = { h = 24 },
+        children = {
+          {
+            id = "tools.set",
+            type = "dropdown",
+            props = { label = s.setLabel, options = s.sets, selected = s.set, action = "set", w = 200 },
+          },
+          {
+            id = "tools.loadout",
+            type = "dropdown",
+            props = { label = s.loadoutLabel, options = s.loadouts, selected = s.loadout, action = "loadout", w = 230 },
+          },
+          {
+            id = "tools.mode",
+            type = "segmented",
+            props = { options = { { "loadout", "Loadout" }, { "mine", "My set" } }, selected = s.mode, action = "mode" },
+          },
+          { id = "tools.gap", type = "row", meta = { grow = 1 } },
+          { id = "tools.score", type = "text", props = { text = s.score or "" } },
+        },
+      },
     {
       id = "doll",
       type = "row",

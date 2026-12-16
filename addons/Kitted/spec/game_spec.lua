@@ -188,6 +188,38 @@ describe("the game layer", function()
     assert.equals(2, t.children[3].children[2].children[1].children[3].props.id)
   end)
 
+  it("keeps loadouts of your own: new from the set, a pick changes it, rename, WoWSims export and import", function()
+    local W = ns.Window
+    local h = W.handlers
+    W.Refresh = function() end
+    W.tab, W.set = "bis", "Tank" -- Tank: its shoulders are item 2 (1 is the game's ignored slot)
+    W.Tree()
+    h.loadout({ key = "act:new" })
+    assert.same({}, ns.Layout.Validate(W.Tree()))
+    h.editKeep({ text = "Goal" })
+    assert.equals("yours:Goal", W.loadout)
+    assert.equals(2, _G.KittedDB.loadouts.Tank.Goal.slots[3].id)
+    W.Tree()
+    W.picked = 3
+    W.Tree()
+    h.choose(1)
+    assert.is_number(_G.KittedDB.loadouts.Tank.Goal.slots[3].id)
+    h.loadout({ key = "act:rename" })
+    h.editKeep({ text = "Raid goal" })
+    assert.is_nil(_G.KittedDB.loadouts.Tank.Goal)
+    W.Tree()
+    h.loadout({ key = "act:export" })
+    local json = W.editing.text
+    h.editCancel()
+    h.loadout({ key = "act:import" })
+    h.editKeep({ text = json })
+    assert.equals("yours:Imported", W.loadout)
+    assert.same(_G.KittedDB.loadouts.Tank["Raid goal"].slots, _G.KittedDB.loadouts.Tank.Imported.slots)
+    h.loadout({ key = "act:import" })
+    h.editKeep({ text = "nonsense" })
+    assert.equals("import", W.editing.kind) -- still asking
+  end)
+
   it("draws the Guide", function()
     ns.Window.tab = "guide"
     assert.same({}, ns.Layout.Validate(ns.Window.Tree()))

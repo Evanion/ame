@@ -376,37 +376,60 @@ def menu_row(name, note, on=False):
     )
 
 
+def menu_action(text):
+    return (
+        f'<button style="width: 100%; height: 22px; box-sizing: border-box; display: block; padding: 0 10px 0 30px; '
+        f'border: 0; font-size: 12px; text-align: left; background: transparent; color: {TEXT}">{text}</button>'
+    )
+
+
+def menu_radio(name, on=False):
+    dot = (
+        f'<span style="width: 12px; height: 12px; flex: none; box-sizing: border-box; border-radius: 50%; '
+        f'border: 1px solid {DIM}; background: {HEADING if on else "transparent"}; '
+        f'box-shadow: inset 0 0 0 2px {TIP_BG}"></span>'
+    )
+    return (
+        f'<button style="width: 100%; height: 22px; box-sizing: border-box; display: flex; align-items: center; '
+        f'gap: 8px; padding: 0 10px; border: 0; font-size: 12px; text-align: left; background: transparent; '
+        f'color: {TEXT}">{dot}<span>{name}</span></button>'
+    )
+
+
+# The loadout menu is the game's own menu (titles, radio rows, a divider, plain rows): Kitted's three, WoWSims',
+# then yours; below, what to do with them. Picking a slot's item in one of yours changes it.
 LOADOUT_MENU = (
-    f'<div style="position: absolute; left: 10px; top: 100px; width: 320px; box-sizing: border-box; '
-    f'padding: 6px 0; background: {PANEL}; border: 1px solid {CONTROL_LINE}; box-shadow: 0 6px 18px #000000">'
-    + menu_head("Resto · Restoration")
-    + menu_row("Raid BiS · phase 2", "Kitted", True)
-    + menu_row("Pre-raid BiS", "Kitted")
-    + menu_row("Low effort", "Kitted")
-    + menu_row("My resto goal", "yours")
-    + menu_head("Bear · Feral (bear)")
-    + menu_row("Raid BiS · phase 2", "Kitted")
-    + menu_row("Pre-raid BiS", "Kitted")
-    + menu_row("Low effort", "Kitted")
-    + menu_row("Bear", "WoWSims")
-    + menu_row("Fire resistance for Onyxia", "yours")
-    + menu_head("Cat · Feral (cat)")
-    + menu_row("Raid BiS, Pre-raid BiS, Low effort, Cat ▸", "")
-    + menu_head("Not in a set")
-    + menu_row("Another class or spec…", "")
-    + f'<div style="margin: 6px 0 0; padding: 8px 10px 2px; display: flex; flex-wrap: wrap; gap: 6px; '
-    f'border-top: 1px solid {LINE}">'
-    + button("New")
-    + button("Copy")
-    + button("Rename")
-    + button("Delete")
-    + button("Import")
-    + button("Export")
+    f'<div style="position: absolute; left: 280px; top: 100px; width: 230px; box-sizing: border-box; '
+    f'padding: 8px 0; background: {TIP_BG}; border: 1px solid {HEADING}; border-radius: 6px; '
+    f'box-shadow: 0 6px 18px #000000">'
+    + menu_head("Kitted")
+    + menu_radio("Raid BiS \u00b7 phase 1", True)
+    + menu_radio("Pre-raid BiS")
+    + menu_radio("Low effort")
+    + menu_head("WoWSims")
+    + menu_radio("Pre-BiS")
+    + menu_head("Yours")
+    + menu_radio("My resto goal")
+    + f'<div style="height: 1px; margin: 6px 10px; background: {CONTROL_LINE}"></div>'
+    + menu_action("New, from my set")
+    + menu_action("Copy this loadout")
+    + menu_action("Rename")
+    + menu_action("Delete")
+    + menu_action("Import from WoWSims")
+    + menu_action("Export for WoWSims")
     + "</div>"
-    + f'<div style="padding: 6px 10px 2px; font-size: 11px; line-height: 14px; color: {DIM}">Kitted builds three from the set\'s scale: '
-    "raid BiS (current phase), pre-raid BiS (no raid drops) and low effort (quests, dungeons, Booty Bay badges, "
-    "crafting; bind-on-pickup crafts only with the profession). Kitted's and WoWSims' are read-only: Copy one to "
-    "change it. Sets come from the Equipment Manager.</div>"
+)
+
+# Rename, New, Copy and Import ask in the toolbar, in place of the loadout menu
+RENAME_TOOLS = (
+    '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
+    + dropdown("Set: Resto · Restoration", 200)
+    + f'<input type="text" aria-label="Loadout name" defaultValue="My resto goal" style="width: 230px; '
+    f'border-color: {ACCENT_HEX}">'
+    + button("Keep", "primary")
+    + button("Cancel")
+    + '<span style="flex: 1"></span>'
+    + f'<span style="color: {DIM}">Name your loadout</span>'
     + "</div>"
 )
 
@@ -526,7 +549,7 @@ BOARDS["Slot.dc.html"] = (
 )
 
 BOARDS["Loadouts.dc.html"] = (
-    "Loadouts per equipment set: WoWSims' and yours (G11)",
+    "Loadouts per equipment set: Kitted's, WoWSims' and yours (G11)",
     W,
     DOLL_H,
     '<div style="position: relative; flex: none">'
@@ -636,6 +659,19 @@ TIP_OTHER_SET = game_tip(
         DOWN,
     )
     + tip_line("Wearing now: Resto. The Bear set counts anyway.", "", DIM),
+)
+
+BOARDS["Rename.dc.html"] = (
+    "Naming a loadout of yours (G11)",
+    W,
+    DOLL_H,
+    window(
+        "Best in slot",
+        RENAME_TOOLS + doll(),
+        f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot to change it',
+        "Loadout: yours, My resto goal, from your Restoration scale",
+        h=DOLL_H,
+    ),
 )
 
 BOARDS["Tooltip.dc.html"] = (
@@ -1021,6 +1057,7 @@ LAYOUT = {
     "Scales.dc.html": (920, 1140),
     "Import.dc.html": (1840, 1140),
     "Sets.dc.html": (920, 1780),
+    "Rename.dc.html": (2760, 0),
     "Guide.dc.html": (0, 1780),
 }
 
