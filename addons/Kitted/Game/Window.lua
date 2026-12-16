@@ -385,7 +385,7 @@ end
 
 -- ---------------------------------------------------------------------------------------------------- the tree
 
-local function placeholder(text)
+local function placeholder(text) -- a tab with nothing to show yet: why
   return {
     {
       id = "soon",
@@ -417,7 +417,7 @@ function Window.Tree()
     local sc = scalesState()
     body, left = ns.ScalesTab.Tree(sc), sc.left
   else
-    body = placeholder("Coming next: this tab is on the design canvas and not built yet.")
+    body = ns.Guide.Tree()
   end
   local data = KittedData and KittedData.meta
   return {

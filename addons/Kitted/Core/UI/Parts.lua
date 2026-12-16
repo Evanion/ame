@@ -527,3 +527,43 @@ Layout.Register("scaleitem", {
     return 200, 40
   end,
 })
+
+-- ------------------------------------------------------------------------------------------------ guidesection
+
+-- a Guide section: a gold heading over points, each after an accent dot, wrapped
+Layout.Register("guidesection", {
+  props = { title = "string", points = "table" },
+  create = function(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f.title = Kit.Text(f, { size = 12, bold = true, color = "heading" })
+    f.title:SetPoint("TOPLEFT")
+    f.points, f.dots = {}, {}
+    return f
+  end,
+  update = function(f, p)
+    f.title:SetText(p.title)
+    local above = f.title
+    for i, text in ipairs(p.points) do
+      local fs, dot = f.points[i], f.dots[i]
+      if not fs then
+        dot = Kit.Text(f, { size = 12, color = "accent" })
+        dot:SetText("\194\183")
+        fs = Kit.Text(f, { size = 12, color = "soft", wrap = true })
+        f.points[i], f.dots[i] = fs, dot
+      end
+      fs:ClearAllPoints()
+      fs:SetPoint("TOPLEFT", above, "BOTTOMLEFT", i == 1 and 12 or 0, i == 1 and -4 or -2)
+      fs:SetPoint("RIGHT", f, "RIGHT")
+      fs:SetText(text)
+      fs:Show()
+      dot:ClearAllPoints()
+      dot:SetPoint("TOPRIGHT", fs, "TOPLEFT", -6, 0)
+      dot:Show()
+      above = fs
+    end
+    for i = #p.points + 1, #f.points do
+      f.points[i]:Hide()
+      f.dots[i]:Hide()
+    end
+  end,
+})

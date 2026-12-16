@@ -960,18 +960,20 @@ BOARDS["Guide.dc.html"] = (
         + guide(
             "Scores",
             [
-                "An item's score is each stat times its weight in your scale, added up.",
-                "Each equipment set has its scale: Resto scores as Restoration, Bear as Feral (bear). Without sets, your talents decide.",
-                "Weights come from WoWSims. Edit them, or paste a Pawn scale string under Import.",
+                "An item's score is each stat times its weight in the scale, added up.",
+                "Each equipment set and talent group has a spec and a scale: pick them on the Scales tab. "
+                "Kitted guesses a set's from its name, a talent group's from its points.",
+                "Scales: Kitted's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
             ],
         )
         + guide(
             "Loadouts",
             [
-                "A loadout is the gear and enchants you aim for with one of your equipment sets. The model wears it.",
-                "Kitted builds three from your scale: raid BiS, pre-raid BiS and low effort. WoWSims' are there too. "
-                "Copy one to change it.",
-                "My set shows the set as it is, its items in your bags or bank, against the loadout.",
+                "Kitted builds three from the set's scale: Raid BiS (this phase), Pre-raid BiS (no raid loot) and "
+                "Low effort (quests, dungeons, vendors, crafting). WoWSims' loadouts are listed too.",
+                "Only items you can use at your level, or could after training a weapon skill. Bind-on-pickup crafts "
+                "only with the profession.",
+                "Click a slot for every choice, ranked. Weapons rank as both hands. My set shows the set as it is.",
             ],
         )
         + guide(
@@ -982,31 +984,24 @@ BOARDS["Guide.dc.html"] = (
             ],
         )
         + guide(
-            "Set bonuses",
+            "Set bonuses and effects",
             [
-                "Kitted counts the pieces you wear, with the new item in its slot.",
-                "A bonus it would complete adds to the score; one it would break takes away.",
-            ],
-        )
-        + guide(
-            "Procs and on-use effects",
-            [
-                "A proc that gives stats is valued as how often it is up, times those stats. Marked estimated.",
-                "An on-use effect: its length over its cooldown, as if used whenever ready.",
-                "Damage, healing and other effects are not scored. The tooltip says so.",
+                "Kitted counts a set's pieces with the new item in. Set bonuses are not scored yet.",
+                "A proc that gives stats counts as how often it is up, times those stats; an on-use effect as its "
+                "length over its cooldown. Other effects are not scored: the tooltip says so.",
             ],
         )
         + guide(
             "For a real answer",
             [
-                "Compare, then Copy for WoWSims, and paste on the WoWSims site to sim both sets.",
+                "Compare, then Copy for WoWSims, and paste it in WoWSims' JSON import to sim both sets.",
             ],
         )
         + guide(
             "Where the data comes from",
             [
-                "Items, drop sources, sets and procs: the WoWSims Forever database, and the game's own data.",
-                "Best-in-slot lists: WoWSims' presets, ranked by your scale. Drop chances are as WoWSims has them.",
+                "Items, sources, sets and effects: the WoWSims Forever database, with Kitted's fixes. "
+                "Items it lacks are read from the game.",
             ],
         )
         + "</div>",
