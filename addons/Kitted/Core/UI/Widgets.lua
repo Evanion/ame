@@ -64,6 +64,7 @@ Layout.Register("text", {
     bold = "boolean?",
     justify = "string?",
     wrap = "boolean?",
+    indent = "number?",
   },
   create = function(parent)
     local f = CreateFrame("Frame", nil, parent)
@@ -77,7 +78,7 @@ Layout.Register("text", {
     if p.wrap then
       fs:SetAllPoints()
     else
-      fs:SetPoint("LEFT", 0, 0)
+      fs:SetPoint("LEFT", p.indent or 0, 0)
       fs:SetPoint("RIGHT", 0, 0)
     end
     Kit.SetFont(fs, p.font, p.size or 12, p.bold)
@@ -88,7 +89,7 @@ Layout.Register("text", {
     fs:SetText(p.text)
   end,
   size = function(f, p)
-    return textWidth(f.fs) + 2, (p.size or 12) + 6
+    return textWidth(f.fs) + 2 + (p.indent or 0), (p.size or 12) + 6
   end,
 })
 

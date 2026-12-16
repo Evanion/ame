@@ -31,7 +31,7 @@ local function setSize(setId)
 end
 
 local function onItem(tooltip, data)
-  if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then
+  if (tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip) or not ns.Settings.Get("itemTips") then
     return
   end
   local id = data and data.id

@@ -16,6 +16,7 @@ local TABS = {
   { id = "compare", label = "Compare" },
   { id = "scales", label = "Scales" },
   { id = "guide", label = "Guide" },
+  { id = "settings", label = "Settings" },
 }
 
 local WEAPON_NAMES = {
@@ -477,6 +478,8 @@ function Window.Tree()
   elseif Window.tab == "scales" then
     local sc = scalesState()
     body, left = ns.ScalesTab.Tree(sc), sc.left
+  elseif Window.tab == "settings" then
+    body = ns.SettingsTab.Tree(ns.Settings.Get)
   else
     body = ns.Guide.Tree({ plater = Window.plater and ns.GearScoreLive.PLATER, offset = Window.guideOffset })
   end
@@ -539,6 +542,12 @@ function handlers.moved()
   local f = Window.frame
   local point, _, to, x, y = f:GetPoint(1)
   KittedDB.window = { point = point, to = to, x = x, y = y }
+end
+
+-- a check on the Settings tab: its key, on or off
+function handlers.setting(p)
+  ns.Settings.Set(p.payload, p.checked)
+  Window:Refresh()
 end
 
 function handlers.tab(id)
@@ -955,6 +964,16 @@ end
 function Window:Hide()
   if self.frame then
     self.frame:Hide()
+  end
+end
+
+-- ShowTab(id): open on this tab (the minimap button's right-click, the game's Options page)
+function Window:ShowTab(id)
+  Window.tab, Window.exported, Window.import, Window.exportScale = id, false, nil, false
+  if self.frame and self.frame:IsShown() then
+    self:Refresh()
+  else
+    self:Show()
   end
 end
 

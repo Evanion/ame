@@ -119,6 +119,13 @@ function Live.Want(unit)
   end
 end
 
+-- a group member, read only with the setting on (Settings tab: "Inspect your group")
+local function wantMember(unit)
+  if ns.Settings.Get("inspect") then
+    Live.Want(unit)
+  end
+end
+
 -- Group() -> the group's members (not you): { unit, entry? }, in order
 function Live.Group()
   local out = {}
@@ -170,8 +177,11 @@ function Live.GroupTip(tt)
           colored(m.entry.score) .. "  |cff9a9fa8iLvl " .. m.entry.ilvl .. "|r"
         )
       else
-        Live.Want(m.unit)
+        wantMember(m.unit)
         local why = (UnitIsConnected(m.unit) and CanInspect(m.unit)) and "reading\226\128\166" or "out of range"
+        if not ns.Settings.Get("inspect") then
+          why = "not read"
+        end
         tt:AddDoubleLine(name, "|cff9a9fa8" .. why .. "|r")
       end
     end
@@ -181,7 +191,7 @@ function Live.GroupTip(tt)
     end
   end
   tt:AddLine(" ")
-  tt:AddLine("Click: open Kitted", 0.6, 0.62, 0.66)
+  tt:AddLine("Click: open Kitted   Right-click: settings", 0.6, 0.62, 0.66)
 end
 
 -- the broker feed: your score as text, the group in its tooltip
@@ -194,7 +204,7 @@ end
 
 -- a player's tooltip, when no other GearScore addon is in
 local function onUnit(tooltip)
-  if tooltip ~= GameTooltip or Live.Other() then
+  if tooltip ~= GameTooltip or Live.Other() or not ns.Settings.Get("playerTips") then
     return
   end
   local _, unit = tooltip:GetUnit()
@@ -222,7 +232,7 @@ local function windowLine(model, entry)
     fs:SetPoint("BOTTOM", model, "BOTTOM", 0, 12)
     lines[model] = fs
   end
-  if not entry or Live.Other() then
+  if not entry or Live.Other() or not ns.Settings.Get("gsLines") then
     fs:Hide()
     return
   end
@@ -263,9 +273,15 @@ local function onEvent(_, event, guid)
     notify(UnitGUID("player"), Live.Entry("player"))
   elseif event == "GROUP_ROSTER_UPDATE" then
     for _, m in ipairs(Live.Group()) do
-      Live.Want(m.unit)
+      wantMember(m.unit)
     end
   end
+end
+
+-- Lines(): the lines under the character and inspect models again (a setting changed)
+function Live.Lines()
+  characterLine()
+  inspectLine()
 end
 
 function Live.Install()
@@ -296,11 +312,16 @@ function Live.Install()
       label = "Kitted",
       icon = "Interface\\Icons\\INV_Chest_Plate06",
       text = "GS",
-      OnClick = function()
-        ns.Window:Toggle()
+      OnClick = function(_, button)
+        if button == "RightButton" then
+          ns.Window:ShowTab("settings")
+        else
+          ns.Window:Toggle()
+        end
       end,
       OnTooltipShow = Live.GroupTip,
     })
+    Live.broker = broker
   end
   updateBroker()
 end
@@ -338,7 +359,7 @@ function Live.Print()
       )
     )
     if not e then
-      Live.Want(m.unit)
+      wantMember(m.unit)
     end
   end
 end

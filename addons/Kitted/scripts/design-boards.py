@@ -139,7 +139,7 @@ def item(name, quality, size=16, gap=6):
     )
 
 
-TABS = ("Best in slot", "Compare", "Scales", "Guide")
+TABS = ("Best in slot", "Compare", "Scales", "Guide", "Settings")
 
 
 def tabs(active):
@@ -1257,6 +1257,86 @@ BOARDS["GearScore.dc.html"] = (
     + "</div>",
 )
 
+def setting(label, on, note=None):
+    box = f'<input type="checkbox" aria-label="{label}"{" checked" if on else ""}>'
+    under = (
+        f'<div style="height: 16px; padding-left: 22px; line-height: 16px; color: {DIM}">{note}</div>' if note else ""
+    )
+    return (
+        f'<label style="height: 16px; display: flex; align-items: center; gap: 8px; color: {TEXT}">{box}{label}</label>'
+        + under
+    )
+
+
+def settings_group(title, rows):
+    return (
+        f'<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: {PANEL}; '
+        f'border: 1px solid {LINE}">'
+        f'<div style="height: 16px; font-size: 12px; font-weight: 600; color: {HEADING}">{title}</div>'
+        + "".join(rows)
+        + "</div>"
+    )
+
+
+SETTINGS_BODY = (
+    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+    '<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">'
+    + settings_group(
+        "Tooltips",
+        [
+            setting("Kitted's lines in item tooltips", True, "Score, the change for each set, effects, best in slot."),
+            setting("GearScore in player tooltips", True, "Not while another GearScore addon is installed."),
+        ],
+    )
+    + settings_group(
+        "Upgrade arrows",
+        [
+            setting("In your bags", True, "The game's bags, or Baganator's."),
+            setting("At vendors, in loot and the auction house", True),
+        ],
+    )
+    + "</div>"
+    '<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">'
+    + settings_group(
+        "GearScore",
+        [
+            setting("Under your character and in the inspect window", True),
+            setting(
+                "Inspect your group to read their GearScore",
+                True,
+                "One player at a time, out of combat, never while you inspect someone.",
+            ),
+        ],
+    )
+    + settings_group(
+        "Minimap",
+        [setting("Minimap button", False, "Click: Kitted. Right-click: these settings. Hover: your group's GearScore.")],
+    )
+    + "</div></div>"
+)
+
+BOARDS["Settings.dc.html"] = (
+    "Settings: what Kitted adds to the game, each one on or off",
+    W,
+    DOLL_H,
+    window("Settings", SETTINGS_BODY, "", STATUS_R, h=DOLL_H),
+)
+
+BOARDS["Options.dc.html"] = (
+    "Kitted in the game's Options, AddOns",
+    640,
+    220,
+    f'<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; '
+    f'background: #000000; border: 1px solid {FRAME}">'
+    '<div style="font-size: 16px; color: #ffd100">Kitted</div>'
+    f'<div style="line-height: 16px; color: {WHITE}">Gear scores, upgrade arrows and best-in-slot lists with where '
+    "each item drops.</div>"
+    f'<div style="line-height: 16px; color: {WHITE}">All of Kitted\'s settings are in its own window: '
+    f'<span style="color: {ACCENT_HEX}">/kitted</span>, Settings tab.</div>'
+    '<div style="padding-top: 6px">' + button("Open Kitted settings", "primary", 200) + "</div>"
+    "</div>",
+)
+
 LAYOUT = {
     "Main.dc.html": (0, 0),
     "Slot.dc.html": (920, 0),
@@ -1270,6 +1350,8 @@ LAYOUT = {
     "Rename.dc.html": (2760, 0),
     "GearScore.dc.html": (1840, 1780),
     "Guide.dc.html": (0, 1780),
+    "Settings.dc.html": (2760, 760),
+    "Options.dc.html": (2760, 1460),
 }
 
 os.makedirs(OUT, exist_ok=True)

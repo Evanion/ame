@@ -62,6 +62,13 @@ Guide.SECTIONS = {
     },
   },
   {
+    "Settings",
+    {
+      "Each thing Kitted adds to the game can be turned off on the Settings tab: tooltip lines, arrows, "
+        .. "GearScore lines, reading your group. The minimap button is off until you turn it on.",
+    },
+  },
+  {
     "Where the data comes from",
     {
       "Items, sources, sets and effects: the WoWSims Forever database, with Kitted's fixes. "

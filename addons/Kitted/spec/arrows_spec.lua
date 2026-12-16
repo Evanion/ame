@@ -44,7 +44,8 @@ describe("Arrows", function()
     for i = 1, 10 do
       _G["MerchantItem" .. i .. "ItemButton"] = button()
     end
-    ns = load({ "Game/Arrows.lua" })
+    _G.KittedDB = {}
+    ns = load({ "Core/Settings.lua", "Game/Arrows.lua" })
     ns.Bags = {
       IsUpgrade = function(id)
         return id == 3
@@ -58,5 +59,12 @@ describe("Arrows", function()
     assert.is_true(shown)
     assert.is_truthy(_G.MerchantItem1ItemButton.KittedArrow)
     assert.is_nil(_G.MerchantItem2ItemButton.KittedArrow) -- no arrow made where none is needed
+  end)
+
+  it("hides it with the setting off", function()
+    hooks.MerchantFrame_UpdateMerchantInfo()
+    ns.Settings.Set("shopArrows", false)
+    hooks.MerchantFrame_UpdateMerchantInfo()
+    assert.is_false(shown)
   end)
 end)
