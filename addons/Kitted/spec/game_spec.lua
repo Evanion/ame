@@ -25,6 +25,7 @@ local FILES = {
   "Core/UI/Bis.lua",
   "Core/UI/Compare.lua",
   "Core/UI/ScalesTab.lua",
+  "Core/UI/Guide.lua",
   "Game/State.lua",
   "Game/Window.lua",
 }
@@ -185,6 +186,11 @@ describe("the game layer", function()
     t = W.Tree()
     assert.same({}, ns.Layout.Validate(t))
     assert.equals(2, t.children[3].children[2].children[1].children[3].props.id)
+  end)
+
+  it("draws the Guide", function()
+    ns.Window.tab = "guide"
+    assert.same({}, ns.Layout.Validate(ns.Window.Tree()))
   end)
 
   it("lists who uses which scale, and keeps a pick", function()
