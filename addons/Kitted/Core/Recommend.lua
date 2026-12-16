@@ -85,40 +85,94 @@ local function top(list, n)
   return out
 end
 
--- Build(scale, items, stage, opts) -> gear, score, learn
--- items: a list from Items.FromData; opts: { class, level, phase, professions = { [WoWSims profession] = true },
+-- Candidates(scale, items, stage, opts) -> what the stage allows, scored and grouped by where it goes:
+-- { slots = { [slot] = { entry } }, pairs = { [equipLoc] = { entry } }, mains, offs, twos, learn = { [item] = type } }
+-- entry = { item, score }. opts: { class, level, phase, professions = { [WoWSims profession] = true },
 -- isBoP = function(id), knows = function(weaponType, twoHanded), pvp }.
--- gear: { [slot] = item }; learn: { [slot] = weapon type to train } for weapons the character has not trained yet.
-function Recommend.Build(scale, items, stage, opts)
+function Recommend.Candidates(scale, items, stage, opts)
   local who = { class = opts.class, level = opts.level, knows = opts.knows }
-  local bySlot, pairsOf, mains, offs, twos, learnOf = {}, {}, {}, {}, {}, {}
+  local c = { slots = {}, pairs = {}, mains = {}, offs = {}, twos = {}, learn = {} }
   local dual = ns.Usable.CanDualWield(opts.class, opts.level)
   for _, item in ipairs(items) do
     local ok, learn = ns.Usable.Check(item, who)
     if ok and Recommend.Allowed(item, stage, opts) then
-      learnOf[item] = learn
+      c.learn[item] = learn
       local loc = item.equipLoc
       local slots = ns.Gear.SLOTS[loc]
       if PAIRS[loc] then
-        pairsOf[loc] = pairsOf[loc] or {}
-        table.insert(pairsOf[loc], { item = item, score = ns.Gear.ItemScore(scale, item, PAIRS[loc][1]) })
+        c.pairs[loc] = c.pairs[loc] or {}
+        table.insert(c.pairs[loc], { item = item, score = ns.Gear.ItemScore(scale, item, PAIRS[loc][1]) })
       elseif loc == "INVTYPE_2HWEAPON" then
-        twos[#twos + 1] = { item = item, score = ns.Gear.ItemScore(scale, item, 16) }
+        c.twos[#c.twos + 1] = { item = item, score = ns.Gear.ItemScore(scale, item, 16) }
       elseif MAIN[loc] or OFF[loc] then
         if MAIN[loc] then
-          mains[#mains + 1] = { item = item, score = ns.Gear.ItemScore(scale, item, 16) }
+          c.mains[#c.mains + 1] = { item = item, score = ns.Gear.ItemScore(scale, item, 16) }
         end
         if OFF[loc] or (loc == "INVTYPE_WEAPON" and dual) then
-          offs[#offs + 1] = { item = item, score = ns.Gear.ItemScore(scale, item, 17) }
+          c.offs[#c.offs + 1] = { item = item, score = ns.Gear.ItemScore(scale, item, 17) }
         end
       elseif slots then
         local slot = slots[1]
-        local entry = { item = item, score = ns.Gear.ItemScore(scale, item, slot) }
-        bySlot[slot] = bySlot[slot] or {}
-        table.insert(bySlot[slot], entry)
+        c.slots[slot] = c.slots[slot] or {}
+        table.insert(c.slots[slot], { item = item, score = ns.Gear.ItemScore(scale, item, slot) })
       end
     end
   end
+  return c
+end
+
+local LOC_OF = { [11] = "INVTYPE_FINGER", [12] = "INVTYPE_FINGER", [13] = "INVTYPE_TRINKET", [14] = "INVTYPE_TRINKET" }
+
+-- Choices(c, slot, n) -> the n best for a slot, best first: { items = { item, ... }, score, learn = { type, ... } }.
+-- The weapon slots (16, 17) rank what fills both hands: each two-hander against main hand + off hand pairs.
+function Recommend.Choices(c, slot, n)
+  n = n or 30
+  local out = {}
+  local function add(score, ...)
+    local row = { items = { ... }, score = score, learn = {} }
+    for _, item in ipairs(row.items) do
+      row.learn[#row.learn + 1] = c.learn[item]
+    end
+    out[#out + 1] = row
+  end
+  if slot == 16 or slot == 17 then
+    for _, e in ipairs(top(c.twos, n)) do
+      add(e.score, e.item)
+    end
+    local mains, offs = top(c.mains, n), top(c.offs, n + 1)
+    for _, m in ipairs(mains) do
+      for _, o in ipairs(offs) do
+        if o.item.id ~= m.item.id then
+          add(m.score + o.score, m.item, o.item)
+        end
+      end
+      if #offs == 0 then
+        add(m.score, m.item)
+      end
+    end
+  else
+    for _, e in ipairs(top(c.pairs[LOC_OF[slot]] or c.slots[slot] or {}, n)) do
+      add(e.score, e.item)
+    end
+  end
+  table.sort(out, function(a, b)
+    if a.score ~= b.score then
+      return a.score > b.score
+    end
+    return a.items[1].id < b.items[1].id
+  end)
+  for i = #out, n + 1, -1 do
+    out[i] = nil
+  end
+  return out
+end
+
+-- Build(scale, items, stage, opts) -> gear, score, learn
+-- gear: { [slot] = item }; learn: { [slot] = weapon type to train } for weapons the character has not trained yet.
+-- c: Candidates' answer, when the caller has it already.
+function Recommend.Build(scale, items, stage, opts, c)
+  c = c or Recommend.Candidates(scale, items, stage, opts)
+  local bySlot, pairsOf, mains, offs, twos, learnOf = c.slots, c.pairs, c.mains, c.offs, c.twos, c.learn
 
   local gear, total = {}, 0
   local function put(slot, entry)

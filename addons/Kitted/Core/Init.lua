@@ -4,7 +4,12 @@ ns.name = "Kitted"
 
 SLASH_KITTED1 = "/kitted"
 SlashCmdList.KITTED = function()
-  print("Kitted: the window is not built yet; item tooltips and bag arrows are on")
+  ns.Window:Toggle()
+end
+
+-- the addon compartment's button (the TOC names it)
+function _G.Kitted_OnAddonCompartmentClick()
+  ns.Window:Toggle()
 end
 
 -- Start(): saved variables, the data addon, the hooks. Game/*.lua are loaded by then.
