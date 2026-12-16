@@ -787,28 +787,23 @@ SETS = (
             "<div style=\"flex: 1\"></div>",
             f'<div style="flex: none; padding: 8px; line-height: 16px; color: {DIM}; border-top: 1px solid {LINE}">'
             "Sets are the game's own, from the Equipment Manager in the character window. Each is scored with the "
-            "scale you give it: click Scored with to change it. Pick a set above for the stat by stat "
-            "comparison.</div>",
+            "scale you give it on the Scales tab. Pick a set above for the stat by stat comparison.</div>",
         ],
     )
-    + '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
-    + '<span style="flex: 1"></span>'
-    + button("Put it in Bear", "primary")
-    + "</div>"
 )
 
 BOARDS["Sets.dc.html"] = (
     "Compare against your equipment sets (G12)",
     W,
-    H,
-    window("Compare", SETS, STATUS_L, STATUS_R),
+    DOLL_H,
+    window("Compare", SETS, STATUS_L, STATUS_R, h=DOLL_H),
 )
 
 BOARDS["Compare.dc.html"] = (
     "Compare before you equip, and the WoWSims export (G9, G10)",
     W,
-    H,
-    window("Compare", COMPARE, STATUS_L, STATUS_R),
+    DOLL_H,
+    window("Compare", COMPARE, STATUS_L, STATUS_R, h=DOLL_H),
 )
 
 
@@ -836,15 +831,42 @@ def weight(stat, value, changed=False):
     )
 
 
+# Who uses which scale: each equipment set and talent group gets a spec and a scale (G11). Builds mix trees and a
+# set has no tie to talents, so Kitted only guesses (a set from its name, a group from its points) and these change it.
+def user_row(who, kind, spec, scale, guessed):
+    return (
+        f'<div style="height: 30px; {COLS}; border-top: 1px solid {LINE_SOFT}">'
+        + cell(0, f'<span style="color: {TEXT}">{who}</span> <span style="color: {DIM}">· {kind}</span>', SOFT, grow=True)
+        + dropdown(spec, 150)
+        + dropdown(scale, 210)
+        + cell(80, "guessed" if guessed else "", DIM, "right")
+        + "</div>"
+    )
+
+
+USERS = (
+    f'<div style="flex: none; display: flex; flex-direction: column; background: {PANEL}; border: 1px solid {LINE}">'
+    f'<div style="height: 26px; {COLS}; font-weight: 600; color: {HEADING}">Your sets and talents'
+    f'<span style="flex: 1"></span><span style="font-size: 11px; font-weight: 400; color: {DIM}">'
+    "what each is scored as</span></div>"
+    + user_row("Resto", "equipment set", "Restoration", "Restoration · Kitted", False)
+    + user_row("Feral", "equipment set", "Feral (cat)", "Feral (cat) · Kitted", True)
+    + user_row("Tank", "equipment set", "Feral (bear)", "Bear · WoWSims", True)
+    + user_row("Primary", "talents, 9/32/10", "Feral (cat)", "Feral (cat) · Kitted", True)
+    + user_row("Secondary", "talents, 7/0/44 · active", "Restoration", "Restoration, my weights", False)
+    + "</div>"
+)
+
 SCALES = (
-    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+    USERS
+    + '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     f'<div style="width: 200px; flex: none; display: flex; flex-direction: column; background: {PANEL}; '
     f'border: 1px solid {LINE}">'
-    + scale_item("Restoration", "Druid · Kitted default", True)
+    + scale_item("Restoration", "Druid · Kitted", True)
     + scale_item("Restoration, my weights", "Druid · yours")
-    + scale_item("Feral (cat)", "Druid · from WoWSims")
-    + scale_item("Feral (bear)", "Druid · from WoWSims")
-    + scale_item("Bear, imported", "Druid · Pawn string")
+    + scale_item("Feral (cat)", "Druid · Kitted")
+    + scale_item("Bear", "Druid · WoWSims")
+    + scale_item("Bear, imported", "Druid · yours, from Pawn")
     + '<span style="flex: 1"></span>'
     + '<div style="display: flex; gap: 6px; padding: 8px">'
     + button("New")
@@ -852,35 +874,33 @@ SCALES = (
     + "</div></div>"
     + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">'
     + '<div style="display: flex; gap: 8px; align-items: center; height: 24px; flex: none">'
-    + f'<span style="flex: 1; font-weight: 600; color: {HEADING}">Restoration</span>'
-    + f'<label style="display: flex; align-items: center; gap: 6px; color: {SOFT}">'
-    '<input type="checkbox" defaultChecked> Active for Restoration</label>'
+    + f'<span style="flex: 1; font-weight: 600; color: {HEADING}">Restoration '
+    f'<span style="font-weight: 400; font-size: 11px; color: {DIM}">Kitted\'s, read-only: Copy it to change it</span></span>'
+    + button("Copy")
     + button("Export")
-    + button("Reset")
     + "</div>"
     + table(
         cell(0, "Stat", DIM, grow=True) + cell(64, "Weight", DIM, "right") + cell(70, "", DIM),
         [
             weight("Healing", "1.00"),
-            weight("Spirit", "1.40", True),
-            weight("Critical strike", "12.00"),
-            weight("Haste", "10.00"),
-            weight("Mana every 5 seconds", "0.90"),
+            weight("Spirit", "1.40"),
+            weight("Crit rating", "12.00"),
+            weight("Haste rating", "10.00"),
+            weight("Mana per 5 sec", "0.90"),
             weight("Intellect", "0.45"),
             weight("Stamina", "0.20"),
-            weight("Spell damage", "0.00"),
-            weight("Agility", "0.00"),
-            weight("Armor", "0.00"),
         ],
     )
+    + f'<div style="flex: none; font-size: 11px; color: {DIM}">Every other stat weighs 0. Your own scales are '
+    "edited here: type a weight, Enter keeps it.</div>"
     + "</div></div>"
 )
 
 BOARDS["Scales.dc.html"] = (
-    "Scales: the weights, and yours (G3)",
+    "Scales: who uses which, the weights, and yours (G3, G11)",
     W,
-    H,
-    window("Scales", SCALES, STATUS_L, STATUS_R),
+    DOLL_H,
+    window("Scales", SCALES, STATUS_L, STATUS_R, h=DOLL_H),
 )
 
 PAWN = '( Pawn: v1: "Bear": Class=Druid, Stamina=1, Armor=0.12, Agility=0.6, DefenseRating=1.4, Dodge=0.9 )'
@@ -911,8 +931,8 @@ IMPORT = (
 BOARDS["Import.dc.html"] = (
     "Importing a Pawn string (G3)",
     W,
-    H,
-    window("Scales", IMPORT, STATUS_L, STATUS_R),
+    DOLL_H,
+    window("Scales", IMPORT, STATUS_L, STATUS_R, h=DOLL_H),
 )
 
 
