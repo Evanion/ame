@@ -20,6 +20,6 @@ read_globals = {
 }
 
 -- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table
-globals = { "SLASH_KITTED1", "KittedDB", "SlashCmdList.KITTED" }
+globals = { "SLASH_KITTED1", "KittedDB", "KittedData", "SlashCmdList.KITTED" }
 
 files["spec/**"] = { std = "+busted" }
