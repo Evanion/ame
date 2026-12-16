@@ -33,7 +33,10 @@ and where each item drops) on WoW Forever (Interface 16001). Research notes: `do
   `TooltipDataProcessor.AddTooltipPostCall(Item)` (read the item from `data`, not `tooltip:GetItem()`),
   `C_Spell.GetSpellDescription`, `C_Container.*`, `C_Traits`.
 - **Bags**: retail `ContainerFrameMixin`; every button has an unused `UpgradeIcon`. Hook `UpdateItems` with
-  `hooksecurefunc` (as Pawn does) and only toggle our own icon. Baganator needs its own plug-in hook.
+  `hooksecurefunc` (as Pawn does) and only toggle our own icon. Baganator: Kitted registers through `Baganator.API` (as AME does), as an upgrade plugin
+  (`RegisterUpgradePlugin`: Baganator draws the arrow, the player picks the source) and a corner widget for the score
+  change; no LibDataBroker, which is for minimap and broker text, not bag buttons. Other bag addons are not
+  covered at first.
 - **Equipment Manager**: Forever's own character window (Blizzard_UIPanels_Game/Camelot/PaperDollFrame) has the
   Equipment Manager pane and uses `C_EquipmentSet` (GetEquipmentSetIDs, GetItemIDs, GetItemLocations,
   UseEquipmentSet). Pawn assumes Forever has none: check in game.
