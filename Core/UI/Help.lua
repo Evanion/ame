@@ -2201,6 +2201,11 @@ function Help.Articles()
               { "GetItemInfo", L["everything AME knows about it, as a table."] },
               { "GetPostingPrice", L["the Quick, Normal and Patient prices."] },
               { "RegisterForUpdates, UnregisterForUpdates", L["to hear when new prices are in."] },
+              {
+                "SetShoppingList, AddToShoppingList",
+                L["fill a shopping list by name, such as a gear planner's missing items. It counts down like your own."],
+              },
+              { "OpenShoppingList", L["open AME at that list."] },
               { "IsReady, GetVersion", L["whether prices are loaded, and which API this is."] }
             ),
           },
