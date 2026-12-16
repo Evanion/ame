@@ -248,6 +248,25 @@ function Lv.Build(app, params)
     },
   }
 
+  -- at the auction house: buying what the path needs, over the steps (the same bar as a shopping list's)
+  local buy = { id = "lv.buyGap", type = "spacer", meta = { h = 0 } }
+  if plan and app:AtAH() then
+    local bar, toBuy = Lv.BuyBar()
+    buy = {
+      id = "lv.buy",
+      type = "row",
+      props = { gap = 8, align = "center" },
+      meta = { h = 40 },
+      children = {
+        { id = "lv.buybar", type = "buybar", props = bar, meta = { grow = 1, h = 40 } },
+        {
+          id = "lv.search",
+          type = "button",
+          props = { label = L["Search all"], action = "lvSearch", variant = toBuy == 0 and "disabled" or nil },
+        },
+      },
+    }
+  end
   local empty = not f.m and L["Leveling needs prices: scan the auction house once."]
     or not choice and L["Open a profession once on each character, so AME knows its skill."]
     or L["No path with today's data: learn more recipes or scan the AH."]
@@ -276,6 +295,7 @@ function Lv.Build(app, params)
             meta = { grow = 1 },
             children = {
               cards,
+              buy,
               {
                 id = "lv.table",
                 type = "crafttable",
@@ -330,7 +350,105 @@ function Lv.ShoppingNeeds(plan)
   return need
 end
 
+-- At the auction house: what the path still needs bought, as a shopping list's rows (Shopping.Progress: missing
+-- first), less what your characters hold, and without what a vendor sells (the vendor panel buys that at a
+-- merchant). held: Holdings.Of("usable"); vendorOf(item): a vendor's price, or nil. Returns rows, and how many of
+-- what is still short come from a vendor.
+function Lv.BuyRows(plan, held, vendorOf)
+  local items = {}
+  for id, n in pairs(Lv.ShoppingNeeds(plan)) do
+    items[id] = { need = n }
+  end
+  local rows = ns.Shopping.Progress(items, held or {})
+  local kept, fromVendor = {}, 0
+  for _, r in ipairs(rows) do
+    if vendorOf and type(r.itemID) == "number" and vendorOf(r.itemID) then
+      fromVendor = fromVendor + (r.missing > 0 and 1 or 0)
+    else
+      kept[#kept + 1] = r
+    end
+  end
+  return kept, fromVendor
+end
+
+Lv.skip = {}
+
+-- the buy bar's props for the path (the same bar as a shopping list's at the auction house), and how many to buy
+function Lv.BuyBar()
+  local ok, held = false, nil
+  if ns.Holdings and ns.Holdings.Of then
+    ok, held = pcall(ns.Holdings.Of, "usable")
+  end
+  local vendorOf = ns.VendorPanel and ns.VendorPanel.PriceOf
+  local rows, fromVendor = Lv.BuyRows(Lv.plan, ok and type(held) == "table" and held or {}, vendorOf)
+  Lv.buyRows = rows
+  local toBuy = 0
+  for _, r in ipairs(rows) do
+    toBuy = toBuy + (r.missing > 0 and 1 or 0)
+  end
+  local results = ns.AHSearch and ns.AHSearch.results or {}
+  local nextBuy, after = ns.Market.NextBuy(rows, results, { skip = Lv.skip })
+  local bar = { action = "lvBought", skipAction = "lvSkip", cancelAction = "lvCancel" }
+  if nextBuy then
+    bar.key, bar.item, bar.count, bar.copper, bar.qty, bar.commodity =
+      nextBuy.key, nextBuy.key, nextBuy.qty, nextBuy.cost, nextBuy.qty, nextBuy.commodity
+    bar.note = L["from %d listings"]:format(nextBuy.listings)
+    bar.after = after and ns.ItemCache.Name(after) or nil
+  else
+    bar.empty = toBuy == 0 and L["Nothing left to buy for the path."]
+      or L["Search all to find listings for what's still short."]
+  end
+  Lv.toBuy, Lv.fromVendor = toBuy, fromVendor
+  return bar, toBuy
+end
+
+local function redraw()
+  App:Redraw()
+end
+
+local function hookBought()
+  if ns.MarketScreen and ns.MarketScreen.HookBought then
+    ns.MarketScreen.HookBought()
+  end
+end
+
 Lv.actions = {
+  -- at the auction house: look up everything the path still needs; the bar then offers the next to buy
+  lvSearch = function(app)
+    local AS = ns.AHSearch
+    if not (AS and AS.Start) then
+      return
+    end
+    local keys = {}
+    for _, r in ipairs(Lv.buyRows or {}) do
+      if r.missing > 0 then
+        keys[#keys + 1] = r.itemID
+      end
+    end
+    hookBought()
+    Lv.skip = {}
+    pcall(AS.Start, AS, keys, redraw)
+    app:Render()
+  end,
+  lvBought = function(app)
+    hookBought()
+    if ns.AHSearch then
+      ns.AHSearch.onChange = redraw
+    end
+    app:Render()
+  end,
+  lvSkip = function(app, p)
+    if p.key ~= nil then
+      Lv.skip[p.key] = true
+    end
+    if ns.AHSearch and ns.AHSearch.pending and not ns.AHSearch.pending.sent then
+      ns.AHSearch:Cancel()
+    end
+    app:Render()
+  end,
+  lvCancel = function(app)
+    app:Render()
+  end,
   side = function(app, p)
     local who, prof = tostring(p.key):match("^lv:(.+)|(%d+)$")
     if who then
@@ -443,6 +561,13 @@ App.Screen("leveling", {
         unknown = unknown + 1
       end
       estimated = estimated or (st.entry and st.entry.estimated) or false
+    end
+    if App:AtAH() and plan and Lv.toBuy then
+      local buy = L["%d to buy for the path"]:format(Lv.toBuy)
+      if (Lv.fromVendor or 0) > 0 then
+        buy = buy .. ", " .. L["%d from a vendor"]:format(Lv.fromVendor)
+      end
+      parts[#parts + 1] = buy
     end
     if unknown > 0 then
       parts[#parts + 1] = L["%d steps use recipes not yet known"]:format(unknown)
