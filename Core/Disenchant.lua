@@ -116,6 +116,30 @@ end
 
 -- What disenchanting an item is worth: the expected materials at price(itemID) (what selling them would net).
 -- nil when it can't be disenchanted or a material has no price.
+-- What an enchanter makes (the wands) can't be disenchanted: the game refuses it. From the shipped recipe data
+-- (data.recipes[spell] = { profession, product, ... }; Enchanting is skill line 333), built once per data table.
+Disenchant.ENCHANTING = 333
+-- the enchanters' wands, for before the recipe data has loaded (it loads on demand)
+Disenchant.WANDS = { [11287] = true, [11288] = true, [11289] = true, [11290] = true, [217287] = true }
+local refused, refusedData
+function Disenchant.Refused(itemID, data)
+  if Disenchant.WANDS[itemID] then
+    return true
+  end
+  if not (itemID and data and data.recipes) then
+    return false
+  end
+  if refusedData ~= data then
+    refused, refusedData = {}, data
+    for _, r in pairs(data.recipes) do
+      if r[1] == Disenchant.ENCHANTING and type(r[2]) == "number" and r[2] > 0 then
+        refused[r[2]] = true
+      end
+    end
+  end
+  return refused[itemID] or false
+end
+
 function Disenchant.Value(itemLevel, quality, classID, price)
   local mats = Disenchant.Expected(itemLevel, quality, classID)
   if not mats then

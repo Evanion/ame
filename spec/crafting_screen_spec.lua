@@ -706,6 +706,14 @@ describe("Crafting", function()
       end
     )
 
+    it("the frame beside the game's window is as tall as its content needs", function()
+      local Side = ns.CraftingSidecar
+      local kids = { { h = 22 }, { h = 24 }, { h = 300 }, { h = 28 } }
+      -- 10 padding top and bottom, four children, three gaps of 6
+      assert.equals(20 + 374 + 18, Side.Needed(kids, { gap = 6, pad = 10 }))
+      assert.equals(0, Side.Needed({}, {}))
+    end)
+
     it("draws a valid tree at the auction house, narrow, and before any prices", function()
       ns.AME.ahOpen = true
       App.compact = true
@@ -948,6 +956,28 @@ describe("Crafting", function()
       assert.is_not_nil(ns.Layout.Find(tree, "lv.d.bar"))
       App.ctx:Dispatch("queueSteps", {})
       assert.equals(20, AME_DB.craftQueue.items[1].count)
+    end)
+
+    it("Leveling at the auction house buys what the path needs, less what you hold, vendor items left off", function()
+      addon.load({ "Core/Shopping.lua", "Core/Market.lua", "Core/UI/Parts/Market.lua" }, ns)
+      local Lv = ns.CraftingLevelingScreen
+      local entry = { recipe = { id = 101, product = 1001, reagents = { { 2001, 2 }, { 3001, 1 } } }, known = true }
+      local plan = { steps = { { from = 110, to = 130, entry = entry, crafts = 20, results = { sell = 20 } } } }
+      local rows, fromVendor = Lv.BuyRows(plan, { [2001] = { qty = 15 } }, function(id)
+        return id == 3001 and 10 or nil
+      end)
+      assert.equals(1, #rows)
+      assert.same({ 2001, 40, 25 }, { rows[1].itemID, rows[1].need, rows[1].missing })
+      assert.equals(1, fromVendor)
+      facts.m = {}
+      CP.LevelingPlans = function()
+        return { cheapest = plan, recovery = plan, fewest = plan, materials = plan }
+      end
+      Lv.cache = nil
+      ns.AME.ahOpen = true
+      local tree = valid("leveling", { who = "R:Kke", profession = 171 })
+      assert.is_not_nil(ns.Layout.Find(tree, "lv.buybar"))
+      assert.is_not_nil(ns.Layout.Find(tree, "lv.search"))
     end)
 
     it("Crates and writs: the crates you hold or could buy, the picked one's bundles, then the writs", function()

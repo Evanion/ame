@@ -235,7 +235,8 @@ describe("Pricing", function()
     local busy = { sellRate = 2074, soldPerDay = 602, stPrior = 0.8 }
     local params = P.Params(p, nil, busy)
     assert.are.equal(602 / 24, params.demand)
-    -- 300 units ahead don't "sell in 2 h" any more: Normal goes in front of them, Patient waits behind them
+    -- 300 units ahead don't "sell in 2 h" any more: Quick goes in front of them; they sell within the day, so Normal
+    -- waits behind them at the usual price, and Patient above it
     local book = { prices = { 944, 949, 999, 1000, 1050, 9900 }, qtys = { 154, 100, 9, 16, 20, 29 } }
     local a = P.Suggest(book, params, {
       qty = 1,
@@ -247,12 +248,13 @@ describe("Pricing", function()
       reference = 971,
       ceiling = 1942,
     })
-    assert.are.equal(943, a.normal.price)
+    assert.are.equal(943, a.quick.price)
+    assert.are.equal(971, a.normal.price)
+    assert.is_true(a.normal.chance >= 0.75)
     assert.is_true(a.patient.price > a.normal.price)
-    assert.is_true(a.patient.hours > a.normal.hours * 10)
   end)
 
-  it("Quick doesn't go under a price nobody is ahead of: it wouldn't sell any faster", function()
+  it("Quick is 1c under the cheapest listing: going lower wouldn't sell any faster", function()
     -- 60 units, more than sell in 4 hours at any price: in front of the cheapest listing is as quick as it gets
     local book = { prices = { 942, 944, 949, 9900 }, qtys = { 5, 124, 150, 29 } }
     local a = P.Suggest(book, flat(25, 3, 0.5), {
@@ -265,8 +267,8 @@ describe("Pricing", function()
       reference = 972,
       ceiling = 1944,
     })
-    assert.are.equal(941, a.normal.price)
     assert.are.equal(941, a.quick.price) -- not the usual price's 0.9 (8s 75c)
+    assert.are.equal(948, a.normal.price) -- in front of the next tier: the 5 at 9s 42c and 124 at 9s 44c sell in time
   end)
 
   describe("the swing", function()
@@ -287,7 +289,7 @@ describe("Pricing", function()
       assert.are.equal(0.5, P.Params(nil, nil, { soldPerDay = 240, vol30 = 0.5 }).swing) -- no scans: the 30-day one
     end)
 
-    it("makes three real options: Quick under the usual dip, Patient up to the usual peak, nothing past it", function()
+    it("makes three real options: Quick the undercut, Patient up to the usual peak, nothing past it", function()
       local params = flat(25, 3, 0.5)
       params.swing = 0.3
       local book = { prices = { 942, 944, 949, 9900 }, qtys = { 5, 124, 150, 29 } }
@@ -301,11 +303,12 @@ describe("Pricing", function()
         reference = 972,
         ceiling = 1944,
       })
-      assert.are.equal(math.floor(942 * (1 - 0.8 * 0.3 * math.sqrt(4 / 24))), a.quick.price)
-      assert.are.equal(941, a.normal.price)
-      assert.are.equal(math.floor(942 * 1.24), a.patient.price)
-      assert.is_false(a.quickSame)
-      assert.is_true(a.quick.hours < a.normal.hours) -- cheaper sells faster: dip buyers
+      assert.are.equal(941, a.quick.price)
+      assert.are.equal(948, a.normal.price)
+      -- the 5 at 9s 42c are gone within the hour: the peak is measured from the 124 at 9s 44c
+      assert.are.equal(math.floor(944 * 1.24), a.patient.price)
+      assert.is_true(a.quickSame) -- 7c apart: shown as one option
+      assert.is_true(a.quick.hours < a.normal.hours) -- in front of everyone sells sooner
       -- a steady item: nothing above where it peaks, even when everything ahead would sell
       params.swing = 0.05
       local calm = P.Suggest({ prices = { 10000, 10050, 10200 }, qtys = { 40, 60, 100 } }, params, {
@@ -318,9 +321,28 @@ describe("Pricing", function()
         reference = 10000,
         ceiling = 15000,
       })
-      assert.is_true(calm.patient.price <= 10400)
+      -- the 40 at 100s sell within two hours: the peak is measured from the 60 at 100s 50c
+      assert.is_true(calm.patient.price <= math.floor(10050 * 1.04))
       assert.is_true(calm.normal.price <= calm.patient.price)
     end)
+  end)
+
+  it("a lone cheap listing doesn't drag Normal down to it", function()
+    local params = flat(10, 1)
+    params.swing = 0.05
+    local a = P.Suggest({ prices = { 8000, 9500, 9600 }, qtys = { 1, 200, 300 } }, params, {
+      qty = 5,
+      hours = 24,
+      now = MONDAY_NOON,
+      cut = 0.05,
+      deposit = 100,
+      vendor = 100,
+      reference = 9500,
+      ceiling = 19000,
+    })
+    assert.are.equal(7999, a.quick.price) -- Quick still undercuts it
+    assert.are.equal(9499, a.normal.price) -- in front of the 200 at 95s, where the market is
+    assert.is_true(a.patient.price > a.normal.price)
   end)
 
   it("stores a profile compactly and reads it back", function()
