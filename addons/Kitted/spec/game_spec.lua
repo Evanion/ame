@@ -241,6 +241,17 @@ describe("the game layer", function()
     local body = t.children[3].children
     assert.equals(2, body[1].children[3].props.id) -- the Tank set's shoulders
     assert.matches('"items":%[{},{},{"id":%d+}', body[3].props.value)
+    W.against = "*"
+    t = W.Tree()
+    assert.same({}, ns.Layout.Validate(t))
+    local rows = t.children[3].children[2].children
+    assert.equals("Resto", rows[2].children[1].props.text)
+    assert.equals("Tank", rows[3].children[1].props.text)
+    assert.equals(2, rows[3].children[3].props.id) -- it would replace the bear shoulders
+    assert.equals("up", rows[3].children[4].props.color)
+    assert.matches("in your bank", rows[3].children[4].props.text)
+    assert.equals("Fishing", rows[4].children[1].props.text) -- a set with no scale is listed, not scored
+    assert.equals("not scored", rows[4].children[4].props.text)
   end)
 end)
 

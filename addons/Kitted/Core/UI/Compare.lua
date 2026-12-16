@@ -186,6 +186,64 @@ local function row(id, cells, colors, line)
   }
 end
 
+-- the table "Against: every set" shows (board "Compare against your equipment sets"):
+-- s.every = { { name, scale, replaces?, change, good? } }
+local function everySet(s)
+  local function cells(id, c, colors, item)
+    local kids = {
+      { id = id .. ".1", type = "text", props = { text = c[1], color = colors[1] }, meta = { w = 130 } },
+      { id = id .. ".2", type = "text", props = { text = c[2], color = colors[2] }, meta = { w = 110 } },
+    }
+    kids[3] = item and { id = id .. ".3", type = "itemlink", props = { id = item }, meta = { grow = 1 } }
+      or { id = id .. ".3", type = "text", props = { text = c[3] or "", color = colors[3] }, meta = { grow = 1 } }
+    kids[4] = {
+      id = id .. ".4",
+      type = "text",
+      props = { text = c[4], color = colors[4], justify = "RIGHT" },
+      meta = { w = 150 },
+    }
+    return {
+      id = id,
+      type = "listrow",
+      props = { line = "top", padX = 8, gap = 10 },
+      meta = { h = 28 },
+      children = kids,
+    }
+  end
+  local rows = {
+    cells(
+      "every.head",
+      { "Equipment set", "Scored with", "It would replace", "Change" },
+      { "dim", "dim", "dim", "dim" }
+    ),
+  }
+  for i, r in ipairs(s.every) do
+    local change = r.change
+    if r.good then
+      change = "|A:bags-greenarrow:12:12|a " .. change
+    end
+    rows[#rows + 1] = cells(
+      "every." .. i,
+      { r.name, r.scale, nil, change },
+      { "text", r.scored and "soft" or "dim", "dim", r.good == true and "up" or r.good == false and "down" or "dim" },
+      r.replaces
+    )
+  end
+  rows[#rows + 1] = { id = "every.gap", type = "column", meta = { grow = 1 } }
+  rows[#rows + 1] = {
+    id = "every.note",
+    type = "text",
+    props = {
+      text = "Sets are the game's own, from the Equipment Manager in the character window. Each is scored with the "
+        .. "scale you give it on the Scales tab. Pick a set above for the stat by stat comparison.",
+      color = "dim",
+      wrap = true,
+    },
+    meta = { h = 40 },
+  }
+  return rows
+end
+
 -- Tree(s) -> the tab's body. s = { slots = options, slot, sets = options, set, setName, worn?, trying?, rows,
 -- export? (the text to copy), canEquip }
 function Compare.Tree(s)
@@ -201,7 +259,7 @@ function Compare.Tree(s)
       props = { label = "Against: " .. s.setName, options = s.sets, selected = s.set, action = "set", w = 170 },
     },
   }
-  if s.worn then
+  if s.worn and not s.every then
     tools[#tools + 1] = { id = "cmp.worn", type = "itemlink", props = { id = s.worn } }
   end
   tools[#tools + 1] = { id = "cmp.arrow", type = "text", props = { text = "\226\134\146 trying", color = "dim" } }
@@ -209,6 +267,18 @@ function Compare.Tree(s)
     tools[#tools + 1] = { id = "cmp.trying", type = "itemlink", props = { id = s.trying } }
   end
 
+  if s.every then
+    return {
+      { id = "cmp.tools", type = "row", props = { gap = 8, align = "center" }, meta = { h = 24 }, children = tools },
+      {
+        id = "cmp.every",
+        type = "box",
+        props = { fill = "panel", line = "line" },
+        meta = { grow = 1 },
+        children = everySet(s),
+      },
+    }
+  end
   local table_ = {
     row("cmp.head", { "", s.setName, "Trying", "Change" }, { "dim", "dim", "dim", "dim" }),
   }
