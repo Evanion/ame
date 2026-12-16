@@ -30,6 +30,8 @@ Guide.SECTIONS = {
     {
       "An item is compared with each set from the game's Equipment Manager, scored with that set's scale, "
         .. "even a set whose items are in your bank.",
+      "A green arrow on an item in your bags, at a vendor, in loot or the auction house: an upgrade for one of "
+        .. "your sets.",
     },
   },
   {
@@ -43,7 +45,8 @@ Guide.SECTIONS = {
   {
     "GearScore",
     {
-      "Your GearScore is in Kitted's title; other players' in their tooltip, read by inspecting them. With "
+      "Yours is in Kitted's title and under your character; other players' in their tooltip and inspect window, "
+        .. "read by inspecting them. With "
         .. "GearScore (Forever), TacoTip or GearScoreLite installed, that addon shows them instead.",
       "Colours are fixed, 200 a colour: grey, white, green, blue, purple (800), orange (1000 and up).",
       "Your group: hover Kitted in the addon menu, or a broker display, or type /kitted gs.",

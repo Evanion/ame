@@ -36,5 +36,6 @@ function ns.Start()
   end
   ns.Tooltip.Install()
   ns.Bags.Install()
+  ns.Arrows.Install()
   ns.GearScoreLive.Install()
 end

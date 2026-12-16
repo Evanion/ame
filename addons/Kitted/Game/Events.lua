@@ -27,6 +27,7 @@ local function clearSoon()
       rebuild = false
     end
     ns.Bags.Refresh()
+    ns.Arrows.Refresh()
     ns.Window:Refresh()
   end)
 end

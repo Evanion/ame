@@ -712,9 +712,29 @@ BAG = [
     ("common", False), (None, False), (None, False), (None, False),
 ]
 
+def shop_row(name, quality, note, up=False):
+    """A row of the game's vendor, loot or auction window: its item button, the arrow on it when it is an upgrade."""
+    return (
+        '<div style="display: flex; align-items: center; gap: 8px; height: 40px">'
+        + slot(quality, up)
+        + f'<div style="display: flex; flex-direction: column; min-width: 0"><span style="color: {Q[quality]}; '
+        f'white-space: nowrap">{name}</span><span style="font-size: 11px; color: {DIM}">{note}</span></div></div>'
+    )
+
+
+def game_panel(title, rows, w=230):
+    return (
+        f'<div style="width: {w}px; flex: none; padding: 8px; box-sizing: border-box; display: flex; '
+        f'flex-direction: column; gap: 4px; background: #1b1b1b; border: 1px solid #666666">'
+        f'<div style="height: 20px; line-height: 20px; color: {HEADING}; font-size: 12px">{title}</div>'
+        + rows
+        + "</div>"
+    )
+
+
 BOARDS["Bags.dc.html"] = (
-    "Upgrade arrows in the bags (G2, G12)",
-    520,
+    "Upgrade arrows in the bags, at vendors, in loot and the auction house (G2, G12)",
+    1040,
     340,
     '<div style="display: flex; gap: 24px; padding: 16px">'
     '<div style="flex: none; padding: 8px; background: #1b1b1b; border: 1px solid #666666">'
@@ -732,7 +752,21 @@ BOARDS["Bags.dc.html"] = (
     "game's bags.</div>"
     f'<div style="color: {DIM}">Rings, trinkets and weapons count both slots: an item is an upgrade if it beats '
     "the weaker of the two.</div>"
-    "</div></div>",
+    f'<div style="color: {DIM}">The same arrow is on item buttons in the vendor, loot and auction house '
+    "windows.</div>"
+    "</div>"
+    + game_panel(
+        "Vendor",
+        shop_row("Wildheart Spaulders", "rare", "1 Badge of Justice", True)
+        + shop_row("Lesser Healing Potion", "common", "25s")
+        + shop_row("Grovekeeper Drape", "uncommon", "3g 12s", True),
+    )
+    + game_panel(
+        "Loot",
+        shop_row("Robes of the Exalted", "rare", "", True) + shop_row("Linen Cloth", "common", "x4"),
+        180,
+    )
+    + "</div>",
 )
 
 
@@ -1017,6 +1051,8 @@ BOARDS["Guide.dc.html"] = (
             [
                 "An item is compared with each set from the game's Equipment Manager, scored with that set's scale, "
                 "even a set whose items are in your bank.",
+                "A green arrow on an item in your bags, at a vendor, in loot or the auction house: an upgrade for one "
+                "of your sets.",
             ],
         )
         + guide(
@@ -1030,7 +1066,8 @@ BOARDS["Guide.dc.html"] = (
         + guide(
             "GearScore",
             [
-                "Your GearScore is in Kitted's title; other players' in their tooltip, read by inspecting them. With "
+                "Yours is in Kitted's title and under your character; other players' in their tooltip and inspect "
+                "window, read by inspecting them. With "
                 "GearScore (Forever), TacoTip or GearScoreLite installed, that addon shows them instead.",
                 "Colours are fixed, 200 a colour: grey, white, green, blue, purple (800), orange (1000 and up).",
                 "Your group: hover Kitted in the addon menu, or a broker display, or type /kitted gs.",
@@ -1176,7 +1213,7 @@ LEGEND = (
 
 BOARDS["GearScore.dc.html"] = (
     "GearScore: yours and other players' (G14)",
-    1380,
+    1660,
     430,
     '<div style="display: flex; gap: 12px; padding: 12px">'
     + panel(
@@ -1212,6 +1249,22 @@ BOARDS["GearScore.dc.html"] = (
         + TITLE_GS
         + PLAYER_TIP,
         450,
+    )
+    + panel(
+        caption(
+            "Character and inspect windows",
+            "Under the model: the score and item level, yours on the character window, theirs when you inspect. "
+            "Only without another GearScore addon.",
+        )
+        + '<div style="position: relative; height: 230px; box-sizing: border-box; background: '
+        'linear-gradient(180deg, #2a2620, #14120f); border: 1px solid #5a4a2e">'
+        f'<div style="position: absolute; left: 0; right: 0; top: 70px; text-align: center; color: {DIM}">'
+        "The game's character model</div>"
+        '<div style="position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; '
+        f'gap: 6px; font-size: 13px; text-shadow: 0 1px 1px #000"><span style="color: {HEADING}">GearScore</span>'
+        + gs(776, 13)
+        + f'<span style="color: {DIM}">· iLvl 61</span></div></div>',
+        260,
     )
     + panel(
         caption(
