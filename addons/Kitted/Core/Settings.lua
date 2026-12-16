@@ -11,6 +11,7 @@ Settings.DEFAULTS = {
   bagArrows = true, -- arrows in the bags (the game's or Baganator's)
   shopArrows = true, -- arrows at vendors, in loot and the auction house
   gsLines = true, -- GearScore under the character and inspect models
+  plates = true, -- GearScore beside players' health bars on nameplates (Plater's or the game's)
   inspect = true, -- inspect group members to read their GearScore
   minimap = false, -- the minimap button
 }

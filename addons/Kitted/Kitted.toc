@@ -45,5 +45,6 @@ Game\Bags.lua
 Game\Arrows.lua
 Game\Window.lua
 Game\GearScore.lua
+Game\Nameplates.lua
 Game\Launcher.lua
 Game\Events.lua

@@ -25,7 +25,7 @@ read_globals = {
   "ClearInspectPlayer", "InspectFrame", "IsInRaid", "GetNumGroupMembers", "GetNumSubgroupMembers",
   "GetInspectSpecialization", "GetSpecializationInfoByID", "RAID_CLASS_COLORS", "LibStub",
   "MerchantFrame", "MERCHANT_ITEMS_PER_PAGE", "GetMerchantItemLink", "MerchantFrame_UpdateMerchantInfo",
-  "GetLootSlotLink", "ScrollUtil", "PaperDollFrame",
+  "GetLootSlotLink", "ScrollUtil", "PaperDollFrame", "C_NamePlate",
 }
 
 -- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table

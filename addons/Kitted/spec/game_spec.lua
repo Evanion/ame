@@ -231,32 +231,20 @@ describe("the game layer", function()
     assert.equals("import", W.editing.kind) -- still asking
   end)
 
-  it(
-    "shows your GearScore in the title unless another GearScore addon does, and the Plater code in the Guide",
-    function()
-      local W = ns.Window
-      W.Refresh = function() end
-      W.tab = "guide"
-      local title = W.Tree().children[1]
-      assert.matches("GS", title.props.right)
-      W.handlers.guideScroll({ delta = -1 }) -- the GearScore section is below the first screen
-      W.handlers.plater()
-      local found
-      for _, node in ipairs(W.Tree().children[3].children[1].children) do
-        if node.id == "guide.plater" then
-          found = node.children[2] and node.children[2].props.value
-        end
-      end
-      assert.matches("Kitted.GearScore", found)
-      _G.C_AddOns = {
-        IsAddOnLoaded = function(name)
-          return name == "TacoTip"
-        end,
-      }
-      assert.is_nil(W.Tree().children[1].props.right)
-      _G.C_AddOns = nil
-    end
-  )
+  it("shows your GearScore in the title unless another GearScore addon does", function()
+    local W = ns.Window
+    W.Refresh = function() end
+    W.tab = "guide"
+    local title = W.Tree().children[1]
+    assert.matches("GS", title.props.right)
+    _G.C_AddOns = {
+      IsAddOnLoaded = function(name)
+        return name == "TacoTip"
+      end,
+    }
+    assert.is_nil(W.Tree().children[1].props.right)
+    _G.C_AddOns = nil
+  end)
 
   it("opens Compare with an item from a tooltip, tried in its slot", function()
     local W = ns.Window

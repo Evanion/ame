@@ -73,6 +73,9 @@ local APPLY = {
   gsLines = function()
     ns.GearScoreLive.Lines()
   end,
+  plates = function()
+    ns.Nameplates.Refresh()
+  end,
   inspect = function() end, -- the next read
   minimap = Launcher.Minimap,
 }
