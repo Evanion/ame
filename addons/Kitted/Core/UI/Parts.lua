@@ -3,8 +3,9 @@
 -- click (Shift: link it in chat, Ctrl: try it on) does what it does on a link in your bags.
 --
 --   itemlink  { id, size? }                                  one item, icon and name
---   dropdown  { label, options, selected?, action, w? }      a menu button; options = { { key, label, note?,
---             head? } }: head rows are titles. action gets { key }
+--   dropdown  { label, options, selected?, action, w? }      a menu button, the game's own menu; options =
+--             { { key, label, note?, head?, divider?, button? } }: head rows are titles, button rows plain (an
+--             action, not a choice). action gets { key }
 --   segmented { options = { { key, label } }, selected, action }   action gets { key }
 --   dollslot  { slot, id?, enchant?, enchantable?, source?, owned?, right?, picked?, action?, payload? }
 --             a slot of the character screen: the item's icon, the enchant's small slot, the name, source and
@@ -211,6 +212,12 @@ Layout.Register("dropdown", {
         for _, o in ipairs(p.options) do
           if o.head then
             root:CreateTitle(o.label)
+          elseif o.divider then
+            root:CreateDivider()
+          elseif o.button then
+            root:CreateButton(o.label, function()
+              dispatch(ctx, p.action, { key = o.key })
+            end)
           else
             local text = o.note and (o.label .. "  " .. Kit.Color("dim", o.note)) or o.label
             root:CreateRadio(text, function()
@@ -421,15 +428,20 @@ Layout.Register("model", {
       f.model = m
       -- the game reloads the model now and then (shown again, the player's looks changed): dress it again
       f.dress = function()
+        if f.dressing then
+          return -- SetUnit fires OnModelLoaded at once: no dressing inside a dressing
+        end
+        f.dressing = true
         if not f.unitSet then
+          f.unitSet = true
           m:SetUnit("player")
-          f.unitSet = true -- dressed now, and again once OnModelLoaded says the model is in
         end
         m:Undress()
         for _, slot in ipairs(f.order or {}) do
           m:TryOn("item:" .. f.slots[slot], SLOT_NAMES[slot])
         end
         m:SetFacing(m.facing)
+        f.dressing = false
       end
       m:SetScript("OnModelLoaded", function()
         if f.order then
