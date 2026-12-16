@@ -153,6 +153,10 @@ local function bisState()
   end
   actions[#actions + 1] = { "import", "Import from WoWSims" }
   actions[#actions + 1] = { "export", "Export for WoWSims" }
+  local target = ns.Shopping.Targets(_G)[1]
+  if target then
+    actions[#actions + 1] = { "shop", "Shopping list of what's missing" }
+  end
   s.loadouts[#s.loadouts + 1] = { divider = true, key = "divider" }
   for _, a in ipairs(actions) do
     s.loadouts[#s.loadouts + 1] = { button = true, key = "act:" .. a[1], label = a[2] }
@@ -243,6 +247,7 @@ local function bisState()
   local hint = loadout.by == "yours" and "to change it" or "for every choice"
   s.left = Window.mode == "mine" and "Your set, as the Equipment Manager has it"
     or (Kit.Color("text", have) .. (" of %d owned \194\183 click a slot %s"):format(count, hint))
+  s.left = Window.notice or s.left
   s.right = ("Loadout: %s %s, from your %s scale"):format(by, loadout.name, ns.Specs.Name(ctx.spec))
   Window.ctx, Window.loadoutNow = ctx, loadout
   return s
@@ -551,6 +556,7 @@ function handlers.setting(p)
 end
 
 function handlers.tab(id)
+  Window.notice = nil
   Window.tab, Window.exported, Window.import, Window.exportScale = id, false, nil, false
   Window:Refresh()
 end
@@ -605,6 +611,28 @@ local ACTIONS = {
     Window.editing =
       { kind = "import", text = "", placeholder = '{"items":[{"id":...}]}', hint = "Paste WoWSims' gear JSON" }
   end,
+  -- what you don't own and could buy, as a list in the shopping-list addon; the status row says how many
+  shop = function()
+    local target = ns.Shopping.Targets(_G)[1]
+    if not target then
+      return
+    end
+    local ids = ns.Shopping.Missing(slotsOf(Window.loadoutNow), owned, function(id)
+      return select(14, C_Item.GetItemInfo(id))
+    end)
+    local list = "Kitted: " .. Window.loadoutNow.name
+    local sent = ns.Shopping.Send(_G, target.key, list, ids, function(id)
+      return (C_Item.GetItemInfo(id))
+    end) or 0
+    Window.notice = ("%s in %s's list %s"):format(
+      Kit.Color("text", sent .. (sent == 1 and " item" or " items")),
+      target.label,
+      Kit.Color("text", list)
+    )
+    if sent < #ids then
+      Window.notice = Window.notice .. (" \194\183 %d still loading: again in a moment"):format(#ids - sent)
+    end
+  end,
   export = function()
     local gear = {}
     for slot, v in pairs(slotsOf(Window.loadoutNow)) do
@@ -616,6 +644,7 @@ local ACTIONS = {
 
 function handlers.loadout(p)
   local act = p.key:match("^act:(%a+)$")
+  Window.notice = nil
   if act then
     if ACTIONS[act] and Window.loadoutNow then
       ACTIONS[act]()

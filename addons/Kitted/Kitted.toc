@@ -28,6 +28,7 @@ Core\Sources.lua
 Core\Loadouts.lua
 Core\GearScore.lua
 Core\Settings.lua
+Core\Shopping.lua
 Core\UI\Tokens.lua
 Core\UI\Kit.lua
 Core\UI\Layout.lua
