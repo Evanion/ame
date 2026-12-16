@@ -225,7 +225,10 @@ end
 function State.Evaluate(id, link)
   local item = State.Item(id, link)
   if not item then
-    return items[link or id] == false and false or nil
+    if items[link or id] == false then
+      return false
+    end
+    return nil
   end
   if not ns.Usable.Check(item, State.Character()) then
     return false
