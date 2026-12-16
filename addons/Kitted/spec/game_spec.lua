@@ -43,7 +43,11 @@ local function stubGame()
   _G.GetProfessionInfo = function() end
   _G.C_SpecializationInfo = {
     GetSpecialization = function()
-      return 3
+      return 1 -- the game's pick; the points say Restoration
+    end,
+    GetSpecializationInfo = function(index)
+      local points = ({ 0, 11, 40 })[index]
+      return 0, "", "", 0, "", 0, points
     end,
   }
   _G.C_SkillInfo = {
