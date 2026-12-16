@@ -43,11 +43,11 @@ function State.Item(id, link)
   local item = row and ns.Items.FromData(id, row)
   if not item or (link and suffix(link)) then
     local _, _, _, equipLoc = C_Item.GetItemInfoInstant(id)
-    local stats = link and GetItemStats(link)
     if not equipLoc or equipLoc == "" or not ns.Gear.SLOTS[equipLoc] then
-      items[key] = false
+      items[key] = false -- not gear (a consumable, a quest item): never scored
       return nil
     end
+    local stats = link and C_Item.GetItemStats(link)
     if not stats then
       return nil -- not loaded yet: asked again on the next tooltip
     end

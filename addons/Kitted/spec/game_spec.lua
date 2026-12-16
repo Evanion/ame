@@ -55,9 +55,11 @@ local function stubGame()
     return slot == 3 and 1 or nil
   end
   _G.GetInventoryItemLink = function() end
-  _G.GetItemStats = function() end
   _G.C_Item = {
     GetItemInfoInstant = function()
+      return nil
+    end,
+    GetItemStats = function()
       return nil
     end,
     GetItemCount = function(id)
@@ -111,6 +113,16 @@ describe("the game layer", function()
 
   it("says false for an item the character cannot wear", function()
     assert.is_false(ns.State.Evaluate(4))
+  end)
+
+  it("says false for an item that is not gear, without asking for its stats", function()
+    _G.C_Item.GetItemInfoInstant = function(id)
+      return id, "Consumable", "Other", "INVTYPE_NON_EQUIP_IGNORE"
+    end
+    _G.C_Item.GetItemStats = function()
+      error("asked for a consumable's stats")
+    end
+    assert.is_false(ns.State.Evaluate(275688, "|Hitem:275688::::::::60:1484::11:::::::|h[Power Recycler]|h"))
   end)
 
   it("falls back to what is worn under the talents' spec without sets", function()
