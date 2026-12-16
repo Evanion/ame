@@ -43,6 +43,32 @@ describe("Shopping", function()
     assert.equals("Kitted: Raid BiS", made.name)
   end)
 
+  it("prefers AME's list, and opens it", function()
+    local set, opened
+    local env = {
+      Auctionator = { API = { v1 = { ConvertToSearchString = tostring, CreateShoppingList = tostring } } },
+      AzerothMercantileExchange = {
+        API = {
+          v1 = {
+            SetShoppingList = function(name, items)
+              set = { name = name, items = items }
+              return true
+            end,
+            OpenShoppingList = function(name)
+              opened = name
+              return true
+            end,
+          },
+        },
+      },
+    }
+    assert.equals("ame", S.Targets(env)[1].key)
+    assert.equals(2, S.Send(env, "ame", "Kitted: Raid BiS", { 10, 12 }, function() end))
+    assert.same({ { item = 10, need = 1 }, { item = 12, need = 1 } }, set.items)
+    S.Open(env, "ame", "Kitted: Raid BiS")
+    assert.equals("Kitted: Raid BiS", opened)
+  end)
+
   it("has no target without a shopping-list addon", function()
     assert.same({}, S.Targets({}))
   end)

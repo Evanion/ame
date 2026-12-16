@@ -623,13 +623,18 @@ local ACTIONS = {
     local list = "Kitted: " .. Window.loadoutNow.name
     local sent = ns.Shopping.Send(_G, target.key, list, ids, function(id)
       return (C_Item.GetItemInfo(id))
-    end) or 0
+    end)
+    if not sent then
+      Window.notice = Kit.Color("down", target.label .. " could not take the list")
+      return
+    end
+    ns.Shopping.Open(_G, target.key, list)
     Window.notice = ("%s in %s's list %s"):format(
       Kit.Color("text", sent .. (sent == 1 and " item" or " items")),
       target.label,
       Kit.Color("text", list)
     )
-    if sent < #ids then
+    if sent < #ids then -- Auctionator searches by name: names the game has not sent yet are left out
       Window.notice = Window.notice .. (" \194\183 %d still loading: again in a moment"):format(#ids - sent)
     end
   end,
