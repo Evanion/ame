@@ -45,8 +45,11 @@ local function stubGame()
     GetSpecialization = function()
       return 1 -- the game's pick; the points say Restoration
     end,
-    GetSpecializationInfo = function(index)
-      local points = ({ 0, 11, 40 })[index]
+    GetActiveSpecGroup = function()
+      return 2 -- dual talents: the secondary group is the active one
+    end,
+    GetSpecializationInfo = function(index, _, _, _, _, group)
+      local points = group == 2 and ({ 7, 0, 44 })[index] or ({ 0, 51, 0 })[index]
       return 0, "", "", 0, "", 0, points
     end,
   }
