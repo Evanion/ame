@@ -103,6 +103,8 @@ already does it (G10).
    that cite their source. Fojji's and Wowhead's lists are not copied.
 4. Upgrade arrows: an item gets the arrow when it beats what I wear or any of my equipment sets, each scored
    with its own scale (changed 2026-12-16, G12: a tank piece is an upgrade while wearing the healing set).
+6. Default weights: WoWSims' where it has them; Kitted's own for the rest. Restoration druid ships the
+   user's "Resto Druid Forever P1" Pawn string (Core/Scales.lua).
 5. UI: AME's design and components: its tokens (`Core/UI/Tokens.lua`), Kit, data-driven Layout and Widgets, copied
    from AME as Blacklist does (same author and licence), and AME's board conventions on the design canvas.
 

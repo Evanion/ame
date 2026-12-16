@@ -1,0 +1,59 @@
+-- Scales: stat weights, and an item's score under one. The defaults ship as Pawn strings, so each reads the same
+-- in the code as in Pawn and in Kitted's Export. Pure.
+local _, ns = ...
+
+local Scales = {}
+ns.Scales = Scales
+
+-- WoWSims' Spec enum numbers, as Kitted_Data's loadouts use them
+Scales.SPECS = {
+  [1] = { class = "DRUID", name = "Balance" },
+  [2] = { class = "DRUID", name = "Feral (cat)" },
+  [3] = { class = "DRUID", name = "Feral (bear)" },
+  [4] = { class = "DRUID", name = "Restoration" },
+  [5] = { class = "HUNTER", name = "Hunter" },
+  [6] = { class = "MAGE", name = "Mage" },
+  [7] = { class = "PALADIN", name = "Holy" },
+  [8] = { class = "PALADIN", name = "Protection" },
+  [9] = { class = "PALADIN", name = "Retribution" },
+  [10] = { class = "PRIEST", name = "Shadow" },
+  [18] = { class = "PRIEST", name = "Healer" },
+  [11] = { class = "ROGUE", name = "Rogue" },
+  [12] = { class = "SHAMAN", name = "Elemental" },
+  [13] = { class = "SHAMAN", name = "Enhancement" },
+  [14] = { class = "SHAMAN", name = "Restoration" },
+  [15] = { class = "WARLOCK", name = "Warlock" },
+  [16] = { class = "WARRIOR", name = "Fury and Arms" },
+  [17] = { class = "WARRIOR", name = "Protection" },
+}
+
+-- Default weights per spec. Kitted's own where WoWSims has none; the rest come from WoWSims (next step).
+Scales.DEFAULTS = {
+  -- the developer's Restoration druid scale for Forever phase 1
+  [4] = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, SpellHasteRating=10, '
+    .. "HasteRating=10, Mp5=0.9, Intellect=0.45, Stamina=0.2 )",
+}
+
+-- Default(spec) -> a fresh scale (a copy the player may edit), or nil when Kitted has none for that spec
+function Scales.Default(spec)
+  local text = Scales.DEFAULTS[spec]
+  if not text then
+    return nil
+  end
+  local scale = assert(ns.Pawn.Parse(text))
+  scale.specId = spec
+  scale.source = "default"
+  return scale
+end
+
+-- Score(scale, stats) -> the sum of each stat times its weight; stats are Kitted's names (Stats.FromData)
+function Scales.Score(scale, stats)
+  local total = 0
+  for stat, value in pairs(stats) do
+    local w = scale.weights[stat]
+    if w then
+      total = total + w * value
+    end
+  end
+  return total
+end

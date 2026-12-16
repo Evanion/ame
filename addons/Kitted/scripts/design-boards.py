@@ -780,7 +780,7 @@ SCALES = (
     '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     f'<div style="width: 200px; flex: none; display: flex; flex-direction: column; background: {PANEL}; '
     f'border: 1px solid {LINE}">'
-    + scale_item("Restoration", "Druid · from WoWSims", True)
+    + scale_item("Restoration", "Druid · Kitted default", True)
     + scale_item("Restoration, my weights", "Druid · yours")
     + scale_item("Feral (cat)", "Druid · from WoWSims")
     + scale_item("Feral (bear)", "Druid · from WoWSims")
@@ -802,15 +802,15 @@ SCALES = (
         cell(0, "Stat", DIM, grow=True) + cell(64, "Weight", DIM, "right") + cell(70, "", DIM),
         [
             weight("Healing", "1.00"),
-            weight("Intellect", "0.55"),
-            weight("Spirit", "0.45", True),
-            weight("Mana every 5 seconds", "2.10"),
-            weight("Spell critical strike", "6.00"),
-            weight("Stamina", "0.10"),
-            weight("Armor", "0.01"),
-            weight("Agility", "0.00"),
-            weight("Strength", "0.00"),
+            weight("Spirit", "1.40", True),
+            weight("Critical strike", "12.00"),
+            weight("Haste", "10.00"),
+            weight("Mana every 5 seconds", "0.90"),
+            weight("Intellect", "0.45"),
+            weight("Stamina", "0.20"),
             weight("Spell damage", "0.00"),
+            weight("Agility", "0.00"),
+            weight("Armor", "0.00"),
         ],
     )
     + "</div></div>"
