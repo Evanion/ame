@@ -36,12 +36,14 @@ end
 
 -- Allowed(item, stage, opts) -> whether the item belongs to the stage
 function Recommend.Allowed(item, stage, opts)
-  if item.phase > (opts.phase or 1) then
+  if item.phase > (opts.phase or 1) or (item.raid and stage ~= "raid") then
     return false
   end
   for _, src in ipairs(item.sources) do
     if src[1] == "p" and not opts.pvp then
       return false -- a PvP reward, whatever else sells it
+    elseif src[1] == "r" and stage == "lowEffort" then
+      return false -- a reputation reward: its vendor sells it only after the grind
     end
   end
   for _, src in ipairs(item.sources) do

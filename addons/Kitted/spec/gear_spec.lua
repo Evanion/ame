@@ -106,6 +106,10 @@ describe("Procs", function()
     assert.near(10 / (45 + 1 / (0.1 * ns.Procs.ROLLS_PER_SECOND)), uptime, 1e-9)
   end)
 
+  it("counts an always-on equip bonus in full", function()
+    assert.equals(14, ns.Procs.Value(scale, { on = "equip", st = { [0] = 14 } }))
+  end)
+
   it("does not score an effect that gives no stats", function()
     assert.is_nil(ns.Procs.Value(scale, { on = "proc", chance = 0.03, icd = 2 }))
   end)

@@ -29,6 +29,11 @@ Scales.SPECS = {
 
 -- Kitted's own default weights, for specs WoWSims has none for; Kitted_Data.scales has WoWSims' for the rest.
 Scales.DEFAULTS = {
+  -- Kitted's Feral cat scale for Forever phase 1, in attack power: 1% crit (14 rating) ~ 28, 1% hit (10) ~ 25,
+  -- 1% expertise ~ 22, 1% haste ~ 12, 1 weapon DPS ~ 14 (WoWSims' AP per DPS), Agility = Strength (as guides rank
+  -- them). Caps (8% hit, 6.5% expertise) are not modelled yet.
+  [2] = '( Pawn: v1: "Kitted Feral Cat": Ap=1, FeralAp=1, Strength=2.2, Agility=2.2, CritRating=2, '
+    .. "HitRating=2.5, ExpertiseRating=2.2, HasteRating=1.2, MeleeDps=14, Stamina=0.1, Intellect=0.1, Spirit=0.05 )",
   -- the developer's Restoration druid scale for Forever phase 1
   [4] = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, SpellHasteRating=10, '
     .. "HasteRating=10, Mp5=0.9, Intellect=0.45, Stamina=0.2 )",

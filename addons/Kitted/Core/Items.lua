@@ -65,6 +65,7 @@ function Items.FromData(id, row)
     rangedType = row.g, -- WoWSims' RangedWeaponType (1 bow ... 9 sigil)
     classes = row.cls, -- WoWSims' Class numbers that may use it, or nil for all
     sources = row.src or {},
+    raid = row.raid, -- a reward that needs a raid, whatever its source says (scripts/data-overrides.json)
   }
   if row.dmg and row.spd then
     item.speed = row.spd
