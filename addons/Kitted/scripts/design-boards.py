@@ -441,12 +441,62 @@ def choice(rank, name, quality, source, score, owned, picked):
     )
 
 
+def link(name, quality):
+    return (
+        f'<a href="#" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; '
+        f'color: {Q[quality]}">[{name}]</a>'
+    )
+
+
+# Weapons are ranked as what fills both hands: a two-hander against every main hand + off hand pair. Only items
+# the character can use are listed (level, armour and weapon types the class can learn); a weapon skill not yet
+# trained is said, with where to learn it.
+WEAPON_CHOICES = [
+    ([("Rod of the Ogre Magi", "rare")], f"{OWNED}Two-hand staff · Dire Maul", "30.4", True, None),
+    (
+        [("Hand of Edward the Odd", "epic"), ("Tome of Shadow Force", "rare")],
+        "Main hand + off hand · Dire Maul, Scholomance",
+        "33.9",
+        False,
+        None,
+    ),
+    (
+        [("Lifeforce Dirk", "epic"), ("Tome of Shadow Force", "rare")],
+        "Main hand + off hand · Zul'Gurub, Scholomance",
+        "32.7",
+        False,
+        "Learn Daggers from a weapon master",
+    ),
+    ([("Warden Staff", "epic")], "Two-hand staff · Onyxia's Lair", "18.2", False, None),
+]
+
+
+def combo_choice(rank, items, source, score, picked, learn):
+    back = f"; background: {CONTROL}" if picked else ""
+    names = f'<span style="color: {DIM}"> + </span>'.join(link(n, q) for n, q in items)
+    note = f'<span style="color: {HEADING}">{learn}</span>' if learn else source
+    return (
+        f'<div style="height: 44px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 8px; '
+        f'padding: 0 8px; border-top: 1px solid {LINE_SOFT}{back}">'
+        f'<span style="width: 18px; flex: none; text-align: right; color: {DIM}">{rank}</span>'
+        + "".join(icon(q, 24) for _, q in items)
+        + '<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">'
+        f'<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{names}</span>'
+        f'<span style="font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {DIM}">'
+        f"{note}</span></span>"
+        f'<span style="flex: none; color: {TEXT}">{score}</span>'
+        "</div>"
+    )
+
+
 PICKER = (
     f'<div style="flex: none; height: 30px; box-sizing: border-box; display: flex; align-items: center; '
     f'justify-content: space-between; padding: 0 8px; border-bottom: 1px solid {LINE}">'
-    f'<span style="font-weight: 600; color: {HEADING}">Neck · every choice</span>'
-    f'<span style="font-size: 11px; color: {DIM}">by your Restoration score</span></div>'
-    + "".join(choice(i + 1, *a) for i, a in enumerate(ALTS))
+    f'<span style="font-weight: 600; color: {HEADING}">Weapons · every choice</span>'
+    f'<span style="font-size: 11px; color: {DIM}">both hands, by your Restoration score</span></div>'
+    + "".join(combo_choice(i + 1, *a) for i, a in enumerate(sorted(WEAPON_CHOICES, key=lambda c: -float(c[2]))))
+    + f'<div style="padding: 6px 8px; font-size: 11px; color: {DIM}">Items you can use at level 60, '
+    "or learn to use</div>"
     + f'<div style="margin-top: auto; padding: 8px; display: flex; gap: 6px; border-top: 1px solid {LINE}">'
     + button("Compare with mine")
     + button("Back")
@@ -459,7 +509,7 @@ BOARDS["Slot.dc.html"] = (
     DOLL_H,
     window(
         "Best in slot",
-        doll_tools() + doll(picked="Animated Chain Necklace", centre=PICKER),
+        doll_tools() + doll(picked="Rod of the Ogre Magi", centre=PICKER),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
         "List: WoWSims preset, ranked by your Restoration scale",
         h=DOLL_H,
