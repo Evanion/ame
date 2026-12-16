@@ -82,14 +82,46 @@ local PROFESSIONS = { -- the game's skill line -> WoWSims' Profession
   [197] = 11,
 }
 
--- Tree() -> the talent tree with the most points spent (Forever's talents are classic ones: the game's "primary"
--- tree is not the player's spec), else the game's own pick. With dual talents, the active group's points.
-function State.Tree()
-  local group = C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup() or nil
-  local best, most = nil, 0
+-- Points(group) -> { points in tree 1, 2, 3 } for a talent group. Forever's talent frame is trait based: each
+-- tree is a node group of the group's config, its points the group's spent currency. Older clients: the
+-- specialization info's points.
+function State.Points(group)
+  local points = { 0, 0, 0 }
+  local getConfig = C_SpecializationInfo.GetCombatConfigIDForSpecGroup
+  local configID = getConfig and getConfig(group)
+  local info = configID and C_Traits and C_Traits.GetConfigInfo(configID)
+  local treeID = info and info.treeIDs and info.treeIDs[1]
+  local displays = treeID and C_Traits.GetGroupDisplayInfoByTreeID(treeID)
+  if displays and #displays > 0 then
+    local ids = {}
+    for i, d in ipairs(displays) do
+      ids[i] = d.groupID
+    end
+    local spent = {}
+    for _, g in ipairs(C_Traits.GetGroupCurrencyInfo(configID, ids) or {}) do
+      local c = g.currencyInfos and g.currencyInfos[1]
+      spent[g.traitNodeGroupID] = c and c.spent or 0
+    end
+    for i, d in ipairs(displays) do
+      if i <= 3 then
+        points[i] = spent[d.groupID] or 0
+      end
+    end
+    return points
+  end
   for index = 1, 3 do
-    local points = select(7, C_SpecializationInfo.GetSpecializationInfo(index, false, false, nil, nil, group))
-    if points and points > most then
+    points[index] = select(7, C_SpecializationInfo.GetSpecializationInfo(index, false, false, nil, nil, group)) or 0
+  end
+  return points
+end
+
+-- Tree(group) -> the talent tree with the most points spent (Forever's talents are classic ones: the game's
+-- "primary" tree is not the player's spec), else the game's own pick. Default: the active group.
+function State.Tree(group)
+  group = group or (C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup()) or 1
+  local best, most = nil, 0
+  for index, points in ipairs(State.Points(group)) do
+    if points > most then
       best, most = index, points
     end
   end
@@ -150,8 +182,8 @@ end
 -- { { ref, name, note, spec?, source = "kitted" | "wowsims" | "yours" } }, by spec then name
 function State.ScaleRefs(class)
   local specs = {}
-  for _, spec in ipairs(ns.Specs.TREES[class] or {}) do
-    specs[spec] = true
+  for spec, info in pairs(ns.Scales.SPECS) do
+    specs[spec] = info.class == class or nil
   end
   local out = {}
   for spec in pairs(specs) do
@@ -230,13 +262,8 @@ function State.Users()
   end
   local groups = GetNumSpecGroups and GetNumSpecGroups() or 1
   for group = 1, math.max(1, groups) do
-    local points, most, tree = {}, 0, nil
-    for index = 1, 3 do
-      points[index] = select(7, C_SpecializationInfo.GetSpecializationInfo(index, false, false, nil, nil, group)) or 0
-      if points[index] > most then
-        most, tree = points[index], index
-      end
-    end
+    local points = State.Points(group)
+    local tree = State.Tree(group)
     local pick = KittedDB.groupSpecs[group] or {}
     local spec = ns.Specs.For(who.class, tree, nil, pick.spec)
     out[#out + 1] = {

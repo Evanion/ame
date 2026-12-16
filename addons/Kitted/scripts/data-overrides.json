@@ -58,5 +58,12 @@
         276541
       ]
     ]
+  },
+  "factions": {
+    "_about": "Faction names WoWSims' data lacks (the battleground quartermasters' factions).",
+    "729": "Frostwolf Clan",
+    "730": "Stormpike Guard",
+    "889": "Warsong Outriders",
+    "890": "Silverwing Sentinels"
   }
 }
