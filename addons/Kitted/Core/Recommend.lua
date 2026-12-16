@@ -39,6 +39,9 @@ function Recommend.Allowed(item, stage, opts)
   if item.phase > (opts.phase or 1) or (item.raid and stage ~= "raid") then
     return false
   end
+  if #item.sources == 0 then
+    return stage == "raid" -- no known source: nearly always raid loot (the last bosses, tier tokens)
+  end
   for _, src in ipairs(item.sources) do
     if src[1] == "p" and not opts.pvp then
       return false -- a PvP reward, whatever else sells it
