@@ -649,7 +649,7 @@ describe("addon in a stubbed client", function()
         env.sellPrices[4306] = 100000 -- a vendor pays more than a listing nets: VENDOR
       end)
       local api = AzerothMercantileExchange.API.v1
-      assert.are.equal(1, (api.GetVersion()))
+      assert.are.equal(2, (api.GetVersion()))
       assert.is_true(api.IsReady())
       local index = ns.AME:FactionIndex()
       local q = ns.Quote.For(ns.AME:FactionShard(), index, { fresh = false })
@@ -842,6 +842,53 @@ describe("addon in a stubbed client", function()
       assert.truthy(refreshed > before)
       api.UnregisterForUpdates("spec")
       _G.Baganator = nil
+    end)
+
+    it("lets other addons fill shopping lists through the public API, and opens AME at one", function()
+      seeded()
+      local api = AzerothMercantileExchange.API.v1
+      local shop = ns.AME.shopping
+      local function find(name)
+        for i, l in ipairs(shop:Lists()) do
+          if l.name == name then
+            return i, l
+          end
+        end
+      end
+      -- a new list, from a list of entries: need defaults to 1, a link and an item string are the same item
+      assert.is_true(api.SetShoppingList("Kitted: Raid BiS", {
+        { item = 2589 },
+        { item = "|cffffffff|Hitem:4306::::::::|h[Silk Cloth]|h|r", need = 3 },
+        { item = "item:2589" },
+      }))
+      assert.are.same({ [2589] = 2, [4306] = 3 }, api.GetShoppingList("kitted: raid bis")) -- case ignored
+      -- again, as a map: it replaces what the list held, and it's still one list
+      local before = #shop:Lists()
+      assert.is_true(api.SetShoppingList("Kitted: Raid BiS", { [4306] = 1, [3575] = 2 }))
+      assert.are.equal(before, #shop:Lists())
+      assert.are.same({ [4306] = 1, [3575] = 2 }, api.GetShoppingList("Kitted: Raid BiS"))
+      -- a bad entry changes nothing
+      local ok, why = api.SetShoppingList("Kitted: Raid BiS", { { item = "nonsense" } })
+      assert.is_nil(ok)
+      assert.truthy(why)
+      assert.are.same({ [4306] = 1, [3575] = 2 }, api.GetShoppingList("Kitted: Raid BiS"))
+      -- adding: more of an item, and a list that wasn't there is made
+      assert.is_true(api.AddToShoppingList("Kitted: Raid BiS", 4306, 2))
+      assert.are.equal(3, api.GetShoppingList("Kitted: Raid BiS")[4306])
+      assert.is_true(api.AddToShoppingList("Kitted: Alts", "item:2589"))
+      assert.are.same({ [2589] = 1 }, api.GetShoppingList("Kitted: Alts"))
+      assert.is_nil(api.AddToShoppingList("Kitted: Alts", 2589, 0))
+      assert.is_nil(api.GetShoppingList("Nothing like it"))
+      -- opening it: the Market tab's Lists, at that list
+      local i = find("Kitted: Raid BiS")
+      assert.is_true(api.OpenShoppingList("Kitted: Raid BiS"))
+      assert.are.equal("lists", ns.App.state.params.mode)
+      assert.are.equal("shop:" .. i, ns.App.state.params.list)
+      assert.is_nil(api.OpenShoppingList("Nothing like it"))
+      -- removing
+      assert.is_true(api.RemoveShoppingList("Kitted: Alts"))
+      assert.is_nil(find("Kitted: Alts"))
+      assert.is_nil(api.RemoveShoppingList("Kitted: Alts"))
     end)
 
     it("after login, item facts for the market index load in the background", function()
