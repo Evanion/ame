@@ -1028,6 +1028,19 @@ BOARDS["Guide.dc.html"] = (
             ],
         )
         + guide(
+            "GearScore",
+            [
+                "Your GearScore is in Kitted's title; other players' in their tooltip, read by inspecting them. With "
+                "GearScore (Forever), TacoTip or GearScoreLite installed, that addon shows them instead.",
+                "Colours are fixed, 200 a colour: grey, white, green, blue, purple (800), orange (1000 and up).",
+                "Your group: hover Kitted in the addon menu, or a broker display, or type /kitted gs.",
+                "Nameplates: in Plater, add a mod, paste the code below in its Nameplate Updated hook.",
+            ],
+        )
+        + '<div style="display: flex; gap: 8px; align-items: center; height: 24px">'
+        + button("Show the Plater code")
+        + "</div>"
+        + guide(
             "For a real answer",
             [
                 "Compare, then Copy for WoWSims, and paste it in WoWSims' JSON import to sim both sets.",
@@ -1047,6 +1060,173 @@ BOARDS["Guide.dc.html"] = (
     ),
 )
 
+# GearScore (G14): fixed colours, 200 a colour, the game's quality colours; 1000 and up stays orange
+GS_BANDS = [(0, "#9d9d9d"), (200, "#ffffff"), (400, "#1eff00"), (600, "#0070dd"), (800, "#a335ee"), (1000, "#ff8000")]
+
+
+def gs_color(score):
+    color = GS_BANDS[0][1]
+    for floor, c in GS_BANDS:
+        if score >= floor:
+            color = c
+    return color
+
+
+def gs(score, size=12):
+    return f'<span style="font-size: {size}px; color: {gs_color(score)}">{score}</span>'
+
+
+def caption(title, text):
+    return (
+        f'<div style="font-size: 12px; font-weight: 600; color: {HEADING}">{title}</div>'
+        f'<div style="font-size: 11px; line-height: 15px; color: {DIM}">{text}</div>'
+    )
+
+
+def plate(name, score, health, hostile=False):
+    bar = "#c41f3b" if hostile else "#3f8a3f"
+    return (
+        '<div style="width: 150px; display: flex; flex-direction: column; gap: 2px; align-items: center">'
+        f'<div style="font-size: 11px; color: {WHITE}; text-shadow: 0 1px 1px #000">{name}</div>'
+        '<div style="display: flex; align-items: center; gap: 5px">'
+        f'<div style="width: 118px; height: 10px; box-sizing: border-box; background: #111; border: 1px solid #000">'
+        f'<div style="width: {health}%; height: 100%; background: {bar}"></div></div>'
+        + gs(score, 11)
+        + "</div></div>"
+    )
+
+
+def panel(inner, w):
+    return (
+        f'<div style="width: {w}px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; '
+        f'gap: 8px; padding: 12px; background: {PANEL}; border: 1px solid {LINE}">' + inner + "</div>"
+    )
+
+
+def group_row(name, cls, spec, score, ilvl, note=None):
+    right = (
+        f'<span style="color: {DIM}">{note}</span>'
+        if note
+        else gs(score) + f'<span style="color: {DIM}; width: 52px; text-align: right">iLvl {ilvl}</span>'
+    )
+    return (
+        '<div style="display: flex; align-items: center; gap: 8px; line-height: 16px">'
+        f'<span style="flex: 1; color: {cls}">{name}</span><span style="color: {DIM}">{spec}</span>'
+        + right
+        + "</div>"
+    )
+
+
+GROUP_TIP = (
+    f'<div style="width: 300px; box-sizing: border-box; padding: 8px 10px; background: {TIP_BG}; '
+    f'border: 1px solid {TIP_EDGE}; border-radius: 4px; display: flex; flex-direction: column; gap: 2px">'
+    f'<div style="font-size: 14px; line-height: 18px; color: {WHITE}">Kitted · GearScore</div>'
+    + tip_line("You", "", SOFT)
+    + group_row("Thistlewren", "#ff7d0a", "Restoration", 776, 61)
+    + f'<div style="height: 6px"></div>'
+    + tip_line("Your group, 4 of 4 read", "", SOFT)
+    + group_row("Brakka", "#c79c6e", "Protection", 1012, 70)
+    + group_row("Sylvae", "#fff569", "Combat", 931, 67)
+    + group_row("Morwen", "#9482c9", "Destruction", 588, 57)
+    + group_row("Tollan", "#f58cba", "Holy", 0, 0, "out of range")
+    + f'<div style="height: 6px"></div>'
+    + tip_line("Average", "<span>" + gs(844) + "</span>", SOFT)
+    + f'<div style="margin-top: 6px; color: {DIM}; font-size: 11px">Click: open Kitted</div>'
+    + "</div>"
+)
+
+PLAYER_TIP = (
+    f'<div style="width: 260px; box-sizing: border-box; padding: 8px 10px; background: {TIP_BG}; '
+    f'border: 1px solid {TIP_EDGE}; border-radius: 4px">'
+    f'<div style="font-size: 14px; line-height: 18px; color: #c79c6e">Brakka</div>'
+    f'<div style="margin: 4px 0 6px; padding: 6px 8px; line-height: 16px; color: {DIM}; '
+    f'border: 1px dashed #3a3d50">The game\'s own lines: level, race, class, guild</div>'
+    + tip_line("GearScore", gs(1012), SOFT)
+    + tip_line("Item level", "70", SOFT, WHITE)
+    + "</div>"
+)
+
+BROKER_BAR = (
+    f'<div style="width: 300px; height: 22px; box-sizing: border-box; display: flex; align-items: center; '
+    f'gap: 14px; padding: 0 10px; font-size: 11px; color: {SOFT}; background: #000000cc; border: 1px solid {LINE}">'
+    f'<span>Durability 94%</span><span>Kitted GS {gs(776, 11)}</span><span>Gold 412g</span></div>'
+)
+
+TITLE_GS = (
+    f'<div style="width: 420px; height: 36px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
+    f"padding: 0 8px 0 14px; background: linear-gradient(180deg, {CHROME_TOP}, {CHROME_BOTTOM}); "
+    f'border: 1px solid {FRAME}; box-shadow: inset 4px 0 0 {ACCENT_HEX}">'
+    f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">Kitted</span>'
+    '<span style="flex: 1"></span>'
+    f'<span style="font-size: 11px; color: {DIM}">GS</span>{gs(776, 13)}'
+    f'<span style="font-size: 11px; color: {DIM}">· iLvl 61</span>'
+    f'<span style="color: {TAB}; font-size: 16px; margin-left: 6px">×</span></div>'
+)
+
+LEGEND = (
+    '<div style="display: flex; gap: 2px">'
+    + "".join(
+        f'<div style="flex: 1; display: flex; flex-direction: column; gap: 3px">'
+        f'<div style="height: 6px; background: {c}"></div>'
+        f'<span style="font-size: 11px; color: {c}">{lo}{"+" if lo == 1000 else "–" + str(lo + 199)}</span></div>'
+        for lo, c in GS_BANDS
+    )
+    + "</div>"
+)
+
+BOARDS["GearScore.dc.html"] = (
+    "GearScore: yours and other players' (G14)",
+    1380,
+    430,
+    '<div style="display: flex; gap: 12px; padding: 12px">'
+    + panel(
+        caption(
+            "Nameplates (Plater mod)",
+            "The score beside each player's health bar, in its colour. The mod is in the Guide: paste it in "
+            "Plater's Modding tab. Players not yet read show nothing.",
+        )
+        + '<div style="flex: 1; display: flex; flex-direction: column; gap: 18px; align-items: center; '
+        'justify-content: center; padding: 16px 0; background: #26302a">'
+        + plate("Brakka", 1012, 100)
+        + plate("Morwen", 588, 72)
+        + plate("Darkvein", 931, 64, True)
+        + "</div>",
+        260,
+    )
+    + panel(
+        caption(
+            "Broker feed and the group",
+            "Any broker display (Titan Panel, ElvUI, Bazooka) shows your score. Hovering it, or Kitted's entry in "
+            "the addon menu, lists your group: read by inspecting, one player at a time.",
+        )
+        + BROKER_BAR
+        + GROUP_TIP,
+        330,
+    )
+    + panel(
+        caption(
+            "Without another GearScore addon",
+            "Kitted shows your score in its window and other players' in their tooltip. With GearScore (Forever), "
+            "TacoTip or GearScoreLite installed, these stay hidden: that addon shows them.",
+        )
+        + TITLE_GS
+        + PLAYER_TIP,
+        450,
+    )
+    + panel(
+        caption(
+            "Fixed colours",
+            "The same for every player: 200 a colour. A full set of level 60 blues is blue (about 770), of the "
+            "first raids' epics purple (about 920), of Naxxramas orange.",
+        )
+        + LEGEND
+        + caption("Formula", "GearScoreLite's: each item's level, quality and slot. A hunter's ranged weapon "
+                  "counts more, its melee weapons less. Shirt and tabard don't count."),
+        290,
+    )
+    + "</div>",
+)
+
 LAYOUT = {
     "Main.dc.html": (0, 0),
     "Slot.dc.html": (920, 0),
@@ -1058,6 +1238,7 @@ LAYOUT = {
     "Import.dc.html": (1840, 1140),
     "Sets.dc.html": (920, 1780),
     "Rename.dc.html": (2760, 0),
+    "GearScore.dc.html": (1840, 1780),
     "Guide.dc.html": (0, 1780),
 }
 

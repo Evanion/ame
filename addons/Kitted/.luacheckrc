@@ -21,9 +21,12 @@ read_globals = {
   "C_SpecializationInfo", "GetNumSpecGroups", "ItemRefTooltip", "ContainerFrameUtil_EnumerateContainerFrames",
   "CreateColor", "GetLocale", "UISpecialFrames", "MenuUtil", "IsModifiedClick", "HandleModifiedItemClick",
   "GetCursorPosition", "GetCurrentKeyBoardFocus", "unpack", "strtrim", "wipe", "date", "time", "GetTime",
+  "UnitGUID", "UnitName", "UnitIsPlayer", "UnitIsUnit", "UnitExists", "UnitIsConnected", "CanInspect", "NotifyInspect",
+  "ClearInspectPlayer", "InspectFrame", "IsInRaid", "GetNumGroupMembers", "GetNumSubgroupMembers",
+  "GetInspectSpecialization", "GetSpecializationInfoByID", "RAID_CLASS_COLORS", "LibStub",
 }
 
 -- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table
-globals = { "SLASH_KITTED1", "KittedDB", "KittedData", "SlashCmdList.KITTED", "_G" }
+globals = { "SLASH_KITTED1", "Kitted", "KittedDB", "KittedData", "SlashCmdList.KITTED", "_G" }
 
 files["spec/**"] = { std = "+busted" }

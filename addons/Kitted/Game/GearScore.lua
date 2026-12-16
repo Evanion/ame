@@ -1,0 +1,308 @@
+-- GearScore in the game (G14, board "GearScore"): your score, other players' by inspecting them one at a time, the
+-- group's list, a broker feed, the Kitted.GearScore API for other addons (the Plater mod reads it). With another
+-- GearScore addon installed, Kitted shows no score lines of its own: that addon shows them.
+local _, ns = ...
+
+local GS = ns.GearScore
+local Live = {}
+ns.GearScoreLive = Live
+
+local OTHERS = { "Gearscore_Forever", "GearScore", "GearScoreLite", "TacoTip" }
+local TTL = 300 -- seconds before a player is read again
+local THROTTLE = 1.5 -- seconds between inspects
+local cache = {} -- guid -> { score, ilvl, name, class, spec, time }
+local listeners = {}
+local queue, lastInspect, waiting = {}, 0, nil
+
+-- Other() -> the name of another GearScore addon that is loaded, or nil
+function Live.Other()
+  local loaded = C_AddOns and C_AddOns.IsAddOnLoaded
+  for _, name in ipairs(OTHERS) do
+    if loaded and loaded(name) then
+      return name
+    end
+  end
+end
+
+local function read(unit)
+  local items, complete = {}, true
+  for slot = 1, 18 do
+    local link = GetInventoryItemLink(unit, slot)
+    if link then
+      local _, _, quality, level, _, _, _, _, equipLoc = C_Item.GetItemInfo(link)
+      if quality then
+        local real = C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(link)
+        items[slot] = { level = real or level, quality = quality, equipLoc = equipLoc }
+      else
+        complete = false
+      end
+    elseif GetInventoryItemID(unit, slot) then
+      complete = false
+    end
+  end
+  local _, class = UnitClass(unit)
+  local score, ilvl = GS.Total(items, class == "HUNTER")
+  return score, ilvl, complete
+end
+
+local function notify(guid, entry)
+  for _, fn in ipairs(listeners) do
+    pcall(fn, guid, entry)
+  end
+end
+
+local function specName(unit)
+  local id = GetInspectSpecialization and GetInspectSpecialization(unit)
+  local name = id and id > 0 and GetSpecializationInfoByID and select(2, GetSpecializationInfoByID(id))
+  return name or (UnitClass(unit))
+end
+
+local function store(unit, guid, tries)
+  local score, ilvl, complete = read(unit)
+  if not complete and (tries or 0) < 8 then
+    C_Timer.After(0.4, function()
+      if UnitGUID(unit) == guid then
+        store(unit, guid, (tries or 0) + 1)
+      end
+    end)
+    return
+  end
+  local _, class = UnitClass(unit)
+  cache[guid] =
+    { score = score, ilvl = ilvl, name = UnitName(unit), class = class, spec = specName(unit), time = GetTime() }
+  notify(guid, cache[guid])
+end
+
+-- Entry(unit or guid) -> { score, ilvl, name, class, spec } or nil. The player is always read.
+function Live.Entry(who)
+  if who == "player" or who == UnitGUID("player") then
+    local score, ilvl = read("player")
+    local _, class = UnitClass("player")
+    return {
+      score = score,
+      ilvl = ilvl,
+      name = UnitName("player"),
+      class = class,
+      spec = ns.Specs.Name(ns.Specs.For(class, ns.State.Tree())),
+    }
+  end
+  local guid = who and (who:find("^Player%-") and who or UnitGUID(who))
+  local e = guid and cache[guid]
+  if e and GetTime() - e.time < TTL then
+    return e
+  end
+end
+
+local function pump()
+  if waiting or InCombatLockdown() or (InspectFrame and InspectFrame:IsShown()) then
+    return
+  end
+  if GetTime() - lastInspect < THROTTLE then
+    return
+  end
+  while #queue > 0 do
+    local unit = table.remove(queue, 1)
+    local guid = UnitGUID(unit)
+    if guid and not Live.Entry(guid) and CanInspect(unit) and UnitIsConnected(unit) then
+      waiting, lastInspect = { unit = unit, guid = guid }, GetTime()
+      NotifyInspect(unit)
+      return
+    end
+  end
+end
+
+-- Want(unit): read this player when the throttle allows
+function Live.Want(unit)
+  if unit and UnitIsPlayer(unit) and not UnitIsUnit(unit, "player") and not Live.Entry(unit) then
+    queue[#queue + 1] = unit
+    pump()
+  end
+end
+
+-- Group() -> the group's members (not you): { unit, entry? }, in order
+function Live.Group()
+  local out = {}
+  local raid = IsInRaid()
+  local n = raid and GetNumGroupMembers() or GetNumSubgroupMembers()
+  for i = 1, n do
+    local unit = (raid and "raid" or "party") .. i
+    if UnitExists(unit) and not UnitIsUnit(unit, "player") then
+      out[#out + 1] = { unit = unit, entry = Live.Entry(unit) }
+    end
+  end
+  return out
+end
+
+local function colored(score)
+  return "|cff" .. GS.Hex(score) .. score .. "|r"
+end
+
+local function classColored(name, class)
+  local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+  return c and ("|c%s%s|r"):format(c.colorStr, name or "?") or (name or "?")
+end
+
+-- GroupTip(tooltip): you, then your group (board "Broker feed and the group")
+function Live.GroupTip(tt)
+  tt:AddLine("Kitted \194\183 GearScore", 1, 1, 1)
+  local me = Live.Entry("player")
+  tt:AddLine("You", 0.81, 0.8, 0.78)
+  tt:AddDoubleLine(
+    classColored(me.name, me.class) .. "  |cff9a9fa8" .. (me.spec or "") .. "|r",
+    colored(me.score) .. "  |cff9a9fa8iLvl " .. me.ilvl .. "|r"
+  )
+  local group = Live.Group()
+  if #group > 0 then
+    local seen, total = 0, 0
+    for _, m in ipairs(group) do
+      if m.entry then
+        seen, total = seen + 1, total + m.entry.score
+      end
+    end
+    tt:AddLine(" ")
+    tt:AddLine(("Your group, %d of %d read"):format(seen, #group), 0.81, 0.8, 0.78)
+    for _, m in ipairs(group) do
+      local _, class = UnitClass(m.unit)
+      local name = classColored(UnitName(m.unit), class)
+      if m.entry then
+        tt:AddDoubleLine(
+          name .. "  |cff9a9fa8" .. (m.entry.spec or "") .. "|r",
+          colored(m.entry.score) .. "  |cff9a9fa8iLvl " .. m.entry.ilvl .. "|r"
+        )
+      else
+        Live.Want(m.unit)
+        local why = (UnitIsConnected(m.unit) and CanInspect(m.unit)) and "reading\226\128\166" or "out of range"
+        tt:AddDoubleLine(name, "|cff9a9fa8" .. why .. "|r")
+      end
+    end
+    if seen > 0 then
+      tt:AddLine(" ")
+      tt:AddDoubleLine("Average", colored(math.floor((total + me.score) / (seen + 1))), 0.81, 0.8, 0.78)
+    end
+  end
+  tt:AddLine(" ")
+  tt:AddLine("Click: open Kitted", 0.6, 0.62, 0.66)
+end
+
+-- the broker feed: your score as text, the group in its tooltip
+local broker
+local function updateBroker()
+  if broker then
+    broker.text = "GS " .. colored(Live.Entry("player").score)
+  end
+end
+
+-- a player's tooltip, when no other GearScore addon is in
+local function onUnit(tooltip)
+  if tooltip ~= GameTooltip or Live.Other() then
+    return
+  end
+  local _, unit = tooltip:GetUnit()
+  if not unit or not UnitIsPlayer(unit) then
+    return
+  end
+  local e = Live.Entry(unit)
+  if not e then
+    Live.Want(unit)
+    return
+  end
+  tooltip:AddDoubleLine("GearScore", colored(e.score), 0.81, 0.8, 0.78)
+  tooltip:AddDoubleLine("Item level", tostring(e.ilvl), 0.81, 0.8, 0.78, 1, 1, 1)
+end
+
+local function onEvent(_, event, guid)
+  if event == "INSPECT_READY" then
+    if waiting and waiting.guid == guid then
+      local unit = waiting.unit
+      waiting = nil
+      store(unit, guid)
+      if not (InspectFrame and InspectFrame:IsShown()) then
+        ClearInspectPlayer()
+      end
+    end
+  elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+    updateBroker()
+    notify(UnitGUID("player"), Live.Entry("player"))
+  elseif event == "GROUP_ROSTER_UPDATE" then
+    for _, m in ipairs(Live.Group()) do
+      Live.Want(m.unit)
+    end
+  end
+end
+
+function Live.Install()
+  local frame = CreateFrame("Frame")
+  frame:SetScript("OnEvent", onEvent)
+  frame:RegisterEvent("INSPECT_READY")
+  frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+  frame:RegisterEvent("GROUP_ROSTER_UPDATE")
+  C_Timer.NewTicker(THROTTLE, function()
+    if waiting and GetTime() - lastInspect > 5 then
+      waiting = nil -- the server never answered: move on
+    end
+    pump()
+  end)
+  if TooltipDataProcessor then
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, onUnit)
+  end
+  local ldb = LibStub and LibStub("LibDataBroker-1.1", true)
+  if ldb then
+    broker = ldb:NewDataObject("Kitted", {
+      type = "data source",
+      label = "Kitted",
+      icon = "Interface\\Icons\\INV_Chest_Plate06",
+      text = "GS",
+      OnClick = function()
+        ns.Window:Toggle()
+      end,
+      OnTooltipShow = Live.GroupTip,
+    })
+  end
+  updateBroker()
+end
+
+-- the API other addons read: Kitted.GearScore(unit or GUID) -> score, r, g, b, item level; nil when the player is
+-- not read yet (the call asks for it). Kitted.OnGearScore(fn): fn(guid, { score, ilvl, name, class, spec }) on each
+-- new score.
+_G.Kitted = _G.Kitted or {}
+function _G.Kitted.GearScore(who)
+  local e = Live.Entry(who)
+  if not e then
+    if who and not who:find("^Player%-") then
+      Live.Want(who)
+    end
+    return nil
+  end
+  local r, g, b = GS.Color(e.score)
+  return e.score, r, g, b, e.ilvl
+end
+
+function _G.Kitted.OnGearScore(fn)
+  listeners[#listeners + 1] = fn
+end
+
+-- Print(): /kitted gs
+function Live.Print()
+  local me = Live.Entry("player")
+  print(("|cff4fb477Kitted|r GearScore %s, item level %d"):format(colored(me.score), me.ilvl))
+  for _, m in ipairs(Live.Group()) do
+    local e = m.entry
+    print(
+      ("  %s %s"):format(
+        UnitName(m.unit) or "?",
+        e and (colored(e.score) .. ", item level " .. e.ilvl) or "not read yet"
+      )
+    )
+    if not e then
+      Live.Want(m.unit)
+    end
+  end
+end
+
+-- the Plater mod's hook ("Nameplate Updated"), one line: a score beside each player's health bar
+Live.PLATER = "function (self, unitId, unitFrame, envTable, modTable) "
+  .. "local fs = unitFrame.KittedGS "
+  .. "if not fs then fs = unitFrame.healthBar:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall') "
+  .. "fs:SetPoint('LEFT', unitFrame.healthBar, 'RIGHT', 4, 0) unitFrame.KittedGS = fs end "
+  .. "local score, r, g, b = Kitted and Kitted.GearScore and UnitIsPlayer(unitId) and Kitted.GearScore(unitId) "
+  .. "if score then fs:SetText(score) fs:SetTextColor(r, g, b) fs:Show() else fs:Hide() end end"
