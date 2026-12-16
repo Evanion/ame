@@ -83,11 +83,12 @@ local PROFESSIONS = { -- the game's skill line -> WoWSims' Profession
 }
 
 -- Tree() -> the talent tree with the most points spent (Forever's talents are classic ones: the game's "primary"
--- tree is not the player's spec), else the game's own pick
+-- tree is not the player's spec), else the game's own pick. With dual talents, the active group's points.
 function State.Tree()
+  local group = C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup() or nil
   local best, most = nil, 0
   for index = 1, 3 do
-    local points = select(7, C_SpecializationInfo.GetSpecializationInfo(index))
+    local points = select(7, C_SpecializationInfo.GetSpecializationInfo(index, false, false, nil, nil, group))
     if points and points > most then
       best, most = index, points
     end
