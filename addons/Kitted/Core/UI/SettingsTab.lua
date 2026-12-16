@@ -27,6 +27,7 @@ SettingsTab.GROUPS = {
       "GearScore",
       {
         { "gsLines", "Under your character and in the inspect window" },
+        { "plates", "On nameplates", "Players Kitted has read: your group, and players you hover." },
         {
           "inspect",
           "Inspect your group to read their GearScore",

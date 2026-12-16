@@ -58,5 +58,6 @@ function ns.Start()
   ns.Bags.Install()
   ns.Arrows.Install()
   ns.GearScoreLive.Install()
+  ns.Nameplates.Install()
   ns.Launcher.Install()
 end

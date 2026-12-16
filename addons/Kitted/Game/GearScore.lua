@@ -1,5 +1,5 @@
 -- GearScore in the game (G14, board "GearScore"): your score, other players' by inspecting them one at a time, the
--- group's list, a broker feed, the Kitted.GearScore API for other addons (the Plater mod reads it). With another
+-- group's list, a broker feed, the Kitted.GearScore API for other addons. With another
 -- GearScore addon installed, Kitted shows no score lines of its own: that addon shows them.
 local _, ns = ...
 
@@ -363,11 +363,3 @@ function Live.Print()
     end
   end
 end
-
--- the Plater mod's hook ("Nameplate Updated"), one line: a score beside each player's health bar
-Live.PLATER = "function (self, unitId, unitFrame, envTable, modTable) "
-  .. "local fs = unitFrame.KittedGS "
-  .. "if not fs then fs = unitFrame.healthBar:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall') "
-  .. "fs:SetPoint('LEFT', unitFrame.healthBar, 'RIGHT', 4, 0) unitFrame.KittedGS = fs end "
-  .. "local score, r, g, b = Kitted and Kitted.GearScore and UnitIsPlayer(unitId) and Kitted.GearScore(unitId) "
-  .. "if score then fs:SetText(score) fs:SetTextColor(r, g, b) fs:Show() else fs:Hide() end end"

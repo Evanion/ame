@@ -486,7 +486,7 @@ function Window.Tree()
   elseif Window.tab == "settings" then
     body = ns.SettingsTab.Tree(ns.Settings.Get)
   else
-    body = ns.Guide.Tree({ plater = Window.plater and ns.GearScoreLive.PLATER, offset = Window.guideOffset })
+    body = ns.Guide.Tree({ offset = Window.guideOffset })
   end
   -- your GearScore in the title, unless another GearScore addon shows it
   local gsText, stripe
@@ -663,11 +663,6 @@ end
 function handlers.guideScroll(p)
   local last = #ns.Guide.SECTIONS - 1
   Window.guideOffset = math.max(0, math.min(last, (Window.guideOffset or 0) - p.delta))
-  Window:Refresh()
-end
-
-function handlers.plater()
-  Window.plater = not Window.plater
   Window:Refresh()
 end
 

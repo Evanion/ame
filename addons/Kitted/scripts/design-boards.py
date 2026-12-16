@@ -1198,9 +1198,9 @@ BOARDS["GearScore.dc.html"] = (
     '<div style="display: flex; gap: 12px; padding: 12px">'
     + panel(
         caption(
-            "Nameplates (Plater mod)",
-            "The score beside each player's health bar, in its colour. The mod is in the Guide: paste it in "
-            "Plater's Modding tab. Players not yet read show nothing.",
+            "Nameplates",
+            "The score beside each player's health bar, in its colour: Plater's nameplates or the game's. "
+            "Players Kitted has read: your group, and players you hover or inspect. Others show nothing.",
         )
         + '<div style="flex: 1; display: flex; flex-direction: column; gap: 18px; align-items: center; '
         'justify-content: center; padding: 16px 0; background: #26302a">'
@@ -1304,6 +1304,7 @@ SETTINGS_BODY = (
         "GearScore",
         [
             setting("Under your character and in the inspect window", True),
+            setting("On nameplates", True, "Players Kitted has read: your group, and players you hover."),
             setting(
                 "Inspect your group to read their GearScore",
                 True,
