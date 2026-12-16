@@ -6,6 +6,8 @@
 ## IconTexture: Interface\Icons\INV_Chest_Plate06
 ## SavedVariables: KittedDB
 ## AddonCompartmentFunc: Kitted_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Kitted_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Kitted_OnAddonCompartmentLeave
 ## X-License: LGPL-3.0-or-later
 
 Core\Init.lua
@@ -22,6 +24,7 @@ Core\Upgrade.lua
 Core\Lines.lua
 Core\Sources.lua
 Core\Loadouts.lua
+Core\GearScore.lua
 Core\UI\Tokens.lua
 Core\UI\Kit.lua
 Core\UI\Layout.lua
@@ -35,4 +38,5 @@ Game\State.lua
 Game\Tooltip.lua
 Game\Bags.lua
 Game\Window.lua
+Game\GearScore.lua
 Game\Events.lua

@@ -177,6 +177,7 @@ function Bis.Tree(s)
             value = s.editing.text,
             placeholder = s.editing.placeholder,
             focus = true,
+            select = s.editing.kind == "export",
             change = "editText",
             action = "editKeep",
           },

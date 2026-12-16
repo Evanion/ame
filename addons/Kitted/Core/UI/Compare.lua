@@ -312,7 +312,12 @@ function Compare.Tree(s)
     body[#body + 1] = {
       id = "cmp.export",
       type = "field",
-      props = { value = s.export, focus = true, tip = "Ctrl+C copies it; paste it in WoWSims' Import, JSON" },
+      props = {
+        value = s.export,
+        focus = true,
+        select = true,
+        tip = "Ctrl+C copies it; paste it in WoWSims' Import, JSON",
+      },
       meta = { h = 24 },
     }
   end

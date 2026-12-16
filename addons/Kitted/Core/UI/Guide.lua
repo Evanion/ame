@@ -41,6 +41,17 @@ Guide.SECTIONS = {
     },
   },
   {
+    "GearScore",
+    {
+      "Your GearScore is in Kitted's title; other players' in their tooltip, read by inspecting them. With "
+        .. "GearScore (Forever), TacoTip or GearScoreLite installed, that addon shows them instead.",
+      "Colours are fixed, 200 a colour: grey, white, green, blue, purple (800), orange (1000 and up).",
+      "Your group: hover Kitted in the addon menu, or a broker display, or type /kitted gs.",
+      "Nameplates: in Plater, add a mod, paste the code below in its Nameplate Updated hook.",
+    },
+    plater = true,
+  },
+  {
     "For a real answer",
     { "Compare, then Copy for WoWSims, and paste it in WoWSims' JSON import to sim both sets." },
   },
@@ -55,7 +66,9 @@ Guide.SECTIONS = {
 
 local PER_LINE = 120 -- characters on a line at the window's width
 
-function Guide.Tree()
+-- Tree(g): g.plater = the Plater mod's code, shown in a field to copy
+function Guide.Tree(g)
+  g = g or {}
   local kids = {}
   for i, section in ipairs(Guide.SECTIONS) do
     local h = 18
@@ -68,6 +81,30 @@ function Guide.Tree()
       props = { title = section[1], points = section[2] },
       meta = { h = h },
     }
+    if section.plater then
+      local row = {
+        id = "guide.plater",
+        type = "row",
+        props = { gap = 8, align = "center" },
+        meta = { h = 24 },
+        children = {
+          {
+            id = "guide.plater.button",
+            type = "button",
+            props = { label = g.plater and "Hide the code" or "Show the Plater code", action = "plater" },
+          },
+        },
+      }
+      if g.plater then
+        row.children[2] = {
+          id = "guide.plater.code",
+          type = "field",
+          props = { value = g.plater, focus = true, select = true },
+          meta = { grow = 1 },
+        }
+      end
+      kids[#kids + 1] = row
+    end
   end
   return {
     {

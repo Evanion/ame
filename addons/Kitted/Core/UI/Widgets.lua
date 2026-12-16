@@ -13,7 +13,8 @@
 --   box       container: a flat framed block; { fill?, line?, layout? "column"|"row"|"fill", wheel?, gap, pad... }
 --             wheel: an action that gets { delta } when the mouse wheel turns over it
 --   listrow   container: a row of a list; { line? "top"|"bottom", gap, pad... }
---   titlebar  { title, action }        the warm bar: the title, a close button (action), drags the window
+--   titlebar  { title, action, right? } the warm bar: the title, rich text right (right), a close button
+--             (action); drags the window
 --   statusbar { left?, right?, tip? }  the row under the window; tip: shown while the mouse is over it
 local _, ns = ...
 
@@ -210,6 +211,7 @@ Layout.Register("field", {
     placeholder = "string?",
     max = "number?",
     focus = "boolean?",
+    select = "boolean?",
     action = "string?",
     change = "string?",
     cancel = "string?",
@@ -261,7 +263,7 @@ Layout.Register("field", {
   end,
   update = function(box, p)
     box.props = p
-    box:SetMaxBytes((p.max or 100) + 1)
+    box:SetMaxBytes(p.max and p.max + 1 or 0) -- 0: no limit (a WoWSims export or a pasted import is long)
     box.hint:SetText(p.placeholder or "")
     if not box:HasFocus() then
       box:SetText(p.value or "")
@@ -272,6 +274,9 @@ Layout.Register("field", {
         box.focusFor = p.payload or true
         box:SetText(p.value or "")
         box:SetFocus()
+        if p.select then
+          box:HighlightText() -- ready for Ctrl+C
+        end
       end
     else
       box.focusFor = nil
@@ -485,10 +490,12 @@ Layout.Register("listrow", {
 -- ----------------------------------------------------------------------------------------------------- chrome
 
 Layout.Register("titlebar", {
-  props = { title = "string", action = "string" },
+  props = { title = "string", action = "string", right = "string?" },
   create = function(parent, ctx)
     local f = CreateFrame("Frame", nil, parent)
     Kit.Chrome(f)
+    f.right = Kit.Text(f, { size = 13, color = "text", justify = "RIGHT" })
+    f.right:SetPoint("RIGHT", -40, 0)
     Kit.Line(f, "BOTTOM", "frameLit")
     Kit.Line(f, "LEFT", Kit.Accent(), 4)
     f.title = Kit.Text(f, { font = "display", size = 15, color = "heading" })
@@ -527,6 +534,7 @@ Layout.Register("titlebar", {
   update = function(f, p)
     f.props = p
     f.title:SetText(p.title)
+    f.right:SetText(p.right or "")
   end,
   size = function()
     return 200, 36

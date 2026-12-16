@@ -17,6 +17,7 @@ local FILES = {
   "Core/Lines.lua",
   "Core/Sources.lua",
   "Core/Loadouts.lua",
+  "Core/GearScore.lua",
   "Core/UI/Tokens.lua",
   "Core/UI/Kit.lua",
   "Core/UI/Layout.lua",
@@ -28,6 +29,7 @@ local FILES = {
   "Core/UI/Guide.lua",
   "Game/State.lua",
   "Game/Window.lua",
+  "Game/GearScore.lua",
 }
 
 local function stubGame()
@@ -49,6 +51,12 @@ local function stubGame()
   end
   _G.UnitLevel = function()
     return 60
+  end
+  _G.UnitName = function()
+    return "Thistlewren"
+  end
+  _G.UnitGUID = function()
+    return "Player-1-0001"
   end
   _G.GetProfessions = function() end
   _G.GetProfessionInfo = function() end
@@ -219,6 +227,32 @@ describe("the game layer", function()
     h.editKeep({ text = "nonsense" })
     assert.equals("import", W.editing.kind) -- still asking
   end)
+
+  it(
+    "shows your GearScore in the title unless another GearScore addon does, and the Plater code in the Guide",
+    function()
+      local W = ns.Window
+      W.Refresh = function() end
+      W.tab = "guide"
+      local title = W.Tree().children[1]
+      assert.matches("GS", title.props.right)
+      W.handlers.plater()
+      local found
+      for _, node in ipairs(W.Tree().children[3].children[1].children) do
+        if node.id == "guide.plater" then
+          found = node.children[2] and node.children[2].props.value
+        end
+      end
+      assert.matches("Kitted.GearScore", found)
+      _G.C_AddOns = {
+        IsAddOnLoaded = function(name)
+          return name == "TacoTip"
+        end,
+      }
+      assert.is_nil(W.Tree().children[1].props.right)
+      _G.C_AddOns = nil
+    end
+  )
 
   it("draws the Guide", function()
     ns.Window.tab = "guide"

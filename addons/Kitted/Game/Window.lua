@@ -478,14 +478,29 @@ function Window.Tree()
     local sc = scalesState()
     body, left = ns.ScalesTab.Tree(sc), sc.left
   else
-    body = ns.Guide.Tree()
+    body = ns.Guide.Tree({ plater = Window.plater and ns.GearScoreLive.PLATER })
+  end
+  -- your GearScore in the title, unless another GearScore addon shows it
+  local gsText
+  if ns.GearScoreLive and not ns.GearScoreLive.Other() then
+    local me = ns.GearScoreLive.Entry("player")
+    gsText = ("|cff9a9fa8GS|r |cff%s%d|r |cff9a9fa8\194\183 iLvl %d|r"):format(
+      ns.GearScore.Hex(me.score),
+      me.score,
+      me.ilvl
+    )
   end
   local data = KittedData and KittedData.meta
   return {
     id = "window",
     type = "column",
     children = {
-      { id = "title", type = "titlebar", props = { title = "Kitted", action = "close" }, meta = { h = 36 } },
+      {
+        id = "title",
+        type = "titlebar",
+        props = { title = "Kitted", action = "close", right = gsText },
+        meta = { h = 36 },
+      },
       { id = "tabs", type = "tabs", props = { tabs = TABS, active = Window.tab, action = "tab" }, meta = { h = 28 } },
       {
         id = "body." .. Window.tab,
@@ -595,6 +610,11 @@ function handlers.loadout(p)
   else
     Window.loadout, Window.tried, Window.offset = p.key, {}, 0
   end
+  Window:Refresh()
+end
+
+function handlers.plater()
+  Window.plater = not Window.plater
   Window:Refresh()
 end
 
