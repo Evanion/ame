@@ -13,8 +13,8 @@
 --   box       container: a flat framed block; { fill?, line?, layout? "column"|"row"|"fill", wheel?, gap, pad... }
 --             wheel: an action that gets { delta } when the mouse wheel turns over it
 --   listrow   container: a row of a list; { line? "top"|"bottom", gap, pad... }
---   titlebar  { title, action, right? } the warm bar: the title, rich text right (right), a close button
---             (action); drags the window
+--   titlebar  { title, action, right?, stripe? } the warm bar: the title, rich text right (right), a close
+--             button (action), the left stripe in stripe's colour ({ r, g, b }); drags the window
 --   statusbar { left?, right?, tip? }  the row under the window; tip: shown while the mouse is over it
 local _, ns = ...
 
@@ -490,14 +490,14 @@ Layout.Register("listrow", {
 -- ----------------------------------------------------------------------------------------------------- chrome
 
 Layout.Register("titlebar", {
-  props = { title = "string", action = "string", right = "string?" },
+  props = { title = "string", action = "string", right = "string?", stripe = "table?" },
   create = function(parent, ctx)
     local f = CreateFrame("Frame", nil, parent)
     Kit.Chrome(f)
     f.right = Kit.Text(f, { size = 13, color = "text", justify = "RIGHT" })
     f.right:SetPoint("RIGHT", -40, 0)
     Kit.Line(f, "BOTTOM", "frameLit")
-    Kit.Line(f, "LEFT", Kit.Accent(), 4)
+    f.stripe = Kit.Line(f, "LEFT", Kit.Accent(), 4)
     f.title = Kit.Text(f, { font = "display", size = 15, color = "heading" })
     f.title:SetPoint("LEFT", 14, 0)
     f.close = CreateFrame("Button", nil, f)
@@ -535,6 +535,11 @@ Layout.Register("titlebar", {
     f.props = p
     f.title:SetText(p.title)
     f.right:SetText(p.right or "")
+    if p.stripe then -- { r, g, b }: your GearScore's colour
+      f.stripe:SetColorTexture(p.stripe[1], p.stripe[2], p.stripe[3], 1)
+    else
+      Kit.Fill(f.stripe, Kit.Accent())
+    end
   end,
   size = function()
     return 200, 36
