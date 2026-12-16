@@ -149,6 +149,53 @@ Stats.TO_PAWN = {
   weaponSpeed = "Speed",
 }
 
+-- The game's GetItemStats keys -> Kitted's names, for items Kitted_Data does not have (or random suffixes)
+Stats.FROM_GAME = {
+  ITEM_MOD_STRENGTH_SHORT = "strength",
+  ITEM_MOD_AGILITY_SHORT = "agility",
+  ITEM_MOD_STAMINA_SHORT = "stamina",
+  ITEM_MOD_INTELLECT_SHORT = "intellect",
+  ITEM_MOD_SPIRIT_SHORT = "spirit",
+  ITEM_MOD_SPELL_HEALING_DONE_SHORT = "healing",
+  ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = "spellDamage",
+  ITEM_MOD_SPELL_PENETRATION_SHORT = "spellPenetration",
+  ITEM_MOD_ATTACK_POWER_SHORT = "attackPower",
+  ITEM_MOD_RANGED_ATTACK_POWER_SHORT = "rangedAttackPower",
+  ITEM_MOD_FERAL_ATTACK_POWER_SHORT = "feralAttackPower",
+  ITEM_MOD_HIT_RATING_SHORT = "hit",
+  ITEM_MOD_HIT_SPELL_RATING_SHORT = "hit",
+  ITEM_MOD_CRIT_RATING_SHORT = "crit",
+  ITEM_MOD_CRIT_SPELL_RATING_SHORT = "crit",
+  ITEM_MOD_HASTE_RATING_SHORT = "haste",
+  ITEM_MOD_EXPERTISE_RATING_SHORT = "expertise",
+  ITEM_MOD_ARMOR_PENETRATION_RATING_SHORT = "armorPenetration",
+  ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = "defense",
+  ITEM_MOD_DODGE_RATING_SHORT = "dodge",
+  ITEM_MOD_PARRY_RATING_SHORT = "parry",
+  ITEM_MOD_BLOCK_RATING_SHORT = "block",
+  ITEM_MOD_BLOCK_VALUE_SHORT = "blockValue",
+  ITEM_MOD_MANA_REGENERATION_SHORT = "mp5",
+  ITEM_MOD_HEALTH_REGEN_SHORT = "hp5",
+  RESISTANCE0_NAME = "armor",
+  RESISTANCE2_NAME = "fireResistance",
+  RESISTANCE3_NAME = "natureResistance",
+  RESISTANCE4_NAME = "frostResistance",
+  RESISTANCE5_NAME = "shadowResistance",
+  RESISTANCE6_NAME = "arcaneResistance",
+}
+
+-- FromGame(stats) -> GetItemStats' table under Kitted's names; unknown keys are left out
+function Stats.FromGame(stats)
+  local out = {}
+  for key, value in pairs(stats or {}) do
+    local name = Stats.FROM_GAME[key]
+    if name then
+      out[name] = (out[name] or 0) + value
+    end
+  end
+  return out
+end
+
 -- An item's stats from Kitted_Data (WoWSims numbers) as Kitted's names. Unknown numbers are left out.
 function Stats.FromData(st)
   local out = {}
