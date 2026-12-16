@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/Evanion/ame/compare/v0.7.0...v0.7.1) (2026-12-16)
+
+
+### Fixes
+
+* the release zip includes LibEditMode, which the toast's Edit Mode support loads ([4565e29](https://github.com/Evanion/ame/commit/4565e290c07449ff4a4013341b078835dc5a314d))
+
 ## [0.7.0](https://github.com/Evanion/ame/compare/v0.5.0-beta.1...v0.7.0) (2026-12-16)
 
 
