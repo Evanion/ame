@@ -495,3 +495,35 @@ Layout.Register("choice", {
     return 400, #p.ids > 1 and 44 or 40
   end,
 })
+
+-- --------------------------------------------------------------------------------------------------- scaleitem
+
+-- a scale in the Scales tab's list: its name over a dim note; the picked one has the accent's edge
+Layout.Register("scaleitem", {
+  props = { name = "string", note = "string", on = "boolean?", action = "string?", payload = "any?" },
+  create = function(parent, ctx)
+    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    b.edge = Kit.Line(b, "LEFT", Kit.Accent(), 2)
+    b.name = Kit.Text(b, { size = 12 })
+    b.name:SetPoint("TOPLEFT", 10, -6)
+    b.name:SetPoint("RIGHT", -6, 0)
+    b.note = Kit.Text(b, { size = 11, color = "dim" })
+    b.note:SetPoint("BOTTOMLEFT", 10, 6)
+    b.note:SetPoint("RIGHT", -6, 0)
+    b:SetScript("OnClick", function(self)
+      dispatch(ctx, self.props.action, self.props.payload)
+    end)
+    return b
+  end,
+  update = function(b, p)
+    b.props = p
+    Kit.Box(b, p.on and "control" or "panel", false)
+    b.edge:SetShown(p.on == true)
+    Kit.SetColor(b.name, p.on and "heading" or "text")
+    b.name:SetText(p.name)
+    b.note:SetText(p.note)
+  end,
+  size = function()
+    return 200, 40
+  end,
+})

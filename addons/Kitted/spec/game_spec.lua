@@ -24,6 +24,7 @@ local FILES = {
   "Core/UI/Parts.lua",
   "Core/UI/Bis.lua",
   "Core/UI/Compare.lua",
+  "Core/UI/ScalesTab.lua",
   "Game/State.lua",
   "Game/Window.lua",
 }
@@ -184,6 +185,46 @@ describe("the game layer", function()
     t = W.Tree()
     assert.same({}, ns.Layout.Validate(t))
     assert.equals(2, t.children[3].children[2].children[1].children[3].props.id)
+  end)
+
+  it("lists who uses which scale, and keeps a pick", function()
+    _G.GetNumSpecGroups = function()
+      return 2
+    end
+    local W = ns.Window
+    W.tab = "scales"
+    local t = W.Tree()
+    assert.same({}, ns.Layout.Validate(t))
+    local users = ns.State.Users()
+    assert.equals(5, #users) -- three sets, two talent groups
+    assert.equals("set:Tank", users[2].key)
+    assert.equals(3, users[2].spec)
+    assert.equals("wowsims:druid/feralbear/Bear", users[2].scale)
+    assert.is_true(users[2].guessed)
+    assert.equals("Secondary", users[5].who)
+    assert.equals(4, users[5].spec)
+    ns.State.Pick("group:2", 2, nil)
+    assert.equals(2, ns.State.Users()[5].spec)
+    assert.is_false(ns.State.Users()[5].guessed)
+  end)
+
+  it("copies a read-only scale to your own, edits a weight, and imports a Pawn string", function()
+    local W = ns.Window
+    local h = W.handlers
+    W.Refresh = function() end -- no frame in the specs
+    W.tab, W.selected = "scales", "kitted:4"
+    h.copyScale()
+    assert.equals("own:Resto Druid Forever P1, my weights", W.selected)
+    h.weight({ text = "2.5", payload = "spirit" })
+    assert.equals(2.5, _G.KittedDB.ownScales["Resto Druid Forever P1, my weights"].weights.spirit)
+    h.importScale()
+    h.importText({ text = '( Pawn: v1: "Bear": Class=Druid, Stamina=1, Armor=0.12, Wobble=3 )' })
+    local t = W.Tree()
+    assert.same({}, ns.Layout.Validate(t))
+    assert.matches("Wobble=3", t.children[3].children[5].children[1].props.text)
+    h.importAdd()
+    assert.equals(1, _G.KittedDB.ownScales.Bear.weights.stamina)
+    assert.same({}, ns.Layout.Validate(W.Tree()))
   end)
 
   it("compares the loadout's shoulders with the Tank set's, and exports the set for WoWSims", function()
