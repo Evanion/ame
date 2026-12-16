@@ -1,0 +1,148 @@
+-- The game layer against a stand-in for the game's API: a resto druid wearing the Resto set, with the Bear set's
+-- shoulders in the bank (the user's own case).
+local load = require("spec.helpers.load")
+
+local FILES = {
+  "Core/Init.lua",
+  "Core/Stats.lua",
+  "Core/Pawn.lua",
+  "Core/Scales.lua",
+  "Core/Items.lua",
+  "Core/Procs.lua",
+  "Core/Gear.lua",
+  "Core/Usable.lua",
+  "Core/Recommend.lua",
+  "Core/Specs.lua",
+  "Core/Upgrade.lua",
+  "Core/Lines.lua",
+  "Core/Sources.lua",
+  "Game/State.lua",
+}
+
+local function stubGame()
+  _G.KittedDB = {}
+  _G.KittedData = {
+    items = {
+      [1] = { t = 3, q = 3, l = 60, a = 2, st = { [4] = 30 } }, -- resto shoulders: 30 healing
+      [2] = { t = 3, q = 3, l = 60, a = 2, st = { [2] = 10 } }, -- bear shoulders: 10 stamina
+      [3] = { t = 3, q = 4, l = 60, a = 2, st = { [2] = 20 } }, -- a better tank piece: 20 stamina
+      [4] = { t = 3, q = 4, l = 60, a = 3, st = { [2] = 40 } }, -- mail: a druid cannot wear it
+    },
+    scales = { ["druid/feralbear/Bear"] = { spec = 3, name = "Bear", w = { [2] = 1 } } },
+    zones = {},
+    npcs = {},
+    factions = {},
+  }
+  _G.UnitClass = function()
+    return "Druid", "DRUID"
+  end
+  _G.UnitLevel = function()
+    return 60
+  end
+  _G.GetProfessions = function() end
+  _G.GetProfessionInfo = function() end
+  _G.C_SpecializationInfo = {
+    GetSpecialization = function()
+      return 3
+    end,
+  }
+  _G.C_SkillInfo = {
+    GetSkillLineInfoByID = function()
+      return {}
+    end,
+  }
+  _G.GetInventoryItemID = function(_, slot)
+    return slot == 3 and 1 or nil
+  end
+  _G.GetInventoryItemLink = function() end
+  _G.GetItemStats = function() end
+  _G.C_Item = {
+    GetItemInfoInstant = function()
+      return nil
+    end,
+    GetItemCount = function(id)
+      return id == 2 and 0 or 1 -- the bear shoulders are in the bank
+    end,
+  }
+  local sets = {
+    [10] = { name = "Resto", tree = 3, equipped = true, items = { [3] = 1 } },
+    [11] = { name = "Bear", tree = 2, equipped = false, items = { [3] = 2 } },
+    [12] = { name = "Fishing", equipped = false, items = {} },
+  }
+  _G.C_EquipmentSet = {
+    GetEquipmentSetIDs = function()
+      return { 10, 11, 12 }
+    end,
+    GetEquipmentSetInfo = function(id)
+      return sets[id].name, 0, id, sets[id].equipped
+    end,
+    GetEquipmentSetAssignedSpec = function(id)
+      return sets[id].tree
+    end,
+    GetItemIDs = function(id)
+      return sets[id].items
+    end,
+  }
+end
+
+describe("the game layer", function()
+  local ns
+  before_each(function()
+    stubGame()
+    ns = load(FILES)
+  end)
+
+  it("compares with each set that has a spec, under its own scale", function()
+    local contexts = ns.State.Contexts()
+    assert.equals(2, #contexts) -- Fishing has no spec
+    assert.equals(4, contexts[1].spec)
+    assert.equals("Resto Druid Forever P1", contexts[1].scale.name)
+    assert.equals(3, contexts[2].spec)
+    assert.equals("Bear", contexts[2].scale.name)
+    assert.is_true(contexts[2].away[3])
+  end)
+
+  it("calls a tank piece an upgrade while wearing resto, the bear set in the bank", function()
+    local item, rows = ns.State.Evaluate(3)
+    assert.equals(3, item.id)
+    assert.equals("Bear", rows[1].context.name)
+    assert.equals(10, rows[1].delta)
+  end)
+
+  it("says false for an item the character cannot wear", function()
+    assert.is_false(ns.State.Evaluate(4))
+  end)
+
+  it("falls back to what is worn under the talents' spec without sets", function()
+    _G.C_EquipmentSet.GetEquipmentSetIDs = function()
+      return {}
+    end
+    local contexts = ns.State.Contexts()
+    assert.equals(1, #contexts)
+    assert.equals(4, contexts[1].spec)
+    assert.is_true(contexts[1].worn)
+  end)
+end)
+
+describe("Sources and game stats", function()
+  local ns = load({ "Core/Stats.lua", "Core/Sources.lua" })
+
+  it("names where an item comes from", function()
+    local data =
+      { zones = { [230] = { n = "Blackrock Depths" } }, npcs = { [9019] = { n = "Emperor" } }, factions = {} }
+    assert.equals("Blackrock Depths · Emperor", ns.Sources.Text({ "d", 9019, 230, 1 }, data))
+    assert.equals("Tailoring · crafted", ns.Sources.Text({ "c", 11, 1 }, data))
+  end)
+
+  it("reads the game's stat names", function()
+    assert.same(
+      { intellect = 7, crit = 1, healing = 22 },
+      ns.Stats.FromGame({
+        ITEM_MOD_INTELLECT_SHORT = 7,
+        ITEM_MOD_CRIT_SPELL_RATING_SHORT = 1,
+        ITEM_MOD_SPELL_HEALING_DONE_SHORT = 22,
+        X = 1,
+      })
+    )
+  end)
+end)

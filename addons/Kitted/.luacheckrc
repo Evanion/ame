@@ -17,6 +17,8 @@ read_globals = {
   "SlashCmdList", "print", "CreateFrame", "C_Timer", "UIParent", "GameTooltip", "hooksecurefunc",
   "C_Item", "C_TooltipInfo", "TooltipDataProcessor", "C_Container", "C_Spell", "C_Traits", "C_AddOns", "Enum",
   "GetItemStats", "GetItemSpell", "GetInventoryItemLink", "GetInventorySlotInfo", "UnitClass", "InCombatLockdown",
+  "GetInventoryItemID", "UnitLevel", "GetProfessions", "GetProfessionInfo", "C_SkillInfo", "C_EquipmentSet",
+  "C_SpecializationInfo", "ItemRefTooltip", "ContainerFrameUtil_EnumerateContainerFrames",
 }
 
 -- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table

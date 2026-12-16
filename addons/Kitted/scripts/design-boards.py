@@ -594,7 +594,7 @@ TIP_PROC = game_tip(
         UP,
     )
     + tip_line("Best in slot for Feral (cat)", "Trinket #1", SOFT, HEADING)
-    + tip_line("Blackrock Depths · any trash · 0.1%", "", DIM),
+    + tip_line("Blackrock Depths · any trash", "", DIM),
 )
 
 TIP_WORSE = game_tip(
