@@ -72,6 +72,17 @@ describe("Kitted_Data", function()
     assert.is_true(known / drops > 0.95, known .. " of " .. drops)
   end)
 
+  it("marks what needs a raid: T1 crafts, Onyxia's head rewards, quests inside raids", function()
+    assert.is_true(D.items[273891].raid) -- Grovekeeper Sandals: a T1 pattern
+    assert.is_true(D.items[18404].raid) -- Onyxia Tooth Pendant
+    assert.is_nil(D.items[12553].raid) -- Swiftwalker Boots: Blackrock Depths
+    local inRaid = 0
+    for _, item in pairs(D.items) do
+      inRaid = inRaid + (item.raid and 1 or 0)
+    end
+    assert.is_true(inRaid > 200)
+  end)
+
   it("keeps effects in seconds, with a trigger", function()
     local hoj = D.items[11815] -- Hand of Justice: a 2 s internal cooldown in WoWSims' data
     assert.equals("proc", hoj.fx[1].on)

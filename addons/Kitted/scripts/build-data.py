@@ -375,6 +375,13 @@ def main():
                 row["pw"] = pseudo
             scales[f"{cls}/{spec}/{label}"] = row
 
+    raid_zones = {src[2] for row in items.values() for src in row.get("src", []) if src[0] == "d" and src[3] == 2}
+    for row in items.values():
+        srcs = row.get("src", [])
+        if srcs and all((s[0] == "d" and s[3] == 2) or (s[0] in ("q", "v") and s[2] in raid_zones) for s in srcs):
+            if any(s[0] in ("q", "v") for s in srcs):
+                row["raid"] = True  # a quest or vendor inside a raid
+
     if os.path.exists(OVERRIDES):
         with open(OVERRIDES, encoding="utf-8") as f:
             over = json.load(f)
@@ -385,6 +392,11 @@ def main():
             if isinstance(v, list):
                 return [numeric(x) for x in v]
             return v
+
+        for lo, hi in over.get("raidRanges", {}).get("ranges", []):
+            for k in range(lo, hi + 1):
+                if k in items:
+                    items[k]["raid"] = True
 
         rep_vendors = {int(k): v for k, v in over.get("repVendors", {}).items() if k.isdigit()}
         for row in items.values():

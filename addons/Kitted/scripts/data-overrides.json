@@ -45,5 +45,18 @@
     "14754": 889,
     "15127": 509,
     "15126": 510
+  },
+  "raidRanges": {
+    "_about": "Item id ranges that need a raid whatever their source: Forever's tier 1 crafted sets (Grovekeeper, Wildstalker's, Manaflare, Justice, Conviction, Grimstitch, Spiritcaller, Demonheart, Glory), crafted from raid patterns.",
+    "ranges": [
+      [
+        273884,
+        273951
+      ],
+      [
+        276538,
+        276541
+      ]
+    ]
   }
 }
