@@ -133,6 +133,7 @@ local function picker(s)
     props = { line = "top", pad = 8, gap = 6 },
     meta = { h = 40 },
     children = {
+      { id = "pick.compare", type = "button", props = { label = "Compare with mine", action = "compare" } },
       { id = "pick.back", type = "button", props = { label = "Back", action = "back" } },
     },
   }

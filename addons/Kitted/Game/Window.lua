@@ -226,6 +226,58 @@ local function bisState()
   return s
 end
 
+-- ------------------------------------------------------------------------------------------------ compare tab
+
+local function setSize(setId)
+  local n = 0
+  for _, row in pairs(KittedData and KittedData.items or {}) do
+    n = n + (row.set == setId and 1 or 0)
+  end
+  return n
+end
+
+local function compareState()
+  local s = bisState() -- the set, loadout and what each slot holds
+  if not s then
+    return nil
+  end
+  local ctx, loadout = Window.ctx, Window.loadoutNow
+  local slot = Window.cmpSlot or Window.picked or 1
+  local trying = Window.tried[slot] or (loadout.slots[slot] and loadout.slots[slot].id)
+  local worn = ctx.gear[slot]
+  local c = { sets = s.sets, set = s.set, setName = ctx.name ~= "" and ctx.name or "Worn", slot = tostring(slot) }
+  c.slots = {}
+  for _, n in ipairs(Bis.SCORED) do
+    c.slots[#c.slots + 1] = { key = tostring(n), label = Bis.NAMES[n] }
+  end
+  c.slotLabel = Bis.NAMES[slot]
+  c.worn, c.trying = worn and worn.id, trying or nil
+  local pieces = ns.Gear.SetPieces(ctx.gear)
+  c.rows = ns.Compare.Rows(ctx.scale, worn, trying and item(trying), slot, {
+    pieces = function(id)
+      return pieces[id] or 0
+    end,
+    setSize = setSize,
+    setName = function(id)
+      return C_Item.GetItemSetInfo and C_Item.GetItemSetInfo(id) or "Set"
+    end,
+  })
+  c.canEquip = trying ~= nil and C_Item.GetItemCount(trying, false) > 0
+  if Window.exported then
+    local gear = {}
+    for n, it in pairs(ctx.gear) do
+      local enchant = it.link and tonumber(it.link:match("item:%d+:(%d+)"))
+      gear[n] = { id = it.id, enchant = enchant ~= 0 and enchant or nil }
+    end
+    if trying then
+      gear[slot] = { id = trying }
+    end
+    c.export = ns.Compare.Export(gear)
+  end
+  Window.cmpTrying = trying
+  return c, s
+end
+
 -- ---------------------------------------------------------------------------------------------------- the tree
 
 local function placeholder(text)
@@ -247,6 +299,14 @@ function Window.Tree()
       body, left, right = Bis.Tree(s), s.left, s.right
     else
       body = placeholder(problem)
+    end
+  elseif Window.tab == "compare" then
+    local c, s = compareState()
+    if c then
+      body, left = ns.Compare.Tree(c), s.right
+      right = "Score under your " .. ns.Specs.Name(Window.ctx.spec) .. " scale"
+    else
+      body = placeholder("Kitted has no scale for your spec: pick one on the Scales tab")
     end
   else
     body = placeholder("Coming next: this tab is on the design canvas and not built yet.")
@@ -293,7 +353,7 @@ function handlers.moved()
 end
 
 function handlers.tab(id)
-  Window.tab = id
+  Window.tab, Window.exported = id, false
   Window:Refresh()
 end
 
@@ -318,6 +378,28 @@ function handlers.slot(n)
     Window.picked = 16 -- both hands are one list
   end
   Window.offset = 0
+  Window:Refresh()
+end
+
+function handlers.cmpSlot(p)
+  Window.cmpSlot, Window.exported = tonumber(p.key), false
+  Window:Refresh()
+end
+
+function handlers.export()
+  Window.exported = true
+  Window:Refresh()
+end
+
+function handlers.equip()
+  if Window.cmpTrying and C_Item.EquipItemByName and not InCombatLockdown() then
+    C_Item.EquipItemByName(Window.cmpTrying)
+  end
+end
+
+-- Compare from a slot's list: what the slot shows now
+function handlers.compare()
+  Window.cmpSlot, Window.tab, Window.exported = Window.picked, "compare", false
   Window:Refresh()
 end
 

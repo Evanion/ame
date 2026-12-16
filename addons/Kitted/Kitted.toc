@@ -28,6 +28,7 @@ Core\UI\Layout.lua
 Core\UI\Widgets.lua
 Core\UI\Parts.lua
 Core\UI\Bis.lua
+Core\UI\Compare.lua
 Game\State.lua
 Game\Tooltip.lua
 Game\Bags.lua
