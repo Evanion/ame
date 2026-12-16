@@ -236,6 +236,7 @@ describe("the game layer", function()
       W.tab = "guide"
       local title = W.Tree().children[1]
       assert.matches("GS", title.props.right)
+      W.handlers.guideScroll({ delta = -1 }) -- the GearScore section is below the first screen
       W.handlers.plater()
       local found
       for _, node in ipairs(W.Tree().children[3].children[1].children) do
@@ -253,6 +254,18 @@ describe("the game layer", function()
       _G.C_AddOns = nil
     end
   )
+
+  it("opens Compare with an item from a tooltip, tried in its slot", function()
+    local W = ns.Window
+    W.Show = function() end
+    _G.C_Item.GetItemInfoInstant = function()
+      return 3, "Armor", "Leather", "INVTYPE_SHOULDER"
+    end
+    W:CompareItem("item:3")
+    assert.equals("compare", W.tab)
+    assert.equals(3, W.cmpSlot)
+    assert.equals(3, W.tried[3])
+  end)
 
   it("draws the Guide", function()
     ns.Window.tab = "guide"

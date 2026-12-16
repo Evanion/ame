@@ -11,6 +11,22 @@ SlashCmdList.KITTED = function(msg)
   end
 end
 
+-- key bindings (Bindings.xml): Options, Keybindings, AddOns
+_G.BINDING_HEADER_KITTED = "Kitted"
+_G.BINDING_NAME_KITTED_COMPARE = "Compare the item under the mouse"
+_G.BINDING_NAME_KITTED_TOGGLE = "Open or close Kitted"
+
+function _G.Kitted_Toggle()
+  ns.Window:Toggle()
+end
+
+function _G.Kitted_CompareHovered()
+  local _, link = GameTooltip:GetItem()
+  if link then
+    ns.Window:CompareItem(link)
+  end
+end
+
 -- the addon compartment's button (the TOC names it)
 function _G.Kitted_OnAddonCompartmentClick()
   ns.Window:Toggle()

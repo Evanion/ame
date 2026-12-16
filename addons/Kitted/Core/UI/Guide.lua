@@ -56,7 +56,10 @@ Guide.SECTIONS = {
   },
   {
     "For a real answer",
-    { "Compare, then Copy for WoWSims, and paste it in WoWSims' JSON import to sim both sets." },
+    {
+      "Compare, then Copy for WoWSims, and paste it in WoWSims' JSON import to sim both sets.",
+      "Any item: bind a key to Compare the item under the mouse (Options, Keybindings, AddOns, Kitted).",
+    },
   },
   {
     "Where the data comes from",
@@ -69,11 +72,15 @@ Guide.SECTIONS = {
 
 local PER_LINE = 120 -- characters on a line at the window's width
 
--- Tree(g): g.plater = the Plater mod's code, shown in a field to copy
+Guide.HEIGHT = 520 -- the room the Guide has in the window
+
+-- Tree(g): g.plater = the Plater mod's code, shown in a field to copy; g.offset = sections scrolled past (the wheel
+-- moves a section at a time). Sections that do not fit are left for the wheel.
 function Guide.Tree(g)
   g = g or {}
-  local kids = {}
-  for i, section in ipairs(Guide.SECTIONS) do
+  local kids, used, more = {}, 40, false
+  for i = (g.offset or 0) + 1, #Guide.SECTIONS do
+    local section = Guide.SECTIONS[i]
     local h = 18
     for _, point in ipairs(section[2]) do
       h = h + 16 * math.ceil(#point / PER_LINE)
@@ -84,6 +91,11 @@ function Guide.Tree(g)
       props = { title = section[1], points = section[2] },
       meta = { h = h },
     }
+    used = used + h + 8 + (section.plater and 32 or 0)
+    if used > Guide.HEIGHT and #kids > 1 then
+      kids[#kids], more = nil, true
+      break
+    end
     if section.plater then
       local row = {
         id = "guide.plater",
@@ -109,11 +121,19 @@ function Guide.Tree(g)
       kids[#kids + 1] = row
     end
   end
+  if more or (g.offset or 0) > 0 then
+    kids[#kids + 1] = {
+      id = "guide.more",
+      type = "text",
+      props = { text = more and "More below: scroll" or "More above: scroll", color = "dim" },
+      meta = { h = 16 },
+    }
+  end
   return {
     {
       id = "guide",
       type = "box",
-      props = { fill = "panel", line = "line", padX = 12, padY = 10, gap = 8 },
+      props = { fill = "panel", line = "line", padX = 12, padY = 10, gap = 8, wheel = "guideScroll" },
       meta = { grow = 1 },
       children = kids,
     },

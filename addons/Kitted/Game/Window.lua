@@ -478,7 +478,7 @@ function Window.Tree()
     local sc = scalesState()
     body, left = ns.ScalesTab.Tree(sc), sc.left
   else
-    body = ns.Guide.Tree({ plater = Window.plater and ns.GearScoreLive.PLATER })
+    body = ns.Guide.Tree({ plater = Window.plater and ns.GearScoreLive.PLATER, offset = Window.guideOffset })
   end
   -- your GearScore in the title, unless another GearScore addon shows it
   local gsText
@@ -613,6 +613,12 @@ function handlers.loadout(p)
   Window:Refresh()
 end
 
+function handlers.guideScroll(p)
+  local last = #ns.Guide.SECTIONS - 1
+  Window.guideOffset = math.max(0, math.min(last, (Window.guideOffset or 0) - p.delta))
+  Window:Refresh()
+end
+
 function handlers.plater()
   Window.plater = not Window.plater
   Window:Refresh()
@@ -712,6 +718,45 @@ function handlers.equip()
 end
 
 -- Compare from a slot's list: what the slot shows now
+-- the slot an item goes in, from its equip location (rings and trinkets: the first of the two)
+local SLOT_OF = {
+  INVTYPE_HEAD = 1,
+  INVTYPE_NECK = 2,
+  INVTYPE_SHOULDER = 3,
+  INVTYPE_CHEST = 5,
+  INVTYPE_ROBE = 5,
+  INVTYPE_WAIST = 6,
+  INVTYPE_LEGS = 7,
+  INVTYPE_FEET = 8,
+  INVTYPE_WRIST = 9,
+  INVTYPE_HAND = 10,
+  INVTYPE_FINGER = 11,
+  INVTYPE_TRINKET = 13,
+  INVTYPE_CLOAK = 15,
+  INVTYPE_WEAPON = 16,
+  INVTYPE_2HWEAPON = 16,
+  INVTYPE_WEAPONMAINHAND = 16,
+  INVTYPE_WEAPONOFFHAND = 17,
+  INVTYPE_SHIELD = 17,
+  INVTYPE_HOLDABLE = 17,
+  INVTYPE_RANGED = 18,
+  INVTYPE_RANGEDRIGHT = 18,
+  INVTYPE_THROWN = 18,
+  INVTYPE_RELIC = 18,
+}
+
+-- CompareItem(link): the Compare tab with this item tried in its slot (the key binding, from a tooltip)
+function Window:CompareItem(link)
+  local id, _, _, equipLoc = C_Item.GetItemInfoInstant(link)
+  local slot = SLOT_OF[equipLoc]
+  if not id or not slot then
+    return
+  end
+  Window.tried[slot] = id
+  Window.cmpSlot, Window.tab, Window.exported = slot, "compare", false
+  Window:Show()
+end
+
 function handlers.compare()
   Window.cmpSlot, Window.tab, Window.exported = Window.picked, "compare", false
   Window:Refresh()
