@@ -27,15 +27,36 @@ end
 
 -- ---------------------------------------------------------------------------------------------------- items
 
-local Item = {}
+local Item = { missing = {}, asked = {} }
 ns.ItemInfo = Item
+
+-- Exists(id) -> false for an item the game client does not have, or whose info the server refused
+function Item.Exists(id)
+  if Item.missing[id] then
+    return false
+  end
+  return not C_Item.DoesItemExistByID or C_Item.DoesItemExistByID(id)
+end
 
 -- Info(id) -> name, link, quality, icon; name is nil until the client has the item (it asks for it: the window
 -- draws again on GET_ITEM_INFO_RECEIVED)
 function Item.Info(id)
   local name, link, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(id)
-  if not name and C_Item.RequestLoadItemDataByID then
+  if not name and C_Item.RequestLoadItemDataByID and not Item.missing[id] then
     C_Item.RequestLoadItemDataByID(id)
+    -- an item the client knows but the server never sends (not in the game yet) shows as "item:<id>": after a
+    -- while it counts as missing, and the loadouts are built again without it
+    if not Item.asked[id] and C_Timer then
+      Item.asked[id] = true
+      C_Timer.After(5, function()
+        if not C_Item.GetItemInfo(id) then
+          Item.missing[id] = true
+          if ns.Rebuild then
+            ns.Rebuild()
+          end
+        end
+      end)
+    end
   end
   return name, link, quality, icon or (C_Item.GetItemIconByID and C_Item.GetItemIconByID(id)) or 134400
 end
@@ -398,6 +419,28 @@ Layout.Register("model", {
         end
       end)
       f.model = m
+      -- the game reloads the model now and then (shown again, the player's looks changed): dress it again
+      f.dress = function()
+        if not f.unitSet then
+          m:SetUnit("player")
+          f.unitSet = true -- dressed now, and again once OnModelLoaded says the model is in
+        end
+        m:Undress()
+        for _, slot in ipairs(f.order or {}) do
+          m:TryOn("item:" .. f.slots[slot], SLOT_NAMES[slot])
+        end
+        m:SetFacing(m.facing)
+      end
+      m:SetScript("OnModelLoaded", function()
+        if f.order then
+          f.dress()
+        end
+      end)
+      m:HookScript("OnShow", function()
+        if f.order then
+          f.dress()
+        end
+      end)
     end
     return f
   end,
@@ -420,16 +463,8 @@ Layout.Register("model", {
     if key == f.dressed then
       return
     end
-    f.dressed = key
-    if not f.unitSet then
-      m:SetUnit("player")
-      f.unitSet = true
-    end
-    m:Undress()
-    for _, slot in ipairs(slots) do
-      m:TryOn("item:" .. p.slots[slot], SLOT_NAMES[slot])
-    end
-    m:SetFacing(m.facing)
+    f.dressed, f.slots, f.order = key, p.slots, slots
+    f.dress()
   end,
 })
 

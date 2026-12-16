@@ -56,7 +56,7 @@ local function options()
     phase = KittedDB.phase or 1,
     professions = who.professions,
     knows = who.knows,
-    exists = C_Item.DoesItemExistByID,
+    exists = ns.ItemInfo.Exists,
     isBoP = function(id)
       local bind = select(14, C_Item.GetItemInfo(id))
       return bind == 1
@@ -482,7 +482,7 @@ function Window.Tree()
         type = "statusbar",
         props = {
           left = left or "",
-          right = right or (data and ("Item data: WoWSims Forever, %s"):format(data.date or data.commit or "") or ""),
+          right = right or (data and ("Item data: WoWSims Forever, %s"):format(data.date or "") or ""),
         },
         meta = { h = 26 },
       },

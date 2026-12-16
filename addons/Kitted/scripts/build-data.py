@@ -9,6 +9,7 @@ NPCs, zones and factions have no API, so they ship in English. Never edit the ou
 scripts/data-overrides.json, which is applied last.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -398,6 +399,10 @@ def main():
                 if k in items:
                     items[k]["raid"] = True
 
+        for k, v in over.get("factions", {}).items():
+            if k.isdigit():
+                factions[int(k)] = v
+
         rep_vendors = {int(k): v for k, v in over.get("repVendors", {}).items() if k.isdigit()}
         for row in items.values():
             for i, src in enumerate(row.get("src", [])):
@@ -422,6 +427,7 @@ def main():
         "ref": args.ref,
         "licence": "MIT (WoWSims)",
         "items": len(items),
+        "date": datetime.date.today().isoformat(),
     }
     write("Items", "items", items, "Item id -> slot, quality, level, stats, set, sources, effects.")
     write("Enchants", "enchants", enchants, "Enchant effect id -> slot type, stats.")

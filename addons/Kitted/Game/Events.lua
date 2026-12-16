@@ -13,7 +13,7 @@ local CLEARS = {
   BAG_UPDATE_DELAYED = true,
 }
 
-local pending = false
+local pending, rebuild = false, false
 local function clearSoon()
   if pending then
     return
@@ -22,19 +22,33 @@ local function clearSoon()
   C_Timer.After(0.2, function()
     pending = false
     ns.State.Clear()
-    ns.Window.Clear()
+    if rebuild then
+      ns.Window.Clear() -- the loadouts again: an item they held is gone, or the character changed
+      rebuild = false
+    end
     ns.Bags.Refresh()
     ns.Window:Refresh()
   end)
 end
 
-frame:SetScript("OnEvent", function(_, event, arg)
+-- Rebuild(): the loadouts again, soon (an item they held turned out not to be in the game)
+function ns.Rebuild()
+  rebuild = true
+  clearSoon()
+end
+
+frame:SetScript("OnEvent", function(_, event, arg, success)
   if event == "ADDON_LOADED" and arg == addonName then
     frame:UnregisterEvent("ADDON_LOADED")
     ns.Start()
   elseif event == "GET_ITEM_INFO_RECEIVED" then
+    if success == false and arg then
+      ns.ItemInfo.missing[arg] = true -- the server has no such item: loadouts leave it out
+      rebuild = true
+    end
     clearSoon()
   elseif CLEARS[event] then
+    rebuild = true
     clearSoon()
   end
 end)
