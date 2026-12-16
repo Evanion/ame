@@ -1,5 +1,5 @@
 - Do not push to `main` or `release/*` directly; change them through a pull request.
-- Do not hand-edit `Kitted_Data/Generated/`; it comes from `scripts/build-data.py`. Fixes go in its overrides file.
+- Do not hand-edit `Kitted_Data/Generated/`; it comes from `scripts/build-data.py`. Fixes go in `scripts/data-overrides.json`.
 - Run `bash scripts/fetch-libs.sh` before luacheck and busted, as CI does.
 - Run `luacheck . && busted && stylua --check .` for lint, tests and format checks (luacheck and busted run in WSL).
 - Make every commit a conventional commit; commitlint checks each one on pull requests.

@@ -6,3 +6,13 @@
 ## LoadOnDemand: 1
 ## Dependencies: Kitted
 ## X-License: MIT
+
+Data.lua
+Generated\Meta.lua
+Generated\Items.lua
+Generated\Enchants.lua
+Generated\Npcs.lua
+Generated\Zones.lua
+Generated\Factions.lua
+Generated\SetProcs.lua
+Generated\Loadouts.lua

@@ -42,6 +42,23 @@ and where each item drops) on WoW Forever (Interface 16001). Research notes: `do
 - **Spec**: no usable spec API. Detect by summing points per Legacy tree via `C_Traits` (as TalentsForeverBook
   does), with a manual override per character.
 
+### What the data has (`scripts/build-data.py`, WoWSims forever at a pinned commit)
+
+- **Items** (11 581, Forever's own included): slot, quality, level, stats, weapon damage and speed, set id, class
+  and profession limits, sources, effects. **Sources**: drops (NPC, zone, dungeon or raid), quests, vendors,
+  crafting, reputation, PvP. NPC, zone and faction names ship in English (no API names them); item, spell and quest
+  names come from the game.
+- **Effects**: procs (PPM, or chance and internal cooldown), on-use (cooldown), duration and the stats they give.
+- **Enchants** (230): slot type and stats. **Set proc rates** for the set bonuses that proc.
+- **Loadouts**: WoWSims' 48 gear sets with enchants.
+- **Not in it**, so Kitted works around it:
+  - drop chances: not shown (AtlasLoot has them, but under GPL);
+  - set bonus effects: read from the set item's tooltip in game, and remembered per set;
+  - loadouts for Restoration and Balance druids, Shadow priests, and Enhancement and Restoration shamans:
+    none in WoWSims, so these specs start with an empty loadout to fill;
+  - stat weights: WoWSims keeps them in its code per spec, and not for every spec (Restoration druid has none):
+    step 2 reads what is there; Kitted ships its own defaults for the rest.
+
 ## 2. Draft spec
 
 Working name **Kitted** (`/armory`; to be decided). Two addons, built like AME:
@@ -93,7 +110,7 @@ already does it (G10).
 
 0. (done) Folder `Documents\projects\Kitted`, own repo, AME conventions (luacheck, busted, stylua, commitlint,
    `scripts/fetch-libs.sh`, CLAUDE.md, spec, design canvas, game junction).
-1. **Data pipeline**: verify the wowsims db.json licence and contents for Forever's custom items; `build-data.py` ->
+1. (done, `feat/data-pipeline`) **Data pipeline**: verify the wowsims db.json licence and contents for Forever's custom items; `build-data.py` ->
    `Kitted_Data` (items, sources, sets via db2tool, procs, weights). Specs on the generator. Size check.
 2. **Core (pure, tested)**: stat parsing from `GetItemStats`, scale model, Pawn-string import/export, slot
    comparison, set counting, proc estimate.
