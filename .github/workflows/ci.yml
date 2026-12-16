@@ -37,3 +37,19 @@ jobs:
         run: luacheck .
       - name: busted
         run: busted
+
+  # The release zip, built as the release job builds it: a file embeds.xml or a TOC loads but package.sh leaves out
+  # fails here, on the pull request, instead of at release time (0.7.0 lost its CurseForge upload that way).
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1, subversion, zip
+        run: |
+          sudo apt-get update
+          # subversion: LibDBIcon-1.0 and LibSharedMedia-3.0 come from WowAce's SVN (scripts/fetch-libs.sh)
+          sudo apt-get install -y lua5.1 subversion zip
+      - name: Fetch embedded libraries
+        run: bash scripts/fetch-libs.sh
+      - name: Build the release zip
+        run: bash scripts/package.sh 0.0.0-ci
