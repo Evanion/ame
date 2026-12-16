@@ -12,3 +12,6 @@ Core\Init.lua
 Core\Stats.lua
 Core\Pawn.lua
 Core\Scales.lua
+Core\Items.lua
+Core\Procs.lua
+Core\Gear.lua

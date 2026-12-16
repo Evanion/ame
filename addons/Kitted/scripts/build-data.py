@@ -272,6 +272,59 @@ def title(stem):
     return " ".join(w.upper() if re.fullmatch(r"p\d+", w) else w.capitalize() for w in words if w)
 
 
+# --- stat weights (EP) from WoWSims' spec presets ------------------------------------------------------------------
+def enum(proto, name):
+    body = re.search(r"enum " + name + r" \{(.*?)\n\}", proto, re.S).group(1)
+    return {m.group(1): int(m.group(2)) for m in re.finditer(r"(\w+)\s*=\s*(\d+);", body)}
+
+
+def balanced(text, start):
+    """The text inside the parenthesis that opens at text[start]."""
+    depth = 0
+    for i in range(start, len(text)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return text[start + 1 : i]
+    raise ValueError("unbalanced")
+
+
+def from_map(body, stat_enum, pseudo_enum):
+    weights, pseudo = {}, {}
+    for kind, name, value in re.findall(r"\[(Stat|PseudoStat)\.(\w+)\]\s*:\s*(-?[\d.]+)", body):
+        table, enum_ = (weights, stat_enum) if kind == "Stat" else (pseudo, pseudo_enum)
+        if name in enum_ and float(value):
+            table[enum_[name]] = float(value)
+    return weights, pseudo
+
+
+def ep_weights(sources, stat_enum, pseudo_enum):
+    """`const X = Stats.fromMap(...)` and `makePresetEpWeights('Label', X or Stats.fromMap(...))` in a spec's files."""
+    consts, out = {}, []
+    for text in sources:
+        for m in re.finditer(r"const (\w+)\s*=\s*Stats\.fromMap\(", text):
+            consts[m.group(1)] = from_map(balanced(text, m.end() - 1), stat_enum, pseudo_enum)
+        for m in re.finditer(r"const (\w+)\s*=\s*(\w+);", text):
+            if m.group(2) in consts:
+                consts[m.group(1)] = consts[m.group(2)]
+    for text in sources:
+        for m in re.finditer(r"makePresetEpWeights\(", text):
+            args = balanced(text, m.end() - 1)
+            label = re.match(r"\s*'([^']*)'\s*,\s*", args)
+            if not label:
+                continue
+            expr = args[label.end():].strip().rstrip(",").strip()
+            if expr.startswith("Stats.fromMap("):
+                weights = from_map(balanced(expr, len("Stats.fromMap")), stat_enum, pseudo_enum)
+            else:
+                weights = consts.get(re.match(r"[\w.]+", expr).group(0).split(".")[-1])
+            if weights and weights[0]:
+                out.append((label.group(1), weights))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref", default=PINNED)
@@ -309,6 +362,19 @@ def main():
         key = f"{m.group(1)}/{m.group(2)}/{m.group(3)}"
         loadouts[key] = {"spec": SPECS[(m.group(1), m.group(2))], "name": title(m.group(3)), "slots": slots}
 
+    proto = fetch(args.ref, "proto/common.proto", args.cache)
+    stat_enum, pseudo_enum = enum(proto, "Stat"), enum(proto, "PseudoStat")
+    scales = {}
+    files = tree(args.ref, args.cache)
+    for (cls, spec), spec_id in SPECS.items():
+        texts = [fetch(args.ref, f, args.cache) for f in files
+                 if re.match(rf"^ui/specs/{cls}/{spec}/(presets|ep)\.ts$", f)]
+        for label, (weights, pseudo) in ep_weights(texts, stat_enum, pseudo_enum):
+            row = {"spec": spec_id, "name": label, "w": weights}
+            if pseudo:
+                row["pw"] = pseudo
+            scales[f"{cls}/{spec}/{label}"] = row
+
     if os.path.exists(OVERRIDES):
         with open(OVERRIDES, encoding="utf-8") as f:
             over = json.load(f)
@@ -333,11 +399,12 @@ def main():
     write("Factions", "factions", factions, "Faction id -> English name.")
     write("SetProcs", "setProcs", set_procs, "Item set id -> pieces -> proc rate of that bonus.")
     write("Loadouts", "loadouts", loadouts, "WoWSims' gear sets: spec, name, slot -> item and enchant.")
+    write("Scales", "scales", scales, "WoWSims' stat weights (EP): spec, name, Stat -> weight, PseudoStat -> weight.")
     write("Meta", "meta", {k: v for k, v in meta.items()}, "Where the data came from.")
     for path, miss in missing_all.items():
         print(f"warning: {path}: no id for {', '.join(miss)}", file=sys.stderr)
     print(f"{len(items)} items, {len(enchants)} enchants, {len(npcs)} npcs, {len(zones)} zones, "
-          f"{len(loadouts)} loadouts from {args.ref[:10]}")
+          f"{len(loadouts)} loadouts, {len(scales)} scales from {args.ref[:10]}")
 
 
 if __name__ == "__main__":

@@ -16,3 +16,4 @@ Generated\Zones.lua
 Generated\Factions.lua
 Generated\SetProcs.lua
 Generated\Loadouts.lua
+Generated\Scales.lua

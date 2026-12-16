@@ -1,0 +1,152 @@
+-- Gear: a set of equipped items by the game's inventory slot, its score under a scale (set bonuses included), and
+-- what an item would change if it went in. Pure: items come from Core/Items.lua, set bonuses from the caller.
+--
+-- Slots: 1 head, 2 neck, 3 shoulder, 5 chest, 6 waist, 7 legs, 8 feet, 9 wrist, 10 hands, 11-12 fingers,
+-- 13-14 trinkets, 15 back, 16 main hand, 17 off hand, 18 ranged or relic (4 shirt and 19 tabard are not scored).
+local _, ns = ...
+
+local Gear = {}
+ns.Gear = Gear
+
+-- equip location -> the slots it can go in
+Gear.SLOTS = {
+  INVTYPE_HEAD = { 1 },
+  INVTYPE_NECK = { 2 },
+  INVTYPE_SHOULDER = { 3 },
+  INVTYPE_CHEST = { 5 },
+  INVTYPE_ROBE = { 5 },
+  INVTYPE_WAIST = { 6 },
+  INVTYPE_LEGS = { 7 },
+  INVTYPE_FEET = { 8 },
+  INVTYPE_WRIST = { 9 },
+  INVTYPE_HAND = { 10 },
+  INVTYPE_FINGER = { 11, 12 },
+  INVTYPE_TRINKET = { 13, 14 },
+  INVTYPE_CLOAK = { 15 },
+  INVTYPE_WEAPON = { 16, 17 },
+  INVTYPE_WEAPONMAINHAND = { 16 },
+  INVTYPE_2HWEAPON = { 16 },
+  INVTYPE_WEAPONOFFHAND = { 17 },
+  INVTYPE_SHIELD = { 17 },
+  INVTYPE_HOLDABLE = { 17 },
+  INVTYPE_RANGED = { 18 },
+  INVTYPE_RANGEDRIGHT = { 18 },
+  INVTYPE_THROWN = { 18 },
+  INVTYPE_RELIC = { 18 },
+}
+
+local DPS_STAT = { [16] = "mainHandDps", [17] = "offHandDps", [18] = "rangedDps" }
+
+-- ItemScore(scale, item, slot) -> its stats under the scale, its weapon damage under the slot's weight, and the
+-- estimated value of its effects (Core/Procs.lua); the effects part is also returned on its own
+function Gear.ItemScore(scale, item, slot)
+  local score = ns.Scales.Score(scale, item.stats)
+  local dpsWeight = item.dps and DPS_STAT[slot] and scale.weights[DPS_STAT[slot]]
+  if dpsWeight then
+    score = score + item.dps * dpsWeight
+  end
+  local effects = 0
+  for _, effect in ipairs(item.effects or {}) do
+    effects = effects + (ns.Procs.Value(scale, effect) or 0)
+  end
+  return score + effects, effects
+end
+
+-- SetPieces(gear) -> { [setId] = pieces worn }
+function Gear.SetPieces(gear)
+  local counts = {}
+  for _, item in pairs(gear) do
+    if item.setId then
+      counts[item.setId] = (counts[item.setId] or 0) + 1
+    end
+  end
+  return counts
+end
+
+-- SetValue(scale, gear, bonuses) -> the score of every set bonus the gear has on.
+-- bonuses = { [setId] = { [pieces needed] = stats } }, as read from the set items' tooltips.
+function Gear.SetValue(scale, gear, bonuses)
+  local total = 0
+  for setId, pieces in pairs(Gear.SetPieces(gear)) do
+    for needed, stats in pairs(bonuses and bonuses[setId] or {}) do
+      if pieces >= needed then
+        total = total + ns.Scales.Score(scale, stats)
+      end
+    end
+  end
+  return total
+end
+
+-- Score(scale, gear, bonuses) -> every item's score plus the set bonuses on
+function Gear.Score(scale, gear, bonuses)
+  local total = 0
+  for slot, item in pairs(gear) do
+    total = total + Gear.ItemScore(scale, item, slot)
+  end
+  return total + Gear.SetValue(scale, gear, bonuses)
+end
+
+local function with(gear, changes)
+  local copy = {}
+  for slot, item in pairs(gear) do
+    copy[slot] = item
+  end
+  for slot, item in pairs(changes) do
+    copy[slot] = item or nil
+  end
+  return copy
+end
+
+local function wornElsewhere(gear, item, slot)
+  for other, worn in pairs(gear) do
+    if other ~= slot and worn.id == item.id then
+      return true
+    end
+  end
+  return false
+end
+
+-- The ways the item can go in: { slot, changes = { [slot] = item or false } }
+local function options(gear, item, canDualWield)
+  local out = {}
+  local main = gear[16]
+  for _, slot in ipairs(Gear.SLOTS[item.equipLoc] or {}) do
+    local changes = { [slot] = item }
+    local ok = true
+    if item.equipLoc == "INVTYPE_2HWEAPON" then
+      changes[17] = false -- a two-hander empties the off hand
+    elseif slot == 17 then
+      if item.equipLoc == "INVTYPE_WEAPON" and not canDualWield then
+        ok = false
+      elseif main and main.equipLoc == "INVTYPE_2HWEAPON" then
+        changes[16] = false -- an off-hand item takes the two-hander off
+      end
+    end
+    if item.unique and wornElsewhere(gear, item, slot) then
+      ok = false -- a unique item already in the other ring or trinket slot
+    end
+    if ok then
+      out[#out + 1] = { slot = slot, changes = changes }
+    end
+  end
+  return out
+end
+
+-- Compare(scale, gear, item, bonuses, canDualWield) -> best, or nil when the item cannot go in.
+-- best = { slot, delta, before, after, replaced = { [slot] = item } }: the slot where it scores best, against
+-- the weaker ring or trinket, a two-hander against main hand and off hand together.
+function Gear.Compare(scale, gear, item, bonuses, canDualWield)
+  local before = Gear.Score(scale, gear, bonuses)
+  local best
+  for _, option in ipairs(options(gear, item, canDualWield)) do
+    local after = Gear.Score(scale, with(gear, option.changes), bonuses)
+    if not best or after - before > best.delta then
+      local replaced = {}
+      for slot in pairs(option.changes) do
+        replaced[slot] = gear[slot]
+      end
+      best = { slot = option.slot, delta = after - before, before = before, after = after, replaced = replaced }
+    end
+  end
+  return best
+end
