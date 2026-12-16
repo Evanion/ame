@@ -5,11 +5,13 @@
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Chest_Plate06
 ## SavedVariables: KittedDB
+## OptionalDeps: LibStub, LibDataBroker-1.1, LibDBIcon-1.0
 ## AddonCompartmentFunc: Kitted_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Kitted_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Kitted_OnAddonCompartmentLeave
 ## X-License: LGPL-3.0-or-later
 
+embeds.xml
 Core\Init.lua
 Core\Stats.lua
 Core\Pawn.lua
@@ -25,6 +27,7 @@ Core\Lines.lua
 Core\Sources.lua
 Core\Loadouts.lua
 Core\GearScore.lua
+Core\Settings.lua
 Core\UI\Tokens.lua
 Core\UI\Kit.lua
 Core\UI\Layout.lua
@@ -33,6 +36,7 @@ Core\UI\Parts.lua
 Core\UI\Bis.lua
 Core\UI\Compare.lua
 Core\UI\ScalesTab.lua
+Core\UI\SettingsTab.lua
 Core\UI\Guide.lua
 Game\State.lua
 Game\Tooltip.lua
@@ -40,4 +44,5 @@ Game\Bags.lua
 Game\Arrows.lua
 Game\Window.lua
 Game\GearScore.lua
+Game\Launcher.lua
 Game\Events.lua

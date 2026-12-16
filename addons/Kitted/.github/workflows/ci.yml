@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install Lua 5.1 + LuaRocks
+      - name: Install Lua 5.1, LuaRocks and svn (the WowAce libraries)
         run: |
           sudo apt-get update
-          sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks
+          sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks subversion
       - name: Install busted + luacheck
         run: |
           sudo luarocks --lua-version=5.1 install busted

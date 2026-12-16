@@ -9,7 +9,7 @@ local function mark(button, id, link)
   if not button then
     return
   end
-  local up = id and ns.Bags.IsUpgrade(id, link) == true
+  local up = id and ns.Settings.Get("shopArrows") and ns.Bags.IsUpgrade(id, link) == true
   if up and not button.KittedArrow then
     local t = button:CreateTexture(nil, "OVERLAY", nil, 7)
     t:SetAtlas("bags-greenarrow", true)

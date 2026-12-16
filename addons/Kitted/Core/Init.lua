@@ -28,8 +28,12 @@ function _G.Kitted_CompareHovered()
 end
 
 -- the addon compartment's button (the TOC names it)
-function _G.Kitted_OnAddonCompartmentClick()
-  ns.Window:Toggle()
+function _G.Kitted_OnAddonCompartmentClick(_, button)
+  if button == "RightButton" then
+    ns.Window:ShowTab("settings")
+  else
+    ns.Window:Toggle()
+  end
 end
 
 -- hovering the entry lists your GearScore and your group's
@@ -54,4 +58,5 @@ function ns.Start()
   ns.Bags.Install()
   ns.Arrows.Install()
   ns.GearScoreLive.Install()
+  ns.Launcher.Install()
 end

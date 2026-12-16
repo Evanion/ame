@@ -18,6 +18,7 @@ local FILES = {
   "Core/Sources.lua",
   "Core/Loadouts.lua",
   "Core/GearScore.lua",
+  "Core/Settings.lua",
   "Core/UI/Tokens.lua",
   "Core/UI/Kit.lua",
   "Core/UI/Layout.lua",
@@ -26,6 +27,7 @@ local FILES = {
   "Core/UI/Bis.lua",
   "Core/UI/Compare.lua",
   "Core/UI/ScalesTab.lua",
+  "Core/UI/SettingsTab.lua",
   "Core/UI/Guide.lua",
   "Game/State.lua",
   "Game/Window.lua",
@@ -265,6 +267,25 @@ describe("the game layer", function()
     assert.equals("compare", W.tab)
     assert.equals(3, W.cmpSlot)
     assert.equals(3, W.tried[3])
+  end)
+
+  it("draws the Settings tab, and a check turns its setting off and back on", function()
+    local W = ns.Window
+    W.Refresh = function() end
+    W.tab = "settings"
+    assert.same({}, ns.Layout.Validate(W.Tree()))
+    local seen = {}
+    ns.Settings.OnChange(function(key, on)
+      seen[#seen + 1] = key .. "=" .. tostring(on)
+    end)
+    assert.is_true(ns.Settings.Get("bagArrows"))
+    assert.is_false(ns.Settings.Get("minimap"))
+    W.handlers.setting({ payload = "bagArrows", checked = false })
+    assert.is_false(ns.Settings.Get("bagArrows"))
+    assert.is_false(_G.KittedDB.settings.bagArrows)
+    W.handlers.setting({ payload = "bagArrows", checked = true })
+    assert.is_true(ns.Settings.Get("bagArrows"))
+    assert.same({ "bagArrows=false", "bagArrows=true" }, seen)
   end)
 
   it("draws the Guide", function()

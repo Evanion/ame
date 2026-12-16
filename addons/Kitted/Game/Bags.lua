@@ -17,9 +17,10 @@ function Bags.IsUpgrade(id, link)
 end
 
 local function update(frame)
+  local on = ns.Settings.Get("bagArrows")
   for _, button in frame:EnumerateValidItems() do
     if button.UpgradeIcon then
-      local info = C_Container.GetContainerItemInfo(button:GetBagID(), button:GetID())
+      local info = on and C_Container.GetContainerItemInfo(button:GetBagID(), button:GetID())
       local up = info and info.itemID and Bags.IsUpgrade(info.itemID, info.hyperlink)
       button.UpgradeIcon:SetShown(up == true)
     end
@@ -50,7 +51,7 @@ function Bags.Install()
   if B and B.API and B.API.RegisterUpgradePlugin then
     B.API.RegisterUpgradePlugin("Kitted", "kitted", function(link)
       local id = link and C_Item.GetItemInfoInstant(link)
-      if not id then
+      if not id or not ns.Settings.Get("bagArrows") then
         return nil
       end
       return Bags.IsUpgrade(id, link)
