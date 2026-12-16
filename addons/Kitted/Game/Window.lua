@@ -245,7 +245,11 @@ local function compareState()
   local slot = Window.cmpSlot or Window.picked or 1
   local trying = Window.tried[slot] or (loadout.slots[slot] and loadout.slots[slot].id)
   local worn = ctx.gear[slot]
-  local c = { sets = s.sets, set = s.set, setName = ctx.name ~= "" and ctx.name or "Worn", slot = tostring(slot) }
+  local c = { set = Window.against or s.set, setName = ctx.name ~= "" and ctx.name or "Worn", slot = tostring(slot) }
+  c.sets = { { key = "*", label = "every set" } }
+  for _, o in ipairs(s.sets) do
+    c.sets[#c.sets + 1] = o
+  end
   c.slots = {}
   for _, n in ipairs(Bis.SCORED) do
     c.slots[#c.slots + 1] = { key = tostring(n), label = Bis.NAMES[n] }
@@ -273,6 +277,42 @@ local function compareState()
       gear[slot] = { id = trying }
     end
     c.export = ns.Compare.Export(gear)
+  end
+  if Window.against == "*" then
+    c.setName = "every set"
+    c.every = {}
+    local it = trying and item(trying)
+    local scored = {}
+    for _, context in ipairs(ns.State.Contexts()) do
+      scored[context.name] = true
+      local row = it and ns.Upgrade.Evaluate(it, { context })[1]
+      local r = {
+        name = context.name ~= "" and context.name or "Worn",
+        scale = context.scale.name or ns.Specs.Name(context.spec),
+        scored = true,
+      }
+      if row then
+        local replaced = row.replaced[row.slot] or select(2, next(row.replaced))
+        r.replaces = replaced and replaced.id
+        if row.delta > 0.05 then
+          r.good = true
+        elseif row.delta < -0.05 then
+          r.good = false
+        end
+        r.change = ("%s%.1f"):format(row.delta >= 0 and "+" or "", row.delta)
+        if replaced and context.away and context.away[row.slot] then
+          r.change = r.change .. " \194\183 in your bank"
+        end
+      else
+        r.change = it and "has it, or it does not fit" or "nothing to try"
+      end
+      c.every[#c.every + 1] = r
+    end
+    for _, u in ipairs(ns.State.Users()) do
+      if u.key:find("^set:") and not scored[u.who] then
+        c.every[#c.every + 1] = { name = u.who, scale = "no scale", change = "not scored" }
+      end
+    end
   end
   Window.cmpTrying = trying
   return c, s
@@ -492,6 +532,16 @@ end
 
 function handlers.cmpSlot(p)
   Window.cmpSlot, Window.exported = tonumber(p.key), false
+  Window:Refresh()
+end
+
+function handlers.against(p)
+  if p.key == "*" then
+    Window.against = "*"
+  else
+    Window.against, Window.set, Window.loadout, Window.tried = nil, p.key, nil, {}
+  end
+  Window.exported = false
   Window:Refresh()
 end
 
