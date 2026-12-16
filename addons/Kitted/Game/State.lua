@@ -82,6 +82,19 @@ local PROFESSIONS = { -- the game's skill line -> WoWSims' Profession
   [197] = 11,
 }
 
+-- Tree() -> the talent tree with the most points spent (Forever's talents are classic ones: the game's "primary"
+-- tree is not the player's spec), else the game's own pick
+function State.Tree()
+  local best, most = nil, 0
+  for index = 1, 3 do
+    local points = select(7, C_SpecializationInfo.GetSpecializationInfo(index))
+    if points and points > most then
+      best, most = index, points
+    end
+  end
+  return best or C_SpecializationInfo.GetSpecialization()
+end
+
 -- Character() -> { class, level, tree, professions, knows(weaponType, twoHanded), canDualWield }
 function State.Character()
   if character then
@@ -99,7 +112,7 @@ function State.Character()
   character = {
     class = class,
     level = level,
-    tree = C_SpecializationInfo.GetSpecialization(),
+    tree = State.Tree(),
     professions = professions,
     canDualWield = ns.Usable.CanDualWield(class, level),
     knows = function(weaponType, twoHanded)

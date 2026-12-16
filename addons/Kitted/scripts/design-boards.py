@@ -22,6 +22,12 @@ Q = {"common": "#ffffff", "uncommon": "#1eff00", "rare": "#0070dd", "epic": "#a3
 # the game's tooltip
 TIP_BG, TIP_EDGE = "#090b16", "#6f7380"
 
+# the bag's green arrow (atlas bags-greenarrow), the game's upgrade mark: the game font has no triangles
+UP_ARROW = (
+    '<svg width="12" height="12" viewBox="0 0 12 12" style="vertical-align: -1px">'
+    f'<path d="M6 1 L11 7 H8 V11 H4 V7 H1 Z" fill="{UP}" stroke="#0b3d12" stroke-width="1"/></svg> '
+)
+
 W, H = 840, 520
 ROW, HEAD = 28, 24
 
@@ -571,12 +577,12 @@ TIP_UPGRADE = game_tip(
     + tip_line("Score", "24.0", SOFT, WHITE)
     + tip_line(
         f'<span>Set Resto: <span style="color: {Q["uncommon"]}">[Living Shoulders]</span></span>',
-        "▲ +6.8 (28%)",
+        UP_ARROW + "+6.8 (28%)",
         SOFT,
         UP,
     )
     + tip_line("Wildheart Raiment, 4 of 8 with it", "+2.5", SOFT, UP)
-    + tip_line("Set Cat (Feral, cat)", "▼ −4.1", SOFT, DOWN)
+    + tip_line("Set Cat (Feral, cat)", "-4.1", SOFT, DOWN)
     + tip_line("Best in slot for Restoration", "Shoulder #1", SOFT, HEADING)
     + tip_line("Upper Blackrock Spire · Gyth", "", DIM),
 )
@@ -589,7 +595,7 @@ TIP_PROC = game_tip(
     + tip_line("of which the extra attack, estimated", "4.1", SOFT, DIM)
     + tip_line(
         f'<span>Set Cat: <span style="color: {Q["epic"]}">[Blackhand\'s Breadth]</span></span>',
-        "▲ +2.4",
+        UP_ARROW + "+2.4",
         SOFT,
         UP,
     )
@@ -604,7 +610,7 @@ TIP_WORSE = game_tip(
     + tip_line("Score", "12.9", SOFT, WHITE)
     + tip_line(
         f'<span>Set Resto: <span style="color: {Q["rare"]}">[Rod of the Ogre Magi]</span></span>',
-        "▼ −22.8",
+        "-22.8",
         SOFT,
         DOWN,
     )
@@ -618,14 +624,14 @@ TIP_OTHER_SET = game_tip(
     tip_line(f'<span><span style="color: {ACCENT_HEX}">Kitted</span> · your equipment sets</span>', "", WHITE)
     + tip_line(
         f'<span>Set Bear: <span style="color: {Q["rare"]}">[Staff of Jordan]</span></span>',
-        "▲ +9.3",
+        UP_ARROW + "+9.3",
         SOFT,
         UP,
     )
     + tip_line("Its Staff of Jordan is in your bank", "", DIM)
     + tip_line(
         f'<span>Set Resto: <span style="color: {Q["rare"]}">[Rod of the Ogre Magi]</span></span>',
-        "▼ −11.0",
+        "-11.0",
         SOFT,
         DOWN,
     )
@@ -738,7 +744,7 @@ COMPARE = (
             section("Effects"),
             cmp_row("Living Shoulders: nature resistance, not scored", "—", "—", "not scored", None),
             section("Score, Restoration"),
-            cmp_row("Score", "17.2", "24.0", "▲ +6.8", True),
+            cmp_row("Score", "17.2", "24.0", UP_ARROW + "+6.8", True),
         ],
     )
     + '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
@@ -774,9 +780,9 @@ SETS = (
         + cell(0, "It would replace", DIM, grow=True)
         + cell(110, "Change", DIM, "right"),
         [
-            set_row("Resto", "Restoration", "Rod of the Ogre Magi", "rare", "▼ −11.0", False),
-            set_row("Bear", "Feral (bear)", "Staff of Jordan", "rare", "▲ +9.3 · in your bank", True),
-            set_row("Cat", "Feral (cat)", "Staff of Jordan", "rare", "▲ +1.2 · in your bank", True),
+            set_row("Resto", "Restoration", "Rod of the Ogre Magi", "rare", "-11.0", False),
+            set_row("Bear", "Feral (bear)", "Staff of Jordan", "rare", UP_ARROW + "+9.3 · in your bank", True),
+            set_row("Cat", "Feral (cat)", "Staff of Jordan", "rare", UP_ARROW + "+1.2 · in your bank", True),
             set_row("Fishing", "no scale", "", "common", "not scored", None),
             "<div style=\"flex: 1\"></div>",
             f'<div style="flex: none; padding: 8px; line-height: 16px; color: {DIM}; border-top: 1px solid {LINE}">'

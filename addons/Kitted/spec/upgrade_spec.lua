@@ -87,9 +87,9 @@ describe("Upgrade", function()
     end
     assert.same({
       "Kitted · your equipment sets",
-      "Set Bear: [item 2] | \226\150\178 +9.0 (90%)",
+      "Set Bear: [item 2] | |A:bags-greenarrow:12:12|a +9.0 (90%)",
       "Its [item 2] is in your bank",
-      "Set Resto: [item 1] | \226\150\188 \226\136\14620.0",
+      "Set Resto: [item 1] | -20.0",
     }, text)
   end)
 
@@ -109,7 +109,7 @@ describe("Upgrade", function()
     assert.same({
       "Kitted · Restoration",
       "Score | 17.0",
-      "Wearing: [item 1] | \226\150\188 \226\136\14623.0",
+      "Wearing: [item 1] | -23.0",
       "With an empty off hand",
       "Its effect is not scored",
     }, text)

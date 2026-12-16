@@ -17,6 +17,19 @@ local function setName(setId)
   return C_Item.GetItemSetInfo and C_Item.GetItemSetInfo(setId) or nil
 end
 
+local setSizes -- set id -> pieces in Kitted_Data
+local function setSize(setId)
+  if not setSizes then
+    setSizes = {}
+    for _, row in pairs(KittedData and KittedData.items or {}) do
+      if row.set then
+        setSizes[row.set] = (setSizes[row.set] or 0) + 1
+      end
+    end
+  end
+  return setSizes[setId]
+end
+
 local function onItem(tooltip, data)
   if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then
     return
@@ -33,6 +46,7 @@ local function onItem(tooltip, data)
   local lines = ns.Lines.Build(item, rows, {
     linkOf = linkOf,
     setName = setName,
+    setSize = setSize,
     source = KittedData and ns.Sources.First(item, KittedData),
   })
   for _, line in ipairs(lines) do

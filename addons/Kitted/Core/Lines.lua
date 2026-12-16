@@ -23,18 +23,18 @@ local function number(n)
   return ("%.1f"):format(n)
 end
 
-local MINUS = "\226\136\146" -- U+2212
-local UP_MARK, DOWN_MARK = "\226\150\178", "\226\150\188" -- ▲ ▼
+-- the game font has no triangles: an upgrade gets the bag's own green arrow, a loss only its red number
+Lines.UP_MARK = "|A:bags-greenarrow:12:12|a"
 
 local function change(row)
   if row.delta > 0.05 then
-    local text = UP_MARK .. " +" .. number(row.delta)
+    local text = Lines.UP_MARK .. " +" .. number(row.delta)
     if row.pct then
       text = text .. (" (%d%%)"):format(math.floor(row.pct + 0.5))
     end
     return text, Lines.COLOR.up
   elseif row.delta < -0.05 then
-    return DOWN_MARK .. " " .. MINUS .. number(-row.delta), Lines.COLOR.down
+    return "-" .. number(-row.delta), Lines.COLOR.down
   end
   return "=", Lines.COLOR.dim
 end
@@ -74,7 +74,7 @@ function Lines.Build(item, rows, opts)
     local what = #links > 0 and table.concat(links, " + ") or "empty slot"
     local text, hex = change(row)
     add(out, label .. ": " .. what, text, Lines.COLOR.soft, hex)
-    if row.setWith and opts.setName then
+    if row.setWith and row.setWith >= 2 and opts.setName then
       local name = opts.setName(item.setId)
       local size = opts.setSize and opts.setSize(item.setId)
       if name then
