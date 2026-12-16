@@ -11,6 +11,9 @@ Procs.ROLLS_PER_SECOND = 0.5
 
 -- Uptime(effect) -> the share of time the effect is up (0..1), or nil when it cannot be told
 function Procs.Uptime(effect)
+  if effect.on == "equip" then
+    return 1 -- always on
+  end
   local duration = effect.dur
   if not duration or duration <= 0 then
     return nil

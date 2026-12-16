@@ -1,4 +1,49 @@
 {
-  "items": {},
-  "loadouts": {}
+  "items": {
+    "_about": "Fixes to WoWSims' data, applied last. fx 'equip' = an always-on bonus WoWSims keeps in its code; raid = a reward that needs a raid (a raid boss's quest item). Checked against the game's tooltips (Wowhead, WoW Forever).",
+    "13965": {
+      "_name": "Blackhand's Breadth: Equip 1% melee and ranged crit; Use 5% crit on the target for 20 s, 5 min cooldown",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "18": 14
+          }
+        },
+        {
+          "on": "use",
+          "buff": 1318944,
+          "dur": 20,
+          "cd": 300,
+          "st": {
+            "18": 70
+          }
+        }
+      ]
+    },
+    "18404": {
+      "_name": "Onyxia Tooth Pendant: Onyxia's head",
+      "raid": true
+    },
+    "18403": {
+      "_name": "Dragonslayer's Signet: Onyxia's head",
+      "raid": true
+    },
+    "18406": {
+      "_name": "Onyxia Blood Talisman: Onyxia's head",
+      "raid": true
+    }
+  },
+  "loadouts": {},
+  "repVendors": {
+    "_about": "Vendors that sell only for reputation (battleground quartermasters): their items count as reputation rewards. npc id -> faction id.",
+    "13216": 730,
+    "13217": 730,
+    "13218": 729,
+    "13219": 729,
+    "14753": 890,
+    "14754": 889,
+    "15127": 509,
+    "15126": 510
+  }
 }

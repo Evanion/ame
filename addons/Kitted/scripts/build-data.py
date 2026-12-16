@@ -378,13 +378,32 @@ def main():
     if os.path.exists(OVERRIDES):
         with open(OVERRIDES, encoding="utf-8") as f:
             over = json.load(f)
+        def numeric(v):
+            """JSON keys are strings: stat and slot numbers become numbers again."""
+            if isinstance(v, dict):
+                return {(int(k) if isinstance(k, str) and k.isdigit() else k): numeric(x) for k, x in v.items()}
+            if isinstance(v, list):
+                return [numeric(x) for x in v]
+            return v
+
+        rep_vendors = {int(k): v for k, v in over.get("repVendors", {}).items() if k.isdigit()}
+        for row in items.values():
+            for i, src in enumerate(row.get("src", [])):
+                if src[0] == "v" and src[1] in rep_vendors:
+                    row["src"][i] = ["r", rep_vendors[src[1]], 0]
+
         for table, rows in (("items", items), ("loadouts", loadouts)):
             for k, v in over.get(table, {}).items():
+                if k.startswith("_"):
+                    continue  # a comment
                 k = int(k) if k.isdigit() else k
                 if v is None:
                     rows.pop(k, None)
+                elif table == "items" and k not in rows:
+                    print(f"warning: override for item {k}, which the data does not have", file=sys.stderr)
                 else:
-                    rows.setdefault(k, {}).update(v)
+                    v = {f: x for f, x in v.items() if not f.startswith("_")}
+                    rows.setdefault(k, {}).update(numeric(v))
 
     meta = {
         "source": f"https://github.com/{REPO}/tree/{args.ref}",
