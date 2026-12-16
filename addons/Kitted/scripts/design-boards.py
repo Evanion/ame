@@ -432,6 +432,7 @@ LOADOUT_MENU = (
     + menu_action("Delete")
     + menu_action("Import from WoWSims")
     + menu_action("Export for WoWSims")
+    + menu_action("Shopping list of what's missing")
     + "</div>"
 )
 
@@ -1059,6 +1060,7 @@ BOARDS["Guide.dc.html"] = (
                 "Only items you can use at your level, or could after training a weapon skill. Bind-on-pickup crafts "
                 "only with the profession.",
                 "Click a slot for every choice, ranked. Weapons rank as both hands. My set shows the set as it is.",
+                "With Auctionator: the loadout menu's Shopping list makes a list of what you don't own and could buy.",
             ],
         )
         + guide(

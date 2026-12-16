@@ -19,6 +19,7 @@ local FILES = {
   "Core/Loadouts.lua",
   "Core/GearScore.lua",
   "Core/Settings.lua",
+  "Core/Shopping.lua",
   "Core/UI/Tokens.lua",
   "Core/UI/Kit.lua",
   "Core/UI/Layout.lua",
@@ -267,6 +268,34 @@ describe("the game layer", function()
     assert.equals("compare", W.tab)
     assert.equals(3, W.cmpSlot)
     assert.equals(3, W.tried[3])
+  end)
+
+  it("sends the loadout's missing items to Auctionator's shopping list", function()
+    local W = ns.Window
+    W.Refresh = function() end
+    local made
+    _G.Auctionator = {
+      API = {
+        v1 = {
+          ConvertToSearchString = function(_, term)
+            return term.searchString
+          end,
+          CreateShoppingList = function(_, name, terms)
+            made = { name = name, terms = terms }
+          end,
+        },
+      },
+    }
+    _G.C_Item.GetItemInfo = function(id)
+      return "Item " .. id
+    end
+    W.tab, W.set = "bis", "Tank"
+    local s = W.Tree() and assert(W.loadoutNow)
+    assert.truthy(s)
+    W.handlers.loadout({ key = "act:shop" })
+    _G.Auctionator = nil
+    assert.equals("Kitted: " .. W.loadoutNow.name, made.name)
+    assert.truthy(W.notice:find("Auctionator"))
   end)
 
   it("draws the Settings tab, and a check turns its setting off and back on", function()
