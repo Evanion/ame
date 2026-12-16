@@ -76,6 +76,13 @@ describe("Recommend", function()
     assert.equals(1, ns.Recommend.Build(scale, { rep, quest }, "preRaid", DRUID)[2].id)
   end)
 
+  it("counts an item with no known source as raid loot", function()
+    local unknown = item(1, "INVTYPE_NECK", { intellect = 30 }, { sources = {} })
+    local quest = item(2, "INVTYPE_NECK", { intellect = 10 })
+    assert.equals(1, ns.Recommend.Build(scale, { unknown, quest }, "raid", DRUID)[2].id)
+    assert.equals(2, ns.Recommend.Build(scale, { unknown, quest }, "preRaid", DRUID)[2].id)
+  end)
+
   it("keeps a raid boss's quest reward in raid BiS only", function()
     local head = item(1, "INVTYPE_NECK", { intellect = 30 }, { raid = true })
     local quest = item(2, "INVTYPE_NECK", { intellect = 10 })
