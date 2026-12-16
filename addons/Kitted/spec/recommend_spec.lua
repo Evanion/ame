@@ -76,6 +76,19 @@ describe("Recommend", function()
     assert.equals(1, ns.Recommend.Build(scale, { rep, quest }, "preRaid", DRUID)[2].id)
   end)
 
+  it("leaves out an item the game client does not have", function()
+    local missing = item(1, "INVTYPE_NECK", { intellect = 30 })
+    local known = item(2, "INVTYPE_NECK", { intellect = 10 })
+    local opts = {
+      class = "DRUID",
+      level = 60,
+      exists = function(id)
+        return id ~= 1
+      end,
+    }
+    assert.equals(2, ns.Recommend.Build(scale, { missing, known }, "raid", opts)[2].id)
+  end)
+
   it("counts an item with no known source as raid loot", function()
     local unknown = item(1, "INVTYPE_NECK", { intellect = 30 }, { sources = {} })
     local quest = item(2, "INVTYPE_NECK", { intellect = 10 })

@@ -56,6 +56,7 @@ local function options()
     phase = KittedDB.phase or 1,
     professions = who.professions,
     knows = who.knows,
+    exists = C_Item.DoesItemExistByID,
     isBoP = function(id)
       local bind = select(14, C_Item.GetItemInfo(id))
       return bind == 1
@@ -93,7 +94,10 @@ local function loadoutsFor(ctx)
 end
 
 local function source(it)
-  return it and ns.Sources.First(it, KittedData or {}) or nil
+  if not it then
+    return nil
+  end
+  return ns.Sources.First(it, KittedData or {}) or "Source not in the data: likely a raid's last bosses"
 end
 
 local function owned(id)

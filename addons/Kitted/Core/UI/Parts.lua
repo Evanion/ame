@@ -167,9 +167,12 @@ Layout.Register("dropdown", {
     b.label = Kit.Text(b, { size = 12 })
     b.label:SetPoint("LEFT", 8, 0)
     b.label:SetPoint("RIGHT", -18, 0)
-    b.arrow = Kit.Text(b, { size = 12, color = "dim", justify = "RIGHT" })
-    b.arrow:SetPoint("RIGHT", -8, 0)
-    b.arrow:SetText("\226\150\190") -- ▾
+    b.arrow = b:CreateTexture(nil, "ARTWORK") -- the fonts have no ▾: the game's own down arrow
+    b.arrow:SetTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up")
+    b.arrow:SetTexCoord(0.25, 0.75, 0.25, 0.75)
+    b.arrow:SetSize(12, 12)
+    b.arrow:SetPoint("RIGHT", -6, 0)
+    b.arrow:SetVertexColor(unpack(Kit.C("dim")))
     b:SetScript("OnEnter", function(self)
       self.over = true
       controlLook(self)
@@ -403,10 +406,28 @@ Layout.Register("model", {
     if not m then
       return
     end
-    m:SetUnit("player")
+    -- dressed again only when the items change: every redraw would make the model flash
+    local slots = {}
+    for slot in pairs(p.slots) do
+      slots[#slots + 1] = slot
+    end
+    table.sort(slots)
+    local key = {}
+    for i, slot in ipairs(slots) do
+      key[i] = slot .. ":" .. p.slots[slot]
+    end
+    key = table.concat(key, ",")
+    if key == f.dressed then
+      return
+    end
+    f.dressed = key
+    if not f.unitSet then
+      m:SetUnit("player")
+      f.unitSet = true
+    end
     m:Undress()
-    for slot, id in pairs(p.slots) do
-      m:TryOn("item:" .. id, SLOT_NAMES[slot])
+    for _, slot in ipairs(slots) do
+      m:TryOn("item:" .. p.slots[slot], SLOT_NAMES[slot])
     end
     m:SetFacing(m.facing)
   end,
