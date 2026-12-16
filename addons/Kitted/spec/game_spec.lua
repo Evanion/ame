@@ -16,7 +16,15 @@ local FILES = {
   "Core/Upgrade.lua",
   "Core/Lines.lua",
   "Core/Sources.lua",
+  "Core/Loadouts.lua",
+  "Core/UI/Tokens.lua",
+  "Core/UI/Kit.lua",
+  "Core/UI/Layout.lua",
+  "Core/UI/Widgets.lua",
+  "Core/UI/Parts.lua",
+  "Core/UI/Bis.lua",
   "Game/State.lua",
+  "Game/Window.lua",
 }
 
 local function stubGame()
@@ -72,6 +80,7 @@ local function stubGame()
     GetItemCount = function(id)
       return id == 2 and 0 or 1 -- the bear shoulders are in the bank
     end,
+    GetItemInfo = function() end,
   }
   local sets = {
     [10] = { name = "Resto", equipped = true, items = { [3] = 1 } }, -- Forever: no tree assigned
@@ -157,6 +166,23 @@ describe("the game layer", function()
     assert.equals(1, #contexts)
     assert.equals(4, contexts[1].spec)
     assert.is_true(contexts[1].worn)
+  end)
+
+  it("builds the window: the Resto set's raid loadout, a slot's choices, the set's own gear", function()
+    local W = ns.Window
+    W.tab = "bis"
+    assert.same({}, ns.Layout.Validate(W.Tree()))
+    local body = W.Tree().children[3].children
+    assert.equals("Set: Resto \194\183 Restoration", body[1].children[1].props.label)
+    assert.equals(1, body[2].children[1].children[3].props.id) -- the resto shoulders: the best the data has
+    W.picked = 3
+    local t = W.Tree()
+    assert.same({}, ns.Layout.Validate(t))
+    assert.equals("pick", t.children[3].children[2].children[2].id)
+    W.picked, W.mode, W.set = nil, "mine", "Tank"
+    t = W.Tree()
+    assert.same({}, ns.Layout.Validate(t))
+    assert.equals(2, t.children[3].children[2].children[1].children[3].props.id)
   end)
 end)
 

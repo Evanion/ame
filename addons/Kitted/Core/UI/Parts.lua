@@ -1,0 +1,497 @@
+-- Kitted's own widgets, on top of Core/UI/Widgets.lua: the pieces of the boards "Best in slot", "A slot opened" and
+-- "Loadouts". Every item name is a link: its quality colour and icon, the game's tooltip on hover, and a modified
+-- click (Shift: link it in chat, Ctrl: try it on) does what it does on a link in your bags.
+--
+--   itemlink  { id, size? }                                  one item, icon and name
+--   dropdown  { label, options, selected?, action, w? }      a menu button; options = { { key, label, note?,
+--             head? } }: head rows are titles. action gets { key }
+--   segmented { options = { { key, label } }, selected, action }   action gets { key }
+--   dollslot  { slot, id?, enchant?, enchantable?, source?, owned?, right?, picked?, action?, payload? }
+--             a slot of the character screen: the item's icon, the enchant's small slot, the name, source and
+--             enchant. id nil: an empty slot. enchant: a spell id; enchantable and no enchant: an empty small slot
+--   model     { slots = { [slot] = id } }                    the player's model wearing these items; drag turns it
+--   choice    { rank, ids, note, learn?, score, picked?, action?, payload? }   a ranked row of a slot's list
+local _, ns = ...
+
+local Layout, Kit = ns.Layout, ns.Kit
+
+local function dispatch(ctx, action, payload)
+  if action and ctx then
+    ctx:Dispatch(action, payload)
+  end
+end
+
+local function textWidth(fs)
+  return math.ceil(fs:GetStringWidth() or 0)
+end
+
+-- ---------------------------------------------------------------------------------------------------- items
+
+local Item = {}
+ns.ItemInfo = Item
+
+-- Info(id) -> name, link, quality, icon; name is nil until the client has the item (it asks for it: the window
+-- draws again on GET_ITEM_INFO_RECEIVED)
+function Item.Info(id)
+  local name, link, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(id)
+  if not name and C_Item.RequestLoadItemDataByID then
+    C_Item.RequestLoadItemDataByID(id)
+  end
+  return name, link, quality, icon or (C_Item.GetItemIconByID and C_Item.GetItemIconByID(id)) or 134400
+end
+
+function Item.Quality(quality)
+  return "q" .. (quality and math.min(math.max(quality, 0), 5) or 1)
+end
+
+-- the text of a link: [Name] in its quality colour
+function Item.Text(id)
+  local name, _, quality = Item.Info(id)
+  return Kit.Color(Item.Quality(quality), "[" .. (name or ("item:" .. id)) .. "]")
+end
+
+-- a modified click does what it does on a link: chat, try on. Answers whether it did.
+function Item.Click(id)
+  if not id then
+    return false
+  end
+  local _, link = Item.Info(id)
+  link = link or ("item:" .. id)
+  if IsModifiedClick and (IsModifiedClick("CHATLINK") or IsModifiedClick("DRESSUP")) and HandleModifiedItemClick then
+    HandleModifiedItemClick(link)
+    return true
+  end
+  return false
+end
+
+function Item.Tip(owner, id, anchor)
+  if not id or not GameTooltip then
+    return
+  end
+  GameTooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
+  GameTooltip:SetItemByID(id)
+  GameTooltip:Show()
+end
+
+local function hideTip()
+  if GameTooltip then
+    GameTooltip:Hide()
+  end
+end
+
+-- A name that is a link: a button around a font string. b:SetItem(id); b.onClick(id) for a plain click.
+local function nameButton(parent, size)
+  local b = CreateFrame("Button", nil, parent)
+  b.fs = Kit.Text(b, { size = size or 12 })
+  b.fs:SetPoint("LEFT")
+  b.fs:SetPoint("RIGHT")
+  b:SetHeight((size or 12) + 4)
+  b:SetScript("OnEnter", function(self)
+    Item.Tip(self, self.id)
+  end)
+  b:SetScript("OnLeave", hideTip)
+  b:SetScript("OnClick", function(self)
+    if not Item.Click(self.id) and self.onClick then
+      self.onClick(self.id)
+    end
+  end)
+  function b:SetItem(id)
+    self.id = id
+    self.fs:SetText(id and Item.Text(id) or "")
+    self:SetShown(id ~= nil)
+  end
+  function b:Natural()
+    return textWidth(self.fs)
+  end
+  return b
+end
+
+-- an item's icon with a border in its quality colour
+local function iconBox(parent, size)
+  local f = CreateFrame("Button", nil, parent, "BackdropTemplate")
+  f:SetSize(size, size)
+  f.tex = f:CreateTexture(nil, "ARTWORK")
+  f.tex:SetPoint("TOPLEFT", 1, -1)
+  f.tex:SetPoint("BOTTOMRIGHT", -1, 1)
+  f.tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  f:SetScript("OnEnter", function(self)
+    Item.Tip(self, self.id)
+  end)
+  f:SetScript("OnLeave", hideTip)
+  function f:SetItem(id)
+    self.id = id
+    if id then
+      local _, _, quality, icon = Item.Info(id)
+      self.tex:SetTexture(icon)
+      self.tex:Show()
+      Kit.Box(self, "slotEmpty", Item.Quality(quality))
+    else
+      self.tex:Hide()
+      Kit.Box(self, "slotEmpty", "slotLine")
+    end
+  end
+  return f
+end
+
+Layout.Register("itemlink", {
+  props = { id = "number", size = "number?" },
+  create = function(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f.icon = iconBox(f, 16)
+    f.icon:SetPoint("LEFT")
+    f.name = nameButton(f)
+    f.name:SetPoint("LEFT", f.icon, "RIGHT", 6, 0)
+    f.name:SetPoint("RIGHT")
+    return f
+  end,
+  update = function(f, p)
+    f.icon:SetItem(p.id)
+    Kit.SetFont(f.name.fs, "ui", p.size or 12)
+    f.name:SetItem(p.id)
+  end,
+  size = function(f, p)
+    return 22 + f.name:Natural(), math.max(16, (p.size or 12) + 4)
+  end,
+})
+
+-- --------------------------------------------------------------------------------------------------- dropdown
+
+local function controlLook(b)
+  Kit.Box(b, "control", b.over and "dim" or "controlLine")
+end
+
+Layout.Register("dropdown", {
+  props = { label = "string", options = "table", selected = "string?", action = "string", w = "number?" },
+  create = function(parent, ctx)
+    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    b.label = Kit.Text(b, { size = 12 })
+    b.label:SetPoint("LEFT", 8, 0)
+    b.label:SetPoint("RIGHT", -18, 0)
+    b.arrow = Kit.Text(b, { size = 12, color = "dim", justify = "RIGHT" })
+    b.arrow:SetPoint("RIGHT", -8, 0)
+    b.arrow:SetText("\226\150\190") -- ▾
+    b:SetScript("OnEnter", function(self)
+      self.over = true
+      controlLook(self)
+    end)
+    b:SetScript("OnLeave", function(self)
+      self.over = false
+      controlLook(self)
+    end)
+    b:SetScript("OnClick", function(self)
+      local p = self.props
+      if not (MenuUtil and MenuUtil.CreateContextMenu) then
+        return
+      end
+      MenuUtil.CreateContextMenu(self, function(_, root)
+        for _, o in ipairs(p.options) do
+          if o.head then
+            root:CreateTitle(o.label)
+          else
+            local text = o.note and (o.label .. "  " .. Kit.Color("dim", o.note)) or o.label
+            root:CreateRadio(text, function()
+              return o.key == p.selected
+            end, function()
+              dispatch(ctx, p.action, { key = o.key })
+            end)
+          end
+        end
+      end)
+    end)
+    return b
+  end,
+  update = function(b, p)
+    b.props = p
+    b.label:SetText(p.label)
+    controlLook(b)
+  end,
+  size = function(b, p)
+    return p.w or (textWidth(b.label) + 32), 24
+  end,
+})
+
+-- --------------------------------------------------------------------------------------------------- segmented
+
+Layout.Register("segmented", {
+  props = { options = "table", selected = "string?", action = "string" },
+  create = function(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f.buttons = {}
+    return f
+  end,
+  update = function(f, p, ctx)
+    local x = 0
+    for i, opt in ipairs(p.options) do
+      local b = f.buttons[i]
+      if not b then
+        b = CreateFrame("Button", nil, f, "BackdropTemplate")
+        b.label = Kit.Text(b, { size = 12, justify = "CENTER" })
+        b.label:SetPoint("CENTER")
+        b:SetScript("OnClick", function(self)
+          dispatch(ctx, f.props.action, { key = self.key })
+        end)
+        f.buttons[i] = b
+      end
+      local on = opt[1] == p.selected
+      b.key = opt[1]
+      b.label:SetText(opt[2])
+      Kit.Box(b, on and Kit.Primary() or "control", on and Kit.Accent() or "controlLine")
+      Kit.SetColor(b.label, on and "white" or "soft")
+      local w = textWidth(b.label) + 20
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", x, 0)
+      b:SetSize(w, 24)
+      b:Show()
+      x = x + w
+    end
+    for i = #p.options + 1, #f.buttons do
+      f.buttons[i]:Hide()
+    end
+    f.props, f.natural = p, x
+  end,
+  size = function(f)
+    return f.natural or 0, 24
+  end,
+})
+
+-- ---------------------------------------------------------------------------------------------------- dollslot
+
+local function enchantName(spell)
+  return spell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spell) or nil
+end
+
+Layout.Register("dollslot", {
+  props = {
+    slot = "string",
+    id = "number?",
+    enchant = "number?",
+    enchantable = "boolean?",
+    source = "string?",
+    owned = "boolean?",
+    right = "boolean?",
+    picked = "boolean?",
+    action = "string?",
+    payload = "any?",
+  },
+  create = function(parent, ctx)
+    local f = CreateFrame("Frame", nil, parent)
+    f.big = iconBox(f, 37)
+    f.big:SetScript("OnClick", function(self)
+      if not Item.Click(self.id) then
+        dispatch(ctx, f.props.action, f.props.payload)
+      end
+    end)
+    f.ring = CreateFrame("Frame", nil, f.big, "BackdropTemplate")
+    f.ring:SetPoint("TOPLEFT", -2, 2)
+    f.ring:SetPoint("BOTTOMRIGHT", 2, -2)
+    f.ring:SetBackdrop({ edgeFile = Kit.WHITE, edgeSize = 2 })
+    f.ring:SetBackdropBorderColor(unpack(Kit.Accent()))
+    f.ench = CreateFrame("Button", nil, f, "BackdropTemplate")
+    f.ench:SetSize(18, 18)
+    f.ench.tex = f.ench:CreateTexture(nil, "ARTWORK")
+    f.ench.tex:SetPoint("TOPLEFT", 1, -1)
+    f.ench.tex:SetPoint("BOTTOMRIGHT", -1, 1)
+    f.ench:SetScript("OnEnter", function(self)
+      if GameTooltip then
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if self.spell then
+          GameTooltip:SetSpellByID(self.spell)
+        else
+          GameTooltip:SetText("No enchant in this list", 1, 1, 1, 1, true)
+        end
+        GameTooltip:Show()
+      end
+    end)
+    f.ench:SetScript("OnLeave", hideTip)
+    f.name = nameButton(f)
+    f.name.onClick = function()
+      dispatch(ctx, f.props.action, f.props.payload)
+    end
+    f.source = Kit.Text(f, { size = 11, color = "dim" })
+    f.enchText = Kit.Text(f, { size = 11, color = "q2" })
+    return f
+  end,
+  update = function(f, p)
+    f.props = p
+    local right = p.right
+    local side, other = right and "RIGHT" or "LEFT", right and "LEFT" or "RIGHT"
+    local dir = right and -1 or 1
+    f.big:ClearAllPoints()
+    f.big:SetPoint(side, 0, 0)
+    f.big:SetItem(p.id)
+    f.big:SetAlpha(p.id and 1 or 0.6)
+    f.ring:SetShown(p.picked == true)
+    f.ench:ClearAllPoints()
+    f.ench:SetPoint(side, f.big, other, 6 * dir, 0)
+    local spell = p.enchant and KittedData and KittedData.enchants and KittedData.enchants[p.enchant]
+    spell = spell and spell.spell
+    f.ench.spell = spell
+    if spell and C_Spell and C_Spell.GetSpellTexture then
+      f.ench.tex:SetTexture(C_Spell.GetSpellTexture(spell))
+      f.ench.tex:Show()
+      Kit.Box(f.ench, "slotEmpty", "q2")
+    else
+      f.ench.tex:Hide()
+      Kit.Box(f.ench, "bg", "controlLine")
+    end
+    f.ench:SetShown(p.id ~= nil and (spell ~= nil or p.enchantable == true))
+    local x = 37 + 6 + 18 + 6
+    for _, fs in ipairs({ f.name, f.source, f.enchText }) do
+      fs:ClearAllPoints()
+    end
+    f.name:SetPoint("TOP" .. side, x * dir, -2)
+    f.name:SetPoint("TOP" .. other, 0, -2)
+    f.name.fs:SetJustifyH(side)
+    f.name:SetItem(p.id)
+    f.source:SetPoint("TOP" .. side, x * dir, -18)
+    f.source:SetPoint("TOP" .. other, 0, -18)
+    f.source:SetJustifyH(side)
+    local owned = p.owned and Kit.Color("accent", "Owned") .. " \194\183 " or ""
+    f.source:SetText(p.id and (owned .. (p.source or "")) or "")
+    f.enchText:SetPoint("TOP" .. side, x * dir, -31)
+    f.enchText:SetPoint("TOP" .. other, 0, -31)
+    f.enchText:SetJustifyH(side)
+    f.enchText:SetText(p.id and enchantName(spell) or "")
+  end,
+  size = function()
+    return 250, 46
+  end,
+})
+
+-- ------------------------------------------------------------------------------------------------------- model
+
+local SLOT_NAMES = { [16] = "MAINHANDSLOT", [17] = "SECONDARYHANDSLOT", [18] = "RANGEDSLOT" }
+
+Layout.Register("model", {
+  props = { slots = "table" },
+  create = function(parent)
+    local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    Kit.Box(f, "panel", "line")
+    local ok, m = pcall(CreateFrame, "DressUpModel", nil, f)
+    if ok and m then
+      m:SetPoint("TOPLEFT", 1, -1)
+      m:SetPoint("BOTTOMRIGHT", -1, 1)
+      m:EnableMouse(true)
+      m:EnableMouseWheel(true)
+      m.facing, m.zoom = 0, 0
+      m:SetScript("OnMouseDown", function(self)
+        self.turning = GetCursorPosition()
+      end)
+      m:SetScript("OnMouseUp", function(self)
+        self.turning = nil
+      end)
+      m:SetScript("OnUpdate", function(self)
+        if self.turning then
+          local x = GetCursorPosition()
+          self.facing = self.facing + (x - self.turning) / 80
+          self.turning = x
+          self:SetFacing(self.facing)
+        end
+      end)
+      m:SetScript("OnMouseWheel", function(self, delta)
+        self.zoom = math.min(0.9, math.max(0, self.zoom + delta * 0.1))
+        if self.SetPortraitZoom then
+          self:SetPortraitZoom(self.zoom)
+        end
+      end)
+      f.model = m
+    end
+    return f
+  end,
+  update = function(f, p)
+    local m = f.model
+    if not m then
+      return
+    end
+    m:SetUnit("player")
+    m:Undress()
+    for slot, id in pairs(p.slots) do
+      m:TryOn("item:" .. id, SLOT_NAMES[slot])
+    end
+    m:SetFacing(m.facing)
+  end,
+})
+
+-- ------------------------------------------------------------------------------------------------------ choice
+
+Layout.Register("choice", {
+  props = {
+    rank = "number",
+    ids = "table",
+    note = "string",
+    learn = "boolean?",
+    score = "string",
+    picked = "boolean?",
+    action = "string?",
+    payload = "any?",
+  },
+  create = function(parent, ctx)
+    local f = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    f.line = Kit.Line(f, "TOP", "lineSoft")
+    f.rank = Kit.Text(f, { color = "dim", justify = "RIGHT" })
+    f.rank:SetPoint("LEFT", 8, 0)
+    f.rank:SetWidth(18)
+    f.icons, f.names = {}, {}
+    f.plus = Kit.Text(f, { color = "dim" })
+    f.plus:SetText(" + ")
+    f.note = Kit.Text(f, { size = 11, color = "dim" })
+    f.score = Kit.Text(f, { justify = "RIGHT" })
+    f.score:SetPoint("RIGHT", -8, 0)
+    f:SetScript("OnClick", function(self)
+      dispatch(ctx, self.props.action, self.props.payload)
+    end)
+    f.click = function()
+      dispatch(ctx, f.props.action, f.props.payload)
+    end
+    return f
+  end,
+  update = function(f, p)
+    f.props = p
+    Kit.Box(f, p.picked and "control" or "panel", false)
+    f.rank:SetText(tostring(p.rank))
+    local x = 34
+    for i = 1, math.max(#p.ids, #f.icons) do
+      local icon = f.icons[i]
+      if not icon and p.ids[i] then
+        local name
+        icon, name = iconBox(f, 24), nameButton(f)
+        icon:SetScript("OnClick", f.click)
+        name.onClick = f.click
+        f.icons[i], f.names[i] = icon, name
+      end
+      if icon then
+        icon:SetShown(p.ids[i] ~= nil)
+        icon:SetItem(p.ids[i])
+        icon:ClearAllPoints()
+        icon:SetPoint("LEFT", x, 0)
+        x = x + (p.ids[i] and 32 or 0)
+      end
+    end
+    local nx = x
+    f.plus:Hide()
+    for i, name in ipairs(f.names) do
+      name:SetItem(p.ids[i])
+      name:ClearAllPoints()
+      if p.ids[i] then
+        name:SetPoint("TOPLEFT", nx, -6)
+        name:SetWidth(math.min(name:Natural() + 2, 230))
+        nx = nx + name:GetWidth()
+        if p.ids[i + 1] then
+          f.plus:ClearAllPoints()
+          f.plus:SetPoint("LEFT", name, "RIGHT", 0, 0)
+          f.plus:Show()
+          nx = nx + textWidth(f.plus)
+        end
+      end
+    end
+    f.note:ClearAllPoints()
+    f.note:SetPoint("BOTTOMLEFT", x, 6)
+    f.note:SetPoint("RIGHT", f.score, "LEFT", -8, 0)
+    Kit.SetColor(f.note, p.learn and "heading" or "dim")
+    f.note:SetText(p.note)
+    f.score:SetText(p.score)
+  end,
+  size = function(_, p)
+    return 400, #p.ids > 1 and 44 or 40
+  end,
+})

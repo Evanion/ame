@@ -22,7 +22,9 @@ local function clearSoon()
   C_Timer.After(0.2, function()
     pending = false
     ns.State.Clear()
+    ns.Window.Clear()
     ns.Bags.Refresh()
+    ns.Window:Refresh()
   end)
 end
 

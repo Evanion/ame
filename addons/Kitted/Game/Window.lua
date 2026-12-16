@@ -1,0 +1,407 @@
+-- The window: title bar, tabs, the tab's body, the status row. Its layout is data (Core/UI/Bis.lua and the other
+-- tabs), drawn by the layout renderer; this file gathers what it shows from the game and handles its actions.
+--
+--   Window:Toggle(), Window:Show(), Window:Hide(), Window:Refresh(), Window.Clear() (after a game change)
+local _, ns = ...
+local Kit, Layout, Bis = ns.Kit, ns.Layout, ns.Bis
+
+local Window = { W = 840, H = 640 }
+ns.Window = Window
+
+Window.tab, Window.mode, Window.offset = "bis", "loadout", 0
+Window.tried = {} -- slot -> item id: a choice picked from a slot's list, shown until the loadout changes
+
+local TABS = {
+  { id = "bis", label = "Best in slot" },
+  { id = "compare", label = "Compare" },
+  { id = "scales", label = "Scales" },
+  { id = "guide", label = "Guide" },
+}
+
+local WEAPON_NAMES = {
+  [1] = "Axes",
+  [2] = "Daggers",
+  [3] = "Fist Weapons",
+  [4] = "Maces",
+  [6] = "Polearms",
+  [8] = "Staves",
+  [9] = "Swords",
+}
+
+-- ------------------------------------------------------------------------------------------------- the data
+
+local allItems
+local function items()
+  if not allItems then
+    allItems = {}
+    for id, row in pairs(KittedData and KittedData.items or {}) do
+      allItems[#allItems + 1] = ns.Items.FromData(id, row)
+    end
+    table.sort(allItems, function(a, b)
+      return a.id < b.id
+    end)
+  end
+  return allItems
+end
+
+local function item(id)
+  return ns.State.Item(id) or nil
+end
+
+local function options()
+  local who = ns.State.Character()
+  return {
+    class = who.class,
+    level = who.level,
+    phase = KittedDB.phase or 1,
+    professions = who.professions,
+    knows = who.knows,
+    isBoP = function(id)
+      local bind = select(14, C_Item.GetItemInfo(id))
+      return bind == 1
+    end,
+  }
+end
+
+local built = {} -- context name .. stage -> { loadout, candidates }
+function Window.Clear()
+  built = {}
+end
+
+local function kitted(ctx, stage)
+  local key = ctx.name .. "|" .. stage
+  if not built[key] then
+    local loadout, c = ns.Loadouts.Kitted(ctx.scale, items(), stage, options())
+    built[key] = { loadout = loadout, candidates = c }
+  end
+  return built[key].loadout, built[key].candidates
+end
+
+local function setLabel(ctx)
+  return (ctx.name ~= "" and ctx.name or "Worn gear") .. " \194\183 " .. ns.Specs.Name(ctx.spec)
+end
+
+local function loadoutsFor(ctx)
+  local list = {}
+  for _, stage in ipairs(ns.Recommend.STAGES) do
+    list[#list + 1] = (kitted(ctx, stage))
+  end
+  for _, l in ipairs(ns.Loadouts.WoWSims(ctx.spec, KittedData or {})) do
+    list[#list + 1] = l
+  end
+  return list
+end
+
+local function source(it)
+  return it and ns.Sources.First(it, KittedData or {}) or nil
+end
+
+local function owned(id)
+  return id and C_Item.GetItemCount(id, true) > 0 or false
+end
+
+local function fmt(n)
+  return ("%.1f"):format(n)
+end
+
+-- ---------------------------------------------------------------------------------------------- the bis tab
+
+local function bisState()
+  local contexts = ns.State.Contexts()
+  local s = { mode = Window.mode, slots = {}, modelSlots = {}, choices = {}, offset = Window.offset }
+  if #contexts == 0 then
+    return nil, "Kitted has no scale for your spec: pick one on the Scales tab"
+  end
+  local ctx = contexts[1]
+  s.sets = {}
+  for _, c in ipairs(contexts) do
+    s.sets[#s.sets + 1] = { key = c.name, label = setLabel(c) }
+    if c.name == Window.set then
+      ctx = c
+    end
+  end
+  s.set, s.setLabel = ctx.name, "Set: " .. setLabel(ctx)
+
+  local list = loadoutsFor(ctx)
+  local loadout = list[1]
+  s.loadouts = {}
+  local lastBy
+  for _, l in ipairs(list) do
+    if l.by ~= lastBy then
+      s.loadouts[#s.loadouts + 1] =
+        { head = true, key = "head." .. l.by, label = l.by == "kitted" and "Kitted" or "WoWSims" }
+      lastBy = l.by
+    end
+    s.loadouts[#s.loadouts + 1] = { key = l.key, label = l.name }
+    if l.key == Window.loadout then
+      loadout = l
+    end
+  end
+  s.loadout, s.loadoutLabel = loadout.key, "Loadout: " .. loadout.name
+
+  -- what the slots show
+  local shown, count, have = {}, 0, 0
+  if Window.mode == "mine" then
+    for slot, it in pairs(ctx.gear) do
+      shown[slot] = { id = it.id }
+    end
+  else
+    for slot, v in pairs(loadout.slots) do
+      shown[slot] = { id = v.id, enchant = v.e }
+    end
+    for slot, id in pairs(Window.tried) do
+      shown[slot] = id and { id = id } or nil
+    end
+  end
+  for slot, v in pairs(shown) do
+    local it = item(v.id)
+    v.source = source(it)
+    v.owned = owned(v.id)
+    s.slots[slot] = v
+    s.modelSlots[slot] = v.id
+    if slot ~= 4 and slot ~= 19 then
+      count = count + 1
+      have = have + (v.owned and 1 or 0)
+    end
+  end
+
+  -- the scores: the loadout against the set
+  local gear = {}
+  for slot, v in pairs(shown) do
+    gear[slot] = item(v.id)
+  end
+  local score = ns.Gear.Score(ctx.scale, gear)
+  local mine = ns.Gear.Score(ctx.scale, ctx.gear)
+  if Window.mode == "mine" then
+    s.score = Kit.Color("dim", "Score ") .. fmt(mine)
+  else
+    local pct = score > 0 and math.floor(mine / score * 100 + 0.5) or 0
+    s.score = Kit.Color("dim", "Score ")
+      .. fmt(score)
+      .. Kit.Color(
+        "dim",
+        (" \194\183 %s %s (%d%%)"):format(ctx.name ~= "" and ctx.name .. " set" or "worn", fmt(mine), pct)
+      )
+  end
+
+  -- a slot opened: every choice, ranked
+  if Window.picked then
+    local stage = loadout.stage or "raid"
+    local _, c = kitted(ctx, stage)
+    local weapons = Window.picked == 16 or Window.picked == 17
+    local choices = ns.Recommend.Choices(c, Window.picked, 60)
+    local names = {}
+    for i, ch in ipairs(choices) do
+      local ids, notes, learn = {}, {}, nil
+      for j, it in ipairs(ch.items) do
+        ids[j] = it.id
+        notes[#notes + 1] = (owned(it.id) and Kit.Color("accent", "Owned") .. " \194\183 " or "") .. (source(it) or "")
+        learn = learn or (ch.learn[j] and ("Learn %s from a weapon master"):format(WEAPON_NAMES[ch.learn[j]] or "it"))
+      end
+      local current = shown[Window.picked]
+      s.choices[i] = {
+        ids = ids,
+        note = learn or table.concat(notes, ", "),
+        learn = learn ~= nil,
+        score = fmt(ch.score),
+        picked = current ~= nil and current.id == ids[1],
+      }
+      names[i] = ch
+    end
+    Window.choiceRows = names
+    s.picked = Window.picked
+    s.title = (weapons and "Weapons" or Bis.NAMES[Window.picked]) .. " \194\183 every choice"
+    s.subtitle = (weapons and "both hands, " or "") .. "by your " .. ns.Specs.Name(ctx.spec) .. " score"
+    s.footnote = ("Items you can use at level %d, or learn to use \194\183 %s"):format(
+      ns.State.Character().level,
+      ns.Loadouts.NAMES[stage]
+    )
+  end
+
+  local by = loadout.by == "kitted" and "Kitted's" or "WoWSims'"
+  s.left = Window.mode == "mine" and "Your set, as the Equipment Manager has it"
+    or (Kit.Color("text", have) .. (" of %d owned \194\183 click a slot for every choice"):format(count))
+  s.right = ("Loadout: %s %s, from your %s scale"):format(by, loadout.name, ns.Specs.Name(ctx.spec))
+  Window.ctx, Window.loadoutNow = ctx, loadout
+  return s
+end
+
+-- ---------------------------------------------------------------------------------------------------- the tree
+
+local function placeholder(text)
+  return {
+    {
+      id = "soon",
+      type = "text",
+      props = { text = text, color = "dim", justify = "CENTER", wrap = true },
+      meta = { grow = 1 },
+    },
+  }
+end
+
+function Window.Tree()
+  local body, left, right
+  if Window.tab == "bis" then
+    local s, problem = bisState()
+    if s then
+      body, left, right = Bis.Tree(s), s.left, s.right
+    else
+      body = placeholder(problem)
+    end
+  else
+    body = placeholder("Coming next: this tab is on the design canvas and not built yet.")
+  end
+  local data = KittedData and KittedData.meta
+  return {
+    id = "window",
+    type = "column",
+    children = {
+      { id = "title", type = "titlebar", props = { title = "Kitted", action = "close" }, meta = { h = 36 } },
+      { id = "tabs", type = "tabs", props = { tabs = TABS, active = Window.tab, action = "tab" }, meta = { h = 28 } },
+      {
+        id = "body." .. Window.tab,
+        type = "column",
+        props = { gap = 10, pad = 10 },
+        meta = { grow = 1 },
+        children = body,
+      },
+      {
+        id = "status",
+        type = "statusbar",
+        props = {
+          left = left or "",
+          right = right or (data and ("Item data: WoWSims Forever, %s"):format(data.date or data.commit or "") or ""),
+        },
+        meta = { h = 26 },
+      },
+    },
+  }
+end
+
+-- ------------------------------------------------------------------------------------------------- actions
+
+local handlers = {}
+
+function handlers.close()
+  Window:Hide()
+end
+
+function handlers.moved()
+  local f = Window.frame
+  local point, _, to, x, y = f:GetPoint(1)
+  KittedDB.window = { point = point, to = to, x = x, y = y }
+end
+
+function handlers.tab(id)
+  Window.tab = id
+  Window:Refresh()
+end
+
+function handlers.set(p)
+  Window.set, Window.loadout, Window.picked, Window.tried = p.key, nil, nil, {}
+  Window:Refresh()
+end
+
+function handlers.loadout(p)
+  Window.loadout, Window.tried, Window.offset = p.key, {}, 0
+  Window:Refresh()
+end
+
+function handlers.mode(p)
+  Window.mode, Window.picked = p.key, nil
+  Window:Refresh()
+end
+
+function handlers.slot(n)
+  Window.picked = Window.picked ~= n and n or nil
+  if n == 17 and Window.picked then
+    Window.picked = 16 -- both hands are one list
+  end
+  Window.offset = 0
+  Window:Refresh()
+end
+
+function handlers.back()
+  Window.picked = nil
+  Window:Refresh()
+end
+
+function handlers.scroll(p)
+  local rows = Window.choiceRows and #Window.choiceRows or 0
+  Window.offset = math.max(0, math.min(math.max(0, rows - Bis.ROWS), Window.offset - p.delta * 3))
+  Window:Refresh()
+end
+
+-- a choice picked: tried on in the slots and on the model, until the loadout changes
+function handlers.choose(i)
+  local ch = Window.choiceRows and Window.choiceRows[i]
+  if not ch then
+    return
+  end
+  local slot = Window.picked
+  if slot == 16 or slot == 17 then
+    Window.tried[16] = ch.items[1].id
+    Window.tried[17] = ch.items[2] and ch.items[2].id or false -- a two-hander empties the off hand
+  else
+    Window.tried[slot] = ch.items[1].id
+  end
+  Window.mode = "loadout"
+  Window:Refresh()
+end
+
+-- ---------------------------------------------------------------------------------------------------- frame
+
+function Window:Create()
+  local f = CreateFrame("Frame", "KittedWindow", UIParent, "BackdropTemplate")
+  Kit.Box(f, "bg", "frame")
+  f:SetSize(Window.W, Window.H)
+  local at = KittedDB.window
+  f:SetPoint(
+    at and at.point or "CENTER",
+    UIParent,
+    at and (at.to or at.point) or "CENTER",
+    at and at.x or 0,
+    at and at.y or 0
+  )
+  f:SetFrameStrata("HIGH")
+  f:SetMovable(true)
+  f:SetClampedToScreen(true)
+  f:EnableMouse(true)
+  f:Hide()
+  if UISpecialFrames then
+    table.insert(UISpecialFrames, "KittedWindow") -- Escape closes it
+  end
+  local root = CreateFrame("Frame", nil, f)
+  root:SetPoint("TOPLEFT", 1, -1)
+  root:SetPoint("BOTTOMRIGHT", -1, 1)
+  self.ctx = Layout.Context(handlers, { window = f })
+  self.renderer = Layout.Renderer(root, self.ctx)
+  self.frame = f
+  return f
+end
+
+function Window:Refresh()
+  if self.frame and self.frame:IsShown() then
+    self.renderer:Render(Window.Tree())
+  end
+end
+
+function Window:Show()
+  local f = self.frame or self:Create()
+  f:Show()
+  self:Refresh()
+end
+
+function Window:Hide()
+  if self.frame then
+    self.frame:Hide()
+  end
+end
+
+function Window:Toggle()
+  if self.frame and self.frame:IsShown() then
+    self:Hide()
+  else
+    self:Show()
+  end
+end
