@@ -13,7 +13,17 @@ describe("Kitted_Data", function()
   local D = loadData()
 
   it("loads every generated table", function()
-    for _, field in ipairs({ "meta", "items", "enchants", "npcs", "zones", "factions", "setProcs", "loadouts" }) do
+    for _, field in ipairs({
+      "meta",
+      "items",
+      "enchants",
+      "npcs",
+      "zones",
+      "factions",
+      "setProcs",
+      "loadouts",
+      "scales",
+    }) do
       assert.is_table(D[field], field)
     end
     assert.truthy(D.meta.ref:match("^%x+$"))

@@ -56,8 +56,9 @@ and where each item drops) on WoW Forever (Interface 16001). Research notes: `do
   - set bonus effects: read from the set item's tooltip in game, and remembered per set;
   - loadouts for Restoration and Balance druids, Shadow priests, and Enhancement and Restoration shamans:
     none in WoWSims, so these specs start with an empty loadout to fill;
-  - stat weights: WoWSims keeps them in its code per spec, and not for every spec (Restoration druid has none):
-    step 2 reads what is there; Kitted ships its own defaults for the rest.
+  - stat weights: read from WoWSims' spec presets (24 scales: most specs); none for Restoration druid, Feral
+    cat, Mage, Holy and Protection paladins, Restoration shaman, Warlock. Kitted ships its own defaults for those
+    (Core/Scales.lua), starting with Restoration druid.
 
 ## 2. Draft spec
 
@@ -114,7 +115,7 @@ already does it (G10).
    `scripts/fetch-libs.sh`, CLAUDE.md, spec, design canvas, game junction).
 1. (done, `feat/data-pipeline`) **Data pipeline**: verify the wowsims db.json licence and contents for Forever's custom items; `build-data.py` ->
    `Kitted_Data` (items, sources, sets via db2tool, procs, weights). Specs on the generator. Size check.
-2. **Core (pure, tested)**: stat parsing from `GetItemStats`, scale model, Pawn-string import/export, slot
+2. (in progress, `feat/core-scales`) **Core (pure, tested)**: stat parsing from `GetItemStats`, scale model, Pawn-string import/export, slot
    comparison, set counting, proc estimate.
 3. **Design board**: tooltip lines, bag arrow, scale editor, BiS window, Guide.
 4. **Tooltip + bag arrows** (TooltipDataProcessor, ContainerFrame hooks, Baganator plug-in), spec detection.

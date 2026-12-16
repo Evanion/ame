@@ -1,0 +1,151 @@
+local load = require("spec.helpers.load")
+
+local CORE = {
+  "Core/Stats.lua",
+  "Core/Pawn.lua",
+  "Core/Scales.lua",
+  "Core/Items.lua",
+  "Core/Procs.lua",
+  "Core/Gear.lua",
+}
+
+local function item(id, equipLoc, stats, extra)
+  local out = { id = id, equipLoc = equipLoc, stats = stats or {} }
+  for k, v in pairs(extra or {}) do
+    out[k] = v
+  end
+  return out
+end
+
+describe("Gear.Compare", function()
+  local ns = load(CORE)
+  local scale = { name = "test", weights = { strength = 1, mainHandDps = 2, offHandDps = 1 } }
+
+  it("weighs a ring against the weaker of the two", function()
+    local gear =
+      { [11] = item(1, "INVTYPE_FINGER", { strength = 10 }), [12] = item(2, "INVTYPE_FINGER", { strength = 4 }) }
+    local best = ns.Gear.Compare(scale, gear, item(3, "INVTYPE_FINGER", { strength = 7 }))
+    assert.equals(12, best.slot)
+    assert.equals(3, best.delta)
+  end)
+
+  it("weighs a two-hander against main hand and off hand together", function()
+    local gear = {
+      [16] = item(1, "INVTYPE_WEAPON", { strength = 5 }, { dps = 40 }),
+      [17] = item(2, "INVTYPE_SHIELD", { strength = 5 }),
+    }
+    -- before: 5 + 40*2 + 5 = 90; after: 20 + 50*2 = 120
+    local best = ns.Gear.Compare(scale, gear, item(3, "INVTYPE_2HWEAPON", { strength = 20 }, { dps = 50 }))
+    assert.equals(16, best.slot)
+    assert.equals(30, best.delta)
+    assert.equals(2, best.replaced[17].id)
+  end)
+
+  it("takes the two-hander off for an off-hand item", function()
+    local gear = { [16] = item(1, "INVTYPE_2HWEAPON", { strength = 20 }, { dps = 50 }) }
+    local best = ns.Gear.Compare(scale, gear, item(2, "INVTYPE_HOLDABLE", { strength = 5 }))
+    assert.equals(17, best.slot)
+    assert.equals(5 - 120, best.delta)
+    assert.equals(1, best.replaced[16].id)
+  end)
+
+  it("puts a one-hander in the off hand only for a class that dual wields", function()
+    local gear = {
+      [16] = item(1, "INVTYPE_WEAPON", {}, { dps = 40 }),
+      [17] = item(2, "INVTYPE_WEAPON", {}, { dps = 10 }),
+    }
+    local weapon = item(3, "INVTYPE_WEAPON", {}, { dps = 30 })
+    assert.equals(16, ns.Gear.Compare(scale, gear, weapon, nil, false).slot)
+    local best = ns.Gear.Compare(scale, gear, weapon, nil, true)
+    assert.equals(17, best.slot)
+    assert.equals(20, best.delta)
+  end)
+
+  it("keeps a unique item out of the second slot", function()
+    local gear = { [13] = item(5, "INVTYPE_TRINKET", { strength = 1 }), [14] = item(6, "INVTYPE_TRINKET") }
+    local best = ns.Gear.Compare(scale, gear, item(5, "INVTYPE_TRINKET", { strength = 1 }, { unique = true }))
+    assert.equals(13, best.slot)
+    assert.equals(0, best.delta)
+  end)
+
+  it("counts a set bonus the item completes, and one it breaks", function()
+    local bonuses = { [100] = { [2] = { strength = 50 } } }
+    local gear = {
+      [1] = item(1, "INVTYPE_HEAD", { strength = 5 }, { setId = 100 }),
+      [3] = item(2, "INVTYPE_SHOULDER", { strength = 5 }),
+    }
+    local piece = item(3, "INVTYPE_SHOULDER", { strength = 4 }, { setId = 100 })
+    assert.equals(-1 + 50, ns.Gear.Compare(scale, gear, piece, bonuses).delta)
+    gear[3] = piece
+    assert.equals(
+      10 - 4 - 50,
+      ns.Gear.Compare(scale, gear, item(4, "INVTYPE_SHOULDER", { strength = 10 }), bonuses).delta
+    )
+  end)
+
+  it("refuses an item that has no slot", function()
+    assert.is_nil(ns.Gear.Compare(scale, {}, item(1, "INVTYPE_BAG")))
+  end)
+end)
+
+describe("Procs", function()
+  local ns = load(CORE)
+  local scale = { weights = { strength = 1 } }
+
+  it("values an on-use effect by its length over its cooldown", function()
+    assert.near(20 / 120 * 100, ns.Procs.Value(scale, { on = "use", dur = 20, cd = 120, st = { [0] = 100 } }), 1e-9)
+  end)
+
+  it("values a per-minute proc by the chance it is up", function()
+    local uptime = ns.Procs.Uptime({ on = "proc", ppm = 1, dur = 12 })
+    assert.near(1 - math.exp(-12 / 60), uptime, 1e-9)
+  end)
+
+  it("lets an internal cooldown longer than the effect space the procs", function()
+    local uptime = ns.Procs.Uptime({ on = "proc", chance = 0.1, icd = 45, dur = 10 })
+    assert.near(10 / (45 + 1 / (0.1 * ns.Procs.ROLLS_PER_SECOND)), uptime, 1e-9)
+  end)
+
+  it("does not score an effect that gives no stats", function()
+    assert.is_nil(ns.Procs.Value(scale, { on = "proc", chance = 0.03, icd = 2 }))
+  end)
+end)
+
+describe("Items and scales from Kitted_Data", function()
+  local ns = load(CORE)
+  _G.KittedData = nil
+  local toc = assert(io.open("Kitted_Data/Kitted_Data.toc")):read("*a")
+  for file in toc:gmatch("\n([%w_\\]+%.lua)") do
+    assert(loadfile("Kitted_Data/" .. file:gsub("\\", "/")))()
+  end
+  local D = _G.KittedData
+
+  it("knows where items go", function()
+    assert.equals("INVTYPE_TRINKET", ns.Items.FromData(11815, D.items[11815]).equipLoc) -- Hand of Justice
+    assert.equals("INVTYPE_2HWEAPON", ns.Items.FromData(647, D.items[647]).equipLoc) -- Destiny
+    assert.equals("INVTYPE_RELIC", ns.Items.FromData(23198, D.items[23198]).equipLoc) -- Idol of Brutality
+  end)
+
+  it("gives a weapon its damage per second", function()
+    local destiny = ns.Items.FromData(647, D.items[647])
+    assert.near((155 + 233) / 2 / 3.6, destiny.dps, 1e-9)
+  end)
+
+  it("reads WoWSims' Bear weights under Kitted's names", function()
+    local bear = ns.Scales.FromData(D.scales["druid/feralbear/Bear"])
+    assert.equals(3, bear.specId)
+    assert.is_true(bear.weights.stamina > 1)
+    assert.is_true(bear.weights.mainHandDps > 2)
+  end)
+
+  it("scores a WoWSims loadout under its spec's scale", function()
+    local bear = ns.Scales.FromData(D.scales["druid/feralbear/Bear"])
+    local loadout = D.loadouts["druid/feralbear/bear"]
+    local gear = {}
+    local SLOT = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 } -- WoWSims' ItemSlot order
+    for index, spec in pairs(loadout.slots) do
+      gear[SLOT[index]] = ns.Items.FromData(spec.id, D.items[spec.id])
+    end
+    assert.is_true(ns.Gear.Score(bear, gear) > 100)
+  end)
+end)

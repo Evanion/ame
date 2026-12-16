@@ -27,7 +27,7 @@ Scales.SPECS = {
   [17] = { class = "WARRIOR", name = "Protection" },
 }
 
--- Default weights per spec. Kitted's own where WoWSims has none; the rest come from WoWSims (next step).
+-- Kitted's own default weights, for specs WoWSims has none for; Kitted_Data.scales has WoWSims' for the rest.
 Scales.DEFAULTS = {
   -- the developer's Restoration druid scale for Forever phase 1
   [4] = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, SpellHasteRating=10, '
@@ -44,6 +44,20 @@ function Scales.Default(spec)
   scale.specId = spec
   scale.source = "default"
   return scale
+end
+
+-- WoWSims' PseudoStat numbers Kitted scores
+local PSEUDO = { [0] = "mainHandDps", [1] = "offHandDps", [2] = "rangedDps" }
+
+-- FromData(row) -> a scale from a Kitted_Data.scales row (WoWSims' stat weights for a spec)
+function Scales.FromData(row)
+  local weights = ns.Stats.FromData(row.w)
+  for index, value in pairs(row.pw or {}) do
+    if PSEUDO[index] then
+      weights[PSEUDO[index]] = value
+    end
+  end
+  return { name = row.name, specId = row.spec, weights = weights, source = "wowsims" }
 end
 
 -- Score(scale, stats) -> the sum of each stat times its weight; stats are Kitted's names (Stats.FromData)
