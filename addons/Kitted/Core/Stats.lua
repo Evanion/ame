@@ -1,0 +1,162 @@
+-- The stats Kitted scores, by name, and how the other sources spell them: WoWSims' Stat enum (Kitted_Data keeps
+-- item stats under those numbers) and Pawn scale strings. Pure: no game API.
+local _, ns = ...
+
+local Stats = {}
+ns.Stats = Stats
+
+-- WoWSims' Stat enum (proto/common.proto), index -> Kitted's name
+Stats.FROM_WOWSIMS = {
+  [0] = "strength",
+  [1] = "agility",
+  [2] = "stamina",
+  [3] = "intellect",
+  [4] = "healing",
+  [5] = "spellDamage",
+  [6] = "arcaneDamage",
+  [7] = "fireDamage",
+  [8] = "frostDamage",
+  [9] = "holyDamage",
+  [10] = "natureDamage",
+  [11] = "shadowDamage",
+  [12] = "spellPenetration",
+  [13] = "spirit",
+  [14] = "attackPower",
+  [15] = "rangedAttackPower",
+  [16] = "feralAttackPower",
+  [17] = "hit",
+  [18] = "crit",
+  [19] = "haste",
+  [20] = "armorPenetration",
+  [21] = "expertise",
+  [22] = "defense",
+  [23] = "block",
+  [24] = "blockValue",
+  [25] = "dodge",
+  [26] = "parry",
+  [27] = "armor",
+  [28] = "bonusArmor",
+  [29] = "health",
+  [30] = "mana",
+  [31] = "mp5",
+  [32] = "arcaneResistance",
+  [33] = "fireResistance",
+  [34] = "frostResistance",
+  [35] = "natureResistance",
+  [36] = "shadowResistance",
+  [39] = "hp5",
+}
+
+-- every name Kitted knows, for checks
+Stats.KNOWN = {}
+for _, name in pairs(Stats.FROM_WOWSIMS) do
+  Stats.KNOWN[name] = true
+end
+for _, name in ipairs({ "mainHandDps", "offHandDps", "rangedDps", "weaponSpeed" }) do
+  Stats.KNOWN[name] = true
+end
+
+-- Pawn's stat names (its scale string format), lower-cased -> Kitted's name. The game has one rating each for
+-- hit, crit and haste on this client, so Pawn's melee and spell variants fold into one stat.
+Stats.FROM_PAWN = {
+  strength = "strength",
+  agility = "agility",
+  stamina = "stamina",
+  intellect = "intellect",
+  spirit = "spirit",
+  healing = "healing",
+  spelldamage = "spellDamage",
+  arcanespelldamage = "arcaneDamage",
+  firespelldamage = "fireDamage",
+  frostspelldamage = "frostDamage",
+  holyspelldamage = "holyDamage",
+  naturespelldamage = "natureDamage",
+  shadowspelldamage = "shadowDamage",
+  spellpenetration = "spellPenetration",
+  ap = "attackPower",
+  rap = "rangedAttackPower",
+  feralap = "feralAttackPower",
+  hitrating = "hit",
+  spellhitrating = "hit",
+  critrating = "crit",
+  spellcritrating = "crit",
+  hasterating = "haste",
+  spellhasterating = "haste",
+  armorpenetration = "armorPenetration",
+  expertiserating = "expertise",
+  defenserating = "defense",
+  blockrating = "block",
+  blockvalue = "blockValue",
+  dodgerating = "dodge",
+  parryrating = "parry",
+  armor = "armor",
+  bonusarmor = "bonusArmor",
+  mp5 = "mp5",
+  hp5 = "hp5",
+  arcaneresist = "arcaneResistance",
+  fireresist = "fireResistance",
+  frostresist = "frostResistance",
+  natureresist = "natureResistance",
+  shadowresist = "shadowResistance",
+  meleedps = "mainHandDps",
+  dps = "mainHandDps",
+  offhanddps = "offHandDps",
+  rangeddps = "rangedDps",
+  speed = "weaponSpeed",
+}
+
+-- Kitted's name -> the Pawn name it exports as (the first, plainest spelling)
+Stats.TO_PAWN = {
+  strength = "Strength",
+  agility = "Agility",
+  stamina = "Stamina",
+  intellect = "Intellect",
+  spirit = "Spirit",
+  healing = "Healing",
+  spellDamage = "SpellDamage",
+  arcaneDamage = "ArcaneSpellDamage",
+  fireDamage = "FireSpellDamage",
+  frostDamage = "FrostSpellDamage",
+  holyDamage = "HolySpellDamage",
+  natureDamage = "NatureSpellDamage",
+  shadowDamage = "ShadowSpellDamage",
+  spellPenetration = "SpellPenetration",
+  attackPower = "Ap",
+  rangedAttackPower = "Rap",
+  feralAttackPower = "FeralAp",
+  hit = "HitRating",
+  crit = "CritRating",
+  haste = "HasteRating",
+  armorPenetration = "ArmorPenetration",
+  expertise = "ExpertiseRating",
+  defense = "DefenseRating",
+  block = "BlockRating",
+  blockValue = "BlockValue",
+  dodge = "DodgeRating",
+  parry = "ParryRating",
+  armor = "Armor",
+  bonusArmor = "BonusArmor",
+  mp5 = "Mp5",
+  hp5 = "Hp5",
+  arcaneResistance = "ArcaneResist",
+  fireResistance = "FireResist",
+  frostResistance = "FrostResist",
+  natureResistance = "NatureResist",
+  shadowResistance = "ShadowResist",
+  mainHandDps = "MeleeDps",
+  offHandDps = "OffHandDps",
+  rangedDps = "RangedDps",
+  weaponSpeed = "Speed",
+}
+
+-- An item's stats from Kitted_Data (WoWSims numbers) as Kitted's names. Unknown numbers are left out.
+function Stats.FromData(st)
+  local out = {}
+  for index, value in pairs(st or {}) do
+    local name = Stats.FROM_WOWSIMS[index]
+    if name then
+      out[name] = (out[name] or 0) + value
+    end
+  end
+  return out
+end

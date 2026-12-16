@@ -1,0 +1,72 @@
+local load = require("spec.helpers.load")
+
+describe("Pawn strings", function()
+  local ns = load({ "Core/Stats.lua", "Core/Pawn.lua", "Core/Scales.lua" })
+  local RESTO = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, '
+    .. "SpellHasteRating=10, HasteRating=10, Mp5=0.9, Intellect=0.45, Stamina=0.2 )"
+
+  it("reads a scale: its name and each weight, under Kitted's stat names", function()
+    local scale, unknown = ns.Pawn.Parse(RESTO)
+    assert.equals("Resto Druid Forever P1", scale.name)
+    assert.same({
+      healing = 1,
+      spirit = 1.4,
+      crit = 12,
+      haste = 10,
+      mp5 = 0.9,
+      intellect = 0.45,
+      stamina = 0.2,
+    }, scale.weights)
+    assert.same({}, unknown)
+  end)
+
+  it("lists what it cannot read, and keeps the rest", function()
+    local scale, unknown = ns.Pawn.Parse('( Pawn: v1: "Bear": Class=Druid, Stamina=1, IsSword=X, Sockets=3 )')
+    assert.equals("Druid", scale.class)
+    assert.same({ stamina = 1 }, scale.weights)
+    assert.same({ "IsSword=X", "Sockets=3" }, unknown)
+  end)
+
+  it("refuses text that is not a scale string", function()
+    assert.is_nil((ns.Pawn.Parse("Healing=1")))
+    assert.is_nil((ns.Pawn.Parse(nil)))
+  end)
+
+  it("writes a scale that reads back the same", function()
+    local scale = ns.Pawn.Parse(RESTO)
+    local text = ns.Pawn.Format(scale)
+    assert.equals(
+      '( Pawn: v1: "Resto Druid Forever P1": CritRating=12, HasteRating=10, Spirit=1.4, Healing=1, Mp5=0.9, '
+        .. "Intellect=0.45, Stamina=0.2 )",
+      text
+    )
+    assert.same(scale.weights, ns.Pawn.Parse(text).weights)
+  end)
+end)
+
+describe("Scales", function()
+  local ns = load({ "Core/Stats.lua", "Core/Pawn.lua", "Core/Scales.lua" })
+
+  it("ships the Restoration druid default", function()
+    local scale = ns.Scales.Default(4)
+    assert.equals("Resto Druid Forever P1", scale.name)
+    assert.equals(4, scale.specId)
+    assert.equals(1.4, scale.weights.spirit)
+    scale.weights.spirit = 2 -- a copy: editing it leaves the default alone
+    assert.equals(1.4, ns.Scales.Default(4).weights.spirit)
+  end)
+
+  it("scores an item's data stats", function()
+    local scale = ns.Scales.Default(4)
+    -- WoWSims numbers: 3 intellect, 4 healing, 13 spirit
+    local stats = ns.Stats.FromData({ [3] = 10, [4] = 22, [13] = 8 })
+    assert.near(10 * 0.45 + 22 * 1 + 8 * 1.4, ns.Scales.Score(scale, stats), 1e-9)
+  end)
+
+  it("has a name and class for every spec a loadout can name", function()
+    for _, spec in pairs(ns.Scales.SPECS) do
+      assert.is_string(spec.class)
+      assert.is_string(spec.name)
+    end
+  end)
+end)

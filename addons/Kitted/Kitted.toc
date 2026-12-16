@@ -9,3 +9,6 @@
 ## X-License: LGPL-3.0-or-later
 
 Core\Init.lua
+Core\Stats.lua
+Core\Pawn.lua
+Core\Scales.lua
