@@ -114,6 +114,7 @@ function State.Character()
     class = class,
     level = level,
     tree = State.Tree(),
+    group = C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup() or 1,
     professions = professions,
     canDualWield = ns.Usable.CanDualWield(class, level),
     knows = function(weaponType, twoHanded)
@@ -125,8 +126,13 @@ function State.Character()
   return character
 end
 
--- ScaleFor(spec) -> the player's scale, else Kitted's default, else WoWSims' first for the spec
-function State.ScaleFor(spec)
+-- ScaleFor(spec, pickedName) -> the scale the player put on the set or talent group (by name), else the player's
+-- for the spec, else Kitted's default, else WoWSims' first for the spec
+function State.ScaleFor(spec, pickedName)
+  local own = pickedName and KittedDB.ownScales and KittedDB.ownScales[pickedName]
+  if own then
+    return own
+  end
   local saved = KittedDB.scales and KittedDB.scales[spec]
   if saved then
     return saved
@@ -208,8 +214,9 @@ function State.Contexts()
   for _, setId in ipairs(C_EquipmentSet.GetEquipmentSetIDs() or {}) do
     local name, _, _, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(setId)
     local tree = C_EquipmentSet.GetEquipmentSetAssignedSpec(setId)
-    local spec = name and ns.Specs.For(who.class, tree, name, KittedDB.setSpecs[name])
-    local scale = spec and State.ScaleFor(spec)
+    local pick = KittedDB.setSpecs[name] or {}
+    local spec = name and ns.Specs.For(who.class, tree, name, pick.spec)
+    local scale = spec and State.ScaleFor(spec, pick.scale)
     if scale then
       local gear, away = setGear(setId, name, isEquipped, wornGear)
       contexts[#contexts + 1] = {
@@ -224,8 +231,11 @@ function State.Contexts()
     end
   end
   if #contexts == 0 then
-    local spec = ns.Specs.For(who.class, who.tree)
-    local scale = spec and State.ScaleFor(spec)
+    -- the player's pick for the active talent group (builds mix trees), else the guess from its points
+    KittedDB.groupSpecs = KittedDB.groupSpecs or {}
+    local pick = KittedDB.groupSpecs[who.group] or {}
+    local spec = ns.Specs.For(who.class, who.tree, nil, pick.spec)
+    local scale = spec and State.ScaleFor(spec, pick.scale)
     if scale then
       contexts[1] =
         { name = "", spec = spec, scale = scale, gear = wornGear, worn = true, canDualWield = who.canDualWield }

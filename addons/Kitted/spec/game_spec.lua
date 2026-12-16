@@ -132,6 +132,23 @@ describe("the game layer", function()
     assert.is_false(ns.State.Evaluate(275688, "|Hitem:275688::::::::60:1484::11:::::::|h[Power Recycler]|h"))
   end)
 
+  it("uses the player's pick for a set, spec and own scale, over the guess", function()
+    _G.KittedDB.ownScales = { Dreamstate = { name = "Dreamstate", weights = { intellect = 1 } } }
+    _G.KittedDB.setSpecs = { Resto = { spec = 3 }, Bear = { scale = "Dreamstate" } }
+    local contexts = ns.State.Contexts()
+    assert.equals(3, contexts[1].spec) -- Resto picked as bear: scored with the Bear scale
+    assert.equals("Bear", contexts[1].scale.name)
+    assert.equals("Dreamstate", contexts[2].scale.name)
+  end)
+
+  it("uses the pick for the active talent group without sets", function()
+    _G.C_EquipmentSet.GetEquipmentSetIDs = function()
+      return {}
+    end
+    _G.KittedDB.groupSpecs = { [2] = { spec = 3 } }
+    assert.equals(3, ns.State.Contexts()[1].spec)
+  end)
+
   it("falls back to what is worn under the talents' spec without sets", function()
     _G.C_EquipmentSet.GetEquipmentSetIDs = function()
       return {}
