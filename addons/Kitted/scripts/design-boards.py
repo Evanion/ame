@@ -1063,33 +1063,7 @@ BOARDS["Guide.dc.html"] = (
                 "length over its cooldown. Other effects are not scored: the tooltip says so.",
             ],
         )
-        + guide(
-            "GearScore",
-            [
-                "Yours is in Kitted's title and under your character; other players' in their tooltip and inspect "
-                "window, read by inspecting them. With "
-                "GearScore (Forever), TacoTip or GearScoreLite installed, that addon shows them instead.",
-                "Colours are fixed, 200 a colour: grey, white, green, blue, purple (800), orange (1000 and up).",
-                "Your group: hover Kitted in the addon menu, or a broker display, or type /kitted gs.",
-                "Nameplates: in Plater, add a mod, paste the code below in its Nameplate Updated hook.",
-            ],
-        )
-        + '<div style="display: flex; gap: 8px; align-items: center; height: 24px">'
-        + button("Show the Plater code")
-        + "</div>"
-        + guide(
-            "For a real answer",
-            [
-                "Compare, then Copy for WoWSims, and paste it in WoWSims' JSON import to sim both sets.",
-            ],
-        )
-        + guide(
-            "Where the data comes from",
-            [
-                "Items, sources, sets and effects: the WoWSims Forever database, with Kitted's fixes. "
-                "Items it lacks are read from the game.",
-            ],
-        )
+        + f'<div style="color: {DIM}">More below: scroll</div>'
         + "</div>",
         STATUS_L,
         STATUS_R,
