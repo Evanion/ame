@@ -18,7 +18,7 @@ read_globals = {
   "C_Item", "C_TooltipInfo", "TooltipDataProcessor", "C_Container", "C_Spell", "C_Traits", "C_AddOns", "Enum",
   "GetItemSpell", "GetInventoryItemLink", "GetInventorySlotInfo", "UnitClass", "InCombatLockdown",
   "GetInventoryItemID", "UnitLevel", "GetProfessions", "GetProfessionInfo", "C_SkillInfo", "C_EquipmentSet",
-  "C_SpecializationInfo", "ItemRefTooltip", "ContainerFrameUtil_EnumerateContainerFrames",
+  "C_SpecializationInfo", "GetNumSpecGroups", "ItemRefTooltip", "ContainerFrameUtil_EnumerateContainerFrames",
   "CreateColor", "GetLocale", "UISpecialFrames", "MenuUtil", "IsModifiedClick", "HandleModifiedItemClick",
   "GetCursorPosition", "GetCurrentKeyBoardFocus", "unpack", "strtrim", "wipe", "date", "time", "GetTime",
 }

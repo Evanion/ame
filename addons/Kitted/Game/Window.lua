@@ -278,6 +278,111 @@ local function compareState()
   return c, s
 end
 
+-- ------------------------------------------------------------------------------------------------- scales tab
+
+Window.wOffset, Window.listOffset = 0, 0
+
+local function scalesState()
+  local who = ns.State.Character()
+  local refs = ns.State.ScaleRefs(who.class)
+  local byRef = {}
+  for _, r in ipairs(refs) do
+    byRef[r.ref] = r
+  end
+  local specs, seen = {}, {}
+  for _, spec in ipairs(ns.Specs.TREES[who.class] or {}) do
+    if not seen[spec] then
+      seen[spec], specs[#specs + 1] = true, spec
+    end
+  end
+  if who.class == "DRUID" then
+    specs = { 1, 2, 3, 4 } -- Feral is both cat and bear
+  end
+  local s = { users = {}, list = {}, offset = Window.wOffset }
+  for _, u in ipairs(ns.State.Users()) do
+    u.specName = u.spec and ns.Specs.Name(u.spec) or "No spec"
+    local r = u.scale and byRef[u.scale]
+    u.scaleName = r
+        and (r.name .. " \194\183 " .. (r.source == "kitted" and "Kitted" or r.source == "wowsims" and "WoWSims" or "yours"))
+      or "No scale"
+    u.specOptions, u.scaleOptions = {}, {}
+    for _, spec in ipairs(specs) do
+      u.specOptions[#u.specOptions + 1] = { key = u.key .. "|" .. spec, label = ns.Specs.Name(spec) }
+    end
+    for _, ref in ipairs(refs) do
+      u.scaleOptions[#u.scaleOptions + 1] = { key = u.key .. "|" .. ref.ref, label = ref.name, note = ref.note }
+    end
+    s.users[#s.users + 1] = u
+  end
+  Window.selected = Window.selected and byRef[Window.selected] and Window.selected
+    or (s.users[1] and s.users[1].scale)
+    or (refs[1] and refs[1].ref)
+  s.selected = Window.selected
+  local first = Window.listOffset + 1
+  for i = first, math.min(#refs, first + 7) do
+    s.list[#s.list + 1] = refs[i]
+  end
+  Window.listCount = #refs
+  local r = byRef[s.selected]
+  s.scale = (r and ns.State.Scale(r.ref)) or { name = "No scale", weights = {} }
+  s.own = r ~= nil and r.source == "yours"
+  s.note = r
+      and (r.source == "kitted" and "Kitted's, read-only" or r.source == "wowsims" and "WoWSims', read-only" or "yours")
+    or ""
+  s.rows = ns.ScalesTab.Rows(s.scale, s.own)
+  Window.weightCount = #s.rows
+  if Window.exportScale then
+    s.export = ns.Pawn.Format(s.scale)
+  end
+  if Window.import then
+    local im = { text = Window.import.text or "", rows = {} }
+    local scale, unknown = ns.Pawn.Parse(im.text)
+    if scale then
+      for _, row in ipairs(ns.ScalesTab.Rows(scale, false)) do
+        im.rows[#im.rows + 1] = row
+      end
+      im.ok = #im.rows > 0
+      im.note = ('Named "%s"%s.'):format(scale.name, scale.class and (", for " .. scale.class) or "")
+        .. (#unknown > 0 and (" Skipped, not known to Kitted: " .. table.concat(unknown, ", ")) or "")
+      Window.import.scale = scale
+    else
+      im.note = im.text == "" and "" or ("Kitted cannot read it: " .. tostring(unknown))
+      Window.import.scale = nil
+    end
+    s.import = im
+  end
+  local active
+  for _, u in ipairs(s.users) do
+    if u.kind:find("active", 1, true) then
+      active = u
+    end
+  end
+  s.left = active and ("Scale %s \194\183 from your %s talents"):format(Kit.Color("text", active.scaleName), active.who)
+    or ""
+  return s
+end
+
+local function uniqueName(base)
+  KittedDB.ownScales = KittedDB.ownScales or {}
+  local name, n = base, 2
+  while KittedDB.ownScales[name] do
+    name, n = base .. " " .. n, n + 1
+  end
+  return name
+end
+
+local function addOwn(scale, name, spec)
+  local copy = { name = uniqueName(name), specId = spec, weights = {} }
+  for k, v in pairs(scale.weights or {}) do
+    copy.weights[k] = v
+  end
+  KittedDB.ownScales[copy.name] = copy
+  Window.selected = "own:" .. copy.name
+  Window.wOffset = 0
+  ns.State.Clear()
+  Window.Clear()
+end
+
 -- ---------------------------------------------------------------------------------------------------- the tree
 
 local function placeholder(text)
@@ -308,6 +413,9 @@ function Window.Tree()
     else
       body = placeholder("Kitted has no scale for your spec: pick one on the Scales tab")
     end
+  elseif Window.tab == "scales" then
+    local sc = scalesState()
+    body, left = ns.ScalesTab.Tree(sc), sc.left
   else
     body = placeholder("Coming next: this tab is on the design canvas and not built yet.")
   end
@@ -341,6 +449,7 @@ end
 -- ------------------------------------------------------------------------------------------------- actions
 
 local handlers = {}
+Window.handlers = handlers -- the specs call them as the widgets would
 
 function handlers.close()
   Window:Hide()
@@ -353,7 +462,7 @@ function handlers.moved()
 end
 
 function handlers.tab(id)
-  Window.tab, Window.exported = id, false
+  Window.tab, Window.exported, Window.import, Window.exportScale = id, false, nil, false
   Window:Refresh()
 end
 
@@ -400,6 +509,109 @@ end
 -- Compare from a slot's list: what the slot shows now
 function handlers.compare()
   Window.cmpSlot, Window.tab, Window.exported = Window.picked, "compare", false
+  Window:Refresh()
+end
+
+local function split(key)
+  local who, value = key:match("^(.-)|(.*)$")
+  return who, value
+end
+
+function handlers.pickSpec(p)
+  local who, spec = split(p.key)
+  ns.State.Pick(who, tonumber(spec), nil)
+  Window.Clear()
+  Window:Refresh()
+end
+
+function handlers.pickScale(p)
+  local who, ref = split(p.key)
+  ns.State.Pick(who, nil, ref)
+  Window.Clear()
+  Window:Refresh()
+end
+
+function handlers.pickList(ref)
+  Window.selected, Window.wOffset, Window.exportScale = ref, 0, false
+  Window:Refresh()
+end
+
+function handlers.listScroll(p)
+  Window.listOffset = math.max(0, math.min(math.max(0, (Window.listCount or 0) - 8), Window.listOffset - p.delta))
+  Window:Refresh()
+end
+
+function handlers.weightScroll(p)
+  local max = math.max(0, (Window.weightCount or 0) - ns.ScalesTab.ROWS)
+  Window.wOffset = math.max(0, math.min(max, Window.wOffset - p.delta * 3))
+  Window:Refresh()
+end
+
+function handlers.weight(p)
+  local own = Window.selected and ns.State.Scale(Window.selected)
+  local value = tonumber(p.text)
+  if own and own.source == "yours" and value then
+    own.weights[p.payload] = value ~= 0 and value or nil
+    ns.State.Clear()
+    Window.Clear()
+  end
+  Window:Refresh()
+end
+
+function handlers.copyScale()
+  local scale = Window.selected and ns.State.Scale(Window.selected)
+  if scale then
+    addOwn(scale, scale.name .. ", my weights", scale.specId)
+  end
+  Window:Refresh()
+end
+
+function handlers.newScale()
+  local scale = Window.selected and ns.State.Scale(Window.selected)
+  addOwn({ weights = {} }, "New scale", scale and scale.specId)
+  Window:Refresh()
+end
+
+function handlers.deleteScale()
+  local name = Window.selected and Window.selected:match("^own:(.+)$")
+  if name and KittedDB.ownScales then
+    KittedDB.ownScales[name] = nil
+    Window.selected = nil
+    ns.State.Clear()
+    Window.Clear()
+  end
+  Window:Refresh()
+end
+
+function handlers.exportScale()
+  Window.exportScale = not Window.exportScale
+  Window:Refresh()
+end
+
+function handlers.importScale()
+  Window.import = { text = "" }
+  Window:Refresh()
+end
+
+function handlers.importText(p)
+  if Window.import then
+    Window.import.text = p.text
+    Window:Refresh()
+  end
+end
+
+function handlers.importAdd()
+  local im = Window.import
+  if im and im.scale then
+    local spec = Window.selected and ns.State.Scale(Window.selected)
+    addOwn(im.scale, im.scale.name, spec and spec.specId)
+  end
+  Window.import = nil
+  Window:Refresh()
+end
+
+function handlers.importCancel()
+  Window.import = nil
   Window:Refresh()
 end
 

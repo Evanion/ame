@@ -126,20 +126,71 @@ function State.Character()
   return character
 end
 
--- ScaleFor(spec, pickedName) -> the scale the player put on the set or talent group (by name), else the player's
--- for the spec, else Kitted's default, else WoWSims' first for the spec
-function State.ScaleFor(spec, pickedName)
-  local own = pickedName and KittedDB.ownScales and KittedDB.ownScales[pickedName]
+-- Scale references, as the picks keep them: "kitted:<spec>" (Kitted's default), "wowsims:<key>" (Kitted_Data),
+-- "own:<name>" (the player's, KittedDB.ownScales). A plain name is an own scale (as older picks kept them).
+function State.Scale(ref)
+  if type(ref) ~= "string" then
+    return nil
+  end
+  local kind, rest = ref:match("^(%a+):(.+)$")
+  if kind == "kitted" then
+    return ns.Scales.Default(tonumber(rest))
+  elseif kind == "wowsims" then
+    local row = KittedData and KittedData.scales and KittedData.scales[rest]
+    return row and ns.Scales.FromData(row) or nil
+  end
+  local own = KittedDB.ownScales and KittedDB.ownScales[kind == "own" and rest or ref]
   if own then
-    return own
+    own.source = "yours"
   end
-  local saved = KittedDB.scales and KittedDB.scales[spec]
-  if saved then
-    return saved
+  return own
+end
+
+-- ScaleRefs(class) -> every scale the class can pick: Kitted's defaults, WoWSims', the player's.
+-- { { ref, name, note, spec?, source = "kitted" | "wowsims" | "yours" } }, by spec then name
+function State.ScaleRefs(class)
+  local specs = {}
+  for _, spec in ipairs(ns.Specs.TREES[class] or {}) do
+    specs[spec] = true
   end
-  local default = ns.Scales.Default(spec)
-  if default then
-    return default
+  local out = {}
+  for spec in pairs(specs) do
+    if ns.Scales.DEFAULTS[spec] then
+      out[#out + 1] = { ref = "kitted:" .. spec, name = ns.Specs.Name(spec), spec = spec, source = "kitted" }
+    end
+  end
+  for key, row in pairs(KittedData and KittedData.scales or {}) do
+    if specs[row.spec] then
+      out[#out + 1] = { ref = "wowsims:" .. key, name = row.name, spec = row.spec, source = "wowsims" }
+    end
+  end
+  for name, scale in pairs(KittedDB.ownScales or {}) do
+    out[#out + 1] = { ref = "own:" .. name, name = name, spec = scale.specId, source = "yours" }
+  end
+  local by = { kitted = "Kitted", wowsims = "WoWSims", yours = "yours" }
+  for _, r in ipairs(out) do
+    r.note = (r.spec and ns.Specs.Name(r.spec) .. " \194\183 " or "") .. by[r.source]
+  end
+  table.sort(out, function(a, b)
+    local sa, sb = a.spec or 99, b.spec or 99
+    if sa ~= sb then
+      return sa < sb
+    end
+    if a.source ~= b.source then
+      return a.source < b.source
+    end
+    return a.name < b.name
+  end)
+  return out
+end
+
+-- DefaultRef(spec) -> the reference of the scale a spec gets when the player has picked none
+function State.DefaultRef(spec)
+  if KittedDB.scales and KittedDB.scales[spec] then
+    return "own:" .. (KittedDB.scales[spec].name or "")
+  end
+  if ns.Scales.DEFAULTS[spec] then
+    return "kitted:" .. spec
   end
   local keys = {}
   for key, row in pairs(KittedData and KittedData.scales or {}) do
@@ -148,7 +199,74 @@ function State.ScaleFor(spec, pickedName)
     end
   end
   table.sort(keys)
-  return keys[1] and ns.Scales.FromData(KittedData.scales[keys[1]]) or nil
+  return keys[1] and "wowsims:" .. keys[1] or nil
+end
+
+-- ScaleFor(spec, picked) -> the scale the player put on the set or talent group, else the spec's default
+function State.ScaleFor(spec, picked)
+  return State.Scale(picked) or State.Scale(State.DefaultRef(spec))
+end
+
+-- Users() -> who is scored with what: each equipment set and talent group, its spec and scale, and whether Kitted
+-- guessed them. { { key = "set:<name>" | "group:<n>", who, kind, spec, scale (ref), guessed } }
+function State.Users()
+  local who = State.Character()
+  local out = {}
+  KittedDB.setSpecs, KittedDB.groupSpecs = KittedDB.setSpecs or {}, KittedDB.groupSpecs or {}
+  for _, setId in ipairs(C_EquipmentSet.GetEquipmentSetIDs() or {}) do
+    local name = C_EquipmentSet.GetEquipmentSetInfo(setId)
+    if name then
+      local pick = KittedDB.setSpecs[name] or {}
+      local spec = ns.Specs.For(who.class, C_EquipmentSet.GetEquipmentSetAssignedSpec(setId), name, pick.spec)
+      out[#out + 1] = {
+        key = "set:" .. name,
+        who = name,
+        kind = "equipment set",
+        spec = spec,
+        scale = pick.scale or (spec and State.DefaultRef(spec)),
+        guessed = pick.spec == nil,
+      }
+    end
+  end
+  local groups = GetNumSpecGroups and GetNumSpecGroups() or 1
+  for group = 1, math.max(1, groups) do
+    local points, most, tree = {}, 0, nil
+    for index = 1, 3 do
+      points[index] = select(7, C_SpecializationInfo.GetSpecializationInfo(index, false, false, nil, nil, group)) or 0
+      if points[index] > most then
+        most, tree = points[index], index
+      end
+    end
+    local pick = KittedDB.groupSpecs[group] or {}
+    local spec = ns.Specs.For(who.class, tree, nil, pick.spec)
+    out[#out + 1] = {
+      key = "group:" .. group,
+      who = group == 1 and "Primary" or "Secondary",
+      kind = ("talents, %d/%d/%d"):format(points[1], points[2], points[3])
+        .. (group == who.group and " \194\183 active" or ""),
+      spec = spec,
+      scale = pick.scale or (spec and State.DefaultRef(spec)),
+      guessed = pick.spec == nil,
+    }
+  end
+  return out
+end
+
+-- Pick(key, spec, scale) -> keeps the player's pick for a set or talent group (nil leaves that part as it is)
+function State.Pick(key, spec, scale)
+  local kind, rest = key:match("^(%a+):(.+)$")
+  local store = kind == "set" and "setSpecs" or "groupSpecs"
+  KittedDB[store] = KittedDB[store] or {}
+  local id = kind == "set" and rest or tonumber(rest)
+  local pick = KittedDB[store][id] or {}
+  if spec then
+    pick.spec, pick.scale = spec, nil -- a new spec: its default scale until one is picked
+  end
+  if scale then
+    pick.scale = scale
+  end
+  KittedDB[store][id] = pick
+  State.Clear()
 end
 
 local SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
