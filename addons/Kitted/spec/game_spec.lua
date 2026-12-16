@@ -23,6 +23,7 @@ local FILES = {
   "Core/UI/Widgets.lua",
   "Core/UI/Parts.lua",
   "Core/UI/Bis.lua",
+  "Core/UI/Compare.lua",
   "Game/State.lua",
   "Game/Window.lua",
 }
@@ -183,6 +184,16 @@ describe("the game layer", function()
     t = W.Tree()
     assert.same({}, ns.Layout.Validate(t))
     assert.equals(2, t.children[3].children[2].children[1].children[3].props.id)
+  end)
+
+  it("compares the loadout's shoulders with the Tank set's, and exports the set for WoWSims", function()
+    local W = ns.Window
+    W.tab, W.set, W.mode, W.cmpSlot, W.exported = "compare", "Tank", "loadout", 3, true
+    local t = W.Tree()
+    assert.same({}, ns.Layout.Validate(t))
+    local body = t.children[3].children
+    assert.equals(2, body[1].children[3].props.id) -- the Tank set's shoulders
+    assert.matches('"items":%[{},{},{"id":%d+}', body[3].props.value)
   end)
 end)
 
