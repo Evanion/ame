@@ -29,13 +29,16 @@ end
 describe("Specs", function()
   local ns = load(CORE)
 
-  it("reads a druid's tree, and a bear or tank set as bear", function()
-    assert.equals(4, ns.Specs.For("DRUID", 3, "Resto"))
-    assert.equals(2, ns.Specs.For("DRUID", 2, "Cat"))
+  it("reads a set's spec from its name, before any tree, and a talent group's from its tree", function()
+    assert.equals(4, ns.Specs.For("DRUID", nil, "Resto"))
+    assert.equals(3, ns.Specs.For("DRUID", nil, "Tank"))
     assert.equals(3, ns.Specs.For("DRUID", 2, "Bear"))
-    assert.equals(3, ns.Specs.For("DRUID", 2, "Onyxia tank"))
-    assert.equals(2, ns.Specs.For("DRUID", 2, "Bear", 2)) -- the player's pick wins
+    assert.equals(2, ns.Specs.For("DRUID", nil, "Cat"))
+    assert.equals(4, ns.Specs.For("DRUID", 3, "My gear")) -- no word: the assigned tree
     assert.is_nil(ns.Specs.For("DRUID", nil, "Fishing"))
+    assert.equals(2, ns.Specs.For("DRUID", nil, "Bear", 2)) -- the player's pick wins
+    assert.equals(2, ns.Specs.For("DRUID", 2)) -- a talent group: Feral counts as cat
+    assert.equals(11, ns.Specs.For("ROGUE", nil, "Fishing")) -- one spec: every set
   end)
 end)
 

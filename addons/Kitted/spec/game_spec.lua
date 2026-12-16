@@ -74,8 +74,8 @@ local function stubGame()
     end,
   }
   local sets = {
-    [10] = { name = "Resto", tree = 3, equipped = true, items = { [3] = 1 } },
-    [11] = { name = "Bear", tree = 2, equipped = false, items = { [3] = 2 } },
+    [10] = { name = "Resto", equipped = true, items = { [3] = 1 } }, -- Forever: no tree assigned
+    [11] = { name = "Tank", equipped = false, items = { [3] = 2 } },
     [12] = { name = "Fishing", equipped = false, items = {} },
   }
   _G.C_EquipmentSet = {
@@ -114,7 +114,7 @@ describe("the game layer", function()
   it("calls a tank piece an upgrade while wearing resto, the bear set in the bank", function()
     local item, rows = ns.State.Evaluate(3)
     assert.equals(3, item.id)
-    assert.equals("Bear", rows[1].context.name)
+    assert.equals("Tank", rows[1].context.name)
     assert.equals(10, rows[1].delta)
   end)
 
@@ -134,7 +134,7 @@ describe("the game layer", function()
 
   it("uses the player's pick for a set, spec and own scale, over the guess", function()
     _G.KittedDB.ownScales = { Dreamstate = { name = "Dreamstate", weights = { intellect = 1 } } }
-    _G.KittedDB.setSpecs = { Resto = { spec = 3 }, Bear = { scale = "Dreamstate" } }
+    _G.KittedDB.setSpecs = { Resto = { spec = 3 }, Tank = { scale = "Dreamstate" } }
     local contexts = ns.State.Contexts()
     assert.equals(3, contexts[1].spec) -- Resto picked as bear: scored with the Bear scale
     assert.equals("Bear", contexts[1].scale.name)
