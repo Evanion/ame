@@ -5,4 +5,5 @@
 - Make every commit a conventional commit; commitlint checks each one on pull requests.
 - A UI change starts on the design canvas (`docs/design/README.md`); the code follows the board.
 - Never write the game's globals: add only our own entries (`SlashCmdList.KITTED`), never `SlashCmdList = ...`.
-- Do not read or copy Fojji's addons, Pawn's code or scales, or Wowhead guides (licences: see `docs/spec.md`).
+- Do not read or copy Fojji's addons or Pawn's code or scales (licences: see `docs/spec.md`).
+- Guides (Wowhead, Icy Veins) may be read, and Kitted's weights and loadouts checked against them; never copy their text or lists into Kitted.

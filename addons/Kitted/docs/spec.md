@@ -25,7 +25,7 @@ and where each item drops) on WoW Forever (Interface 16001). Research notes: `do
 | Fojji's BiS (FojjiCore_*) | BiS, journal | **All rights reserved**; its `AGENTS.md` asks AI tools not to use it as a reference | **No.** Not read, not copied. |
 | Pawn 2.14 | 155 curated Forever scales (HawsJon), scale-string format | **CC BY-NC-ND** (no derivatives) | Re-implement the scale **string format** for import only; ship no Pawn code or scales. |
 | GearQuestForever, Gearscore_Forever, ForeverDungeonJournal, AtlasBIStooltips | levelling picks, custom-dungeon loot | no licence = all rights reserved | No (ask the authors if wanted). |
-| Wowhead / Icy Veins BiS guides | curated lists | scraping forbidden (Wowhead staff); ToS text not retrievable | No scraping or copied text. A list may cite a guide as its source, entered by hand. |
+| Wowhead / Icy Veins BiS guides | curated lists | scraping forbidden (Wowhead staff); ToS text not retrievable | Read and checked against, never copied or scraped. A list may cite a guide as its source, entered by hand. |
 
 ### What the client gives us at runtime (from Gethe/wow-ui-source `forever` + Wow.exe + installed addons)
 - **Present**: `C_Item.GetItemInfo` (17th value = setID), `GetItemInfoInstant`, `GetItemStats` (ITEM_MOD_* keys),
