@@ -324,7 +324,215 @@
           "heal": 720
         }
       ]
-    }
+    },
+    "2867": {
+      "_name": "Rough Bronze Bracers: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6243": {
+      "_name": "Green Woolen Robe: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6730": {
+      "_name": "Ironforge Chain: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6733": {
+      "_name": "Ironforge Gauntlets: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6836": {
+      "_name": "Dress Shoes: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "7027": {
+      "_name": "Boots of Darkness: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "7925": {
+      "_name": "Mithril Plate Gloves: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "8195": {
+      "_name": "Nightscape Cloak: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "9718": {
+      "_name": "Reforged Blade of Heroes: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10010": {
+      "_name": "Stormcloth Pants: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10011": {
+      "_name": "Stormcloth Gloves: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10020": {
+      "_name": "Stormcloth Vest: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10032": {
+      "_name": "Stormcloth Headband: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10038": {
+      "_name": "Stormcloth Shoulders: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10039": {
+      "_name": "Stormcloth Boots: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10192": {
+      "_name": "Crusader's Boots: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12624": {
+      "_name": "Wildthorn Mail: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16650
+        ]
+      ]
+    },
+    "12632": {
+      "_name": "Storm Gauntlets: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16661
+        ]
+      ]
+    },
+    "12636": {
+      "_name": "Helm of the Great Chief: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16728
+        ]
+      ]
+    },
+    "12641": {
+      "_name": "Invulnerable Mail: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16746
+        ]
+      ]
+    },
+    "12764": {
+      "_name": "Thorium Greatsword: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12769": {
+      "_name": "Bleakwood Hew: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12772": {
+      "_name": "Inlaid Thorium Hammer: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12795": {
+      "_name": "Blood Talon: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12802": {
+      "_name": "Darkspear: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "15141": {
+      "_name": "Onyxia Scale Breastplate: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "19043": {
+      "_name": "Heavy Timbermaw Belt: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          23628
+        ]
+      ]
+    },
+    "19048": {
+      "_name": "Heavy Timbermaw Boots: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          23629
+        ]
+      ]
+    },
+    "210781": {
+      "_name": "Phoenix Bindings: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "215365": {
+      "_name": "Invoker's Mantle: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "215366": {
+      "_name": "Invoker's Cord: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "217314": {
+      "_name": "Moonsight Rifle: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "q",
+          79980,
+          406,
+          0
+        ]
+      ]
+    },
+    "270047": {
+      "_name": "Sentinel's Boots: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "q",
+          1142,
+          1717,
+          1
+        ]
+      ]
+    },
+    "_crafts": "Checked against Wowhead's Forever recipe lists for tailoring, leatherworking, blacksmithing and engineering, 2026-12-17"
   },
   "loadouts": {},
   "repVendors": {

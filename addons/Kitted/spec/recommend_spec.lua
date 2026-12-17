@@ -379,3 +379,12 @@ describe("Enchants", function()
     assert.same({ id = 10, e = 2 }, loadout.slots[9])
   end)
 end)
+
+describe("Items not to be had", function()
+  local ns = load(CORE)
+
+  it("are never recommended", function()
+    local gone = ns.Items.FromData(1, { t = 1, q = 2, l = 50, gone = true, src = {} })
+    assert.is_false(ns.Recommend.Allowed(gone, "raid", {}))
+  end)
+end)
