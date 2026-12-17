@@ -431,7 +431,41 @@ function State.Mains(wornGear, sets)
   for _, ctx in ipairs(sets) do
     take(ctx.gear[16])
   end
+  for _, link in ipairs(State.Bank()) do
+    local id = tonumber(link:match("item:(%d+)"))
+    take(id and State.Item(id, link))
+  end
   return out
+end
+
+local function who()
+  return (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
+end
+
+-- Bank() -> the item links in this character's bank, as Kitted saw it the last time the bank was open
+function State.Bank()
+  local banks = KittedDB.bank or {}
+  return banks[who()] or {}
+end
+
+-- ScanBank(): remember what is in the bank (its own slots and its bags); the game shows it only while it is open
+function State.ScanBank()
+  local bags = { Enum and Enum.BagIndex and Enum.BagIndex.Bank or -1 }
+  local first = (NUM_BAG_SLOTS or 4) + 1
+  for bag = first, first + (NUM_BANKBAGSLOTS or 7) - 1 do
+    bags[#bags + 1] = bag
+  end
+  local links = {}
+  for _, bag in ipairs(bags) do
+    for index = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+      local link = C_Container.GetContainerItemLink(bag, index)
+      if link then
+        links[#links + 1] = link
+      end
+    end
+  end
+  KittedDB.bank = KittedDB.bank or {}
+  KittedDB.bank[who()] = links
 end
 
 -- Evaluate(id, link) -> item, rows; false when the character cannot use it or it has no slot, nil when the game

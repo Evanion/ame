@@ -1105,6 +1105,8 @@ BOARDS["Guide.dc.html"] = (
                 "even a set whose items are in your bank.",
                 "A green arrow on an item in your bags, at a vendor, in loot or the auction house: an upgrade for one "
                 "of your sets.",
+                "An off hand against a two-hander goes with your best one-hand main hand: worn, in a set, in your "
+                "bags, or in your bank as Kitted saw it the last time you opened it.",
             ],
         )
         + guide(

@@ -13,7 +13,7 @@ local CLEARS = {
   BAG_UPDATE_DELAYED = true,
 }
 
-local pending, rebuild = false, false
+local pending, rebuild, bankOpen = false, false, false
 local function clearSoon()
   if pending then
     return
@@ -21,6 +21,9 @@ local function clearSoon()
   pending = true
   C_Timer.After(0.2, function()
     pending = false
+    if bankOpen then
+      ns.State.ScanBank() -- something moved while the bank is open
+    end
     ns.State.Clear()
     if rebuild then
       ns.Window.Clear() -- the loadouts again: an item they held is gone, or the character changed
@@ -51,6 +54,11 @@ frame:SetScript("OnEvent", function(_, event, arg, success)
       rebuild = true
     end
     clearSoon()
+  elseif event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then
+    bankOpen = true
+    clearSoon()
+  elseif event == "BANKFRAME_CLOSED" then
+    bankOpen = false
   elseif CLEARS[event] then
     rebuild = true
     clearSoon()
@@ -59,6 +67,9 @@ end)
 
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+for _, event in ipairs({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED" }) do
+  frame:RegisterEvent(event)
+end
 for event in pairs(CLEARS) do
   frame:RegisterEvent(event)
 end
