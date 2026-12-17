@@ -31,13 +31,41 @@ Scales.SPECS = {
 Scales.DEFAULTS = {
   -- Kitted's Feral cat scale for Forever phase 1, in attack power: 1% crit (14 rating) ~ 28, 1% hit (10) ~ 25,
   -- 1% expertise ~ 22, 1% haste ~ 12, 1 weapon DPS ~ 14 (WoWSims' AP per DPS), Agility = Strength (as guides rank
-  -- them). Caps (8% hit, 6.5% expertise) are not modelled yet.
+  -- them). Its caps are in Scales.CAPS.
   [2] = '( Pawn: v1: "Kitted Feral Cat": Ap=1, FeralAp=1, Strength=2.2, Agility=2.2, CritRating=2, '
     .. "HitRating=2.5, ExpertiseRating=2.2, HasteRating=1.2, MeleeDps=14, Stamina=0.1, Intellect=0.1, Spirit=0.05 )",
   -- the developer's Restoration druid scale for Forever phase 1
   [4] = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, SpellHasteRating=10, '
     .. "HasteRating=10, Mp5=0.9, Intellect=0.45, Stamina=0.2 )",
 }
+
+-- Caps per spec, in rating (Forever: 10 hit or expertise rating = 1%; defense in skill points), against a raid
+-- boss: what gear needs after the usual talents, past which the stat counts nothing (docs/research/stat-caps.md).
+-- Melee hit: 8% (special attacks). Spell hit: 17%, 13% for Balance (Nature's Reach). Expertise: 6.5% (dodge).
+-- Bear: 140 defense over the base 300 makes a boss's crits impossible. Healers have none.
+local MELEE = { hit = 80, expertise = 65 }
+local CASTER = { hit = 170 }
+Scales.CAPS = {
+  [1] = { hit = 130 },
+  [2] = { hit = 40, expertise = 65 }, -- talents give cat 4% hit
+  [3] = { hit = 80, expertise = 65, defense = 140 },
+  [5] = { hit = 80 },
+  [6] = CASTER,
+  [8] = { hit = 80, expertise = 65, defense = 140 },
+  [9] = MELEE,
+  [10] = CASTER,
+  [11] = MELEE,
+  [12] = CASTER,
+  [13] = MELEE,
+  [15] = CASTER,
+  [16] = MELEE,
+  [17] = { hit = 80, expertise = 65, defense = 140 },
+}
+
+-- Caps(scale) -> { stat = cap } for the scale's spec, or nil
+function Scales.Caps(scale)
+  return scale.caps or (scale.specId and Scales.CAPS[scale.specId])
+end
 
 -- Default(spec) -> a fresh scale (a copy the player may edit), or nil when Kitted has none for that spec
 function Scales.Default(spec)

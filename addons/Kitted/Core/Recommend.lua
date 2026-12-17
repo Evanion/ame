@@ -218,6 +218,9 @@ function Recommend.Build(scale, items, stage, opts, c)
 
   if opts.bonuses then
     gear = Recommend.WithSets(scale, gear, bySlot, opts.bonuses)
+  end
+  if opts.bonuses or ns.Scales.Caps(scale) then
+    gear = Recommend.UnderCaps(scale, gear, bySlot, opts.bonuses)
     total = ns.Gear.Score(scale, gear, opts.bonuses)
   end
 
@@ -226,6 +229,30 @@ function Recommend.Build(scale, items, stage, opts, c)
     learn[slot] = learnOf[item]
   end
   return gear, total, learn
+end
+
+-- UnderCaps(scale, gear, bySlot, bonuses) -> gear with a piece swapped for one of the next best in its slot
+-- while that scores better: a stat past its cap counts nothing, so the slot's second best may win
+function Recommend.UnderCaps(scale, gear, bySlot, bonuses)
+  local over = ns.Gear.Over(scale, gear, bonuses)
+  if next(over) == nil then
+    return gear
+  end
+  local best = ns.Gear.Score(scale, gear, bonuses)
+  for _, slot in ipairs(SINGLE) do
+    local now = gear[slot]
+    for _, entry in ipairs(top(bySlot[slot] or {}, 6)) do
+      if entry.item ~= now then
+        gear[slot] = entry.item
+        local score = ns.Gear.Score(scale, gear, bonuses)
+        if score > best + 0.05 then
+          best, now = score, entry.item
+        end
+      end
+    end
+    gear[slot] = now
+  end
+  return gear
 end
 
 -- WithSets(scale, gear, bySlot, bonuses) -> gear with set pieces in where their bonuses make up for the loss: for
