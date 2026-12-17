@@ -1,5 +1,6 @@
 -- The upgrade arrow every bag button already has (UpgradeIcon), shown on items that beat what the character wears
--- or any equipment set (the Bags board). With Baganator, Kitted is one of its upgrade sources instead.
+-- or any equipment set (the Bags board). With Baganator, the arrow is a Baganator corner icon, and Kitted its upgrade
+-- source for searches.
 local _, ns = ...
 
 local Bags = {}
@@ -48,13 +49,23 @@ function Bags.Install()
     end
   end
   local B = _G.Baganator
+  local function judge(link) -- true / false, or nil when it cannot be told yet (Baganator asks again)
+    local id = link and C_Item.GetItemInfoInstant(link)
+    if not id then
+      return nil
+    end
+    return ns.Settings.Get("bagArrows") and Bags.IsUpgrade(id, link)
+  end
   if B and B.API and B.API.RegisterUpgradePlugin then
-    B.API.RegisterUpgradePlugin("Kitted", "kitted", function(link)
-      local id = link and C_Item.GetItemInfoInstant(link)
-      if not id or not ns.Settings.Get("bagArrows") then
-        return nil
-      end
-      return Bags.IsUpgrade(id, link)
-    end)
+    B.API.RegisterUpgradePlugin("Kitted", "kitted", judge) -- searches and categories ("is:upgrade")
+  end
+  if B and B.API and B.API.RegisterCornerWidget then
+    B.API.RegisterCornerWidget("Kitted upgrade", "kitted", function(_, details)
+      return judge(details.itemLink)
+    end, function(button)
+      local t = button:CreateTexture(nil, "OVERLAY")
+      t:SetAtlas("bags-greenarrow", true)
+      return t
+    end, { corner = "top_left", priority = 1 })
   end
 end

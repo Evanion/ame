@@ -856,8 +856,8 @@ BOARDS["Bags.dc.html"] = (
     "<div>The bag is the game's own. Kitted shows the arrow each bag button already has, on items that beat what "
     "you wear, or any of your equipment sets, each scored with its own scale.</div>"
     "<div>A bear piece shows the arrow while you wear your resto set, even with the Bear set in the bank.</div>"
-    "<div>With Baganator, Kitted is one of its upgrade sources (pick it in Baganator's settings), so Baganator "
-    "draws its own arrow; a Kitted corner can show the score change. Without it, Kitted shows the arrow on the "
+    "<div>With Baganator, the arrow is one of Baganator's corner icons (top left; move it in Baganator's "
+    "settings), and Kitted is its upgrade source for searches. Without it, Kitted shows the arrow on the "
     "game's bags.</div>"
     f'<div style="color: {DIM}">Rings, trinkets and weapons count both slots: an item is an upgrade if it beats '
     "the weaker of the two.</div>"
