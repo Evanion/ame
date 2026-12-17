@@ -216,6 +216,8 @@ def enchant(e):
     st = {i: v for i, v in enumerate(e.get("stats", [])) if v}
     if st:
         out["st"] = st
+    if e.get("enchantType"):
+        out["et"] = e["enchantType"]
     if e.get("weaponDamage"):
         out["wd"] = e["weaponDamage"]
     if e.get("classAllowlist"):

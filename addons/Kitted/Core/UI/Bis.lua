@@ -40,7 +40,8 @@ Bis.NAMES = {
   [19] = "Tabard",
 }
 -- slots that take an enchant
-Bis.ENCHANTABLE = { [1] = true, [3] = true, [5] = true, [7] = true, [8] = true, [9] = true, [10] = true, [15] = true }
+Bis.ENCHANTABLE =
+  { [1] = true, [2] = true, [3] = true, [5] = true, [7] = true, [8] = true, [9] = true, [10] = true, [15] = true }
 Bis.ENCHANTABLE[16], Bis.ENCHANTABLE[17] = true, true
 -- the slots that are scored (shirt and tabard are not)
 Bis.SCORED = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
