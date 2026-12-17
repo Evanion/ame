@@ -87,6 +87,9 @@ function Live.Entry(who)
     }
   end
   local guid = who and (who:find("^Player%-") and who or UnitGUID(who))
+  if issecretvalue and issecretvalue(guid) then
+    return -- the game hides who this is (combat, a world tooltip): nothing to read
+  end
   local e = guid and cache[guid]
   if e and GetTime() - e.time < TTL then
     return e
@@ -208,6 +211,9 @@ local function onUnit(tooltip)
     return
   end
   local _, unit = tooltip:GetUnit()
+  if issecretvalue and issecretvalue(unit) then
+    unit = UnitExists("mouseover") and "mouseover" or nil -- a world tooltip hides its unit; mouseover is readable
+  end
   if not unit or not UnitIsPlayer(unit) then
     return
   end
