@@ -327,6 +327,7 @@ describe("Enchants", function()
     [5] = { t = 13, st = { [4] = 55 } }, -- any weapon
     [6] = { t = 6, cls = { 1 }, st = { [4] = 99 } }, -- warriors only
     [7] = { t = 10 }, -- no stats: speed
+    [8] = { t = 6, p = 2, st = { [4] = 99 } }, -- phase 2
   }
 
   it("picks the best that fits the item and the class", function()

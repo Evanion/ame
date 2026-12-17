@@ -62,8 +62,12 @@ function Enchants.Fits(e, item)
   return loc ~= "INVTYPE_SHIELD" and loc ~= "INVTYPE_HOLDABLE"
 end
 
--- Allowed(e, who) -> whether the character may use it: its class, and the profession it needs (rings)
+-- Allowed(e, who) -> whether the character may use it: out in this phase (who.phase), its class, and the
+-- profession it needs (rings)
 function Enchants.Allowed(e, who)
+  if (e.p or 1) > (who.phase or 1) then
+    return false
+  end
   if e.cls then
     local ok = false
     for _, c in ipairs(e.cls) do
