@@ -187,3 +187,32 @@ describe("Recommend, on Kitted_Data", function()
     assert.is_true(raid > pre and pre >= low, ("%g %g %g"):format(raid, pre, low))
   end)
 end)
+
+describe("Set bonuses in loadouts", function()
+  local ns = load(CORE)
+  local scale = { name = "test", weights = { intellect = 1, healing = 1 } }
+
+  it("reads the stat part of WoWSims' set bonuses", function()
+    local bonuses =
+      ns.Gear.Bonuses({ setBonuses = { [81] = { [3] = { st = { [4] = 23, [5] = 23 } }, [4] = { x = true } } } })
+    assert.same({ healing = 23, spellDamage = 23 }, bonuses[81][3])
+    assert.is_nil(bonuses[81][4]) -- a bonus with no stats counts nothing
+  end)
+
+  it("wears two set pieces when their bonus beats what they replace, not when it does not", function()
+    local head = item(1, "INVTYPE_HEAD", { intellect = 20 })
+    local legs = item(2, "INVTYPE_LEGS", { intellect = 20 })
+    local setHead = item(3, "INVTYPE_HEAD", { intellect = 15 }, { setId = 9 })
+    local setLegs = item(4, "INVTYPE_LEGS", { intellect = 15 }, { setId = 9 })
+    local items = { head, legs, setHead, setLegs }
+    local opts = { class = "DRUID", level = 60, phase = 1, bonuses = { [9] = { [2] = { healing = 15 } } } }
+    local gear, total = ns.Recommend.Build(scale, items, "raid", opts)
+    assert.equals(3, gear[1].id)
+    assert.equals(4, gear[7].id)
+    assert.equals(45, total)
+    opts.bonuses = { [9] = { [2] = { healing = 5 } } }
+    gear = ns.Recommend.Build(scale, items, "raid", opts)
+    assert.equals(1, gear[1].id)
+    assert.equals(2, gear[7].id)
+  end)
+end)

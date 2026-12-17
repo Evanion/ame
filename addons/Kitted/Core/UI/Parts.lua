@@ -28,8 +28,19 @@ end
 
 -- ---------------------------------------------------------------------------------------------------- items
 
-local Item = { missing = {}, asked = {} }
+local Item = { missing = {}, asked = {}, binding = {} }
 ns.ItemInfo = Item
+
+-- Bind(id) -> the game's bind type (1 on pickup, 2 on equip ...), or nil until the client has the item: it asks,
+-- and the loadouts are built again when it comes (Game/Events.lua, Item.binding)
+function Item.Bind(id)
+  local bind = select(14, C_Item.GetItemInfo(id))
+  if bind == nil and C_Item.RequestLoadItemDataByID and not Item.missing[id] then
+    Item.binding[id] = true
+    C_Item.RequestLoadItemDataByID(id)
+  end
+  return bind
+end
 
 -- Exists(id) -> false for an item the game client does not have, or whose info the server refused
 function Item.Exists(id)

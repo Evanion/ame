@@ -326,6 +326,148 @@ def ep_weights(sources, stat_enum, pseudo_enum):
     return out
 
 
+# --- set bonuses ----------------------------------------------------------------------------------------------------
+# Forever's ratings per 1% at level 60 (docs/research/stat-caps.md): bonuses given in percent become rating
+PER_PCT = {"hit": 10, "crit": 14, "haste": 10, "expertise": 10}
+# WoWSims' Stat numbers (Core/Stats.lua FROM_WOWSIMS)
+ST = {"strength": 0, "agility": 1, "stamina": 2, "intellect": 3, "healing": 4, "spellDamage": 5, "arcane": 6,
+      "fire": 7, "frost": 8, "holy": 9, "nature": 10, "shadow": 11, "spirit": 13, "ap": 14, "rap": 15, "hit": 17,
+      "crit": 18, "haste": 19, "expertise": 21, "defense": 22, "block": 23, "blockValue": 24, "dodge": 25,
+      "parry": 26, "bonusArmor": 28, "mp5": 31, "rArcane": 32, "rFire": 33, "rFrost": 34, "rNature": 35,
+      "rShadow": 36}
+SCHOOL_DAMAGE = {2: "holy", 4: "fire", 8: "nature", 16: "frost", 32: "shadow", 64: "arcane"}
+SCHOOL_RESIST = {4: "rFire", 8: "rNature", 16: "rFrost", 32: "rShadow", 64: "rArcane"}
+MOD_STAT = {0: "strength", 1: "agility", 2: "stamina", 3: "intellect", 4: "spirit"}
+# A_MOD_RATING's mask: the game's combat rating bits
+RATING_BITS = [(1, "defense"), (2, "dodge"), (3, "parry"), (4, "block"), (5, "hit"), (6, "hit"), (7, "hit"),
+               (8, "crit"), (9, "crit"), (10, "crit"), (17, "haste"), (18, "haste"), (19, "haste"),
+               (23, "expertise")]
+
+
+def item_sets(texts):
+    """Set id -> pieces -> spell ids, from WoWSims' hand-written and generated item sets (commented rows are not
+    registered there, so they are left out here too)."""
+    sets = {}
+    for text in texts:
+        for m in re.finditer(r"NewParsedItemSet\((\d+),", text):
+            end = text.find("\n\t})", m.end())
+            for line in text[m.end():end].splitlines():
+                mm = re.match(r"\s*(\d+): \{([\d, ]+)\},", line)
+                if mm:
+                    ids = [int(x) for x in mm.group(2).split(",") if x.strip()]
+                    sets.setdefault(int(m.group(1)), {})[int(mm.group(1))] = ids
+        for m in re.finditer(r"core\.NewItemSet\(core\.ItemSet\{\s*ID:\s*(\d+),", text):
+            b = text.find("Bonuses:", m.end())
+            nxt = text.find("core.NewItemSet(", m.end())
+            cur = None
+            for line in text[b:nxt if nxt > 0 else len(text)].splitlines():
+                mm = re.match(r"\s*(\d+):", line)
+                if mm:
+                    cur = int(mm.group(1))
+                if cur is not None:
+                    for x in re.findall(r"MustFind\((\d+)\)", line):
+                        sets.setdefault(int(m.group(1)), {}).setdefault(cur, []).append(int(x))
+    return sets
+
+
+def spell_effects(text, wanted):
+    """Spell id -> [(aura, base points, misc)] for the spells asked for, from spells_auto_gen.go."""
+    out, cur = {}, None
+    for line in text.splitlines():
+        m = re.match(r"\t\{ID: (\d+), Name:", line)
+        if m:
+            cur = int(m.group(1)) if int(m.group(1)) in wanted else None
+            if cur:
+                out[cur] = []
+        elif cur and "SpellID:" in line:
+            aura = re.search(r"Aura: dbcenums\.(\w+)", line)
+            bp = re.search(r"BasePoints: (-?\d+)", line)
+            misc = re.search(r"Misc: (-?\d+)", line)
+            out[cur].append((aura and aura.group(1), int(bp.group(1)) if bp else 0, int(misc.group(1)) if misc else 0))
+    return out
+
+
+def bonus_stats(effects):
+    """A bonus's effects -> (WoWSims stats, whether part of it is not a stat). Percent hit, crit and haste
+    become rating; a spell with both the melee and the spell version counts once."""
+    st, pct, other = {}, {}, False
+
+    def add(name, v):
+        st[ST[name]] = st.get(ST[name], 0) + v
+
+    for aura, bp, misc in effects:
+        if aura == "A_MOD_STAT":
+            for k, name in MOD_STAT.items():
+                if misc in (k, -1):
+                    add(name, bp)
+        elif aura == "A_MOD_DAMAGE_DONE":
+            if misc & 126 == 126:
+                add("spellDamage", bp)
+            elif misc in SCHOOL_DAMAGE:
+                add(SCHOOL_DAMAGE[misc], bp)
+            else:
+                other = True
+        elif aura == "A_MOD_HEALING_DONE":
+            add("healing", bp)
+        elif aura in ("A_MOD_RESISTANCE", "A_MOD_ARMOR_NO_MODS") and misc == 1:
+            add("bonusArmor", bp)
+        elif aura == "A_MOD_RESISTANCE" and misc in SCHOOL_RESIST:
+            add(SCHOOL_RESIST[misc], bp)
+        elif aura == "A_MOD_ATTACK_POWER":
+            add("ap", bp)
+        elif aura == "A_MOD_RANGED_ATTACK_POWER":
+            add("rap", bp)
+        elif aura == "A_MOD_SKILL" and misc == 95:
+            add("defense", bp)
+        elif aura == "A_MOD_POWER_REGEN" and misc == 0:
+            add("mp5", bp)
+        elif aura == "A_MOD_RATING":
+            seen = set()
+            for bit, name in RATING_BITS:
+                if misc & (1 << bit) and name not in seen:
+                    seen.add(name)
+                    add(name, bp)
+        elif aura in ("A_MOD_HIT_CHANCE", "A_MOD_SPELL_HIT_CHANCE"):
+            pct["hit"] = max(pct.get("hit", 0), bp)
+        elif aura in ("A_MOD_CRIT_PCT", "A_MOD_SPELL_CRIT_CHANCE", "A_MOD_WEAPON_CRIT_PERCENT"):
+            pct["crit"] = max(pct.get("crit", 0), bp)
+        elif aura in ("A_MOD_MELEE_RANGED_HASTE_2", "A_MOD_CASTING_SPEED_NOT_STACK", "A_MOD_MELEE_HASTE_3"):
+            pct["haste"] = max(pct.get("haste", 0), bp)
+        elif aura == "A_MOD_EXPERTISE":
+            add("expertise", bp * PER_PCT["expertise"])
+        else:
+            other = True
+    for name, v in pct.items():
+        add(name, v * PER_PCT[name])
+    return {k: v for k, v in st.items() if v}, other
+
+
+def set_bonuses(ref, cache, files):
+    texts = [fetch(ref, f, cache) for f in files
+             if re.match(r"^sim/.*\.go$", f) and not f.endswith("_test.go") and "auto_gen" not in f
+             and ("item_set" in f or "items" in f)]
+    texts.append(fetch(ref, "sim/common/forever/item_sets_auto_gen.go", cache))
+    sets = item_sets(texts)
+    wanted = {i for s in sets.values() for ids in s.values() for i in ids}
+    spells = spell_effects(fetch(ref, "sim/core/spelldata/spells_auto_gen.go", cache), wanted)
+    out = {}
+    for sid, bonuses in sets.items():
+        for n, ids in bonuses.items():
+            st, other = {}, False
+            for i in ids:
+                s, o = bonus_stats(spells.get(i, []))
+                other = other or o or i not in spells
+                for k, v in s.items():
+                    st[k] = st.get(k, 0) + v
+            row = {}
+            if st:
+                row["st"] = st
+            if other:
+                row["x"] = True  # an effect Kitted does not score
+            out.setdefault(sid, {})[n] = row
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref", default=PINNED)
@@ -375,6 +517,8 @@ def main():
             if pseudo:
                 row["pw"] = pseudo
             scales[f"{cls}/{spec}/{label}"] = row
+
+    set_bonus = set_bonuses(args.ref, args.cache, files)
 
     raid_zones = {src[2] for row in items.values() for src in row.get("src", []) if src[0] == "d" and src[3] == 2}
     for row in items.values():
@@ -435,13 +579,15 @@ def main():
     write("Zones", "zones", zones, "Zone id -> English name, instance type.")
     write("Factions", "factions", factions, "Faction id -> English name.")
     write("SetProcs", "setProcs", set_procs, "Item set id -> pieces -> proc rate of that bonus.")
+    write("SetBonuses", "setBonuses", set_bonus,
+          "Item set id -> pieces -> stats (WoWSims' Stat numbers; x: part of it is not scored).")
     write("Loadouts", "loadouts", loadouts, "WoWSims' gear sets: spec, name, slot -> item and enchant.")
     write("Scales", "scales", scales, "WoWSims' stat weights (EP): spec, name, Stat -> weight, PseudoStat -> weight.")
     write("Meta", "meta", {k: v for k, v in meta.items()}, "Where the data came from.")
     for path, miss in missing_all.items():
         print(f"warning: {path}: no id for {', '.join(miss)}", file=sys.stderr)
     print(f"{len(items)} items, {len(enchants)} enchants, {len(npcs)} npcs, {len(zones)} zones, "
-          f"{len(loadouts)} loadouts, {len(scales)} scales from {args.ref[:10]}")
+          f"{len(loadouts)} loadouts, {len(scales)} scales, {len(set_bonus)} item sets from {args.ref[:10]}")
 
 
 if __name__ == "__main__":

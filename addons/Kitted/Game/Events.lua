@@ -46,6 +46,9 @@ frame:SetScript("OnEvent", function(_, event, arg, success)
     if success == false and arg then
       ns.ItemInfo.missing[arg] = true -- the server has no such item: loadouts leave it out
       rebuild = true
+    elseif arg and ns.ItemInfo.binding[arg] then
+      ns.ItemInfo.binding[arg] = nil -- a craft's bind type came: it may belong in the loadouts after all
+      rebuild = true
     end
     clearSoon()
   elseif CLEARS[event] then

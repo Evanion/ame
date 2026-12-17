@@ -58,9 +58,10 @@ local function options()
     professions = who.professions,
     knows = who.knows,
     exists = ns.ItemInfo.Exists,
+    bonuses = ns.Gear.Bonuses(KittedData),
     isBoP = function(id)
-      local bind = select(14, C_Item.GetItemInfo(id))
-      return bind == 1
+      local bind = ns.ItemInfo.Bind(id)
+      return bind == nil or bind == 1 -- not known yet: as if it binds on pickup, until the game says
     end,
   }
 end
@@ -195,8 +196,8 @@ local function bisState()
   for slot, v in pairs(shown) do
     gear[slot] = item(v.id)
   end
-  local score = ns.Gear.Score(ctx.scale, gear)
-  local mine = ns.Gear.Score(ctx.scale, ctx.gear)
+  local score = ns.Gear.Score(ctx.scale, gear, ctx.bonuses)
+  local mine = ns.Gear.Score(ctx.scale, ctx.gear, ctx.bonuses)
   if Window.mode == "mine" then
     s.score = Kit.Color("dim", "Score ") .. fmt(mine)
   else

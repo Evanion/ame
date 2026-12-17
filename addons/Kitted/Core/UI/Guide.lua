@@ -39,7 +39,8 @@ Guide.SECTIONS = {
   {
     "Set bonuses and effects",
     {
-      "Kitted counts a set's pieces with the new item in. Set bonuses are not scored yet.",
+      "Set bonuses that give stats count in every score, and a loadout takes a set's pieces when the bonus is "
+        .. "worth it. Bonuses that change a spell or proc are not scored.",
       "A proc that gives stats counts as how often it is up, times those stats; an on-use effect as its "
         .. "length over its cooldown. Other effects are not scored: the tooltip says so.",
     },

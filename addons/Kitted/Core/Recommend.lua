@@ -3,7 +3,8 @@
 --   preRaid: no raid drops
 --   lowEffort: quests, dungeon drops, vendors (Booty Bay badges among them) and crafting
 -- Only items the character can use (Core/Usable.lua). A crafted item that binds on pickup counts only when the
--- character has its profession. PvP items only when asked. Set bonuses are not weighed here. Pure.
+-- character has its profession. PvP items only when asked. A set's pieces go in when their bonuses make up for
+-- what they replace (opts.bonuses, Gear.Bonuses). Pure.
 local _, ns = ...
 
 local Recommend = {}
@@ -91,7 +92,7 @@ end
 -- Candidates(scale, items, stage, opts) -> what the stage allows, scored and grouped by where it goes:
 -- { slots = { [slot] = { entry } }, pairs = { [equipLoc] = { entry } }, mains, offs, twos, learn = { [item] = type } }
 -- entry = { item, score }. opts: { class, level, phase, professions = { [WoWSims profession] = true },
--- isBoP = function(id), knows = function(weaponType, twoHanded), pvp }.
+-- isBoP = function(id), knows = function(weaponType, twoHanded), pvp, bonuses = Gear.Bonuses' answer }.
 function Recommend.Candidates(scale, items, stage, opts)
   local who = { class = opts.class, level = opts.level, knows = opts.knows }
   local c = { slots = {}, pairs = {}, mains = {}, offs = {}, twos = {}, learn = {} }
@@ -215,9 +216,65 @@ function Recommend.Build(scale, items, stage, opts, c)
     end
   end
 
+  if opts.bonuses then
+    gear = Recommend.WithSets(scale, gear, bySlot, opts.bonuses)
+    total = ns.Gear.Score(scale, gear, opts.bonuses)
+  end
+
   local learn = {}
   for slot, item in pairs(gear) do
     learn[slot] = learnOf[item]
   end
   return gear, total, learn
+end
+
+-- WithSets(scale, gear, bySlot, bonuses) -> gear with set pieces in where their bonuses make up for the loss: for
+-- each set with bonuses, its best piece per armour slot, the cheapest swaps first, as many as score best
+function Recommend.WithSets(scale, gear, bySlot, bonuses)
+  local best = ns.Gear.Score(scale, gear, bonuses)
+  local ids = {}
+  for setId in pairs(bonuses) do
+    ids[#ids + 1] = setId
+  end
+  table.sort(ids) -- the same answer every time
+  for _, setId in ipairs(ids) do
+    local swaps = {}
+    for _, slot in ipairs(SINGLE) do
+      local piece
+      for _, entry in ipairs(bySlot[slot] or {}) do
+        if entry.item.setId == setId and (not piece or entry.score > piece.score) then
+          piece = entry
+        end
+      end
+      local now = gear[slot]
+      if piece and (not now or now.setId ~= setId) then
+        local loss = (now and ns.Gear.ItemScore(scale, now, slot) or 0) - piece.score
+        swaps[#swaps + 1] = { slot = slot, item = piece.item, loss = loss }
+      end
+    end
+    if #swaps > 0 then
+      table.sort(swaps, function(a, b)
+        if a.loss ~= b.loss then
+          return a.loss < b.loss
+        end
+        return a.slot < b.slot
+      end)
+      local try, keep = {}, nil
+      for slot, item in pairs(gear) do
+        try[slot] = item
+      end
+      for _, swap in ipairs(swaps) do
+        try[swap.slot] = swap.item
+        local score = ns.Gear.Score(scale, try, bonuses)
+        if score > best + 0.05 then
+          best, keep = score, {}
+          for slot, item in pairs(try) do
+            keep[slot] = item
+          end
+        end
+      end
+      gear = keep or gear
+    end
+  end
+  return gear
 end

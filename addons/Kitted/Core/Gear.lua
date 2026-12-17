@@ -150,3 +150,21 @@ function Gear.Compare(scale, gear, item, bonuses, canDualWield)
   end
   return best
 end
+
+-- Bonuses(data) -> { [setId] = { [pieces] = stats } } from Kitted_Data.setBonuses (WoWSims' set bonus spells, the
+-- stat part of each: a bonus that changes a spell or procs counts nothing), in Kitted's stat names; read once
+local bonusCache
+function Gear.Bonuses(data)
+  if not bonusCache then
+    bonusCache = {}
+    for setId, rows in pairs(data and data.setBonuses or {}) do
+      for pieces, row in pairs(rows) do
+        if row.st then
+          bonusCache[setId] = bonusCache[setId] or {}
+          bonusCache[setId][pieces] = ns.Stats.FromData(row.st)
+        end
+      end
+    end
+  end
+  return bonusCache
+end

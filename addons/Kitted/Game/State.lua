@@ -372,6 +372,7 @@ function State.Contexts()
         away = away,
         worn = isEquipped,
         canDualWield = who.canDualWield,
+        bonuses = ns.Gear.Bonuses(KittedData),
       }
     end
   end
@@ -382,8 +383,15 @@ function State.Contexts()
     local spec = ns.Specs.For(who.class, who.tree, nil, pick.spec)
     local scale = spec and State.ScaleFor(spec, pick.scale)
     if scale then
-      contexts[1] =
-        { name = "", spec = spec, scale = scale, gear = wornGear, worn = true, canDualWield = who.canDualWield }
+      contexts[1] = {
+        name = "",
+        spec = spec,
+        scale = scale,
+        gear = wornGear,
+        worn = true,
+        canDualWield = who.canDualWield,
+        bonuses = ns.Gear.Bonuses(KittedData),
+      }
     end
   end
   return contexts
