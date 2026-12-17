@@ -937,7 +937,7 @@ USERS = (
     "what each is scored as</span></div>"
     + user_row("Resto", "equipment set", "Restoration", "Restoration · Kitted", False)
     + user_row("Feral", "equipment set", "Feral (cat)", "Feral (cat) · Kitted", True)
-    + user_row("Tank", "equipment set", "Feral (bear)", "Bear · WoWSims", True)
+    + user_row("Tank", "equipment set", "Feral (bear)", "Feral (bear) · Kitted", True)
     + user_row("Primary", "talents, 9/32/10", "Feral (cat)", "Feral (cat) · Kitted", True)
     + user_row("Secondary", "talents, 7/0/44 · active", "Restoration", "Restoration, my weights", False)
     + "</div>"
@@ -951,7 +951,8 @@ SCALES = (
     + scale_item("Restoration", "Druid · Kitted", True)
     + scale_item("Restoration, my weights", "Druid · yours")
     + scale_item("Feral (cat)", "Druid · Kitted")
-    + scale_item("Bear", "Druid · WoWSims")
+    + scale_item("Feral (bear)", "Druid · Kitted, survival first")
+    + scale_item("Bear", "Druid · WoWSims, threat first")
     + scale_item("Bear, imported", "Druid · yours, from Pawn")
     + '<span style="flex: 1"></span>'
     + '<div style="display: flex; gap: 6px; padding: 8px">'

@@ -34,6 +34,12 @@ Scales.DEFAULTS = {
   -- them). Its caps are in Scales.CAPS.
   [2] = '( Pawn: v1: "Kitted Feral Cat": Ap=1, FeralAp=1, Strength=2.2, Agility=2.2, CritRating=2, '
     .. "HitRating=2.5, ExpertiseRating=2.2, HasteRating=1.2, MeleeDps=14, Stamina=0.1, Intellect=0.1, Spirit=0.05 )",
+  -- Kitted's Bear scale, survival first, in stamina: what keeps a bear up (stamina, armor, which bear form multiplies
+  -- 4.6 times, agility for dodge and armor, defense up to the cap), then threat (expertise and hit, up to their caps).
+  -- WoWSims' Bear scale, weighted for threat, is the other choice.
+  [3] = '( Pawn: v1: "Kitted Bear (survival)": Stamina=1, Agility=0.8, Armor=0.12, BonusArmor=0.05, '
+    .. "DefenseRating=1.2, DodgeRating=0.6, ExpertiseRating=0.5, HitRating=0.4, Strength=0.25, Ap=0.1, FeralAp=0.1, "
+    .. "CritRating=0.1, HasteRating=0.1 )",
   -- the developer's Restoration druid scale for Forever phase 1
   [4] = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, SpellHasteRating=10, '
     .. "HasteRating=10, Mp5=0.9, Intellect=0.45, Stamina=0.2 )",
