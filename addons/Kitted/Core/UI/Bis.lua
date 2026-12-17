@@ -114,6 +114,7 @@ local function picker(s)
           rank = i,
           spell = c.spell,
           name = c.name,
+          item = c.item,
           note = c.note,
           score = c.score,
           picked = c.picked,

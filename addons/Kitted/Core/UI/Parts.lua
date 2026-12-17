@@ -299,6 +299,16 @@ Layout.Register("segmented", {
 
 -- ---------------------------------------------------------------------------------------------------- dollslot
 
+-- an enchant's tooltip: its item's (the formula, scroll or kit, which says what it does) when the data has one; else
+-- its effect's spell, which the game shows only as "Passive"
+local function enchantTip(item, spell)
+  if item then
+    GameTooltip:SetItemByID(item)
+  elseif spell then
+    GameTooltip:SetSpellByID(spell)
+  end
+end
+
 -- the enchant's name: the game's, or the data's while the game has not loaded the spell
 local function enchantName(spell, fallback)
   local name = spell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spell)
@@ -366,7 +376,7 @@ Layout.Register("dollslot", {
       if GameTooltip then
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if self.spell then
-          GameTooltip:SetSpellByID(self.spell)
+          enchantTip(self.item, self.spell)
         else
           GameTooltip:SetText("No enchant in this list", 1, 1, 1, 1, true)
         end
@@ -413,7 +423,7 @@ Layout.Register("dollslot", {
     f.ench:SetPoint(side, f.big, other, 6 * dir, 0)
     local row = p.enchant and KittedData and KittedData.enchants and KittedData.enchants[p.enchant]
     local spell = row and row.spell
-    f.ench.spell = spell
+    f.ench.spell, f.ench.item = spell, row and row.item
     if spell and C_Spell and C_Spell.GetSpellTexture then
       f.ench.tex:SetTexture(C_Spell.GetSpellTexture(spell))
       f.ench.tex:Show()
@@ -659,6 +669,7 @@ Layout.Register("enchantchoice", {
     rank = "number",
     spell = "number?",
     name = "string?", -- the data's name, while the game has not loaded the spell
+    item = "number?", -- the enchant's item (formula, scroll or kit): its tooltip says what the enchant does
     note = "string",
     score = "string",
     picked = "boolean?",
@@ -692,9 +703,9 @@ Layout.Register("enchantchoice", {
       dispatch(ctx, self.props.action, self.props.payload)
     end)
     f:SetScript("OnEnter", function(self)
-      if GameTooltip and self.props.spell then
+      if GameTooltip and (self.props.spell or self.props.item) then
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetSpellByID(self.props.spell)
+        enchantTip(self.props.item, self.props.spell)
         GameTooltip:Show()
       end
     end)

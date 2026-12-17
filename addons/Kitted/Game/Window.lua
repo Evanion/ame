@@ -260,6 +260,7 @@ local function bisState()
       s.choices[i] = {
         spell = e.spell,
         name = e.n,
+        item = e.item,
         note = gives ~= "" and (gives .. " \194\183 " .. from) or from,
         score = row.score > 0 and fmt(row.score) or "\226\128\148", -- a dash: the scale weighs none of it
         picked = row.id == current,
