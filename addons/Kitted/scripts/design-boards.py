@@ -677,6 +677,29 @@ TIP_OTHER_SET = game_tip(
     + tip_line("Wearing now: Resto. The Bear set counts anyway.", "", DIM),
 )
 
+TIP_OFF_HAND = game_tip(
+    "Penelope's Rose",
+    "rare",
+    tip_line(f'<span><span style="color: {ACCENT_HEX}">Kitted</span> · your equipment sets</span>', "", WHITE)
+    + tip_line(
+        f'<span>Set Resto: <span style="color: {Q["rare"]}">[Rod of the Ogre Magi]</span></span>',
+        UP_ARROW + "+14.2",
+        SOFT,
+        UP,
+    )
+    + tip_line(
+        f'<span>With your <span style="color: {Q["rare"]}">[Lifeforce Dirk]</span> in the main hand</span>',
+        "",
+        DIM,
+    )
+    + tip_line(
+        f'<span>Set Bear: <span style="color: {Q["rare"]}">[Staff of Jordan]</span></span>',
+        "needs a main hand",
+        SOFT,
+        DIM,
+    ),
+)
+
 BOARDS["Rename.dc.html"] = (
     "Naming a loadout of yours (G11)",
     W,
@@ -691,14 +714,15 @@ BOARDS["Rename.dc.html"] = (
 )
 
 BOARDS["Tooltip.dc.html"] = (
-    "Tooltip lines: score, change, sets, proc, BiS (G1, G4, G5, G7, G12)",
-    4 * 300 + 5 * 16,
+    "Tooltip lines: score, change, sets, proc, BiS, an off hand against a two-hander (G1, G4, G5, G7, G12)",
+    5 * 300 + 6 * 16,
     280,
     '<div style="display: flex; gap: 16px; padding: 16px">'
     + TIP_UPGRADE
     + TIP_PROC
     + TIP_WORSE
     + TIP_OTHER_SET
+    + TIP_OFF_HAND
     + "</div>",
 )
 

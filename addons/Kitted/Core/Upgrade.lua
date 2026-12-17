@@ -2,14 +2,15 @@
 -- scored with its own scale. Pure: the game layer builds the contexts.
 --
 -- context = { name, spec, scale, gear = { [slot] = item }, bonuses?, canDualWield?, worn = true for what is worn,
---             away = { [slot] = true } for a set's items not on the character (in the bank) }
+--             away = { [slot] = true } for a set's items not on the character (in the bank),
+--             mains = { item } one-hand main hands the player owns, to go with an off hand against a two-hander }
 local _, ns = ...
 
 local Upgrade = {}
 ns.Upgrade = Upgrade
 
 -- Evaluate(item, contexts) -> rows, sorted best change first:
--- { context, delta, pct?, slot, replaced = { [slot] = item }, setNow?, setWith? }
+-- { context, delta, pct?, slot, replaced = { [slot] = item }, setNow?, setWith?, with?, needsMain? }
 -- A context whose gear already holds this item, or where it cannot go, is left out.
 function Upgrade.Evaluate(item, contexts)
   local rows = {}
@@ -18,14 +19,16 @@ function Upgrade.Evaluate(item, contexts)
     for _, worn in pairs(context.gear) do
       holds = holds or worn.id == item.id
     end
-    local best = not holds and ns.Gear.Compare(context.scale, context.gear, item, context.bonuses, context.canDualWield)
+    local best = not holds
+      and ns.Gear.Compare(context.scale, context.gear, item, context.bonuses, context.canDualWield, context.mains)
     if best then
       local before = 0
       for slot, replaced in pairs(best.replaced) do
         before = before + ns.Gear.ItemScore(context.scale, replaced, slot)
       end
       local row = { context = context, delta = best.delta, slot = best.slot, replaced = best.replaced }
-      if before > 0 then
+      row.with, row.needsMain = best.with, best.needsMain
+      if before > 0 and not best.needsMain then
         row.pct = best.delta / before * 100
       end
       if item.setId then

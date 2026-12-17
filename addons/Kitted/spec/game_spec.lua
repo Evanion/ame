@@ -49,6 +49,11 @@ local function stubGame()
     npcs = {},
     factions = {},
   }
+  _G.C_Container = {
+    GetContainerNumSlots = function()
+      return 0
+    end,
+  }
   _G.UnitFactionGroup = function()
     return "Horde"
   end
