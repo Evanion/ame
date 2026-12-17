@@ -45,6 +45,9 @@ Stats.FROM_WOWSIMS = {
   [35] = "natureResistance",
   [36] = "shadowResistance",
   [39] = "hp5",
+  -- not WoWSims': Kitted's number for crit with melee and ranged attacks only (old items such as Blackhand's
+  -- Breadth say so; Forever's own items give crit for everything), set in scripts/data-overrides.json
+  [118] = "meleeCrit",
 }
 
 -- every name Kitted knows, for checks
@@ -187,7 +190,7 @@ Stats.FROM_GAME = {
 -- FromGame(stats) -> GetItemStats' table under Kitted's names; unknown keys are left out
 -- Rating per 1% at level 60 (docs/research/stat-caps.md). Kitted's data counts these stats in rating; Forever's
 -- tooltips and Pawn count them in percent, so a Pawn weight is per 1% and Kitted's own is per rating point.
-Stats.PER_PCT = { hit = 10, crit = 14, haste = 10, expertise = 10 }
+Stats.PER_PCT = { hit = 10, crit = 14, meleeCrit = 14, haste = 10, expertise = 10 }
 
 -- PawnWeight(stat, w) -> the weight per 1% (as Pawn and the Scales tab show it) for Kitted's weight per rating point
 function Stats.PawnWeight(stat, w)

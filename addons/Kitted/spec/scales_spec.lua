@@ -16,6 +16,13 @@ describe("Pawn strings", function()
     assert.same({}, unknown)
   end)
 
+  it("counts melee-only crit for attack power scales, not for healers", function()
+    local resto = ns.Pawn.Parse(RESTO)
+    local cat = ns.Pawn.Parse('( Pawn: v1: "Cat": Ap=1, CritRating=28 )')
+    assert.equals(0, ns.Scales.Score(resto, { meleeCrit = 14 }))
+    assert.near(28, ns.Scales.Score(cat, { meleeCrit = 14 }), 1e-9)
+  end)
+
   it("weighs an item's 2% crit (28 rating) as 2 times the Pawn weight", function()
     local scale = ns.Pawn.Parse(RESTO)
     assert.near(24, ns.Scales.Score(scale, { crit = 28 }), 1e-9)
