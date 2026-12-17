@@ -50,9 +50,20 @@ local function item(id)
   return ns.State.Item(id) or nil
 end
 
+-- the character's own strength, agility, stamina, intellect and spirit, for procs that raise one by a share
+local BASE = { "strength", "agility", "stamina", "intellect", "spirit" }
+local function ownStats()
+  local out = {}
+  for i, stat in ipairs(BASE) do
+    out[stat] = UnitStat and select(2, UnitStat("player", i)) or nil
+  end
+  return out
+end
+
 local function options()
   local who = ns.State.Character()
   return {
+    base = ownStats(),
     class = who.class,
     faction = who.faction,
     level = who.level,
@@ -248,6 +259,7 @@ local function bisState()
       local gives = ns.Enchants.Text(e, ns.Compare.StatName)
       s.choices[i] = {
         spell = e.spell,
+        name = e.n,
         note = gives ~= "" and (gives .. " \194\183 " .. from) or from,
         score = row.score > 0 and fmt(row.score) or "\226\128\148", -- a dash: the scale weighs none of it
         picked = row.id == current,

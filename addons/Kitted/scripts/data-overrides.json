@@ -483,6 +483,24 @@
     "_2620": "Enchant Cloak - Greater Nature Resistance",
     "_cloak": "Cloak enchants not in Forever (checked in game): every resistance one but Fire Resistance, and Lesser Agility",
     "849": null,
-    "_849": "Enchant Cloak - Lesser Agility"
+    "_849": "Enchant Cloak - Lesser Agility",
+    "1": null,
+    "_1": "Rockbiter Weapon (Sharpen Blade's effect): a shaman's temporary imbue",
+    "249": null,
+    "_249": "Enchant Weapon - Minor Beastslayer: not in Forever",
+    "853": null,
+    "_853": "Enchant Weapon - Lesser Beastslayer: not in Forever",
+    "2603": null,
+    "_2603": "Eternium Fishing Line: fishing poles only",
+    "8216": {
+      "_name": "Enchant Weapon - Insight (spell 1248758): a spell cast has a 35% chance, once in 45 s, to give Insight (spell 1299796): +100% spirit for 10 s",
+      "pct": {
+        "stat": 13,
+        "pct": 100,
+        "chance": 0.35,
+        "icd": 45,
+        "dur": 10
+      }
+    }
   }
 }

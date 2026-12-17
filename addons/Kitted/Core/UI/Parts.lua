@@ -299,8 +299,10 @@ Layout.Register("segmented", {
 
 -- ---------------------------------------------------------------------------------------------------- dollslot
 
-local function enchantName(spell)
-  return spell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spell) or nil
+-- the enchant's name: the game's, or the data's while the game has not loaded the spell
+local function enchantName(spell, fallback)
+  local name = spell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spell)
+  return (name and name ~= "") and name or fallback
 end
 
 -- inventory slot number -> the game's slot name, for its empty-slot picture
@@ -409,8 +411,8 @@ Layout.Register("dollslot", {
     f.ring:SetShown(p.picked == true)
     f.ench:ClearAllPoints()
     f.ench:SetPoint(side, f.big, other, 6 * dir, 0)
-    local spell = p.enchant and KittedData and KittedData.enchants and KittedData.enchants[p.enchant]
-    spell = spell and spell.spell
+    local row = p.enchant and KittedData and KittedData.enchants and KittedData.enchants[p.enchant]
+    local spell = row and row.spell
     f.ench.spell = spell
     if spell and C_Spell and C_Spell.GetSpellTexture then
       f.ench.tex:SetTexture(C_Spell.GetSpellTexture(spell))
@@ -438,7 +440,7 @@ Layout.Register("dollslot", {
     f.enchText:SetPoint("TOP" .. side, x * dir, -31)
     f.enchText:SetPoint("TOP" .. other, 0, -31)
     f.enchText:SetJustifyH(side)
-    f.enchText:SetText(p.id and enchantName(spell) or "")
+    f.enchText:SetText(p.id and enchantName(spell, row and row.n) or "")
   end,
   size = function()
     return 250, 46
@@ -656,6 +658,7 @@ Layout.Register("enchantchoice", {
   props = {
     rank = "number",
     spell = "number?",
+    name = "string?", -- the data's name, while the game has not loaded the spell
     note = "string",
     score = "string",
     picked = "boolean?",
@@ -706,7 +709,7 @@ Layout.Register("enchantchoice", {
     f.icon.tex:SetTexture(texture)
     f.icon.tex:SetShown(texture ~= nil)
     Kit.Box(f.icon, "slotEmpty", "q2")
-    f.name:SetText(enchantName(p.spell) or "")
+    f.name:SetText(enchantName(p.spell, p.name) or "")
     f.note:SetText(p.note)
     f.score:SetText(p.score)
   end,

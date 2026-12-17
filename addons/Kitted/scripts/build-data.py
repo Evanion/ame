@@ -206,7 +206,7 @@ def item(i, npcs):
 
 
 def enchant(e, npcs):
-    out = {"t": e.get("type", 0), "q": e.get("quality", 0)}
+    out = {"t": e.get("type", 0), "q": e.get("quality", 0), "n": e.get("name", "")}
     src = [source(s, npcs) for s in e.get("sources", [])]
     if src:
         out["src"] = src
