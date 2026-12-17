@@ -43,6 +43,7 @@ local function stubGame()
       [2] = { t = 3, q = 3, l = 60, a = 2, st = { [2] = 10 } }, -- bear shoulders: 10 stamina
       [3] = { t = 3, q = 4, l = 60, a = 2, st = { [2] = 20 } }, -- a better tank piece: 20 stamina
       [4] = { t = 3, q = 4, l = 60, a = 3, st = { [2] = 40 } }, -- mail: a druid cannot wear it
+      [5] = { t = 13, h = 1, q = 3, l = 60, w = 4, st = { [4] = 20 } }, -- a one-hand mace in the bank
     },
     scales = { ["druid/feralbear/Bear"] = { spec = 3, name = "Bear", w = { [2] = 1 } } },
     zones = {},
@@ -54,6 +55,9 @@ local function stubGame()
       return 0
     end,
   }
+  _G.GetRealmName = function()
+    return "Forever"
+  end
   _G.UnitFactionGroup = function()
     return "Horde"
   end
@@ -147,6 +151,24 @@ describe("the game layer", function()
     assert.equals(3, item.id)
     assert.equals("Tank", rows[1].context.name)
     assert.equals(10, rows[1].delta)
+  end)
+
+  it("remembers the bank when it is open, and pairs an off hand with a main hand from it", function()
+    _G.C_Container = {
+      GetContainerNumSlots = function(bag)
+        return bag == -1 and 1 or 0
+      end,
+      GetContainerItemLink = function(bag)
+        return bag == -1 and "|cff0070dd|Hitem:5::::::::60:::::|h[Mace]|h|r" or nil
+      end,
+    }
+    ns.State.ScanBank()
+    assert.same({ "|cff0070dd|Hitem:5::::::::60:::::|h[Mace]|h|r" }, ns.State.Bank())
+    _G.C_Container.GetContainerNumSlots = function()
+      return 0 -- the bank closed: Kitted keeps what it saw
+    end
+    local mains = ns.State.Mains({}, {})
+    assert.equals(5, mains[1].id)
   end)
 
   it("says false for an item the character cannot wear", function()

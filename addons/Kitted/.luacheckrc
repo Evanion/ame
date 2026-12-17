@@ -15,7 +15,7 @@ ignore = {
 
 read_globals = {
   "SlashCmdList", "print", "CreateFrame", "C_Timer", "UIParent", "GameTooltip", "hooksecurefunc",
-  "C_Item", "C_TooltipInfo", "TooltipDataProcessor", "C_Container", "NUM_BAG_SLOTS", "C_Spell", "C_Traits", "C_AddOns", "Enum",
+  "C_Item", "C_TooltipInfo", "TooltipDataProcessor", "C_Container", "NUM_BAG_SLOTS", "NUM_BANKBAGSLOTS", "GetRealmName", "C_Spell", "C_Traits", "C_AddOns", "Enum",
   "GetItemSpell", "GetInventoryItemLink", "GetInventorySlotInfo", "UnitClass", "UnitFactionGroup", "InCombatLockdown",
   "GetInventoryItemID", "UnitLevel", "GetProfessions", "GetProfessionInfo", "C_SkillInfo", "C_EquipmentSet",
   "C_SpecializationInfo", "GetNumSpecGroups", "ItemRefTooltip", "ContainerFrameUtil_EnumerateContainerFrames",
