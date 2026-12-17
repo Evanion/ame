@@ -6,6 +6,7 @@ local CORE = {
   "Core/Scales.lua",
   "Core/Items.lua",
   "Core/Procs.lua",
+  "Core/Talents.lua",
   "Core/Gear.lua",
   "Core/Usable.lua",
   "Core/Recommend.lua",

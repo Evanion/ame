@@ -9,6 +9,7 @@ local FILES = {
   "Core/Scales.lua",
   "Core/Items.lua",
   "Core/Procs.lua",
+  "Core/Talents.lua",
   "Core/Gear.lua",
   "Core/Usable.lua",
   "Core/Recommend.lua",
@@ -404,6 +405,33 @@ describe("the game layer", function()
     ns.State.Pick("group:2", 2, nil)
     assert.equals(2, ns.State.Users()[5].spec)
     assert.is_false(ns.State.Users()[5].guessed)
+  end)
+
+  it("adds the active talents' weight: Bloom with Nature's Splendor makes spirit worth more", function()
+    _G.GetNumSpecGroups = function()
+      return 2
+    end
+    _G.IsPlayerSpell = function(id)
+      return id == ns.Talents.BLOOM or id == ns.Talents.SPLENDOR
+    end
+    local scale = ns.State.Contexts()[1].scale
+    assert.near(1.4 + 0.76, scale.weights.spirit, 0.01)
+    assert.equals("Bloom, with Nature's Splendor's longer HoTs", scale.talents[1].why)
+    local W = ns.Window
+    W.tab = "scales"
+    W.selected = nil
+    local found
+    local function find(node)
+      if node.id == "sc.talents" then
+        found = node.props.text
+      end
+      for _, c in ipairs(node.children or {}) do
+        find(c)
+      end
+    end
+    find(W.Tree())
+    assert.truthy(found and found:find("Your Secondary talents add", 1, true))
+    _G.IsPlayerSpell = nil
   end)
 
   it("copies a read-only scale to your own, edits a weight, and imports a Pawn string", function()

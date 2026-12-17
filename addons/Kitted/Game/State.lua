@@ -6,10 +6,10 @@ local State = {}
 ns.State = State
 
 local items = {} -- link or id -> item
-local character, contexts
+local character, contexts, known
 
 function State.Clear()
-  character, contexts = nil, nil
+  character, contexts, known = nil, nil, nil
 end
 
 function State.ClearItems()
@@ -113,6 +113,54 @@ function State.Points(group)
     points[index] = select(7, C_SpecializationInfo.GetSpecializationInfo(index, false, false, nil, nil, group)) or 0
   end
   return points
+end
+
+-- Known(group) -> { [spellID] = rank } for the talents of a group Kitted weighs (Core/Talents.lua). Forever's
+-- talents are traits: each node's active entry names its spell. The active group falls back on the spells known.
+function State.Known(group)
+  known = known or {}
+  if known[group] then
+    return known[group]
+  end
+  local out = {}
+  local getConfig = C_SpecializationInfo.GetCombatConfigIDForSpecGroup
+  local configID = getConfig and getConfig(group)
+  local info = configID and C_Traits and C_Traits.GetConfigInfo(configID)
+  local treeID = info and info.treeIDs and info.treeIDs[1]
+  for _, nodeID in ipairs(treeID and C_Traits.GetTreeNodes(treeID) or {}) do
+    local node = C_Traits.GetNodeInfo(configID, nodeID)
+    local entry = node and (node.activeRank or 0) > 0 and node.activeEntry
+    local e = entry and C_Traits.GetEntryInfo(configID, entry.entryID)
+    local def = e and e.definitionID and C_Traits.GetDefinitionInfo(e.definitionID)
+    if def and def.spellID then
+      out[def.spellID] = node.activeRank
+    end
+  end
+  local active = C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup() or 1
+  if next(out) == nil and group == active and IsPlayerSpell then
+    for _, id in ipairs({ ns.Talents.BLOOM, ns.Talents.SPLENDOR }) do
+      out[id] = IsPlayerSpell(id) and 1 or nil
+    end
+  end
+  known[group] = out
+  return out
+end
+
+-- GroupFor(spec) -> the talent group scored as this spec (the player's pick, else its points), else the active one
+function State.GroupFor(spec)
+  local who = State.Character()
+  local groups = GetNumSpecGroups and GetNumSpecGroups() or 1
+  KittedDB.groupSpecs = KittedDB.groupSpecs or {}
+  if ns.Specs.For(who.class, who.tree, nil, (KittedDB.groupSpecs[who.group] or {}).spec) == spec then
+    return who.group
+  end
+  for group = 1, math.max(1, groups) do
+    local pick = KittedDB.groupSpecs[group] or {}
+    if ns.Specs.For(who.class, State.Tree(group), nil, pick.spec) == spec then
+      return group
+    end
+  end
+  return who.group
 end
 
 -- Tree(group) -> the talent tree with the most points spent (Forever's talents are classic ones: the game's
@@ -239,8 +287,10 @@ function State.DefaultRef(spec)
 end
 
 -- ScaleFor(spec, picked) -> the scale the player put on the set or talent group, else the spec's default
+-- with the weight the talents of the group scored as that spec add (Core/Talents.lua)
 function State.ScaleFor(spec, picked)
-  return State.Scale(picked) or State.Scale(State.DefaultRef(spec))
+  local scale = State.Scale(picked) or State.Scale(State.DefaultRef(spec))
+  return ns.Talents.Apply(scale, State.Known(State.GroupFor(spec)))
 end
 
 -- Users() -> who is scored with what: each equipment set and talent group, its spec and scale, and whether Kitted

@@ -470,6 +470,15 @@ local function scalesState()
       and (r.source == "kitted" and "Kitted's, read-only" or r.source == "wowsims" and "WoWSims', read-only" or "yours")
     or ""
   s.rows = ns.ScalesTab.Rows(s.scale, s.own)
+  for _, u in ipairs(s.users) do -- what the talents add to this scale where a set or group uses it (Core/Talents.lua)
+    local group = tonumber(u.key:match("^group:(%d+)$") or "") or (u.spec and ns.State.GroupFor(u.spec))
+    if group and u.scale == s.selected and not s.talents then
+      local adds = ns.Talents.Adds(s.scale, ns.State.Known(group))
+      s.talents = ns.Talents.Text(adds, group == 1 and "Primary" or "Secondary", ns.ScalesTab.Label, function(part)
+        return ns.Kit.Color("text", part)
+      end)
+    end
+  end
   Window.weightCount = #s.rows
   if Window.exportScale then
     s.export = ns.Pawn.Format(s.scale)
