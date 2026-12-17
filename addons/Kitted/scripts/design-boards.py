@@ -1082,6 +1082,8 @@ BOARDS["Guide.dc.html"] = (
                 "is worth it. Bonuses that change a spell or proc are not scored.",
                 "A proc that gives stats counts as how often it is up, times those stats; an on-use effect as its "
                 "length over its cooldown. Other effects are not scored: the tooltip says so.",
+                "Idols, librams and totems: an estimate from Forever's best-in-slot lists, in the spec's main stat. "
+                "One no list names is not scored.",
             ],
         )
         + f'<div style="color: {DIM}">More below: scroll</div>'
