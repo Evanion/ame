@@ -118,6 +118,7 @@ local function nameButton(parent, size)
   b.fs = Kit.Text(b, { size = size or 12 })
   b.fs:SetPoint("LEFT")
   b.fs:SetPoint("RIGHT")
+  b.fs:SetWordWrap(false) -- too long: cut with "..."
   b:SetHeight((size or 12) + 4)
   b:SetScript("OnEnter", function(self)
     Item.Tip(self, self.id)
@@ -522,6 +523,45 @@ Layout.Register("choice", {
     f.click = function()
       dispatch(ctx, f.props.action, f.props.payload)
     end
+    -- the names in the room left of the score: the second gives way first, but each keeps half the room
+    f.fit = function()
+      if not f.props then
+        return
+      end
+      local shown = {}
+      for i, name in ipairs(f.names) do
+        if f.props.ids[i] then
+          shown[#shown + 1] = name
+        end
+      end
+      local plus = #shown > 1 and textWidth(f.plus) or 0
+      local room = math.max(40, f:GetWidth() - f.x - textWidth(f.score) - 16 - plus)
+      local widths = {}
+      for i, name in ipairs(shown) do
+        widths[i] = name:Natural() + 2
+      end
+      if #shown > 1 and widths[1] + widths[2] > room then
+        widths[1] = math.min(widths[1], math.max(room / 2, room - widths[2]))
+        widths[2] = room - widths[1]
+      elseif shown[1] then
+        widths[1] = math.min(widths[1], room)
+      end
+      local nx = f.x
+      f.plus:Hide()
+      for i, name in ipairs(shown) do
+        name:ClearAllPoints()
+        name:SetPoint("TOPLEFT", nx, -6)
+        name:SetWidth(widths[i])
+        nx = nx + widths[i]
+        if shown[i + 1] then
+          f.plus:ClearAllPoints()
+          f.plus:SetPoint("LEFT", name, "RIGHT", 0, 0)
+          f.plus:Show()
+          nx = nx + plus
+        end
+      end
+    end
+    f:SetScript("OnSizeChanged", f.fit)
     return f
   end,
   update = function(f, p)
@@ -546,23 +586,12 @@ Layout.Register("choice", {
         x = x + (p.ids[i] and 32 or 0)
       end
     end
-    local nx = x
-    f.plus:Hide()
+    f.x = x
     for i, name in ipairs(f.names) do
       name:SetItem(p.ids[i])
-      name:ClearAllPoints()
-      if p.ids[i] then
-        name:SetPoint("TOPLEFT", nx, -6)
-        name:SetWidth(math.min(name:Natural() + 2, 230))
-        nx = nx + name:GetWidth()
-        if p.ids[i + 1] then
-          f.plus:ClearAllPoints()
-          f.plus:SetPoint("LEFT", name, "RIGHT", 0, 0)
-          f.plus:Show()
-          nx = nx + textWidth(f.plus)
-        end
-      end
     end
+    f.score:SetText(p.score)
+    f.fit()
     f.note:ClearAllPoints()
     f.note:SetPoint("BOTTOMLEFT", x, 6)
     f.note:SetPoint("RIGHT", f.score, "LEFT", -8, 0)
@@ -570,8 +599,8 @@ Layout.Register("choice", {
     f.note:SetText(p.note)
     f.score:SetText(p.score)
   end,
-  size = function(_, p)
-    return 400, #p.ids > 1 and 44 or 40
+  size = function()
+    return 400, 40
   end,
 })
 
