@@ -303,9 +303,33 @@ local function enchantName(spell)
   return spell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spell) or nil
 end
 
+-- inventory slot number -> the game's slot name, for its empty-slot picture
+local EMPTY_ART = {
+  "HeadSlot",
+  "NeckSlot",
+  "ShoulderSlot",
+  "ShirtSlot",
+  "ChestSlot",
+  "WaistSlot",
+  "LegsSlot",
+  "FeetSlot",
+  "WristSlot",
+  "HandsSlot",
+  "Finger0Slot",
+  "Finger1Slot",
+  "Trinket0Slot",
+  "Trinket1Slot",
+  "BackSlot",
+  "MainHandSlot",
+  "SecondaryHandSlot",
+  "RangedSlot",
+  "TabardSlot",
+}
+
 Layout.Register("dollslot", {
   props = {
     slot = "string",
+    inv = "number?", -- the inventory slot: its empty-slot picture when nothing is in it
     id = "number?",
     enchant = "number?",
     enchantable = "boolean?",
@@ -362,7 +386,13 @@ Layout.Register("dollslot", {
     f.big:ClearAllPoints()
     f.big:SetPoint(side, 0, 0)
     f.big:SetItem(p.id)
-    f.big:SetAlpha(p.id and 1 or 0.6)
+    local art = not p.id and p.inv and EMPTY_ART[p.inv]
+    if art then
+      local _, texture = GetInventorySlotInfo(art) -- the game's own empty-slot picture
+      f.big.tex:SetTexture(texture)
+      f.big.tex:Show()
+    end
+    f.big:SetAlpha(p.id and 1 or 0.8)
     f.ring:SetShown(p.picked == true)
     f.ench:ClearAllPoints()
     f.ench:SetPoint(side, f.big, other, 6 * dir, 0)

@@ -53,6 +53,7 @@ local function slot(s, n, right)
     type = "dollslot",
     props = {
       slot = Bis.NAMES[n],
+      inv = n,
       id = v.id,
       enchant = v.enchant,
       enchantable = Bis.ENCHANTABLE[n] and s.mode == "loadout" or nil, -- your set: only the enchants it has

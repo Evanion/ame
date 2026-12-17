@@ -253,9 +253,12 @@ WEAPONS = [
 
 def big_slot(slot, quality, picked=False):
     if not quality:
+        # the game's own empty-slot picture for the slot (GetInventorySlotInfo), sketched: grey slot art
         return (
-            f'<div title="{slot}" style="width: 37px; height: 37px; flex: none; box-sizing: border-box; '
-            f'background: #151515; border: 1px solid #2c2c2c; opacity: 0.6"></div>'
+            f'<div title="{slot}: the game\'s empty-slot picture" aria-label="{slot}, empty" style="width: 37px; '
+            f"height: 37px; flex: none; box-sizing: border-box; display: flex; align-items: center; "
+            f"justify-content: center; font-size: 9px; color: #8a8a8a; "
+            f'background: radial-gradient(circle, #4a4a4a, #1e1e1e 75%); border: 1px solid #2c2c2c">{slot}</div>'
         )
     ring = f"; box-shadow: 0 0 0 2px {ACCENT_HEX}" if picked else ""
     return (
