@@ -436,5 +436,33 @@
         }
       }
     }
+  },
+  "addItems": {
+    "_note": "Items WoWSims' data does not have, whole rows in Items.lua's form; values from the tooltip.",
+    "278913": {
+      "_name": "Umbrinoth's Heart: neck, bind on pickup, item level 72, requires 60; +12 Stamina, +10 Intellect, +11 Spirit, Equip: healing up to 40 and damage up to 13 (wowtbc.gg's tooltip). Drops from Umbrinoth in The Barrow Deeps.",
+      "t": 2,
+      "q": 4,
+      "l": 72,
+      "r": 60,
+      "p": 1,
+      "st": {
+        "3": 10,
+        "2": 12,
+        "13": 11,
+        "4": 40,
+        "5": 13
+      },
+      "src": [
+        [
+          "d",
+          0,
+          16871,
+          2,
+          "Umbrinoth"
+        ]
+      ],
+      "raid": true
+    }
   }
 }
