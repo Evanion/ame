@@ -9,6 +9,8 @@ local CORE = {
   "Core/Gear.lua",
   "Core/Usable.lua",
   "Core/Recommend.lua",
+  "Core/Enchants.lua",
+  "Core/Loadouts.lua",
 }
 
 local function item(id, equipLoc, stats, extra)
@@ -310,5 +312,34 @@ describe("Healing procs", function()
     local wisp = { on = "proc", chance = 1, icd = 10, heal = 720 }
     assert.near(150, ns.Procs.Value({ weights = { healing = 1 } }, wisp), 1e-9)
     assert.equals(0, ns.Procs.Value({ weights = { attackPower = 1 } }, wisp))
+  end)
+end)
+
+describe("Enchants", function()
+  local ns = load(CORE)
+  local scale = { weights = { healing = 1, spirit = 1.4 } }
+  local who = { class = "DRUID", professions = {} }
+  local enchants = {
+    [1] = { t = 6, st = { [4] = 24 } }, -- bracer, healing
+    [2] = { t = 6, st = { [13] = 20 } }, -- bracer, spirit: 28 under the scale
+    [3] = { t = 13, et = 1, st = { [4] = 81 } }, -- two-hand only
+    [4] = { t = 13, et = 2, st = { [13] = 9 } }, -- shield only
+    [5] = { t = 13, st = { [4] = 55 } }, -- any weapon
+    [6] = { t = 6, cls = { 1 }, st = { [4] = 99 } }, -- warriors only
+    [7] = { t = 10 }, -- no stats: speed
+  }
+
+  it("picks the best that fits the item and the class", function()
+    assert.equals(2, ns.Enchants.Best(scale, enchants, { equipLoc = "INVTYPE_WRIST" }, 9, who))
+    assert.equals(3, ns.Enchants.Best(scale, enchants, { equipLoc = "INVTYPE_2HWEAPON" }, 16, who))
+    assert.equals(5, ns.Enchants.Best(scale, enchants, { equipLoc = "INVTYPE_WEAPON" }, 16, who))
+    assert.equals(4, ns.Enchants.Best(scale, enchants, { equipLoc = "INVTYPE_SHIELD" }, 17, who))
+    assert.is_nil(ns.Enchants.Best(scale, enchants, { equipLoc = "INVTYPE_FEET" }, 8, who))
+  end)
+
+  it("go into Kitted's loadouts", function()
+    local items = { ns.Items.FromData(10, { t = 6, q = 3, l = 60, st = { [4] = 20 } }) }
+    local loadout = ns.Loadouts.Kitted(scale, items, "raid", { class = "DRUID", level = 60, enchants = enchants })
+    assert.same({ id = 10, e = 2 }, loadout.slots[9])
   end)
 end)

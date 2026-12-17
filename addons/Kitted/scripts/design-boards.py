@@ -226,7 +226,7 @@ OWNED = f'<span style="color: {ACCENT_HEX}">Owned</span> · '
 # slot, item, quality, source, owned, enchant (None: the slot takes none)
 LEFT = [
     ("Head", "Wildheart Cowl", "rare", "Scholomance · Darkmaster Gandling", True, "Lesser Arcanum of Voracity"),
-    ("Neck", "Animated Chain Necklace", "rare", "Stratholme", False, None),
+    ("Neck", "Animated Chain Necklace", "rare", "Stratholme", False, "Healing Power"),
     ("Shoulder", "Wildheart Spaulders", "rare", "Upper Blackrock Spire · Gyth", False, ""),
     ("Back", "Hide of the Wild", "rare", "Leatherworking", True, "Greater Resistance"),
     ("Chest", "Wildheart Vest", "rare", "Upper Blackrock Spire · Drakkisath", True, "Greater Stats"),
@@ -1093,6 +1093,8 @@ BOARDS["Guide.dc.html"] = (
                 "only with the profession.",
                 "Only your faction's items, quests and vendors. Unique-Equipped limits hold: one Watchers' signet, "
                 "two crafted tier 1 pieces.",
+                "Each slot of Kitted's loadouts gets the enchant whose stats score best on its item. Enchants that "
+                "only proc or give speed are left out.",
                 "Click a slot for every choice, ranked. Weapons rank as both hands. My set shows the set as it is.",
                 "With AME or Auctionator: the loadout menu's Shopping list makes a list of what you don't own and "
                 "could buy.",

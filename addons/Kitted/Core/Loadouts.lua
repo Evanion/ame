@@ -11,13 +11,15 @@ Loadouts.NAMES = { raid = "Raid BiS", preRaid = "Pre-raid BiS", lowEffort = "Low
 -- WoWSims' ItemSlot order -> the game's inventory slots
 Loadouts.FROM_WOWSIMS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
 
--- Kitted(scale, items, stage, opts) -> a loadout, its candidates (for the slot lists), and what to learn
+-- Kitted(scale, items, stage, opts) -> a loadout, its candidates (for the slot lists), and what to learn. With
+-- opts.enchants (Kitted_Data's), each slot also gets the enchant that scores best on its item (Core/Enchants.lua).
 function Loadouts.Kitted(scale, items, stage, opts)
   local c = ns.Recommend.Candidates(scale, items, stage, opts)
   local gear, _, learn = ns.Recommend.Build(scale, items, stage, opts, c)
   local slots = {}
   for slot, item in pairs(gear) do
-    slots[slot] = { id = item.id }
+    local e = opts.enchants and ns.Enchants.Best(scale, opts.enchants, item, slot, opts)
+    slots[slot] = { id = item.id, e = e or nil }
   end
   local name = Loadouts.NAMES[stage]
   if stage == "raid" then

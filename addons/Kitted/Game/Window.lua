@@ -60,6 +60,7 @@ local function options()
     knows = who.knows,
     exists = ns.ItemInfo.Exists,
     bonuses = ns.Gear.Bonuses(KittedData),
+    enchants = KittedData.enchants,
     isBoP = function(id)
       local bind = ns.ItemInfo.Bind(id)
       return bind == nil or bind == 1 -- not known yet: as if it binds on pickup, until the game says
