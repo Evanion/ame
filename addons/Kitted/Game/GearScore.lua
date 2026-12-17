@@ -24,6 +24,23 @@ function Live.Other()
   end
 end
 
+-- hidden(v): the game hides this value from addons (a world tooltip's unit, some GUIDs in combat)
+local function hidden(v)
+  return issecretvalue and issecretvalue(v)
+end
+
+-- tokenOf(guid, unit): a unit token that still names this player, or nil (the mouse moved on)
+local function tokenOf(guid, unit)
+  local token = UnitTokenFromGUID and UnitTokenFromGUID(guid)
+  if token and not hidden(token) then
+    return token
+  end
+  local now = unit and UnitGUID(unit)
+  if now and not hidden(now) and now == guid then
+    return unit
+  end
+end
+
 local function read(unit)
   local items, complete = {}, true
   for slot = 1, 18 do
@@ -61,8 +78,9 @@ local function store(unit, guid, tries)
   local score, ilvl, complete = read(unit)
   if not complete and (tries or 0) < 8 then
     C_Timer.After(0.4, function()
-      if UnitGUID(unit) == guid then
-        store(unit, guid, (tries or 0) + 1)
+      local token = tokenOf(guid, unit)
+      if token then
+        store(token, guid, (tries or 0) + 1)
       end
     end)
     return
@@ -87,7 +105,7 @@ function Live.Entry(who)
     }
   end
   local guid = who and (who:find("^Player%-") and who or UnitGUID(who))
-  if issecretvalue and issecretvalue(guid) then
+  if hidden(guid) then
     return -- the game hides who this is (combat, a world tooltip): nothing to read
   end
   local e = guid and cache[guid]
@@ -104,9 +122,9 @@ local function pump()
     return
   end
   while #queue > 0 do
-    local unit = table.remove(queue, 1)
-    local guid = UnitGUID(unit)
-    if guid and not Live.Entry(guid) and CanInspect(unit) and UnitIsConnected(unit) then
+    local q = table.remove(queue, 1)
+    local guid, unit = q.guid, tokenOf(q.guid, q.unit)
+    if unit and not Live.Entry(guid) and CanInspect(unit) and UnitIsConnected(unit) then
       waiting, lastInspect = { unit = unit, guid = guid }, GetTime()
       NotifyInspect(unit)
       return
@@ -116,8 +134,12 @@ end
 
 -- Want(unit): read this player when the throttle allows
 function Live.Want(unit)
-  if unit and UnitIsPlayer(unit) and not UnitIsUnit(unit, "player") and not Live.Entry(unit) then
-    queue[#queue + 1] = unit
+  if not unit or not UnitIsPlayer(unit) or UnitIsUnit(unit, "player") then
+    return
+  end
+  local guid = UnitGUID(unit)
+  if guid and not hidden(guid) and not Live.Entry(guid) then
+    queue[#queue + 1] = { guid = guid, unit = unit } -- the guid: "mouseover" names someone else a moment later
     pump()
   end
 end
@@ -205,13 +227,20 @@ local function updateBroker()
   end
 end
 
+local pendingTip -- the GUID of the player on GameTooltip whose score is still being read
+
+local function tipLines(tooltip, e)
+  tooltip:AddDoubleLine("GearScore", colored(e.score), 0.81, 0.8, 0.78)
+  tooltip:AddDoubleLine("Item level", tostring(e.ilvl), 0.81, 0.8, 0.78, 1, 1, 1)
+end
+
 -- a player's tooltip, when no other GearScore addon is in
 local function onUnit(tooltip)
   if tooltip ~= GameTooltip or Live.Other() or not ns.Settings.Get("playerTips") then
     return
   end
   local _, unit = tooltip:GetUnit()
-  if issecretvalue and issecretvalue(unit) then
+  if hidden(unit) then
     unit = UnitExists("mouseover") and "mouseover" or nil -- a world tooltip hides its unit; mouseover is readable
   end
   if not unit or not UnitIsPlayer(unit) then
@@ -219,11 +248,21 @@ local function onUnit(tooltip)
   end
   local e = Live.Entry(unit)
   if not e then
+    local guid = UnitGUID(unit)
+    pendingTip = not hidden(guid) and guid or nil -- the lines come when the inspect answers
     Live.Want(unit)
     return
   end
-  tooltip:AddDoubleLine("GearScore", colored(e.score), 0.81, 0.8, 0.78)
-  tooltip:AddDoubleLine("Item level", tostring(e.ilvl), 0.81, 0.8, 0.78, 1, 1, 1)
+  tipLines(tooltip, e)
+end
+
+-- the tooltip still shows the player just read: add the lines now
+local function onRead(guid, entry)
+  if pendingTip and guid == pendingTip and GameTooltip:IsShown() then
+    pendingTip = nil
+    tipLines(GameTooltip, entry)
+    GameTooltip:Show() -- resize to the new lines
+  end
 end
 
 -- the line under the model on the character and inspect windows (board "Character and inspect windows")
@@ -261,14 +300,17 @@ end
 local function onEvent(_, event, guid)
   if event == "INSPECT_READY" then
     local shown = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
-    if shown and UnitGUID(shown) == guid then -- the game's inspect window: read the player it shows
+    local shownGuid = shown and UnitGUID(shown)
+    if shownGuid and not hidden(shownGuid) and shownGuid == guid then -- the inspect window: read its player
       store(shown, guid)
       C_Timer.After(0.5, inspectLine)
     end
     if waiting and waiting.guid == guid then
-      local unit = waiting.unit
+      local unit = tokenOf(guid, waiting.unit)
       waiting = nil
-      store(unit, guid)
+      if unit then
+        store(unit, guid)
+      end
       if not (InspectFrame and InspectFrame:IsShown()) then
         ClearInspectPlayer()
       end
@@ -299,9 +341,13 @@ function Live.Install()
   if PaperDollFrame then
     PaperDollFrame:HookScript("OnShow", characterLine)
   end
-  listeners[#listeners + 1] = function()
+  listeners[#listeners + 1] = function(guid, entry)
     inspectLine()
+    onRead(guid, entry)
   end
+  GameTooltip:HookScript("OnTooltipCleared", function()
+    pendingTip = nil
+  end)
   C_Timer.NewTicker(THROTTLE, function()
     if waiting and GetTime() - lastInspect > 5 then
       waiting = nil -- the server never answered: move on
