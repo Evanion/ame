@@ -418,9 +418,9 @@
     "_about": "Estimates for set bonuses that change a spell, in the spec's main stat (as the relics in items._relics).",
     "2112": {
       "5": {
-        "_name": "Grovekeeper Raiment 5: Swiftmend 3 s shorter cooldown, about one more Swiftmend a minute; estimated as 65 healing",
+        "_name": "Grovekeeper Raiment 5: Swiftmend 3 s shorter cooldown, one more Swiftmend a minute (about 1,600 healing); Forever's Swiftmend keeps its HoT, so none of it is lost: estimated as 80 healing",
         "st": {
-          "4": 65
+          "4": 80
         }
       }
     }
