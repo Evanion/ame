@@ -202,6 +202,9 @@ function State.ScaleRefs(class)
   local by = { kitted = "Kitted", wowsims = "WoWSims", yours = "yours" }
   for _, r in ipairs(out) do
     r.note = (r.spec and ns.Specs.Name(r.spec) .. " \194\183 " or "") .. by[r.source]
+    if r.spec == 3 and r.source ~= "yours" then -- the two Bear scales: what each puts first
+      r.note = r.note .. (r.source == "kitted" and ", survival first" or ", threat first")
+    end
   end
   table.sort(out, function(a, b)
     local sa, sb = a.spec or 99, b.spec or 99

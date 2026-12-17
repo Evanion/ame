@@ -130,7 +130,7 @@ describe("the game layer", function()
     assert.equals(4, contexts[1].spec)
     assert.equals("Resto Druid Forever P1", contexts[1].scale.name)
     assert.equals(3, contexts[2].spec)
-    assert.equals("Bear", contexts[2].scale.name)
+    assert.equals("Kitted Bear (survival)", contexts[2].scale.name)
     assert.is_true(contexts[2].away[3])
   end)
 
@@ -160,7 +160,7 @@ describe("the game layer", function()
     _G.KittedDB.setSpecs = { Resto = { spec = 3 }, Tank = { scale = "Dreamstate" } }
     local contexts = ns.State.Contexts()
     assert.equals(3, contexts[1].spec) -- Resto picked as bear: scored with the Bear scale
-    assert.equals("Bear", contexts[1].scale.name)
+    assert.equals("Kitted Bear (survival)", contexts[1].scale.name)
     assert.equals("Dreamstate", contexts[2].scale.name)
   end)
 
@@ -305,6 +305,17 @@ describe("the game layer", function()
     assert.same({ "bagArrows=false", "bagArrows=true" }, seen)
   end)
 
+  it("offers both Bear scales: Kitted's survival one, the default, and WoWSims' threat one", function()
+    local bear = {}
+    for _, r in ipairs(ns.State.ScaleRefs("DRUID")) do
+      if r.spec == 3 then
+        bear[#bear + 1] = r.ref
+      end
+    end
+    assert.same({ "kitted:3", "wowsims:druid/feralbear/Bear" }, bear)
+    assert.equals("kitted:3", ns.State.DefaultRef(3))
+  end)
+
   it("draws the Guide", function()
     ns.Window.tab = "guide"
     assert.same({}, ns.Layout.Validate(ns.Window.Tree()))
@@ -322,7 +333,7 @@ describe("the game layer", function()
     assert.equals(5, #users) -- three sets, two talent groups
     assert.equals("set:Tank", users[2].key)
     assert.equals(3, users[2].spec)
-    assert.equals("wowsims:druid/feralbear/Bear", users[2].scale)
+    assert.equals("kitted:3", users[2].scale)
     assert.is_true(users[2].guessed)
     assert.equals("Secondary", users[5].who)
     assert.equals(4, users[5].spec)
