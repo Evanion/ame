@@ -314,7 +314,11 @@ end
 local function enchantName(spell, fallback, item)
   local name = spell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spell)
   if name and name:find("^Item %+") then
-    name = item and C_Item.GetItemInfo(item) or fallback
+    local own = item and C_Item.GetItemInfo(item)
+    if item and not own and C_Item.RequestLoadItemDataByID then
+      C_Item.RequestLoadItemDataByID(item) -- the name next time the window draws
+    end
+    name = own or fallback
   end
   return (name and name ~= "") and name or fallback
 end
