@@ -219,6 +219,8 @@ def enchant(e, npcs):
     st = {i: v for i, v in enumerate(e.get("stats", [])) if v}
     if st:
         out["st"] = st
+    if e.get("phase", 1) > 1:
+        out["p"] = e["phase"]
     if e.get("enchantType"):
         out["et"] = e["enchantType"]
     if e.get("weaponDamage"):
