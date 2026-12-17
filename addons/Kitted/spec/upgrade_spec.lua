@@ -117,4 +117,35 @@ describe("Upgrade", function()
       "Its effect is not scored",
     }, text)
   end)
+
+  it("puts an off hand against a two-hander with the best main hand owned, or says it needs one", function()
+    local staff = item(1, "INVTYPE_2HWEAPON", { healing = 40 })
+    local rose = item(2, "INVTYPE_HOLDABLE", { healing = 22 })
+    local mace = item(3, "INVTYPE_WEAPON", { healing = 30 })
+    local wand = item(4, "INVTYPE_WEAPONMAINHAND", { healing = 10 })
+    local function show(mains)
+      local context = { name = "Resto", spec = 4, scale = healer, gear = { [16] = staff }, mains = mains }
+      local lines = ns.Lines.Build(rose, ns.Upgrade.Evaluate(rose, { context }), {
+        linkOf = function(it)
+          return "[item " .. it.id .. "]"
+        end,
+      })
+      local text = {}
+      for _, line in ipairs(lines) do
+        text[#text + 1] = plain(line.left) .. (line.right and (" | " .. line.right) or "")
+      end
+      return text
+    end
+    assert.same({
+      "Kitted · Restoration",
+      "Score | 22.0",
+      "Set Resto: [item 1] | " .. plain(ns.Lines.UP_MARK) .. " +12.0 (30%)",
+      "With your [item 3] in the main hand",
+    }, show({ wand, mace }))
+    assert.same({
+      "Kitted · Restoration",
+      "Score | 22.0",
+      "Set Resto: [item 1] | needs a main hand",
+    }, show({}))
+  end)
 end)

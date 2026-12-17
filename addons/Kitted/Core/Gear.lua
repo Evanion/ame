@@ -156,7 +156,7 @@ local function options(gear, item, canDualWield)
       if item.equipLoc == "INVTYPE_WEAPON" and not canDualWield then
         ok = false
       elseif main and main.equipLoc == "INVTYPE_2HWEAPON" then
-        changes[16] = false -- an off-hand item takes the two-hander off
+        changes[16] = false -- an off-hand item takes the two-hander off: a main hand goes with it (Compare)
       end
     end
     if item.unique and wornElsewhere(gear, item, slot) then
@@ -169,21 +169,57 @@ local function options(gear, item, canDualWield)
   return out
 end
 
--- Compare(scale, gear, item, bonuses, canDualWield) -> best, or nil when the item cannot go in.
--- best = { slot, delta, before, after, replaced = { [slot] = item } }: the slot where it scores best, against
--- the weaker ring or trinket, a two-hander against main hand and off hand together.
-function Gear.Compare(scale, gear, item, bonuses, canDualWield)
+local MAIN_HAND = { INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true }
+
+-- Compare(scale, gear, item, bonuses, canDualWield, mains?) -> best, or nil when the item cannot go in.
+-- best = { slot, delta, before, after, replaced = { [slot] = item }, with?, needsMain? }: the slot where it scores
+-- best, against the weaker ring or trinket, a two-hander against main hand and off hand together. An off hand
+-- against a two-hander goes with the best one-hand main hand of mains (what the player owns): best.with; with none
+-- to pair it with, best.needsMain and no change.
+function Gear.Compare(scale, gear, item, bonuses, canDualWield, mains)
   local before = Gear.Score(scale, gear, bonuses)
-  local best
+  local best, lonely
   for _, option in ipairs(options(gear, item, canDualWield)) do
-    local after = Gear.Score(scale, with(gear, option.changes), bonuses)
-    if not best or after - before > best.delta then
-      local replaced = {}
-      for slot in pairs(option.changes) do
-        replaced[slot] = gear[slot]
+    local tries = { { changes = option.changes } }
+    if option.changes[16] == false then
+      tries = {}
+      for _, main in ipairs(mains or {}) do
+        if MAIN_HAND[main.equipLoc] and main.id ~= item.id then
+          local changes = with(option.changes, { [16] = main })
+          tries[#tries + 1] = { changes = changes, with = main }
+        end
       end
-      best = { slot = option.slot, delta = after - before, before = before, after = after, replaced = replaced }
+      if #tries == 0 then
+        lonely = lonely or { slot = option.slot, replaced = { [16] = gear[16] } }
+      end
     end
+    for _, try in ipairs(tries) do
+      local after = Gear.Score(scale, with(gear, try.changes), bonuses)
+      if not best or after - before > best.delta then
+        local replaced = {}
+        for slot in pairs(try.changes) do
+          replaced[slot] = gear[slot]
+        end
+        best = {
+          slot = option.slot,
+          delta = after - before,
+          before = before,
+          after = after,
+          replaced = replaced,
+          with = try.with,
+        }
+      end
+    end
+  end
+  if not best and lonely then
+    return {
+      slot = lonely.slot,
+      delta = 0,
+      before = before,
+      after = before,
+      replaced = lonely.replaced,
+      needsMain = true,
+    }
   end
   return best
 end

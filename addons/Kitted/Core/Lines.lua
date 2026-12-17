@@ -27,7 +27,9 @@ end
 Lines.UP_MARK = "|A:bags-greenarrow:12:12|a"
 
 local function change(row)
-  if row.delta > 0.05 then
+  if row.needsMain then
+    return "needs a main hand", Lines.COLOR.dim
+  elseif row.delta > 0.05 then
     local text = Lines.UP_MARK .. " +" .. number(row.delta)
     if row.pct then
       text = text .. (" (%d%%)"):format(math.floor(row.pct + 0.5))
@@ -85,6 +87,9 @@ function Lines.Build(item, rows, opts)
       if row.context.away and row.context.away[slot] then
         add(out, ("Its %s is in your bank"):format(opts.linkOf(row.replaced[slot])), nil, Lines.COLOR.dim)
       end
+    end
+    if row.with then
+      add(out, ("With your %s in the main hand"):format(opts.linkOf(row.with)), nil, Lines.COLOR.dim)
     end
     local main = row.replaced[16]
     if row.slot == 16 and item.equipLoc ~= "INVTYPE_2HWEAPON" and main and main.equipLoc == "INVTYPE_2HWEAPON" then

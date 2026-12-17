@@ -398,7 +398,40 @@ function State.Contexts()
       }
     end
   end
+  local mains = State.Mains(wornGear, contexts)
+  for _, ctx in ipairs(contexts) do
+    ctx.mains = mains
+  end
   return contexts
+end
+
+-- Mains(wornGear, sets) -> the one-hand main hands the player owns: in the bags, worn, or in an equipment set
+-- (bank included), each once; an off hand against a two-hander is scored with the best of them
+function State.Mains(wornGear, sets)
+  local out, seen = {}, {}
+  local function take(item)
+    if
+      item
+      and not seen[item.id]
+      and (item.equipLoc == "INVTYPE_WEAPON" or item.equipLoc == "INVTYPE_WEAPONMAINHAND")
+    then
+      seen[item.id] = true
+      out[#out + 1] = item
+    end
+  end
+  for bag = 0, NUM_BAG_SLOTS or 4 do
+    for index = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+      local id = C_Container.GetContainerItemID(bag, index)
+      if id then
+        take(State.Item(id, C_Container.GetContainerItemLink(bag, index)))
+      end
+    end
+  end
+  take(wornGear[16])
+  for _, ctx in ipairs(sets) do
+    take(ctx.gear[16])
+  end
+  return out
 end
 
 -- Evaluate(id, link) -> item, rows; false when the character cannot use it or it has no slot, nil when the game
