@@ -185,6 +185,20 @@ Stats.FROM_GAME = {
 }
 
 -- FromGame(stats) -> GetItemStats' table under Kitted's names; unknown keys are left out
+-- Rating per 1% at level 60 (docs/research/stat-caps.md). Kitted's data counts these stats in rating; Forever's
+-- tooltips and Pawn count them in percent, so a Pawn weight is per 1% and Kitted's own is per rating point.
+Stats.PER_PCT = { hit = 10, crit = 14, haste = 10, expertise = 10 }
+
+-- PawnWeight(stat, w) -> the weight per 1% (as Pawn and the Scales tab show it) for Kitted's weight per rating point
+function Stats.PawnWeight(stat, w)
+  return w * (Stats.PER_PCT[stat] or 1)
+end
+
+-- RatingWeight(stat, w) -> Kitted's weight per rating point for a weight per 1%
+function Stats.RatingWeight(stat, w)
+  return w / (Stats.PER_PCT[stat] or 1)
+end
+
 function Stats.FromGame(stats)
   local out = {}
   for key, value in pairs(stats or {}) do

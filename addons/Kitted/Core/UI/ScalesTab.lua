@@ -19,14 +19,20 @@ local function weightText(w)
   return ("%.2f"):format(w or 0)
 end
 
--- Rows(scale, own) -> the weights to list: every stat with one, heaviest first; your own scales list every stat
+-- Label(stat) -> the stat's name; hit, crit, haste and expertise weigh per 1%, as Forever's tooltips count them
+function ScalesTab.Label(stat)
+  local name = ns.Compare.StatName(stat)
+  return ns.Stats.PER_PCT[stat] and (name:gsub(" rating$", "") .. ", per 1%") or name
+end
+
+-- Rows(scale, own) -> the weights to list, as Pawn writes them: every stat with one, heaviest first; your own scales list every stat
 -- Kitted scores, so any can be given a weight
 function ScalesTab.Rows(scale, own)
   local rows = {}
   local seen = {}
   for stat, w in pairs(scale.weights or {}) do
     if w ~= 0 then
-      rows[#rows + 1] = { stat = stat, label = ns.Compare.StatName(stat), weight = w }
+      rows[#rows + 1] = { stat = stat, label = ScalesTab.Label(stat), weight = ns.Stats.PawnWeight(stat, w) }
       seen[stat] = true
     end
   end
@@ -40,7 +46,7 @@ function ScalesTab.Rows(scale, own)
     local rest = {}
     for stat in pairs(ns.Stats.KNOWN) do
       if not seen[stat] and stat ~= "weaponSpeed" then
-        rest[#rest + 1] = { stat = stat, label = ns.Compare.StatName(stat), weight = 0 }
+        rest[#rest + 1] = { stat = stat, label = ScalesTab.Label(stat), weight = 0 }
       end
     end
     table.sort(rest, function(a, b)

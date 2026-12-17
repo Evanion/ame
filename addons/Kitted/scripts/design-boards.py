@@ -971,8 +971,8 @@ SCALES = (
         [
             weight("Healing", "1.00"),
             weight("Spirit", "1.40"),
-            weight("Crit rating", "12.00"),
-            weight("Haste rating", "10.00"),
+            weight("Crit, per 1%", "12.00"),
+            weight("Haste, per 1%", "10.00"),
             weight("Mana per 5 sec", "0.90"),
             weight("Intellect", "0.45"),
             weight("Stamina", "0.20"),
@@ -1051,6 +1051,7 @@ BOARDS["Guide.dc.html"] = (
                 "Each equipment set and talent group has a spec and a scale: pick them on the Scales tab. "
                 "Kitted guesses a set's from its name, a talent group's from its points.",
                 "Scales: Kitted's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
+                "Hit, crit, haste and expertise weigh per 1%, as Pawn and Forever's tooltips count them.",
                 "Hit, expertise and a tank's defense count only up to the cap against a raid boss, after the usual "
                 "talents.",
             ],

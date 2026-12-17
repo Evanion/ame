@@ -844,7 +844,7 @@ function handlers.weight(p)
   local own = Window.selected and ns.State.Scale(Window.selected)
   local value = tonumber(p.text)
   if own and own.source == "yours" and value then
-    own.weights[p.payload] = value ~= 0 and value or nil
+    own.weights[p.payload] = value ~= 0 and ns.Stats.RatingWeight(p.payload, value) or nil
     ns.State.Clear()
     Window.Clear()
   end

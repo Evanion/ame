@@ -1,6 +1,7 @@
 -- Pawn scale strings, read and written, so scales move between Kitted and Pawn:
 --   ( Pawn: v1: "Name": Stat=1.5, Other=0.4, Class=Druid )
--- Kitted's own reading of the published format, not Pawn's code. Pure.
+-- Kitted's own reading of the published format, not Pawn's code. Hit, crit, haste and expertise weights are per 1%
+-- in Pawn, as Forever's tooltips show them, and per rating point inside Kitted (Stats.PER_PCT). Pure.
 local _, ns = ...
 
 local Pawn = {}
@@ -37,6 +38,7 @@ function Pawn.Parse(text)
       elseif lower == "spec" then
         scale.spec = value
       elseif stat and number then
+        number = ns.Stats.RatingWeight(stat, number) -- Pawn's hit, crit, haste, expertise: per 1%
         -- two Pawn names for one stat (SpellHasteRating and HasteRating): the larger weight counts once
         if not scale.weights[stat] or number > scale.weights[stat] then
           scale.weights[stat] = number
@@ -60,7 +62,7 @@ function Pawn.Format(scale)
     end
   end
   table.sort(names, function(a, b)
-    local wa, wb = scale.weights[a], scale.weights[b]
+    local wa, wb = ns.Stats.PawnWeight(a, scale.weights[a]), ns.Stats.PawnWeight(b, scale.weights[b])
     if wa ~= wb then
       return wa > wb
     end
@@ -68,7 +70,8 @@ function Pawn.Format(scale)
   end)
   local parts = {}
   for _, stat in ipairs(names) do
-    local w = scale.weights[stat]
+    local w = ns.Stats.PawnWeight(stat, scale.weights[stat])
+    w = math.floor(w * 10000 + 0.5) / 10000
     parts[#parts + 1] = ns.Stats.TO_PAWN[stat] .. "=" .. (w == math.floor(w) and ("%d"):format(w) or ("%g"):format(w))
   end
   if scale.class then
