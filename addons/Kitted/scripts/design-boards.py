@@ -1117,6 +1117,8 @@ BOARDS["Guide.dc.html"] = (
                 "Forever's best-in-slot lists, such as Grovekeeper's Swiftmend.",
                 "A proc that gives stats counts as how often it is up, times those stats; an on-use effect as its "
                 "length over its cooldown. Other effects are not scored: the tooltip says so.",
+                "A proc that heals, such as Taldramir's wisp, counts as the healing bonus that heals as much per "
+                "second, taking 1 healing bonus as 0.4 healing a second for a healer casting all fight.",
                 "Idols, librams and totems: an estimate from Forever's best-in-slot lists, in the spec's main stat. "
                 "One no list names is not scored.",
             ],

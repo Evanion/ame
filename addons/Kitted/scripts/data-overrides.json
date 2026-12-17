@@ -312,6 +312,18 @@
           }
         }
       ]
+    },
+    "266153": {
+      "_name": "Taldramir, the Whispering Wood: a heal can put an Awakened Wisp on the target, at most once every 10 s (spell 1277872), a HoT of 120 every 3 s for 18 s, 720 in all (spell 1278877, WoWSims' spell data). Its burst below 20% health (spell 1278908) is not in the data and not scored.",
+      "fx": [
+        {
+          "on": "proc",
+          "buff": 1277872,
+          "chance": 1,
+          "icd": 10,
+          "heal": 720
+        }
+      ]
     }
   },
   "loadouts": {},

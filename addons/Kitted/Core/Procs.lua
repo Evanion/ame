@@ -1,5 +1,6 @@
 -- Procs and on-use effects valued as the stats they give times how long they are up: an estimate, always shown
--- apart from the item's own stats. Effects that give no stats (damage, healing, mechanics) are not scored. Pure.
+-- apart from the item's own stats. A proc that heals (effect.heal, the healing one proc does) counts as the +healing
+-- that would heal as much per second. Effects that give no stats and do not heal are not scored. Pure.
 local _, ns = ...
 
 local Procs = {}
@@ -45,8 +46,27 @@ function Procs.Uptime(effect)
   return 1 - math.exp(-rate * duration)
 end
 
+-- How much healing per second one point of +healing gives a healer casting all fight (Healing Touch 1.0 over a
+-- 3.5 s cast, Rejuvenation 0.8 over a 1.5 s global cooldown, a mix): the rate a healing proc is turned into
+-- +healing by. The Guide says so.
+Procs.HPS_PER_HEALING = 0.4
+
+-- HealValue(scale, effect) -> a healing proc's score: its healing per second as +healing, times the healing weight
+function Procs.HealValue(scale, effect)
+  local rate = effect.ppm and effect.ppm / 60 or (effect.chance or 0) * Procs.ROLLS_PER_SECOND
+  if rate <= 0 then
+    return nil
+  end
+  local every = (effect.icd or 0) + 1 / rate -- seconds between procs
+  local hps = effect.heal / every
+  return hps / Procs.HPS_PER_HEALING * (scale.weights.healing or 0)
+end
+
 -- Value(scale, effect) -> the estimated score, or nil when the effect is not scored
 function Procs.Value(scale, effect)
+  if effect.heal and effect.on == "proc" then
+    return Procs.HealValue(scale, effect)
+  end
   if not effect.st then
     return nil
   end

@@ -301,3 +301,14 @@ describe("Choices with set bonuses", function()
     assert.equals(2, choices[1].items[1].id)
   end)
 end)
+
+describe("Healing procs", function()
+  local ns = load(CORE)
+
+  it("count as the healing bonus that heals as much per second", function()
+    -- 720 healing at most every 10 s, one roll in 2 s after: 60 a second, at 0.4 a second per point: 150
+    local wisp = { on = "proc", chance = 1, icd = 10, heal = 720 }
+    assert.near(150, ns.Procs.Value({ weights = { healing = 1 } }, wisp), 1e-9)
+    assert.equals(0, ns.Procs.Value({ weights = { attackPower = 1 } }, wisp))
+  end)
+end)
