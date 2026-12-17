@@ -32,6 +32,286 @@
     "18406": {
       "_name": "Onyxia Blood Talisman: Onyxia's head",
       "raid": true
+    },
+    "_relics": "Idols, librams and totems change one spell, so their worth is an estimate from Forever's BiS lists (wowtbc.gg, Mobalytics, gamertagmythras relic list, 2026-12-17; read, not copied): a spec's pick is worth 40 of its main stat (healing, spell damage, attack power; stamina 30 for tanks), the others the lists name for it 25; Idol of the Dream 60 (best feral idol by a margin). Relics no list names stay unscored.",
+    "272430": {
+      "_name": "Swarming Idol: Balance pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "5": 40
+          }
+        }
+      ]
+    },
+    "220606": {
+      "_name": "Idol of the Dream: feral cat pick, best by a margin (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 60
+          }
+        }
+      ]
+    },
+    "22397": {
+      "_name": "Idol of Ferocity: feral cat option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "272427": {
+      "_name": "Howling Idol: feral cat option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "23198": {
+      "_name": "Idol of Brutality: bear option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "272428": {
+      "_name": "Enraged Idol: bear option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "279251": {
+      "_name": "Idol of the Ursine Twins: bear option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "279250": {
+      "_name": "Idol of Swiftness: Restoration druid pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 40
+          }
+        }
+      ]
+    },
+    "272429": {
+      "_name": "Idol of Synthesis: Restoration druid option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "22398": {
+      "_name": "Idol of Rejuvenation: Restoration druid option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "249396": {
+      "_name": "Mystic Mushroom: Restoration druid option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "272436": {
+      "_name": "Libram of Economy: Holy pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 40
+          }
+        }
+      ]
+    },
+    "279248": {
+      "_name": "Libram of Infusion: Holy option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "228175": {
+      "_name": "Libram of Holy Alacrity: Holy option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "23203": {
+      "_name": "Libram of Fervor: Retribution and Protection pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 40,
+            "2": 30
+          }
+        }
+      ]
+    },
+    "279247": {
+      "_name": "Steadfast Libram: Protection option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "272435": {
+      "_name": "Libram of Law: Retribution option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "23201": {
+      "_name": "Libram of Divinity: Retribution option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "23199": {
+      "_name": "Totem of the Storm: Elemental pick, Enhancement option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "5": 40,
+            "14": 25
+          }
+        }
+      ]
+    },
+    "272432": {
+      "_name": "Totem of the Maelstrom: Enhancement pick, Elemental option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 40,
+            "5": 25
+          }
+        }
+      ]
+    },
+    "228176": {
+      "_name": "Totem of Thunder: Elemental and Enhancement option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "5": 25,
+            "14": 25
+          }
+        }
+      ]
+    },
+    "22345": {
+      "_name": "Totem of Tides: Restoration shaman pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 40
+          }
+        }
+      ]
+    },
+    "272431": {
+      "_name": "Tidal Totem: Restoration shaman option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "279249": {
+      "_name": "Totem of Urgency: Restoration shaman option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "23200": {
+      "_name": "Totem of Sustaining: Restoration shaman option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
     }
   },
   "loadouts": {},
