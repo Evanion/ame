@@ -113,6 +113,7 @@ local function picker(s)
         props = {
           rank = i,
           spell = c.spell,
+          name = c.name,
           note = c.note,
           score = c.score,
           picked = c.picked,

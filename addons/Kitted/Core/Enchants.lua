@@ -110,10 +110,27 @@ function Enchants.Text(e, name)
   return table.concat(parts, ", ")
 end
 
--- Value(scale, e, item, slot) -> the enchant's score on the item: its stats, and weapon damage as damage per second
+-- PctValue(scale, pct, who) -> a proc that raises a stat by a share of the character's own (e.pct: { stat, pct,
+-- chance, icd, dur }, as Insight's +100% spirit): the share of who.base[stat] it gives, times how long it is up
+-- (Core/Procs.lua), times the stat's weight. Without who.base, nil.
+function Enchants.PctValue(scale, pct, who)
+  local stat = ns.Stats.FROM_WOWSIMS[pct.stat]
+  local base = stat and who and who.base and who.base[stat]
+  if not base then
+    return nil
+  end
+  local uptime = ns.Procs.Uptime({ on = "proc", chance = pct.chance, icd = pct.icd, dur = pct.dur }) or 0
+  return uptime * base * pct.pct / 100 * (ns.Scales.Weight(scale, stat) or 0)
+end
+
+-- Value(scale, e, item, slot, who) -> the enchant's score on the item: its stats, weapon damage as damage per
+-- second, and a proc that raises one of the character's stats by a share
 local DPS_STAT = { [16] = "mainHandDps", [17] = "offHandDps", [18] = "rangedDps" }
-function Enchants.Value(scale, e, item, slot)
+function Enchants.Value(scale, e, item, slot, who)
   local score = ns.Scales.Score(scale, ns.Stats.FromData(e.st))
+  if e.pct then
+    score = score + (Enchants.PctValue(scale, e.pct, who) or 0)
+  end
   local weight = e.wd and item.speed and DPS_STAT[slot] and scale.weights[DPS_STAT[slot]]
   if weight then
     score = score + e.wd / item.speed * weight
@@ -127,7 +144,7 @@ function Enchants.List(scale, enchants, item, slot, who)
   local out = {}
   for id, e in pairs(enchants or {}) do
     if Enchants.Fits(e, item) and Enchants.Allowed(e, who) then
-      out[#out + 1] = { id = id, score = Enchants.Value(scale, e, item, slot) }
+      out[#out + 1] = { id = id, score = Enchants.Value(scale, e, item, slot, who) }
     end
   end
   table.sort(out, function(a, b)

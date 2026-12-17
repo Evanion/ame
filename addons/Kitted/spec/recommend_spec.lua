@@ -357,6 +357,15 @@ describe("Enchants", function()
     assert.equals("+5 fireResistance", ns.Enchants.Text(resists[1], tostring))
   end)
 
+  it("count a proc that doubles your spirit as that spirit, for the time it is up", function()
+    local insight = { [1] = { t = 13, pct = { stat = 13, pct = 100, chance = 0.35, icd = 45, dur = 10 } } }
+    local mace = { equipLoc = "INVTYPE_WEAPON" }
+    local list = ns.Enchants.List(scale, insight, mace, 16, { class = "DRUID", base = { spirit = 300 } })
+    local uptime = 10 / (45 + 1 / (0.35 * 0.5))
+    assert.near(uptime * 300 * 1.4, list[1].score, 1e-9)
+    assert.equals(0, ns.Enchants.List(scale, insight, mace, 16, who)[1].score) -- no spirit known: not scored
+  end)
+
   it("count armor a little when the scale does not weigh it", function()
     local armor = { [1] = { t = 4, st = { [28] = 70 } } }
     assert.near(1.4, ns.Enchants.List(scale, armor, { equipLoc = "INVTYPE_CLOAK" }, 15, who)[1].score, 1e-9)
