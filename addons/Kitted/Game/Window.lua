@@ -10,6 +10,7 @@ ns.Window = Window
 
 Window.tab, Window.mode, Window.offset = "bis", "loadout", 0
 Window.tried = {} -- slot -> item id: a choice picked from a slot's list, shown until the loadout changes
+Window.triedEnchant = {} -- slot -> { item, e }: an enchant picked from a slot's enchant list, for that item
 
 local TABS = {
   { id = "bis", label = "Best in slot" },
@@ -66,6 +67,30 @@ local function options()
       return bind == nil or bind == 1 -- not known yet: as if it binds on pickup, until the game says
     end,
   }
+end
+
+-- the enchant that scores best on an item in a slot, for the set's scale and this character
+local function bestEnchant(ctx, id, slot)
+  local it = id and item(id)
+  return it and ns.Enchants.Best(ctx.scale, KittedData.enchants, it, slot, options()) or nil
+end
+
+-- slotsOf(loadout, ctx) -> { [slot] = { id, e } }: the loadout with the choices tried on. An item tried on gets
+-- the enchant that scores best on it, unless one was picked for it from the enchant list.
+local function slotsOf(loadout, ctx)
+  local out = {}
+  for slot, v in pairs(loadout.slots) do
+    out[slot] = { id = v.id, e = v.e }
+  end
+  for slot, id in pairs(Window.tried) do
+    out[slot] = id and { id = id, e = bestEnchant(ctx, id, slot) } or nil
+  end
+  for slot, t in pairs(Window.triedEnchant) do
+    if out[slot] and out[slot].id == t.item then
+      out[slot].e = t.e or nil
+    end
+  end
+  return out
 end
 
 local built = {} -- context name .. stage -> { loadout, candidates }
@@ -175,11 +200,8 @@ local function bisState()
       shown[slot] = { id = it.id, enchant = enchant ~= 0 and enchant or nil }
     end
   else
-    for slot, v in pairs(loadout.slots) do
+    for slot, v in pairs(slotsOf(loadout, ctx)) do
       shown[slot] = { id = v.id, enchant = v.e }
-    end
-    for slot, id in pairs(Window.tried) do
-      shown[slot] = id and { id = id } or nil
     end
   end
   for slot, v in pairs(shown) do
@@ -211,6 +233,34 @@ local function bisState()
         "dim",
         (" \194\183 %s %s (%d%%)"):format(ctx.name ~= "" and ctx.name .. " set" or "worn", fmt(mine), pct)
       )
+  end
+
+  -- an enchant slot opened: every enchant for its item, ranked
+  local enchSlot = Window.pickedEnchant
+  local enchItem = enchSlot and shown[enchSlot] and item(shown[enchSlot].id)
+  if enchItem then
+    local ranked = ns.Enchants.List(ctx.scale, KittedData.enchants, enchItem, enchSlot, options())
+    local current = shown[enchSlot].enchant
+    for i, row in ipairs(ranked) do
+      local e = KittedData.enchants[row.id]
+      s.choices[i] = {
+        spell = e.spell,
+        note = ns.Sources.First({ sources = e.src }, KittedData, ns.State.Character().faction)
+          or (e.item and "Applied with an item" or "Source not in the data"),
+        score = fmt(row.score),
+        picked = row.id == current,
+      }
+    end
+    Window.choiceRows = ranked
+    s.pickedEnchant = enchSlot
+    s.title = Bis.NAMES[enchSlot] .. " enchant \194\183 every choice"
+    s.subtitle = ("for %s, by your %s score"):format(
+      C_Item.GetItemInfo(enchItem.id) or "this item",
+      ns.Specs.Name(ctx.spec)
+    )
+    s.footnote = "Enchants that fit the item and your class \194\183 proc and speed enchants are not scored"
+  elseif enchSlot then
+    Window.pickedEnchant = nil
   end
 
   -- a slot opened: every choice, ranked
@@ -571,6 +621,7 @@ end
 
 function handlers.set(p)
   Window.set, Window.loadout, Window.picked, Window.tried, Window.editing = p.key, nil, nil, {}, nil
+  Window.pickedEnchant, Window.triedEnchant = nil, {}
   Window:Refresh()
 end
 
@@ -587,17 +638,6 @@ local function freeName(base)
     name, n = base .. " " .. n, n + 1
   end
   return name
-end
-
-local function slotsOf(loadout)
-  local out = {}
-  for slot, v in pairs(loadout.slots) do
-    out[slot] = { id = v.id, e = v.e }
-  end
-  for slot, id in pairs(Window.tried) do
-    out[slot] = id and { id = id } or nil
-  end
-  return out
 end
 
 -- the menu's plain rows: New, Copy, Rename and Import ask for a name or text in the toolbar
@@ -625,7 +665,7 @@ local ACTIONS = {
     if not target then
       return
     end
-    local ids = ns.Shopping.Missing(slotsOf(Window.loadoutNow), owned, function(id)
+    local ids = ns.Shopping.Missing(slotsOf(Window.loadoutNow, Window.ctx), owned, function(id)
       return select(14, C_Item.GetItemInfo(id))
     end)
     local list = "Kitted: " .. Window.loadoutNow.name
@@ -648,7 +688,7 @@ local ACTIONS = {
   end,
   export = function()
     local gear = {}
-    for slot, v in pairs(slotsOf(Window.loadoutNow)) do
+    for slot, v in pairs(slotsOf(Window.loadoutNow, Window.ctx)) do
       gear[slot] = { id = v.id, enchant = v.e }
     end
     Window.editing = { kind = "export", text = ns.Compare.Export(gear), hint = "Ctrl+C copies it", keep = "Done" }
@@ -664,6 +704,7 @@ function handlers.loadout(p)
     end
   else
     Window.loadout, Window.tried, Window.offset = p.key, {}, 0
+    Window.pickedEnchant, Window.triedEnchant = nil, {}
   end
   Window:Refresh()
 end
@@ -715,9 +756,10 @@ function handlers.editKeep(p)
       stored[text] = { slots = slots }
     else -- copy
       text = freeName(text)
-      stored[text] = { slots = slotsOf(Window.loadoutNow) }
+      stored[text] = { slots = slotsOf(Window.loadoutNow, Window.ctx) }
     end
     Window.loadout, Window.editing, Window.tried = "yours:" .. text, nil, {}
+    Window.triedEnchant = {}
   end
   Window:Refresh()
 end
@@ -728,11 +770,19 @@ function handlers.editCancel()
 end
 
 function handlers.mode(p)
-  Window.mode, Window.picked = p.key, nil
+  Window.mode, Window.picked, Window.pickedEnchant = p.key, nil, nil
+  Window:Refresh()
+end
+
+-- the small enchant slot: its enchants listed in place of the model; again, the model back
+function handlers.enchant(n)
+  Window.pickedEnchant = Window.pickedEnchant ~= n and n or nil
+  Window.picked, Window.offset = nil, 0
   Window:Refresh()
 end
 
 function handlers.slot(n)
+  Window.pickedEnchant = nil
   Window.picked = Window.picked ~= n and n or nil
   if n == 17 and Window.picked then
     Window.picked = 16 -- both hands are one list
@@ -751,6 +801,7 @@ function handlers.against(p)
     Window.against = "*"
   else
     Window.against, Window.set, Window.loadout, Window.tried = nil, p.key, nil, {}
+    Window.triedEnchant = {}
   end
   Window.exported = false
   Window:Refresh()
@@ -916,7 +967,7 @@ function handlers.importCancel()
 end
 
 function handlers.back()
-  Window.picked = nil
+  Window.picked, Window.pickedEnchant = nil, nil
   Window:Refresh()
 end
 
@@ -932,14 +983,28 @@ function handlers.choose(i)
   if not ch then
     return
   end
+  local enchSlot = Window.pickedEnchant
+  if enchSlot then -- an enchant picked: on your own loadout it changes it; otherwise it is tried on that item
+    local own = Window.loadoutNow and Window.loadoutNow.by == "yours" and mine()[Window.loadoutNow.name]
+    local now = slotsOf(Window.loadoutNow, Window.ctx)[enchSlot]
+    if own and own.slots[enchSlot] then
+      own.slots[enchSlot].e = ch.id
+    elseif now then
+      Window.triedEnchant[enchSlot] = { item = now.id, e = ch.id }
+    end
+    Window:Refresh()
+    return
+  end
   local slot = Window.picked
   local own = Window.loadoutNow and Window.loadoutNow.by == "yours" and mine()[Window.loadoutNow.name]
   if own then -- your own loadout: the pick changes it
+    local ctx = Window.ctx
     if slot == 16 or slot == 17 then
-      own.slots[16] = { id = ch.items[1].id }
-      own.slots[17] = ch.items[2] and { id = ch.items[2].id } or nil
+      local main, off = ch.items[1].id, ch.items[2] and ch.items[2].id
+      own.slots[16] = { id = main, e = bestEnchant(ctx, main, 16) }
+      own.slots[17] = off and { id = off, e = bestEnchant(ctx, off, 17) } or nil
     else
-      own.slots[slot] = { id = ch.items[1].id }
+      own.slots[slot] = { id = ch.items[1].id, e = bestEnchant(ctx, ch.items[1].id, slot) }
     end
     Window.mode = "loadout"
     Window:Refresh()

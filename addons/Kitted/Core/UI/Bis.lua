@@ -7,6 +7,7 @@
 --     mode = "loadout" | "mine",
 --     slots = { [slot] = { id, enchant?, source?, owned? } }, what the slots show
 --     picked = slot | nil, choices = { { ids, note, learn?, score, picked? } }, offset, title, subtitle,
+--     pickedEnchant = slot | nil: the slot's enchants listed instead, choices = { { spell, note, score, picked? } },
 --     score, compare,                                       the toolbar's right side, as text
 --   }
 local _, ns = ...
@@ -58,6 +59,8 @@ local function slot(s, n, right)
       id = v.id,
       enchant = v.enchant,
       enchantable = Bis.ENCHANTABLE[n] and s.mode == "loadout" or nil, -- your set: only the enchants it has
+      enchAction = Bis.ENCHANTABLE[n] and s.mode == "loadout" and "enchant" or nil,
+      enchPicked = s.pickedEnchant == n or nil,
       source = v.source,
       owned = v.owned,
       right = right or nil,
@@ -103,20 +106,36 @@ local function picker(s)
   local first = (s.offset or 0) + 1
   for i = first, math.min(#s.choices, first + Bis.ROWS - 1) do
     local c = s.choices[i]
-    kids[#kids + 1] = {
-      id = "pick.row." .. (i - first + 1),
-      type = "choice",
-      props = {
-        rank = i,
-        ids = c.ids,
-        note = c.note,
-        learn = c.learn,
-        score = c.score,
-        picked = c.picked,
-        action = "choose",
-        payload = i,
-      },
-    }
+    if s.pickedEnchant then
+      kids[#kids + 1] = {
+        id = "pick.ench." .. (i - first + 1),
+        type = "enchantchoice",
+        props = {
+          rank = i,
+          spell = c.spell,
+          note = c.note,
+          score = c.score,
+          picked = c.picked,
+          action = "choose",
+          payload = i,
+        },
+      }
+    else
+      kids[#kids + 1] = {
+        id = "pick.row." .. (i - first + 1),
+        type = "choice",
+        props = {
+          rank = i,
+          ids = c.ids,
+          note = c.note,
+          learn = c.learn,
+          score = c.score,
+          picked = c.picked,
+          action = "choose",
+          payload = i,
+        },
+      }
+    end
   end
   if #s.choices == 0 then
     kids[#kids + 1] = {
@@ -138,7 +157,9 @@ local function picker(s)
     type = "listrow",
     props = { line = "top", pad = 8, gap = 6 },
     meta = { h = 40 },
-    children = {
+    children = s.pickedEnchant and {
+      { id = "pick.back", type = "button", props = { label = "Back", action = "back" } },
+    } or {
       { id = "pick.compare", type = "button", props = { label = "Compare with mine", action = "compare" } },
       { id = "pick.back", type = "button", props = { label = "Back", action = "back" } },
     },
@@ -153,7 +174,7 @@ local function picker(s)
 end
 
 function Bis.Tree(s)
-  local centre = s.picked and picker(s)
+  local centre = (s.picked or s.pickedEnchant) and picker(s)
     or { id = "model", type = "model", props = { slots = s.modelSlots or {} }, meta = { grow = 1 } }
   local weapons = {}
   for i, n in ipairs(Bis.WEAPONS) do

@@ -47,6 +47,10 @@ local function stubGame()
       [5] = { t = 13, h = 1, q = 3, l = 60, w = 4, st = { [4] = 20 } }, -- a one-hand mace in the bank
     },
     scales = { ["druid/feralbear/Bear"] = { spec = 3, name = "Bear", w = { [2] = 1 } } },
+    enchants = {
+      [50] = { t = 3, spell = 500, st = { [4] = 10 } }, -- shoulders: 10 healing
+      [51] = { t = 3, spell = 510, st = { [2] = 10 } }, -- shoulders: 10 stamina
+    },
     zones = {},
     npcs = {},
     factions = {},
@@ -228,6 +232,35 @@ describe("the game layer", function()
     t = W.Tree()
     assert.same({}, ns.Layout.Validate(t))
     assert.equals(2, t.children[3].children[2].children[1].children[3].props.id)
+  end)
+
+  it("lists a slot's enchants, tries one on, and picks again for an item tried on", function()
+    local W = ns.Window
+    local h = W.handlers
+    W.Refresh = function() end
+    W.tab = "bis"
+    local function shoulders()
+      return W.Tree().children[3].children[2].children[1].children[3].props
+    end
+    assert.equals(50, shoulders().enchant) -- Resto: healing
+    h.enchant(3)
+    local t = W.Tree()
+    assert.same({}, ns.Layout.Validate(t))
+    assert.equals("enchantchoice", t.children[3].children[2].children[2].children[2].type)
+    assert.is_true(shoulders().enchPicked)
+    h.choose(2) -- the stamina one
+    assert.equals(51, shoulders().enchant)
+    h.back()
+    W.Tree()
+    W.picked = 3
+    W.Tree()
+    for i, ch in ipairs(W.choiceRows) do
+      if ch.items[1].id == 3 then
+        h.choose(i) -- the tank piece tried on: its own best enchant, not the one picked for the other
+      end
+    end
+    assert.equals(3, shoulders().id)
+    assert.equals(50, shoulders().enchant)
   end)
 
   it("keeps loadouts of your own: new from the set, a pick changes it, rename, WoWSims export and import", function()

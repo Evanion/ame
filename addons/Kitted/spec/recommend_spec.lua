@@ -337,6 +337,11 @@ describe("Enchants", function()
     assert.is_nil(ns.Enchants.Best(scale, enchants, { equipLoc = "INVTYPE_FEET" }, 8, who))
   end)
 
+  it("are listed for a slot, best first", function()
+    local list = ns.Enchants.List(scale, enchants, { equipLoc = "INVTYPE_WRIST" }, 9, who)
+    assert.same({ 2, 1 }, { list[1].id, list[2].id })
+  end)
+
   it("go into Kitted's loadouts", function()
     local items = { ns.Items.FromData(10, { t = 6, q = 3, l = 60, st = { [4] = 20 } }) }
     local loadout = ns.Loadouts.Kitted(scale, items, "raid", { class = "DRUID", level = 60, enchants = enchants })

@@ -205,8 +205,11 @@ def item(i, npcs):
     return out
 
 
-def enchant(e):
+def enchant(e, npcs):
     out = {"t": e.get("type", 0), "q": e.get("quality", 0)}
+    src = [source(s, npcs) for s in e.get("sources", [])]
+    if src:
+        out["src"] = src
     if e.get("extraTypes"):
         out["tt"] = e["extraTypes"]
     if e.get("itemId"):
@@ -489,7 +492,7 @@ def main():
     zones = {z["id"]: {"n": z["name"], **({"in": z["instanceType"]} if z.get("instanceType") else {})}
              for z in db.get("zones", [])}
     factions = {f["id"]: f["name"] for f in db.get("factions", []) + leftover.get("factions", [])}
-    enchants = {e["effectId"]: enchant(e) for e in leftover.get("enchants", []) + db.get("enchants", [])}
+    enchants = {e["effectId"]: enchant(e, npcs) for e in leftover.get("enchants", []) + db.get("enchants", [])}
     set_procs = {}
     for r in db.get("setBonusProcRates", []):
         rate = r.get("rate", {})

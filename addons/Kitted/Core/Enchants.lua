@@ -87,16 +87,29 @@ function Enchants.Value(scale, e, item, slot)
   return score
 end
 
--- Best(scale, enchants, item, slot, who) -> the best enchant's effect id and its score, or nil when none adds anything
-function Enchants.Best(scale, enchants, item, slot, who)
-  local best, bestScore
+-- List(scale, enchants, item, slot, who) -> { { id, score } } every enchant that fits the item and the character,
+-- best first (ties by effect id)
+function Enchants.List(scale, enchants, item, slot, who)
+  local out = {}
   for id, e in pairs(enchants or {}) do
     if Enchants.Fits(e, item) and Enchants.Allowed(e, who) then
-      local score = Enchants.Value(scale, e, item, slot)
-      if score > 0 and (not bestScore or score > bestScore or (score == bestScore and id < best)) then
-        best, bestScore = id, score
-      end
+      out[#out + 1] = { id = id, score = Enchants.Value(scale, e, item, slot) }
     end
   end
-  return best, bestScore
+  table.sort(out, function(a, b)
+    if a.score ~= b.score then
+      return a.score > b.score
+    end
+    return a.id < b.id
+  end)
+  return out
+end
+
+-- Best(scale, enchants, item, slot, who) -> the best enchant's effect id and its score, or nil when none adds anything
+function Enchants.Best(scale, enchants, item, slot, who)
+  local best = Enchants.List(scale, enchants, item, slot, who)[1]
+  if best and best.score > 0 then
+    return best.id, best.score
+  end
+  return nil
 end
