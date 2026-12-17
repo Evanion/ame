@@ -44,7 +44,7 @@ Bis.ENCHANTABLE = { [1] = true, [3] = true, [5] = true, [7] = true, [8] = true, 
 Bis.ENCHANTABLE[16], Bis.ENCHANTABLE[17] = true, true
 -- the slots that are scored (shirt and tabard are not)
 Bis.SCORED = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
-Bis.ROWS = 11 -- choices shown at once
+Bis.ROWS = 8 -- choices shown at once: what fits beside the slot columns, with the header, note and buttons
 
 local function slot(s, n, right)
   local v = s.slots[n] or {}
@@ -88,9 +88,13 @@ local function picker(s)
           id = "pick.title",
           type = "text",
           props = { text = s.title, bold = true, color = "heading" },
-          meta = { grow = 1 },
         },
-        { id = "pick.sub", type = "text", props = { text = s.subtitle, size = 11, color = "dim", justify = "RIGHT" } },
+        {
+          id = "pick.sub",
+          type = "text",
+          props = { text = s.subtitle, size = 11, color = "dim", justify = "RIGHT" },
+          meta = { grow = 1 }, -- the subtitle gives way first
+        },
       },
     },
   }

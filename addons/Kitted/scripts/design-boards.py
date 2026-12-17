@@ -502,7 +502,7 @@ def link(name, quality):
 WEAPON_CHOICES = [
     ([("Rod of the Ogre Magi", "rare")], f"{OWNED}Two-hand staff · Dire Maul", "30.4", True, None),
     (
-        [("Hand of Edward the Odd", "epic"), ("Tome of Shadow Force", "rare")],
+        [("Hand of Edward the Odd", "epic"), ("Ancient Cornerstone Grimoire", "epic")],
         "Main hand + off hand · Dire Maul, Scholomance",
         "33.9",
         False,
@@ -524,7 +524,7 @@ def combo_choice(rank, items, source, score, picked, learn):
     names = f'<span style="color: {DIM}"> + </span>'.join(link(n, q) for n, q in items)
     note = f'<span style="color: {HEADING}">{learn}</span>' if learn else source
     return (
-        f'<div style="height: 44px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 8px; '
+        f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 8px; '
         f'padding: 0 8px; border-top: 1px solid {LINE_SOFT}{back}">'
         f'<span style="width: 18px; flex: none; text-align: right; color: {DIM}">{rank}</span>'
         + "".join(icon(q, 24) for _, q in items)
@@ -540,8 +540,9 @@ def combo_choice(rank, items, source, score, picked, learn):
 PICKER = (
     f'<div style="flex: none; height: 30px; box-sizing: border-box; display: flex; align-items: center; '
     f'justify-content: space-between; padding: 0 8px; border-bottom: 1px solid {LINE}">'
-    f'<span style="font-weight: 600; color: {HEADING}">Weapons · every choice</span>'
-    f'<span style="font-size: 11px; color: {DIM}">both hands, by your Restoration score</span></div>'
+    f'<span style="flex: none; font-weight: 600; color: {HEADING}">Weapons · every choice</span>'
+    f'<span style="min-width: 0; margin-left: 8px; font-size: 11px; white-space: nowrap; overflow: hidden; '
+    f'text-overflow: ellipsis; color: {DIM}">both hands, by your Restoration score</span></div>'
     + "".join(combo_choice(i + 1, *a) for i, a in enumerate(sorted(WEAPON_CHOICES, key=lambda c: -float(c[2]))))
     + f'<div style="padding: 6px 8px; font-size: 11px; color: {DIM}">Items you can use at level 60, '
     "or learn to use</div>"
