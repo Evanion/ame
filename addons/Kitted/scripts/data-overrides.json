@@ -464,5 +464,10 @@
       ],
       "raid": true
     }
+  },
+  "enchants": {
+    "_note": "Enchant effect id -> fields to change, or null: not in Forever.",
+    "1888": null,
+    "_1888": "Enchant Cloak - Greater Resistance: not in Forever (checked in game)"
   }
 }

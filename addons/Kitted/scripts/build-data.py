@@ -583,7 +583,7 @@ def main():
             if not k.startswith("_"):
                 items[int(k)] = numeric({f: x for f, x in v.items() if not f.startswith("_")})
 
-        for table, rows in (("items", items), ("loadouts", loadouts)):
+        for table, rows in (("items", items), ("loadouts", loadouts), ("enchants", enchants)):
             for k, v in over.get(table, {}).items():
                 if k.startswith("_"):
                     continue  # a comment
