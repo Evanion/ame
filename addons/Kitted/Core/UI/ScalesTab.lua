@@ -321,6 +321,14 @@ function ScalesTab.Tree(s)
     }
   end
   right[#right + 1] = weights(s)
+  if s.talents then
+    right[#right + 1] = {
+      id = "sc.talents",
+      type = "text",
+      props = { text = s.talents, color = "soft", wrap = true },
+      meta = { h = 32 },
+    }
+  end
   right[#right + 1] = {
     id = "sc.foot",
     type = "text",

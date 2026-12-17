@@ -78,3 +78,28 @@ describe("Scales", function()
     end
   end)
 end)
+
+describe("Talents", function()
+  local ns = load({ "Core/Init.lua", "Core/Stats.lua", "Core/Scales.lua", "Core/Procs.lua", "Core/Talents.lua" })
+  local T = ns.Talents
+  local scale = { name = "Resto", weights = { healing = 1, spirit = 1.4 } }
+
+  it("add nothing without a talent that weighs", function()
+    assert.equals(scale, T.Apply(scale, {}))
+  end)
+
+  it("make spirit worth healing with Bloom, less with Nature's Splendor's longer HoTs", function()
+    local bloom = T.Apply(scale, { [T.BLOOM] = 1 })
+    local both = T.Apply(scale, { [T.BLOOM] = 1, [T.SPLENDOR] = 1 })
+    assert.near(1.4 + 0.952, bloom.weights.spirit, 0.01)
+    assert.near(1.4 + 0.759, both.weights.spirit, 0.01)
+    assert.equals(1.4, scale.weights.spirit) -- the scale itself stays as it is
+    assert.equals(
+      "Your Secondary talents add Spirit +0.76: Bloom, with Nature's Splendor's longer HoTs. "
+        .. "The weights above are without them.",
+      T.Text(both.talents, "Secondary", function()
+        return "Spirit"
+      end)
+    )
+  end)
+end)

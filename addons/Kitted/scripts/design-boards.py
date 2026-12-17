@@ -1071,6 +1071,8 @@ SCALES = (
             weight("Stamina", "0.20"),
         ],
     )
+    + f'<div style="flex: none; color: {SOFT}">Your Secondary talents add <span style="color: {TEXT}">Spirit '
+    "+0.76</span>: Bloom, with Nature's Splendor's longer HoTs. The weights above are without them.</div>"
     + f'<div style="flex: none; font-size: 11px; color: {DIM}">Every other stat weighs 0. Your own scales are '
     "edited here: type a weight, Enter keeps it.</div>"
     + "</div></div>"
@@ -1147,6 +1149,9 @@ BOARDS["Guide.dc.html"] = (
                 "Hit, crit, haste and expertise weigh per 1%, as Pawn and Forever's tooltips count them.",
                 "Hit, expertise and a tank's defense count only up to the cap against a raid boss, after the usual "
                 "talents.",
+                "Talents that change what a stat is worth are added to the scale: Bloom makes each point of spirit "
+                "worth about 0.95 healing, 0.76 with Nature's Splendor (four Rejuvenations and a Regrowth kept "
+                "rolling, each running out).",
             ],
         )
         + guide(
