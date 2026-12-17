@@ -467,7 +467,22 @@
   },
   "enchants": {
     "_note": "Enchant effect id -> fields to change, or null: not in Forever.",
+    "_cloakResistances": "Every cloak resistance enchant: none is in Forever (checked in game)",
+    "65": null,
+    "_65": "Enchant Cloak - Minor Resistance",
+    "256": null,
+    "_256": "Enchant Cloak - Lesser Fire Resistance",
+    "804": null,
+    "_804": "Enchant Cloak - Lesser Shadow Resistance",
+    "903": null,
+    "_903": "Enchant Cloak - Resistance",
     "1888": null,
-    "_1888": "Enchant Cloak - Greater Resistance: not in Forever (checked in game)"
+    "_1888": "Enchant Cloak - Greater Resistance",
+    "2463": null,
+    "_2463": "Enchant Cloak - Fire Resistance",
+    "2619": null,
+    "_2619": "Enchant Cloak - Greater Fire Resistance",
+    "2620": null,
+    "_2620": "Enchant Cloak - Greater Nature Resistance"
   }
 }
