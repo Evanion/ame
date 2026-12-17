@@ -41,7 +41,7 @@ end
 
 -- Allowed(item, stage, opts) -> whether the item belongs to the stage
 function Recommend.Allowed(item, stage, opts)
-  if item.phase > (opts.phase or 1) or (item.raid and stage ~= "raid") then
+  if item.gone or item.phase > (opts.phase or 1) or (item.raid and stage ~= "raid") then
     return false
   end
   if opts.exists and not opts.exists(item.id) then

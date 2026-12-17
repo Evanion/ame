@@ -68,6 +68,7 @@ function Items.FromData(id, row)
     faction = row.fac, -- 1 Alliance or 2 Horde only, or nil for both
     limit = row.lc, -- { category, how many may be worn } (Unique-Equipped), or nil
     raid = row.raid, -- a reward that needs a raid, whatever its source says (scripts/data-overrides.json)
+    gone = row.gone, -- not to be had in Forever (no recipe makes it): scored when owned, never recommended
   }
   if row.dmg and row.spd then
     item.speed = row.spd
