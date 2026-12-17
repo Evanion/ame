@@ -572,6 +572,10 @@ def main():
                 if src[0] == "v" and src[1] in rep_vendors:
                     row["src"][i] = ["r", rep_vendors[src[1]], 0, src[3]]  # the vendor's side stays
 
+        for k, v in over.get("addItems", {}).items():  # items the data lacks, whole
+            if not k.startswith("_"):
+                items[int(k)] = numeric({f: x for f, x in v.items() if not f.startswith("_")})
+
         for table, rows in (("items", items), ("loadouts", loadouts)):
             for k, v in over.get(table, {}).items():
                 if k.startswith("_"):
