@@ -282,3 +282,22 @@ describe("Unique-Equipped and factions", function()
     assert.equals(3, gear[1].id)
   end)
 end)
+
+describe("Choices with set bonuses", function()
+  local ns = load(CORE)
+
+  it("ranks a set piece with its share of the bonus the loadout around it would lose", function()
+    local scale = { weights = { healing = 1 } }
+    local tierHead = item(1, "INVTYPE_HEAD", { healing = 70 }, { setId = 9 })
+    local crown = item(2, "INVTYPE_HEAD", { healing = 100 })
+    local tierChest = item(3, "INVTYPE_CHEST", { healing = 70 }, { setId = 9 })
+    local bonuses = { [9] = { [2] = { healing = 65 } } }
+    local c = ns.Recommend.Candidates(scale, { tierHead, crown, tierChest }, "raid", DRUID)
+    local around = { gear = { [1] = tierHead, [5] = tierChest }, scale = scale, bonuses = bonuses }
+    local choices = ns.Recommend.Choices(c, 1, 10, around)
+    assert.same({ 1, 2 }, { choices[1].items[1].id, choices[2].items[1].id })
+    assert.same({ 135, 100 }, { choices[1].score, choices[2].score })
+    choices = ns.Recommend.Choices(c, 1, 10) -- no gear around it: the item alone
+    assert.equals(2, choices[1].items[1].id)
+  end)
+end)
