@@ -268,19 +268,21 @@ def big_slot(slot, quality, picked=False):
     )
 
 
-def enchant_slot(enchant):
-    """The small slot: the enchant's icon; empty and dashed when the list names none; absent if the slot takes none."""
+def enchant_slot(enchant, picked=False):
+    """The small slot: the enchant's icon; empty and dashed when the list names none; absent if the slot takes none.
+    A click lists every enchant for the item; the opened one has the accent's ring."""
     if enchant is None:
         return '<span style="width: 18px; flex: none"></span>'
+    ring = f"; box-shadow: 0 0 0 2px {ACCENT_HEX}" if picked else ""
     if enchant == "":
         return (
-            f'<span title="No enchant in this list" style="width: 18px; height: 18px; flex: none; box-sizing: '
-            f'border-box; border: 1px dashed {CONTROL_LINE}"></span>'
+            f'<a href="#" title="No enchant in this list: click for every choice" style="width: 18px; height: 18px; '
+            f'flex: none; box-sizing: border-box; display: block; border: 1px dashed {CONTROL_LINE}{ring}"></a>'
         )
     return (
-        f'<a href="#" aria-label="Enchant: {enchant}" title="{enchant}" style="width: 18px; height: 18px; flex: none; '
-        f"box-sizing: border-box; display: block; background: linear-gradient(180deg, #4a4f5a, #22252b); "
-        f'border: 1px solid {Q["uncommon"]}"></a>'
+        f'<a href="#" aria-label="Enchant: {enchant}" title="{enchant}: click for every choice" style="width: 18px; '
+        f"height: 18px; flex: none; box-sizing: border-box; display: block; "
+        f'background: linear-gradient(180deg, #4a4f5a, #22252b); border: 1px solid {Q["uncommon"]}{ring}"></a>'
     )
 
 
@@ -302,8 +304,12 @@ def slot_text(name, quality, source, owned, enchant, right=False):
     )
 
 
-def doll_slot(slot, name, quality, source, owned, enchant, right=False, picked=False, w=250):
-    parts = [big_slot(slot, quality, picked), enchant_slot(enchant), slot_text(name, quality, source, owned, enchant, right)]
+def doll_slot(slot, name, quality, source, owned, enchant, right=False, picked=False, w=250, ench_picked=False):
+    parts = [
+        big_slot(slot, quality, picked),
+        enchant_slot(enchant, ench_picked),
+        slot_text(name, quality, source, owned, enchant, right),
+    ]
     if right:
         parts.reverse()
     return (
@@ -327,12 +333,14 @@ def model(inner=None):
     )
 
 
-def doll(picked=None, centre=None):
+def doll(picked=None, centre=None, ench_picked=None):
     def col(rows, right):
         return (
             '<div style="width: 250px; flex: none; display: flex; flex-direction: column; justify-content: '
             'space-between">'
-            + "".join(doll_slot(*r, right=right, picked=(r[1] == picked)) for r in rows)
+            + "".join(
+                doll_slot(*r, right=right, picked=(r[1] == picked), ench_picked=(r[1] == ench_picked)) for r in rows
+            )
             + "</div>"
         )
 
@@ -562,6 +570,60 @@ BOARDS["Slot.dc.html"] = (
     window(
         "Best in slot",
         doll_tools() + doll(picked="Rod of the Ogre Magi", centre=PICKER),
+        f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
+        "Loadout: Kitted's raid BiS, from your Restoration scale",
+        h=DOLL_H,
+    ),
+)
+
+# An enchant slot opened: every enchant that fits the item and the class, ranked by the stats it gives under the
+# scale. The enchant's own icon and name (the game's spell tooltip on hover); where it comes from below.
+ENCHANT_CHOICES = [
+    ("Superior Spirit", "Enchanting · crafted", "12.6", True),
+    ("Healing Power", "Enchanting · crafted", "12.0", False),
+    ("Greater Intellect", "Enchanting · crafted", "3.1", False),
+    ("Superior Stamina", "Enchanting · crafted", "1.8", False),
+]
+
+
+def enchant_choice(rank, name, source, score, picked):
+    back = f"; background: {CONTROL}" if picked else ""
+    return (
+        f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 8px; '
+        f'padding: 0 8px; border-top: 1px solid {LINE_SOFT}{back}">'
+        f'<span style="width: 18px; flex: none; text-align: right; color: {DIM}">{rank}</span>'
+        + icon("uncommon", 24)
+        + '<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">'
+        f'<a href="#" title="The enchant\'s tooltip" style="white-space: nowrap; overflow: hidden; '
+        f'text-overflow: ellipsis; text-decoration: none; color: {Q["uncommon"]}">{name}</a>'
+        f'<span style="font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {DIM}">'
+        f"{source}</span></span>"
+        f'<span style="flex: none; color: {TEXT}">{score}</span>'
+        "</div>"
+    )
+
+
+ENCHANT_PICKER = (
+    f'<div style="flex: none; height: 30px; box-sizing: border-box; display: flex; align-items: center; '
+    f'justify-content: space-between; padding: 0 8px; border-bottom: 1px solid {LINE}">'
+    f'<span style="flex: none; font-weight: 600; color: {HEADING}">Wrist enchant · every choice</span>'
+    f'<span style="min-width: 0; margin-left: 8px; font-size: 11px; white-space: nowrap; overflow: hidden; '
+    f'text-overflow: ellipsis; color: {DIM}">for Wildheart Bracers, by your Restoration score</span></div>'
+    + "".join(enchant_choice(i + 1, *a) for i, a in enumerate(ENCHANT_CHOICES))
+    + f'<div style="padding: 6px 8px; font-size: 11px; color: {DIM}">Enchants that fit the item and your class '
+    "· proc and speed enchants are not scored</div>"
+    + f'<div style="margin-top: auto; padding: 8px; display: flex; gap: 6px; border-top: 1px solid {LINE}">'
+    + button("Back")
+    + "</div>"
+)
+
+BOARDS["Enchant.dc.html"] = (
+    "An enchant slot opened: every enchant, ranked (G6)",
+    W,
+    DOLL_H,
+    window(
+        "Best in slot",
+        doll_tools() + doll(ench_picked="Wildheart Bracers", centre=ENCHANT_PICKER),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
         "Loadout: Kitted's raid BiS, from your Restoration scale",
         h=DOLL_H,
@@ -1094,7 +1156,7 @@ BOARDS["Guide.dc.html"] = (
                 "Only your faction's items, quests and vendors. Unique-Equipped limits hold: one Watchers' signet, "
                 "two crafted tier 1 pieces.",
                 "Each slot of Kitted's loadouts gets the enchant whose stats score best on its item. Enchants that "
-                "only proc or give speed are left out.",
+                "only proc or give speed are left out. Click the small enchant slot for every enchant, ranked.",
                 "Click a slot for every choice, ranked. Weapons rank as both hands. My set shows the set as it is.",
                 "With AME or Auctionator: the loadout menu's Shopping list makes a list of what you don't own and "
                 "could buy.",
@@ -1400,6 +1462,7 @@ LAYOUT = {
     "Guide.dc.html": (0, 1780),
     "Settings.dc.html": (2760, 760),
     "Options.dc.html": (2760, 1460),
+    "Enchant.dc.html": (3680, 0),
 }
 
 os.makedirs(OUT, exist_ok=True)

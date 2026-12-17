@@ -337,7 +337,9 @@ Layout.Register("dollslot", {
     owned = "boolean?",
     right = "boolean?",
     picked = "boolean?",
+    enchPicked = "boolean?", -- the enchant's list is open: the small slot has the accent's ring
     action = "string?",
+    enchAction = "string?", -- the small slot's click, with the same payload
     payload = "any?",
   },
   create = function(parent, ctx)
@@ -366,10 +368,21 @@ Layout.Register("dollslot", {
         else
           GameTooltip:SetText("No enchant in this list", 1, 1, 1, 1, true)
         end
+        if f.props.enchAction then
+          GameTooltip:AddLine("Click for every choice", 0.6, 0.6, 0.6)
+        end
         GameTooltip:Show()
       end
     end)
     f.ench:SetScript("OnLeave", hideTip)
+    f.ench:SetScript("OnClick", function()
+      dispatch(ctx, f.props.enchAction, f.props.payload)
+    end)
+    f.enchRing = CreateFrame("Frame", nil, f.ench, "BackdropTemplate")
+    f.enchRing:SetPoint("TOPLEFT", -2, 2)
+    f.enchRing:SetPoint("BOTTOMRIGHT", 2, -2)
+    f.enchRing:SetBackdrop({ edgeFile = Kit.WHITE, edgeSize = 2 })
+    f.enchRing:SetBackdropBorderColor(unpack(Kit.Accent()))
     f.name = nameButton(f)
     f.name.onClick = function()
       dispatch(ctx, f.props.action, f.props.payload)
@@ -408,6 +421,7 @@ Layout.Register("dollslot", {
       Kit.Box(f.ench, "bg", "controlLine")
     end
     f.ench:SetShown(p.id ~= nil and (spell ~= nil or p.enchantable == true))
+    f.enchRing:SetShown(p.enchPicked == true)
     local x = 37 + 6 + 18 + 6
     for _, fs in ipairs({ f.name, f.source, f.enchText }) do
       fs:ClearAllPoints()
@@ -626,6 +640,73 @@ Layout.Register("choice", {
     f.note:SetPoint("BOTTOMLEFT", x, 6)
     f.note:SetPoint("RIGHT", f.score, "LEFT", -8, 0)
     Kit.SetColor(f.note, p.learn and "heading" or "dim")
+    f.note:SetText(p.note)
+    f.score:SetText(p.score)
+  end,
+  size = function()
+    return 400, 40
+  end,
+})
+
+-- ----------------------------------------------------------------------------------------------- enchantchoice
+
+-- an enchant in an enchant slot's list (board "An enchant slot opened"): rank, the enchant's icon and name (its
+-- tooltip on hover), where it comes from, its score
+Layout.Register("enchantchoice", {
+  props = {
+    rank = "number",
+    spell = "number?",
+    note = "string",
+    score = "string",
+    picked = "boolean?",
+    action = "string?",
+    payload = "any?",
+  },
+  create = function(parent, ctx)
+    local f = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    f.line = Kit.Line(f, "TOP", "lineSoft")
+    f.rank = Kit.Text(f, { color = "dim", justify = "RIGHT" })
+    f.rank:SetPoint("LEFT", 8, 0)
+    f.rank:SetWidth(18)
+    f.icon = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    f.icon:SetSize(24, 24)
+    f.icon:SetPoint("LEFT", 34, 0)
+    f.icon.tex = f.icon:CreateTexture(nil, "ARTWORK")
+    f.icon.tex:SetPoint("TOPLEFT", 1, -1)
+    f.icon.tex:SetPoint("BOTTOMRIGHT", -1, 1)
+    f.icon.tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    f.score = Kit.Text(f, { justify = "RIGHT" })
+    f.score:SetPoint("RIGHT", -8, 0)
+    f.name = Kit.Text(f, { color = "q2" })
+    f.name:SetPoint("TOPLEFT", 66, -6)
+    f.name:SetPoint("RIGHT", f.score, "LEFT", -8, 0)
+    f.name:SetWordWrap(false)
+    f.note = Kit.Text(f, { size = 11, color = "dim" })
+    f.note:SetPoint("BOTTOMLEFT", 66, 6)
+    f.note:SetPoint("RIGHT", f.score, "LEFT", -8, 0)
+    f.note:SetWordWrap(false)
+    f:SetScript("OnClick", function(self)
+      dispatch(ctx, self.props.action, self.props.payload)
+    end)
+    f:SetScript("OnEnter", function(self)
+      if GameTooltip and self.props.spell then
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetSpellByID(self.props.spell)
+        GameTooltip:Show()
+      end
+    end)
+    f:SetScript("OnLeave", hideTip)
+    return f
+  end,
+  update = function(f, p)
+    f.props = p
+    Kit.Box(f, p.picked and "control" or "panel", false)
+    f.rank:SetText(tostring(p.rank))
+    local texture = p.spell and C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(p.spell)
+    f.icon.tex:SetTexture(texture)
+    f.icon.tex:SetShown(texture ~= nil)
+    Kit.Box(f.icon, "slotEmpty", "q2")
+    f.name:SetText(enchantName(p.spell) or "")
     f.note:SetText(p.note)
     f.score:SetText(p.score)
   end,

@@ -27,7 +27,7 @@ Guide.SECTIONS = {
       "Only your faction's items, quests and vendors. Unique-Equipped limits hold: one Watchers' signet, "
         .. "two crafted tier 1 pieces.",
       "Each slot of Kitted's loadouts gets the enchant whose stats score best on its item. Enchants that "
-        .. "only proc or give speed are left out.",
+        .. "only proc or give speed are left out. Click the small enchant slot for every enchant, ranked.",
       "Click a slot for every choice, ranked. Weapons rank as both hands. My set shows the set as it is.",
       "With AME or Auctionator: the loadout menu's Shopping list makes a list of what you don't own and "
         .. "could buy.",
