@@ -80,6 +80,36 @@ function Enchants.Allowed(e, who)
   return not e.prof or (who.professions or {})[e.prof] == true
 end
 
+-- Text(e, name) -> what the enchant gives, as "+9 Spirit, +3 Stamina"; five equal resistances as one. name(stat)
+-- gives a stat's name.
+local RESISTS = { "arcaneResistance", "fireResistance", "frostResistance", "natureResistance", "shadowResistance" }
+function Enchants.Text(e, name)
+  local stats = ns.Stats.FromData(e.st)
+  local parts = {}
+  local all = stats[RESISTS[1]]
+  for _, r in ipairs(RESISTS) do
+    all = all and stats[r] == all and all or nil
+  end
+  if all then
+    for _, r in ipairs(RESISTS) do
+      stats[r] = nil
+    end
+    parts[1] = ("+%d All resistances"):format(all)
+  end
+  local keys = {}
+  for stat in pairs(stats) do
+    keys[#keys + 1] = stat
+  end
+  table.sort(keys)
+  for _, stat in ipairs(keys) do
+    parts[#parts + 1] = ("+%g %s"):format(stats[stat], name(stat))
+  end
+  if e.wd then
+    parts[#parts + 1] = ("+%d Weapon damage"):format(e.wd)
+  end
+  return table.concat(parts, ", ")
+end
+
 -- Value(scale, e, item, slot) -> the enchant's score on the item: its stats, and weapon damage as damage per second
 local DPS_STAT = { [16] = "mainHandDps", [17] = "offHandDps", [18] = "rangedDps" }
 function Enchants.Value(scale, e, item, slot)

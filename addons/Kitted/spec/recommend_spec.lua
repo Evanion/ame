@@ -343,6 +343,20 @@ describe("Enchants", function()
     assert.same({ 2, 1 }, { list[1].id, list[2].id })
   end)
 
+  it("count resistances a little when the scale does not weigh them: +5 to all beats +5 to one", function()
+    local cloak = { equipLoc = "INVTYPE_CLOAK" }
+    local resists = {
+      [1] = { t = 4, st = { [33] = 5 } },
+      [2] = { t = 4, st = { [32] = 5, [33] = 5, [34] = 5, [35] = 5, [36] = 5 } },
+    }
+    local list = ns.Enchants.List(scale, resists, cloak, 15, who)
+    assert.equals(2, list[1].id)
+    assert.near(2.5, list[1].score, 1e-9)
+    assert.near(0.5, list[2].score, 1e-9)
+    assert.equals("+5 All resistances", ns.Enchants.Text(resists[2], tostring))
+    assert.equals("+5 fireResistance", ns.Enchants.Text(resists[1], tostring))
+  end)
+
   it("go into Kitted's loadouts", function()
     local items = { ns.Items.FromData(10, { t = 6, q = 3, l = 60, st = { [4] = 20 } }) }
     local loadout = ns.Loadouts.Kitted(scale, items, "raid", { class = "DRUID", level = 60, enchants = enchants })
