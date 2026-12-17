@@ -67,7 +67,7 @@ Guide.SECTIONS = {
       "Yours is in Kitted's title and under your character; other players' in their tooltip and inspect window, "
         .. "read by inspecting them. With "
         .. "GearScore (Forever), TacoTip or GearScoreLite installed, that addon shows them instead.",
-      "Colours are fixed, 200 a colour: grey, white, green, blue, purple (800), orange (1000 and up).",
+      "Colours are fixed: grey, white (200), green (400), blue (600), purple (900), orange (1100 and up).",
       "Your group: hover Kitted in the addon menu, or a broker display, or type /kitted gs.",
       "Nameplates show the GearScore of players Kitted has read, beside the health bar: Plater's or the game's.",
     },
