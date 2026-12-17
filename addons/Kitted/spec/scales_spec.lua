@@ -8,16 +8,17 @@ describe("Pawn strings", function()
   it("reads a scale: its name and each weight, under Kitted's stat names", function()
     local scale, unknown = ns.Pawn.Parse(RESTO)
     assert.equals("Resto Druid Forever P1", scale.name)
-    assert.same({
-      healing = 1,
-      spirit = 1.4,
-      crit = 12,
-      haste = 10,
-      mp5 = 0.9,
-      intellect = 0.45,
-      stamina = 0.2,
-    }, scale.weights)
+    local w = scale.weights
+    assert.same({ 1, 1.4, 0.9, 0.45, 0.2 }, { w.healing, w.spirit, w.mp5, w.intellect, w.stamina })
+    -- crit and haste are per 1% in Pawn, per rating point in Kitted: 14 crit rating and 10 haste rating are 1%
+    assert.near(12 / 14, w.crit, 1e-9)
+    assert.near(1, w.haste, 1e-9)
     assert.same({}, unknown)
+  end)
+
+  it("weighs an item's 2% crit (28 rating) as 2 times the Pawn weight", function()
+    local scale = ns.Pawn.Parse(RESTO)
+    assert.near(24, ns.Scales.Score(scale, { crit = 28 }), 1e-9)
   end)
 
   it("lists what it cannot read, and keeps the rest", function()

@@ -312,6 +312,330 @@
           }
         }
       ]
+    },
+    "280455": {
+      "_name": "Manaflare Crown: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280877": {
+      "_name": "Grimstitch Mask: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280887": {
+      "_name": "Demonheart Skullcap: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280898": {
+      "_name": "Wildstalker's Helm: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280904": {
+      "_name": "Helm of Glory: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280910": {
+      "_name": "Greathelm of Glory: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280918": {
+      "_name": "Halo of Conviction: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280924": {
+      "_name": "Crown of Conviction: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280930": {
+      "_name": "Justice Crown: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280936": {
+      "_name": "Justice Headpiece: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280937": {
+      "_name": "Justice Greathelm: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280951": {
+      "_name": "Spiritcaller Helmet: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280957": {
+      "_name": "Spiritcaller Crown: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280963": {
+      "_name": "Spiritcaller Headdress: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280977": {
+      "_name": "Grovekeeper Cover: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280986": {
+      "_name": "Grovekeeper Headdress: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280992": {
+      "_name": "Grovekeeper Antlers: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
+    },
+    "280998": {
+      "_name": "Grovekeeper Cowl: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
+      "src": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ],
+        [
+          "q",
+          0,
+          1583,
+          0
+        ]
+      ],
+      "raid": true
     }
   },
   "loadouts": {},
