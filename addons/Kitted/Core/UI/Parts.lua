@@ -310,8 +310,12 @@ local function enchantTip(item, spell)
 end
 
 -- the enchant's name: the game's, or the data's while the game has not loaded the spell
-local function enchantName(spell, fallback)
+-- Some effects have only the game's internal name ("Item +INT/SPI Leg R3", the arcanums): their item's name then.
+local function enchantName(spell, fallback, item)
   local name = spell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spell)
+  if name and name:find("^Item %+") then
+    name = item and C_Item.GetItemInfo(item) or fallback
+  end
   return (name and name ~= "") and name or fallback
 end
 
@@ -450,7 +454,7 @@ Layout.Register("dollslot", {
     f.enchText:SetPoint("TOP" .. side, x * dir, -31)
     f.enchText:SetPoint("TOP" .. other, 0, -31)
     f.enchText:SetJustifyH(side)
-    f.enchText:SetText(p.id and enchantName(spell, row and row.n) or "")
+    f.enchText:SetText(p.id and enchantName(spell, row and row.n, row and row.item) or "")
   end,
   size = function()
     return 250, 46
@@ -720,7 +724,7 @@ Layout.Register("enchantchoice", {
     f.icon.tex:SetTexture(texture)
     f.icon.tex:SetShown(texture ~= nil)
     Kit.Box(f.icon, "slotEmpty", "q2")
-    f.name:SetText(enchantName(p.spell, p.name) or "")
+    f.name:SetText(enchantName(p.spell, p.name, p.item) or "")
     f.note:SetText(p.note)
     f.score:SetText(p.score)
   end,
