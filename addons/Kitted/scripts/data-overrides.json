@@ -501,6 +501,34 @@
         "icd": 45,
         "dur": 10
       }
-    }
+    },
+    "1483": {
+      "n": "Lesser Arcanum of Rumination"
+    },
+    "1503": {
+      "n": "Lesser Arcanum of Constitution"
+    },
+    "1504": {
+      "n": "Lesser Arcanum of Tenacity"
+    },
+    "1505": {
+      "n": "Lesser Arcanum of Resilience"
+    },
+    "1506": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1507": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1508": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1509": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1510": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "_arcanums": "Burning Steppes' head and leg arcanums: WoWSims names them Lesser Arcane Amalgamation; the items are these (checked in game)"
   }
 }
