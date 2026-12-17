@@ -47,7 +47,7 @@ local function onItem(tooltip, data)
     linkOf = linkOf,
     setName = setName,
     setSize = setSize,
-    source = KittedData and ns.Sources.First(item, KittedData),
+    source = KittedData and ns.Sources.First(item, KittedData, ns.State.Character().faction),
   })
   for _, line in ipairs(lines) do
     local r, g, b = rgb(line.leftColor)

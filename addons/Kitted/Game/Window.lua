@@ -53,6 +53,7 @@ local function options()
   local who = ns.State.Character()
   return {
     class = who.class,
+    faction = who.faction,
     level = who.level,
     phase = KittedDB.phase or 1,
     professions = who.professions,
@@ -102,7 +103,8 @@ local function source(it)
   if not it then
     return nil
   end
-  return ns.Sources.First(it, KittedData or {}) or "Source not in the data: likely a raid's last bosses"
+  return ns.Sources.First(it, KittedData or {}, ns.State.Character().faction)
+    or "Source not in the data: likely a raid's last bosses"
 end
 
 local function owned(id)

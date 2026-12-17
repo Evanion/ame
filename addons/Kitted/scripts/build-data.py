@@ -194,6 +194,8 @@ def item(i, npcs):
         out["u"] = True
     if i.get("factionRestriction"):
         out["fac"] = i["factionRestriction"]
+    if i.get("limitCategory"):
+        out["lc"] = [i["limitCategory"], i.get("limitQuantity", 1)]  # Unique-Equipped: so many of the category
     src = [source(s, npcs) for s in i.get("sources", [])]
     if src:
         out["src"] = src
@@ -547,11 +549,28 @@ def main():
             if k.isdigit():
                 factions[int(k)] = v
 
+        # Forever's tier 1 raid pieces: a token from a raid boss, turned in at a quest; WoWSims lists no source
+        tier = over.get("tierTokens", {})
+        for lo, hi in tier.get("ranges", []):
+            for k in range(lo, hi + 1):
+                row = items.get(k)
+                if row and row.get("set") and not row.get("src") and str(row["t"]) in tier.get("bySlot", {}):
+                    row["src"] = [list(s) for s in tier["bySlot"][str(row["t"])]] + [list(tier["quest"])]
+                    row["raid"] = True
+
+        # estimated stats for bonuses that change a spell: replace "not scored" with the estimate
+        for set_id, by_count in over.get("setBonuses", {}).items():
+            if set_id.isdigit():
+                for count, bonus in by_count.items():
+                    if count.isdigit():
+                        set_bonus.setdefault(int(set_id), {})[int(count)] = numeric(
+                            {f: x for f, x in bonus.items() if not f.startswith("_")})
+
         rep_vendors = {int(k): v for k, v in over.get("repVendors", {}).items() if k.isdigit()}
         for row in items.values():
             for i, src in enumerate(row.get("src", [])):
                 if src[0] == "v" and src[1] in rep_vendors:
-                    row["src"][i] = ["r", rep_vendors[src[1]], 0]
+                    row["src"][i] = ["r", rep_vendors[src[1]], 0, src[3]]  # the vendor's side stays
 
         for table, rows in (("items", items), ("loadouts", loadouts)):
             for k, v in over.get(table, {}).items():
