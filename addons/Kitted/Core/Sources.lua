@@ -52,8 +52,22 @@ function Sources.Text(src, data)
   return nil
 end
 
--- First(item, data) -> the text of the item's first source, or nil
-function Sources.First(item, data)
-  local src = item.sources and item.sources[1]
-  return src and Sources.Text(src, data)
+-- Side(src) -> the faction a quest, vendor or reputation source is for (1 Alliance, 2 Horde), or nil for both
+function Sources.Side(src)
+  local kind = src[1]
+  if (kind == "q" or kind == "v" or kind == "r") and src[4] and src[4] ~= 0 then
+    return src[4]
+  end
+  return nil
+end
+
+-- First(item, data, faction?) -> the text of the item's first source for the player's faction, or nil
+function Sources.First(item, data, faction)
+  for _, src in ipairs(item.sources or {}) do
+    local side = Sources.Side(src)
+    if not faction or not side or side == faction then
+      return Sources.Text(src, data)
+    end
+  end
+  return nil
 end

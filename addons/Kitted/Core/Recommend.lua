@@ -17,6 +17,10 @@ local DUNGEON, RAID = 1, 2 -- WoWSims' drop difficulty
 -- Source(src, stage, opts, item) -> whether this one source puts the item in the stage
 local function source(src, stage, opts, item)
   local kind = src[1]
+  local side = (kind == "q" or kind == "v" or kind == "r") and src[4] ~= 0 and src[4] or nil
+  if side and opts.faction and side ~= opts.faction then
+    return false -- the other faction's quest or vendor
+  end
   if kind == "q" or kind == "v" then
     return true
   elseif kind == "d" then
@@ -94,7 +98,7 @@ end
 -- entry = { item, score }. opts: { class, level, phase, professions = { [WoWSims profession] = true },
 -- isBoP = function(id), knows = function(weaponType, twoHanded), pvp, bonuses = Gear.Bonuses' answer }.
 function Recommend.Candidates(scale, items, stage, opts)
-  local who = { class = opts.class, level = opts.level, knows = opts.knows }
+  local who = { class = opts.class, faction = opts.faction, level = opts.level, knows = opts.knows }
   local c = { slots = {}, pairs = {}, mains = {}, offs = {}, twos = {}, learn = {} }
   local dual = ns.Usable.CanDualWield(opts.class, opts.level)
   for _, item in ipairs(items) do
@@ -221,14 +225,83 @@ function Recommend.Build(scale, items, stage, opts, c)
   end
   if opts.bonuses or ns.Scales.Caps(scale) then
     gear = Recommend.UnderCaps(scale, gear, bySlot, opts.bonuses)
-    total = ns.Gear.Score(scale, gear, opts.bonuses)
   end
+  gear = Recommend.Limits(scale, gear, c)
+  total = ns.Gear.Score(scale, gear, opts.bonuses)
 
   local learn = {}
   for slot, item in pairs(gear) do
     learn[slot] = learnOf[item]
   end
   return gear, total, learn
+end
+
+local function limited(item, category)
+  return item.limit ~= nil and item.limit[1] == category
+end
+
+-- Limits(scale, gear, c) -> gear within each limit category (Unique-Equipped: one Watchers' signet, two crafted
+-- tier 1 pieces): while one is over, the piece whose swap costs least goes, for its slot's best piece outside the
+-- category that is not worn already
+function Recommend.Limits(scale, gear, c)
+  local function count(category)
+    local n = 0
+    for _, it in pairs(gear) do
+      n = n + (limited(it, category) and 1 or 0)
+    end
+    return n
+  end
+  local function choices(slot)
+    if slot == 11 or slot == 12 then
+      return c.pairs.INVTYPE_FINGER
+    elseif slot == 13 or slot == 14 then
+      return c.pairs.INVTYPE_TRINKET
+    elseif slot == 16 then
+      return c.mains
+    elseif slot == 17 then
+      return c.offs
+    end
+    return c.slots[slot]
+  end
+  local function worn(id, but)
+    for slot, it in pairs(gear) do
+      if slot ~= but and it.id == id then
+        return true
+      end
+    end
+    return false
+  end
+  for _ = 1, 20 do
+    local over
+    for _, it in pairs(gear) do
+      if it.limit and count(it.limit[1]) > it.limit[2] then
+        over = it.limit[1]
+      end
+    end
+    if not over then
+      break
+    end
+    local swap, loss
+    for slot, it in pairs(gear) do
+      if limited(it, over) then
+        local now = ns.Gear.ItemScore(scale, it, slot)
+        local here, cost = nil, now -- nothing better to put there: the slot stays empty
+        for _, e in ipairs(choices(slot) or {}) do
+          local ok = not limited(e.item, over) and not worn(e.item.id, slot)
+          ok = ok and not (e.item.limit and count(e.item.limit[1]) >= e.item.limit[2])
+          local c2 = now - ns.Gear.ItemScore(scale, e.item, slot)
+          if ok and c2 < cost then
+            here, cost = e.item, c2
+          end
+        end
+        if not loss or cost < loss then
+          swap, loss = { slot = slot, item = here }, cost
+        end
+      end
+    end
+    gear[swap.slot] = swap.item
+  end
+  return gear
 end
 
 -- UnderCaps(scale, gear, bySlot, bonuses) -> gear with a piece swapped for one of the next best in its slot

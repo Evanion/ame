@@ -312,330 +312,6 @@
           }
         }
       ]
-    },
-    "280455": {
-      "_name": "Manaflare Crown: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280877": {
-      "_name": "Grimstitch Mask: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280887": {
-      "_name": "Demonheart Skullcap: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280898": {
-      "_name": "Wildstalker's Helm: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280904": {
-      "_name": "Helm of Glory: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280910": {
-      "_name": "Greathelm of Glory: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280918": {
-      "_name": "Halo of Conviction: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280924": {
-      "_name": "Crown of Conviction: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280930": {
-      "_name": "Justice Crown: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280936": {
-      "_name": "Justice Headpiece: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280937": {
-      "_name": "Justice Greathelm: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280951": {
-      "_name": "Spiritcaller Helmet: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280957": {
-      "_name": "Spiritcaller Crown: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280963": {
-      "_name": "Spiritcaller Headdress: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280977": {
-      "_name": "Grovekeeper Cover: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280986": {
-      "_name": "Grovekeeper Headdress: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280992": {
-      "_name": "Grovekeeper Antlers: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
-    },
-    "280998": {
-      "_name": "Grovekeeper Cowl: tier 1 head, from Onyxia's token and a quest in Blackrock Spire",
-      "src": [
-        [
-          "d",
-          10184,
-          2159,
-          2
-        ],
-        [
-          "q",
-          0,
-          1583,
-          0
-        ]
-      ],
-      "raid": true
     }
   },
   "loadouts": {},
@@ -669,5 +345,84 @@
     "730": "Stormpike Guard",
     "889": "Warsong Outriders",
     "890": "Silverwing Sentinels"
+  },
+  "tierTokens": {
+    "_about": "Forever's tier 1 raid pieces (all classes): a token from a raid boss, turned in to Loren Ravenlock in Mount Hyjal for the piece (method.gg, wowhandbook, procroll, conquestcapped; 2026-12-17). Hands and legs tokens: no boss confirmed yet. The crafted copies (Guardians of Hyjal patterns) are separate items.",
+    "ranges": [
+      [
+        280400,
+        281100
+      ]
+    ],
+    "bySlot": {
+      "1": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ]
+      ],
+      "3": [
+        [
+          "d",
+          250077,
+          16597,
+          2
+        ]
+      ],
+      "5": [
+        [
+          "d",
+          0,
+          16597,
+          2,
+          "The Wild King"
+        ]
+      ],
+      "10": [
+        [
+          "d",
+          250074,
+          16597,
+          2
+        ]
+      ],
+      "7": [
+        [
+          "d",
+          0,
+          0,
+          2,
+          "a raid token, boss not known yet"
+        ]
+      ],
+      "9": [
+        [
+          "d",
+          0,
+          0,
+          2,
+          "a raid token, boss not known yet"
+        ]
+      ]
+    },
+    "quest": [
+      "q",
+      0,
+      616,
+      0
+    ]
+  },
+  "setBonuses": {
+    "_about": "Estimates for set bonuses that change a spell, in the spec's main stat (as the relics in items._relics).",
+    "2112": {
+      "5": {
+        "_name": "Grovekeeper Raiment 5: Swiftmend 3 s shorter cooldown, about one more Swiftmend a minute; estimated as 65 healing",
+        "st": {
+          "4": 65
+        }
+      }
+    }
   }
 }

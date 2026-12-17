@@ -49,6 +49,9 @@ local function stubGame()
     npcs = {},
     factions = {},
   }
+  _G.UnitFactionGroup = function()
+    return "Horde"
+  end
   _G.UnitClass = function()
     return "Druid", "DRUID"
   end

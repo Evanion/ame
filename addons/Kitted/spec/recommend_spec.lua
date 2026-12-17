@@ -256,3 +256,29 @@ describe("Loadouts under caps", function()
     assert.equals(260, total)
   end)
 end)
+
+describe("Unique-Equipped and factions", function()
+  local ns = load(CORE)
+  local scale = { weights = { healing = 1 } }
+  local HORDE = { class = "DRUID", level = 60, phase = 1, faction = 2 }
+
+  it("wears no more of a limit category than it allows", function()
+    local items = {
+      item(1, "INVTYPE_FINGER", { healing = 30 }, { limit = { 710, 1 } }),
+      item(2, "INVTYPE_FINGER", { healing = 29 }, { limit = { 710, 1 } }),
+      item(3, "INVTYPE_FINGER", { healing = 10 }),
+    }
+    local gear = ns.Recommend.Build(scale, items, "raid", HORDE)
+    assert.same({ 1, 3 }, { gear[11].id, gear[12].id })
+  end)
+
+  it("leaves out the other faction's items and vendors", function()
+    local items = {
+      item(1, "INVTYPE_HEAD", { healing = 30 }, { faction = 1 }),
+      item(2, "INVTYPE_HEAD", { healing = 20 }, { sources = { { "v", 5, 0, 1 } } }),
+      item(3, "INVTYPE_HEAD", { healing = 10 }, { sources = { { "v", 5, 0, 1 }, { "v", 6, 0, 2 } } }),
+    }
+    local gear = ns.Recommend.Build(scale, items, "raid", HORDE)
+    assert.equals(3, gear[1].id)
+  end)
+end)

@@ -24,6 +24,8 @@ Guide.SECTIONS = {
         .. "Low effort (quests, dungeons, vendors, crafting). WoWSims' loadouts are listed too.",
       "Only items you can use at your level, or could after training a weapon skill. Bind-on-pickup crafts "
         .. "only with the profession.",
+      "Only your faction's items, quests and vendors. Unique-Equipped limits hold: one Watchers' signet, "
+        .. "two crafted tier 1 pieces.",
       "Click a slot for every choice, ranked. Weapons rank as both hands. My set shows the set as it is.",
       "With AME or Auctionator: the loadout menu's Shopping list makes a list of what you don't own and "
         .. "could buy.",
@@ -42,7 +44,8 @@ Guide.SECTIONS = {
     "Set bonuses and effects",
     {
       "Set bonuses that give stats count in every score, and a loadout takes a set's pieces when the bonus is "
-        .. "worth it. Bonuses that change a spell or proc are not scored.",
+        .. "worth it. Bonuses that change a spell or proc are not scored, but for a few estimated from "
+        .. "Forever's best-in-slot lists, such as Grovekeeper's Swiftmend.",
       "A proc that gives stats counts as how often it is up, times those stats; an on-use effect as its "
         .. "length over its cooldown. Other effects are not scored: the tooltip says so.",
       "Idols, librams and totems: an estimate from Forever's best-in-slot lists, in the spec's main stat. "

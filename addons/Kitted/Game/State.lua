@@ -128,7 +128,7 @@ function State.Tree(group)
   return best or C_SpecializationInfo.GetSpecialization()
 end
 
--- Character() -> { class, level, tree, professions, knows(weaponType, twoHanded), canDualWield }
+-- Character() -> { class, faction, level, tree, professions, knows(weaponType, twoHanded), canDualWield }
 function State.Character()
   if character then
     return character
@@ -144,6 +144,7 @@ function State.Character()
   end
   character = {
     class = class,
+    faction = UnitFactionGroup("player") == "Horde" and 2 or 1, -- WoWSims' numbers
     level = level,
     tree = State.Tree(),
     group = C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup() or 1,

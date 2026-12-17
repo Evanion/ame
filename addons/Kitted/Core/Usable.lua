@@ -75,6 +75,9 @@ function Usable.Check(item, who)
   if item.reqLevel > who.level then
     return false
   end
+  if item.faction and who.faction and item.faction ~= who.faction then
+    return false -- the other faction's
+  end
   if item.classes then
     local allowed = false
     for _, c in ipairs(item.classes) do
