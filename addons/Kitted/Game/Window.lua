@@ -243,11 +243,13 @@ local function bisState()
     local current = shown[enchSlot].enchant
     for i, row in ipairs(ranked) do
       local e = KittedData.enchants[row.id]
+      local from = ns.Sources.First({ sources = e.src }, KittedData, ns.State.Character().faction)
+        or (e.item and "Applied with an item" or "Source not in the data")
+      local gives = ns.Enchants.Text(e, ns.Compare.StatName)
       s.choices[i] = {
         spell = e.spell,
-        note = ns.Sources.First({ sources = e.src }, KittedData, ns.State.Character().faction)
-          or (e.item and "Applied with an item" or "Source not in the data"),
-        score = fmt(row.score),
+        note = gives ~= "" and (gives .. " \194\183 " .. from) or from,
+        score = row.score > 0 and fmt(row.score) or "\226\128\148", -- a dash: the scale weighs none of it
         picked = row.id == current,
       }
     end
