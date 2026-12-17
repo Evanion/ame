@@ -131,13 +131,36 @@ end
 
 local LOC_OF = { [11] = "INVTYPE_FINGER", [12] = "INVTYPE_FINGER", [13] = "INVTYPE_TRINKET", [14] = "INVTYPE_TRINKET" }
 
--- Choices(c, slot, n) -> the n best for a slot, best first: { items = { item, ... }, score, learn = { type, ... } }.
+-- Choices(c, slot, n, around?) -> the n best for a slot, best first:
+-- { items = { item, ... }, score, learn = { type, ... } }.
 -- The weapon slots (16, 17) rank what fills both hands: each two-hander against main hand + off hand pairs.
-function Recommend.Choices(c, slot, n)
+-- around = { gear, scale, bonuses }: each score also counts what the choice does to that gear's set bonuses, so a
+-- tier piece in a loadout with the rest of its set ranks with its share of the bonus.
+function Recommend.Choices(c, slot, n, around)
   n = n or 30
   local out = {}
+  -- what the choice does to the set bonuses of the gear around it: a tier piece keeps (or brings) its bonus
+  local function setChange(items)
+    if not (around and around.bonuses) then
+      return 0
+    end
+    local gear = {}
+    for s, it in pairs(around.gear) do
+      gear[s] = it
+    end
+    local slots = (slot == 16 or slot == 17) and { 16, 17 } or { slot }
+    for _, s in ipairs(slots) do
+      gear[s] = nil
+    end
+    local without = ns.Gear.SetValue(around.scale, gear, around.bonuses)
+    for i, it in ipairs(items) do
+      gear[slots[i]] = it
+    end
+    return ns.Gear.SetValue(around.scale, gear, around.bonuses) - without
+  end
   local function add(score, ...)
-    local row = { items = { ... }, score = score, learn = {} }
+    local row = { items = { ... }, learn = {} }
+    row.score = score + setChange(row.items)
     for _, item in ipairs(row.items) do
       row.learn[#row.learn + 1] = c.learn[item]
     end

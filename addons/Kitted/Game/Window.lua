@@ -217,7 +217,8 @@ local function bisState()
     local stage = loadout.stage or "raid"
     local _, c = kitted(ctx, stage)
     local weapons = Window.picked == 16 or Window.picked == 17
-    local choices = ns.Recommend.Choices(c, Window.picked, 60)
+    local around = { gear = gear, scale = ctx.scale, bonuses = ctx.bonuses }
+    local choices = ns.Recommend.Choices(c, Window.picked, 60, around)
     local names = {}
     for i, ch in ipairs(choices) do
       local ids, notes, learn = {}, {}, nil
@@ -239,7 +240,10 @@ local function bisState()
     Window.choiceRows = names
     s.picked = Window.picked
     s.title = (weapons and "Weapons" or Bis.NAMES[Window.picked]) .. " \194\183 every choice"
-    s.subtitle = (weapons and "both hands, " or "") .. "by your " .. ns.Specs.Name(ctx.spec) .. " score"
+    s.subtitle = (weapons and "both hands, " or "")
+      .. "by your "
+      .. ns.Specs.Name(ctx.spec)
+      .. " score, set bonuses counted"
     s.footnote = ("Items you can use at level %d, or learn to use \194\183 %s"):format(
       ns.State.Character().level,
       ns.Loadouts.NAMES[stage]

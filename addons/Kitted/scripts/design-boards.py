@@ -545,7 +545,7 @@ PICKER = (
     f'justify-content: space-between; padding: 0 8px; border-bottom: 1px solid {LINE}">'
     f'<span style="flex: none; font-weight: 600; color: {HEADING}">Weapons · every choice</span>'
     f'<span style="min-width: 0; margin-left: 8px; font-size: 11px; white-space: nowrap; overflow: hidden; '
-    f'text-overflow: ellipsis; color: {DIM}">both hands, by your Restoration score</span></div>'
+    f'text-overflow: ellipsis; color: {DIM}">both hands, by your Restoration score, set bonuses counted</span></div>'
     + "".join(combo_choice(i + 1, *a) for i, a in enumerate(sorted(WEAPON_CHOICES, key=lambda c: -float(c[2]))))
     + f'<div style="padding: 6px 8px; font-size: 11px; color: {DIM}">Items you can use at level 60, '
     "or learn to use</div>"
