@@ -77,11 +77,48 @@ function Gear.SetValue(scale, gear, bonuses)
   return total
 end
 
--- Score(scale, gear, bonuses) -> every item's score plus the set bonuses on
+-- Over(scale, gear, bonuses) -> { stat = amount past the cap } for the scale's capped stats (Scales.Caps)
+function Gear.Over(scale, gear, bonuses)
+  local caps = ns.Scales.Caps(scale)
+  if not caps then
+    return {}
+  end
+  local totals = {}
+  for stat in pairs(caps) do
+    totals[stat] = 0
+  end
+  local function add(stats)
+    for stat in pairs(caps) do
+      totals[stat] = totals[stat] + (stats[stat] or 0)
+    end
+  end
+  for _, item in pairs(gear) do
+    add(item.stats or {})
+  end
+  for setId, pieces in pairs(Gear.SetPieces(gear)) do
+    for needed, stats in pairs(bonuses and bonuses[setId] or {}) do
+      if pieces >= needed then
+        add(stats)
+      end
+    end
+  end
+  local over = {}
+  for stat, cap in pairs(caps) do
+    if totals[stat] > cap then
+      over[stat] = totals[stat] - cap
+    end
+  end
+  return over
+end
+
+-- Score(scale, gear, bonuses) -> every item's score plus the set bonuses on, less what is past a cap
 function Gear.Score(scale, gear, bonuses)
   local total = 0
   for slot, item in pairs(gear) do
     total = total + Gear.ItemScore(scale, item, slot)
+  end
+  for stat, amount in pairs(Gear.Over(scale, gear, bonuses)) do
+    total = total - amount * (scale.weights[stat] or 0)
   end
   return total + Gear.SetValue(scale, gear, bonuses)
 end

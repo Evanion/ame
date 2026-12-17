@@ -1050,6 +1050,8 @@ BOARDS["Guide.dc.html"] = (
                 "Each equipment set and talent group has a spec and a scale: pick them on the Scales tab. "
                 "Kitted guesses a set's from its name, a talent group's from its points.",
                 "Scales: Kitted's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
+                "Hit, expertise and a tank's defense count only up to the cap against a raid boss, after the usual "
+                "talents.",
             ],
         )
         + guide(

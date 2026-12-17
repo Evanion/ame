@@ -216,3 +216,43 @@ describe("Set bonuses in loadouts", function()
     assert.equals(2, gear[7].id)
   end)
 end)
+
+describe("Caps", function()
+  local ns = load(CORE)
+
+  it("counts hit only up to the spec's cap", function()
+    local scale = { name = "bear", specId = 3, weights = { hit = 2, stamina = 1 } }
+    local head = item(1, "INVTYPE_HEAD", { hit = 50, stamina = 10 })
+    local legs = item(2, "INVTYPE_LEGS", { hit = 50 })
+    assert.equals(110, ns.Gear.Score(scale, { [1] = head })) -- 50 hit, under the cap of 80
+    assert.equals(170, ns.Gear.Score(scale, { [1] = head, [7] = legs })) -- 100 hit, 80 of it counted
+    local hitter = item(3, "INVTYPE_LEGS", { hit = 30 })
+    local tough = item(4, "INVTYPE_LEGS", { stamina = 40 })
+    local boots = item(5, "INVTYPE_FEET", { stamina = 40 })
+    local gear = { [1] = head, [7] = legs }
+    assert.equals(0, ns.Gear.Compare(scale, gear, hitter).delta) -- 30 hit for 50, all of it past the cap
+    assert.equals(-20, ns.Gear.Compare(scale, gear, tough).delta) -- 40 stamina for 50 hit, 20 of it past the cap
+    assert.equals(40, ns.Gear.Compare(scale, gear, boots).delta)
+  end)
+
+  it("leaves a healer's scale uncapped", function()
+    local scale = { name = "resto", specId = 4, weights = { hit = 1 } }
+    assert.equals(300, ns.Gear.Score(scale, { [1] = item(1, "INVTYPE_HEAD", { hit = 300 }) }))
+  end)
+end)
+
+describe("Loadouts under caps", function()
+  local ns = load(CORE)
+
+  it("takes a slot's second best when the best only adds hit past the cap", function()
+    local scale = { name = "bear", specId = 3, weights = { hit = 2, stamina = 1 } }
+    local items = {
+      item(1, "INVTYPE_HEAD", { hit = 80 }),
+      item(2, "INVTYPE_LEGS", { hit = 60 }), -- 120 on its own, but past the cap with the head
+      item(3, "INVTYPE_LEGS", { stamina = 100 }),
+    }
+    local gear, total = ns.Recommend.Build(scale, items, "raid", { class = "DRUID", level = 60, phase = 1 })
+    assert.equals(3, gear[7].id)
+    assert.equals(260, total)
+  end)
+end)
