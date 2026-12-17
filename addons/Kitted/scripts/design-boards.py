@@ -28,8 +28,8 @@ UP_ARROW = (
     f'<path d="M6 1 L11 7 H8 V11 H4 V7 H1 Z" fill="{UP}" stroke="#0b3d12" stroke-width="1"/></svg> '
 )
 
-# GearScore (G14): fixed colours, 200 a colour, the game's quality colours; 1000 and up stays orange
-GS_BANDS = [(0, "#9d9d9d"), (200, "#ffffff"), (400, "#1eff00"), (600, "#0070dd"), (800, "#a335ee"), (1000, "#ff8000")]
+# GearScore (G14): fixed colours, the game's quality colours; purple from 900 (mostly raid epics), 1100 and up orange
+GS_BANDS = [(0, "#9d9d9d"), (200, "#ffffff"), (400, "#1eff00"), (600, "#0070dd"), (900, "#a335ee"), (1100, "#ff8000")]
 
 
 def gs_color(score):
@@ -1297,8 +1297,9 @@ LEGEND = (
     + "".join(
         f'<div style="flex: 1; display: flex; flex-direction: column; gap: 3px">'
         f'<div style="height: 6px; background: {c}"></div>'
-        f'<span style="font-size: 11px; color: {c}">{lo}{"+" if lo == 1000 else "–" + str(lo + 199)}</span></div>'
-        for lo, c in GS_BANDS
+        f'<span style="font-size: 11px; color: {c}">{lo}{"+" if i == len(GS_BANDS) - 1 else "–" + str(GS_BANDS[i + 1][0] - 1)}'
+        "</span></div>"
+        for i, (lo, c) in enumerate(GS_BANDS)
     )
     + "</div>"
 )
@@ -1361,8 +1362,8 @@ BOARDS["GearScore.dc.html"] = (
     + panel(
         caption(
             "Fixed colours",
-            "The same for every player: 200 a colour. A full set of level 60 blues is blue (about 770), of the "
-            "first raids' epics purple (about 920), of Naxxramas orange.",
+            "The same for every player. A full set of level 60 blues is blue (about 780), of the first raids' "
+            "epics purple (about 920), of Naxxramas orange (about 1150).",
         )
         + LEGEND
         + caption("Formula", "GearScoreLite's: each item's level, quality and slot. A hunter's ranged weapon "

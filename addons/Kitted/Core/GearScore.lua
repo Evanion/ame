@@ -1,5 +1,5 @@
 -- GearScore (G14): GearScoreLite's formula, so the numbers match what other GearScore addons show. An item's score
--- comes from its item level, quality and slot only. Colours are fixed: 200 a colour, the game's quality colours, the
+-- comes from its item level, quality and slot only. Colours are fixed: the game's quality colours, the
 -- same for every player. Pure.
 local _, ns = ...
 
@@ -45,8 +45,8 @@ GearScore.BANDS = {
   { 200, 1, 1, 1, "white" },
   { 400, 0.12, 1, 0, "green" },
   { 600, 0, 0.44, 0.87, "blue" },
-  { 800, 0.64, 0.21, 0.93, "purple" },
-  { 1000, 1, 0.5, 0, "orange" },
+  { 900, 0.64, 0.21, 0.93, "purple" }, -- mostly raid epics: full pre-raid blues stay blue (about 780)
+  { 1100, 1, 0.5, 0, "orange" },
 }
 
 -- Color(score) -> r, g, b, name
