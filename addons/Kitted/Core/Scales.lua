@@ -27,7 +27,8 @@ Scales.SPECS = {
   [17] = { class = "WARRIOR", name = "Protection" },
 }
 
--- Kitted's own default weights (Pawn strings: hit, crit, haste and expertise per 1%), for specs WoWSims has none for; Kitted_Data.scales has WoWSims' for the rest.
+-- Kitted's own default weights (Pawn strings: hit, crit, haste and expertise per 1%), for specs WoWSims has none
+-- for; Kitted_Data.scales has WoWSims' for the rest.
 Scales.DEFAULTS = {
   -- Kitted's Feral cat scale for Forever phase 1, in attack power: 1% crit (14 rating) ~ 28, 1% hit (10) ~ 25,
   -- 1% expertise ~ 22, 1% haste ~ 12, 1 weapon DPS ~ 14 (WoWSims' AP per DPS), Agility = Strength (as guides rank
@@ -99,11 +100,28 @@ function Scales.FromData(row)
   return { name = row.name, specId = row.spec, weights = weights, source = "wowsims" }
 end
 
+local PHYSICAL = { "attackPower", "feralAttackPower", "rangedAttackPower", "mainHandDps", "rangedDps" }
+
+-- Weight(scale, stat) -> the stat's weight. Melee crit (melee and ranged attacks only) weighs as crit for a scale
+-- that values attack power or weapon damage, and nothing for casters and healers, unless the scale weighs it itself.
+function Scales.Weight(scale, stat)
+  local w = scale.weights[stat]
+  if w or stat ~= "meleeCrit" then
+    return w
+  end
+  for _, s in ipairs(PHYSICAL) do
+    if (scale.weights[s] or 0) > 0 then
+      return scale.weights.crit
+    end
+  end
+  return nil
+end
+
 -- Score(scale, stats) -> the sum of each stat times its weight; stats are Kitted's names (Stats.FromData)
 function Scales.Score(scale, stats)
   local total = 0
   for stat, value in pairs(stats) do
-    local w = scale.weights[stat]
+    local w = Scales.Weight(scale, stat)
     if w then
       total = total + w * value
     end

@@ -18,6 +18,7 @@ local NAMES = {
   mp5 = "Mana per 5 sec",
   hit = "Hit rating",
   crit = "Crit rating",
+  meleeCrit = "Melee crit rating",
   haste = "Haste rating",
   expertise = "Expertise rating",
   defense = "Defense rating",

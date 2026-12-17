@@ -25,7 +25,8 @@ function ScalesTab.Label(stat)
   return ns.Stats.PER_PCT[stat] and (name:gsub(" rating$", "") .. ", per 1%") or name
 end
 
--- Rows(scale, own) -> the weights to list, as Pawn writes them: every stat with one, heaviest first; your own scales list every stat
+-- Rows(scale, own) -> the weights to list, as Pawn writes them: every stat with one, heaviest first; your own
+-- scales list every stat
 -- Kitted scores, so any can be given a weight
 function ScalesTab.Rows(scale, own)
   local rows = {}
