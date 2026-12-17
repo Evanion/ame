@@ -28,7 +28,8 @@ Guide.SECTIONS = {
         .. "two crafted tier 1 pieces.",
       "Each slot of Kitted's loadouts gets the enchant whose stats score best on its item. Enchants that "
         .. "only proc or give speed are left out. Click the small enchant slot for every enchant, ranked.",
-      "Resistances count 0.1 a point when the scale gives them no weight, so +5 to all beats +5 to one.",
+      "Resistances count 0.1 a point and armor 0.02 when the scale gives them no weight, so +5 to all "
+        .. "resistances beats +5 to one.",
       "Click a slot for every choice, ranked. Weapons rank as both hands. My set shows the set as it is.",
       "With AME or Auctionator: the loadout menu's Shopping list makes a list of what you don't own and "
         .. "could buy.",

@@ -104,9 +104,10 @@ local PHYSICAL = { "attackPower", "feralAttackPower", "rangedAttackPower", "main
 
 -- Weight(scale, stat) -> the stat's weight. Melee crit (melee and ranged attacks only) weighs as crit for a scale
 -- that values attack power or weapon damage, and nothing for casters and healers, unless the scale weighs it itself.
--- A resistance's weight, a point, when the scale gives it none: a little, so +5 to all beats +5 to one. The
--- Guide says so.
+-- A resistance's weight, a point, when the scale gives it none: a little, so +5 to all beats +5 to one. Armor's
+-- likewise, less. The Guide says so.
 Scales.RESISTANCE = 0.1
+Scales.ARMOR = 0.02
 local RESISTANCES = {
   arcaneResistance = true,
   fireResistance = true,
@@ -119,6 +120,9 @@ function Scales.Weight(scale, stat)
   local w = scale.weights[stat]
   if w == nil and RESISTANCES[stat] then
     return Scales.RESISTANCE
+  end
+  if w == nil and (stat == "armor" or stat == "bonusArmor") then
+    return scale.weights.armor or Scales.ARMOR -- an armor kit's armor is armor
   end
   if w or stat ~= "meleeCrit" then
     return w

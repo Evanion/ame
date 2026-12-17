@@ -357,6 +357,13 @@ describe("Enchants", function()
     assert.equals("+5 fireResistance", ns.Enchants.Text(resists[1], tostring))
   end)
 
+  it("count armor a little when the scale does not weigh it", function()
+    local armor = { [1] = { t = 4, st = { [28] = 70 } } }
+    assert.near(1.4, ns.Enchants.List(scale, armor, { equipLoc = "INVTYPE_CLOAK" }, 15, who)[1].score, 1e-9)
+    local tank = { weights = { armor = 0.5 } }
+    assert.near(35, ns.Enchants.List(tank, armor, { equipLoc = "INVTYPE_CLOAK" }, 15, who)[1].score, 1e-9)
+  end)
+
   it("go into Kitted's loadouts", function()
     local items = { ns.Items.FromData(10, { t = 6, q = 3, l = 60, st = { [4] = 20 } }) }
     local loadout = ns.Loadouts.Kitted(scale, items, "raid", { class = "DRUID", level = 60, enchants = enchants })
