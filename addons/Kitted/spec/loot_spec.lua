@@ -178,13 +178,14 @@ describe("Loot", function()
       assert.is_nil(Chat.Parse("!wipe", 3))
     end)
 
-    it("announces the items in lines raid chat takes", function()
+    it("announces each item on its own line, in lines raid chat takes", function()
       local items = {}
       for n = 1, 9 do
         items[n] = { n = n, link = "|cffa335ee|Hitem:278208::::::::60:::::|h[Seed of Eternity]|h|r", gp = 50 }
       end
       local lines = Chat.Announce(items)
-      assert.is_true(#lines >= 3)
+      assert.are.equal(10, #lines) -- a line per item, and how to answer
+      assert.is_truthy(lines[3]:find("^3: "))
       for _, l in ipairs(lines) do
         assert.is_true(#l <= 255)
       end

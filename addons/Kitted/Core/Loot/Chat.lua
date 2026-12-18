@@ -39,20 +39,12 @@ function Chat.Parse(text, count)
   return out
 end
 
-Chat.MAX_LINE = 250
 
+-- Announce(items) -> the raid chat lines for an offer: one line per item, its number first, then how to answer
 function Chat.Announce(items)
-  local lines, line = {}, ""
+  local lines = {}
   for _, it in ipairs(items) do
-    local part = ("%d %s %d GP"):format(it.n, it.link, it.gp)
-    if line ~= "" and #line + #part + 3 > Chat.MAX_LINE then
-      lines[#lines + 1] = line
-      line = ""
-    end
-    line = line == "" and part or (line .. " \194\183 " .. part)
-  end
-  if line ~= "" then
-    lines[#lines + 1] = line
+    lines[#lines + 1] = ("%d: %s \194\183 %d GP"):format(it.n, it.link, it.gp)
   end
   lines[#lines + 1] = "Without Kitted? Type !w and the numbers you want (!w 1 3), or !p to pass."
   return lines
