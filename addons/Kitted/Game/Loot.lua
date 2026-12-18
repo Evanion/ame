@@ -353,9 +353,14 @@ local function holdItem(id, boss)
   db.held[#db.held + 1] = { id = id, boss = boss, t = t, key = id .. "-" .. t .. "-" .. #db.held }
 end
 
--- AddHeld(link): an item the loot master adds by hand (Shift-click, or its number typed)
+-- AddHeld(link): an item the loot master adds by hand (Shift-click, or its number typed); only one in the bags
 function Loot.AddHeld(link)
   local id = type(link) == "string" and tonumber(link:match("item:(%d+)") or link:match("^%s*(%d+)%s*$"))
+  if id and C_Item.GetItemCount(id) == 0 then
+    local _, itemLink = C_Item.GetItemInfo(id)
+    print(("|cff4fb477Kitted|r %s is not in your bags: only items you hold can be offered."):format(itemLink or id))
+    return false
+  end
   if id then
     holdItem(id, lastBoss or "Added by hand")
     changed()
