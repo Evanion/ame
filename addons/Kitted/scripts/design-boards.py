@@ -1711,26 +1711,23 @@ BOARDS["Prices.dc.html"] = (
                 "Prices v3 · saved by Thistlewren, 2026-12-18", "In step with 2 officers", W + 80, H),
 )
 
-LAYOUT = {
-    "Main.dc.html": (0, 0),
-    "Slot.dc.html": (920, 0),
-    "Loadouts.dc.html": (1840, 0),
-    "Tooltip.dc.html": (0, 760),
-    "Bags.dc.html": (1360, 760),
-    "Compare.dc.html": (0, 1140),
-    "Scales.dc.html": (920, 1140),
-    "Import.dc.html": (1840, 1140),
-    "Sets.dc.html": (920, 1780),
-    "Rename.dc.html": (2760, 0),
-    "GearScore.dc.html": (1840, 1780),
-    "Guide.dc.html": (0, 1780),
-    "Settings.dc.html": (2760, 760),
-    "Options.dc.html": (2760, 1460),
-    "Enchant.dc.html": (3680, 0),
-    "Want.dc.html": (0, 2420),
-    "Council.dc.html": (640, 2420),
-    "Prices.dc.html": (1760, 2420),
-}
+# rows of the canvas, left to right; each row starts below the tallest board above it, so no two boards overlap
+ROWS = [
+    ["Main.dc.html", "Slot.dc.html", "Enchant.dc.html", "Loadouts.dc.html", "Rename.dc.html"],
+    ["Tooltip.dc.html", "Bags.dc.html", "Options.dc.html"],
+    ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
+    ["Guide.dc.html", "GearScore.dc.html"],
+    ["Want.dc.html", "Council.dc.html", "Prices.dc.html"],
+]
+GAP_X, GAP_Y = 80, 140  # the canvas draws each board's title above it
+LAYOUT, _y = {}, 0
+for _row in ROWS:
+    _x = 0
+    for _name in _row:
+        LAYOUT[_name] = (_x, _y)
+        _x += BOARDS[_name][1] + GAP_X
+    _y += max(BOARDS[n][2] for n in _row) + GAP_Y
+assert set(LAYOUT) == set(BOARDS), set(BOARDS) ^ set(LAYOUT)
 
 os.makedirs(OUT, exist_ok=True)
 boards = {}
@@ -1751,9 +1748,9 @@ index = {
     "notes": {
         "title": {"x": 0, "y": -300, "text": "Kitted", "kind": "title1", "maxW": 2680},
         "about": {
-            "x": 2760,
-            "y": 0,
-            "w": 320,
+            "x": 1200,
+            "y": -260,
+            "w": 520,
             "text": "AME's look and components; Kitted's accent is green. Item names are links (quality colour, "
             "icon, tooltip, Shift-click). Items are real classic ones used as examples; scores and drop chances "
             "are illustrative.",
