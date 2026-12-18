@@ -1988,7 +1988,7 @@ ROLLS_BODY = (
     f'<span style="color: {DIM}">s</span></div>'
     + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
     f'<span style="flex: 1; color: {DIM}">Disenchanter</span>'
-    '<input type="text" aria-label="Disenchanter" value="Kaelith" style="width: 120px"></div>'
+    + dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120) + "</div>"
     + '<div style="display: flex; gap: 6px">' + button("Roll", "primary", 70) + button("Close now") + button("Roll again") + "</div>"
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
