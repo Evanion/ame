@@ -14,14 +14,14 @@ local joiner = ns.Codec.Joiner(function()
   return GetTime()
 end)
 
+-- Name(full) -> a player's name as Kitted keeps it: the character's name alone. Forever shows two words ("Tyken
+-- Evanion") in chat and as the sender of addon messages, where UnitName and the raid's list give only the first;
+-- one form for all of them, so an answer, a vote and a trade partner are the same player.
 function Comm.Name(full)
   if type(full) ~= "string" then
     return nil
   end
-  if Ambiguate then
-    return Ambiguate(full, "none")
-  end
-  return full
+  return full:match("^[^%s%-]+") or full
 end
 
 function Comm.On(kind, fn)
