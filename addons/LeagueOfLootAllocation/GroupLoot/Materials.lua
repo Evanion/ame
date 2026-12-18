@@ -1,6 +1,6 @@
 -- Who gets the materials of an item that went to the group's disenchanter: everyone who clicked Disenchant does a
 -- visible /roll, every client reads the rolls from chat, and the highest takes them. The disenchanter's client
--- keeps the list of what is owed (LOLA_DB.owed). docs/group-loot.md D11, D12.
+-- keeps the list of what is owed (LOLA_DB.groupLoot.owed). docs/group-loot.md D11, D12.
 local _, addon = ...
 local ns = addon.GroupLoot
 
@@ -37,8 +37,9 @@ local function settle(entry)
   to = to or entry.disenchanter -- nobody's roll arrived: the disenchanter keeps them
   entry.materials.to, entry.materials.roll = to, best
   if entry.disenchanter == ns.Comm.Me() and to ~= entry.disenchanter then
-    LOLA_DB.owed = LOLA_DB.owed or {}
-    LOLA_DB.owed[#LOLA_DB.owed + 1] = { to = to, link = entry.link, name = entry.name, roll = best, at = time() }
+    local db = ns.DB()
+    db.owed = db.owed or {}
+    db.owed[#db.owed + 1] = { to = to, link = entry.link, name = entry.name, roll = best, at = time() }
     if ns.Lists then
       ns.Lists:Update()
     end
@@ -125,7 +126,7 @@ end
 -- what the disenchanter owes, by player: { { to = name, items = { owed entry, ... } }, ... }
 function Materials.Owed()
   local out, byName = {}, {}
-  for index, entry in ipairs(LOLA_DB and LOLA_DB.owed or {}) do
+  for index, entry in ipairs(ns.DB().owed or {}) do
     local group = byName[entry.to]
     if not group then
       group = { to = entry.to, items = {} }
@@ -140,9 +141,9 @@ end
 
 -- handed over: off the list
 function Materials.Given(entry)
-  for i, other in ipairs(LOLA_DB.owed or {}) do
+  for i, other in ipairs(ns.DB().owed or {}) do
     if other == entry then
-      table.remove(LOLA_DB.owed, i)
+      table.remove(ns.DB().owed, i)
       break
     end
   end
@@ -152,7 +153,7 @@ function Materials.Given(entry)
 end
 
 function Materials.Clear()
-  LOLA_DB.owed = {}
+  ns.DB().owed = {}
   if ns.Lists then
     ns.Lists:Update()
   end

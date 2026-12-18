@@ -2,6 +2,7 @@ local wow = require("spec.grouploot.helpers.wow")
 local load = require("spec.grouploot.helpers.load")
 
 local FILES = {
+  "GroupLoot/Log.lua",
   "GroupLoot/Tally.lua",
   "GroupLoot/Money.lua",
   "GroupLoot/Price.lua",
@@ -109,7 +110,7 @@ describe("the roll frame", function()
   it("keeps a place per Edit Mode layout", function()
     ns.Frame.layout = "Raid"
     ns.Frame:Place()
-    assert.same({ point = "BOTTOM", x = 0, y = 260, up = true }, _G.LOLA_DB.layouts.Raid)
+    assert.same({ point = "BOTTOM", x = 0, y = 260, up = true }, _G.LOLA_DB.groupLoot.layouts.Raid)
   end)
 end)
 
