@@ -2,7 +2,9 @@
 ## Title: Azeroth Department of Armaments Data
 ## Notes: Items, drop sources, item sets, procs and best-in-slot lists for ADA. Loaded when ADA needs it.
 ## Author: Evanion
+# x-release-please-start-version
 ## Version: 0.1.0
+# x-release-please-end
 ## LoadOnDemand: 1
 ## Dependencies: AzerothDepartmentOfArmaments
 ## X-License: MIT
