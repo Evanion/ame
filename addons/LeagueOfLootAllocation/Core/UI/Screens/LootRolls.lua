@@ -13,7 +13,8 @@ function LootUI.RollsBody(r)
   -- the panel's rows in the council's order: who disenchants, then the settings, then the time left
   local rows = {
     {
-      label = "Disenchanter",
+      label = "Disenchanter for raid loot",
+      wide = true,
       dropdown = { label = r.de.label, options = r.de.options, selected = r.de.selected, action = "disenchanter" },
     },
     { label = "Roll time", field = { value = r.time, change = "rollTime", max = 3, suffix = "s" } },

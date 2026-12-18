@@ -10,7 +10,7 @@ local LootUI = {}
 ns.LootUI = LootUI
 
 LootUI.WANT_W = 680
-LootUI.COUNCIL_W, LootUI.COUNCIL_H = 1040, 520
+LootUI.COUNCIL_W, LootUI.COUNCIL_H = 1040, 580
 LootUI.TABS = {
   council = {
     { id = "council", label = "Council" },

@@ -56,7 +56,8 @@ function LootUI.CouncilBody(c)
     local rows = {}
     if c.de then
       rows[#rows + 1] = {
-        label = "Disenchanter",
+        label = "Disenchanter for raid loot",
+        wide = true,
         dropdown = { label = c.de.label, options = c.de.options, selected = c.de.selected, action = "disenchanter" },
       }
     end

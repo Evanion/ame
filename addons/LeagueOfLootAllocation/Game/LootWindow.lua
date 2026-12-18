@@ -506,7 +506,7 @@ local function rollsState(db)
   local rolling = open and open.key == LootWindow.picked
   r.deOff = (picked and picked.award) or rolling or not de
   r.deTip = rolling and "Wait for the roll to close."
-    or (not de and (db.disenchanter == "" and "Pick who disenchants in Disenchanter, under Roll time." or ("%s is not in the raid."):format(
+    or (not de and (db.disenchanter == "" and "Pick the disenchanter for raid loot, under the items." or ("%s is not in the raid."):format(
       db.disenchanter
     )))
     or nil
@@ -971,7 +971,7 @@ local function councilState()
     c.deOff = not officer or it.award ~= nil or not de
     c.deTip = officer
         and not de
-        and (db.disenchanter == "" and "Pick who disenchants in Disenchanter, under the items." or ("%s is not in the raid."):format(
+        and (db.disenchanter == "" and "Pick the disenchanter for raid loot, under the items." or ("%s is not in the raid."):format(
           db.disenchanter
         ))
       or nil
