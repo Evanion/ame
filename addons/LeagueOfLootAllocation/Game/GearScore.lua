@@ -13,6 +13,9 @@ local THROTTLE = 1.5 -- seconds between inspects
 local cache = {} -- guid -> { score, ilvl, name, class, spec, time }
 local listeners = {}
 local queue, lastInspect, waiting = {}, 0, nil
+local INSPECTS = 3 -- inspects of one player that may come back empty before LOLA leaves them alone
+local REST = 15 -- for this many seconds
+local rested = {} -- guid -> when the last of those came back empty
 
 -- Other() -> the name of another GearScore addon that is loaded, or nil
 function Live.Other()
@@ -29,6 +32,13 @@ local function hidden(v)
   return issecretvalue and issecretvalue(v)
 end
 
+-- open(v) -> the value, or nil when the game hides it
+local function open(v)
+  if not hidden(v) then
+    return v
+  end
+end
+
 -- tokenOf(guid, unit): a unit token that still names this player, or nil (the mouse moved on)
 local function tokenOf(guid, unit)
   local token = UnitTokenFromGUID and UnitTokenFromGUID(guid)
@@ -41,11 +51,13 @@ local function tokenOf(guid, unit)
   end
 end
 
+-- read(unit) -> score, item level, whether every item's data was there, whether the game gave any gear at all
 local function read(unit)
-  local items, complete = {}, true
+  local items, complete, any = {}, true, false
   for slot = 1, 18 do
     local link = GetInventoryItemLink(unit, slot)
     if link then
+      any = true
       local _, _, quality, level, _, _, _, _, equipLoc = C_Item.GetItemInfo(link)
       if quality then
         local real = C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(link)
@@ -54,12 +66,12 @@ local function read(unit)
         complete = false
       end
     elseif GetInventoryItemID(unit, slot) then
-      complete = false
+      any, complete = true, false
     end
   end
   local _, class = UnitClass(unit)
   local score, ilvl = GS.Total(items, class == "HUNTER")
-  return score, ilvl, complete
+  return score, ilvl, complete, any
 end
 
 local function notify(guid, entry)
@@ -74,26 +86,46 @@ local function specName(unit)
   return name or (UnitClass(unit))
 end
 
-local function store(unit, guid, tries)
-  local score, ilvl, complete = read(unit)
-  if not complete and (tries or 0) < 8 then
+-- store(unit, guid, done): reads an inspected player into the cache, again while item data is missing, then calls
+-- done(whether the game gave no gear). No gear is never a score of 0: the inspect was cleared by another addon.
+local function store(unit, guid, done, tries)
+  tries = tries or 0
+  local score, ilvl, complete, any = read(unit)
+  if not (complete and any) and tries < (any and 8 or 2) then
     C_Timer.After(0.4, function()
       local token = tokenOf(guid, unit)
       if token then
-        store(token, guid, (tries or 0) + 1)
+        store(token, guid, done, tries + 1)
+      elseif done then
+        done(false)
       end
     end)
+    return
+  end
+  if not any then
+    if done then
+      done(true)
+    end
     return
   end
   local _, class = UnitClass(unit)
   cache[guid] =
     { score = score, ilvl = ilvl, name = UnitName(unit), class = class, spec = specName(unit), time = GetTime() }
   notify(guid, cache[guid])
+  if done then
+    done(false)
+  end
+end
+
+-- isMe(unit): a token such as "mouseover" that names you
+local function isMe(unit)
+  return open(UnitIsUnit(unit, "player")) and true or false
 end
 
 -- Entry(unit or guid) -> { score, ilvl, name, class, spec } or nil. The player is always read.
 function Live.Entry(who)
-  if who == "player" or who == UnitGUID("player") then
+  local isGuid = who and who:find("^Player%-")
+  if who and (who == "player" or who == UnitGUID("player") or (not isGuid and isMe(who))) then
     local score, ilvl = read("player")
     local _, class = UnitClass("player")
     return {
@@ -104,7 +136,7 @@ function Live.Entry(who)
       spec = ns.Specs.Name(ns.Specs.For(class, ns.State.Tree())),
     }
   end
-  local guid = who and (who:find("^Player%-") and who or UnitGUID(who))
+  local guid = who and (isGuid and who or UnitGUID(who))
   if hidden(guid) then
     return -- the game hides who this is (combat, a world tooltip): nothing to read
   end
@@ -125,7 +157,7 @@ local function pump()
     local q = table.remove(queue, 1)
     local guid, unit = q.guid, tokenOf(q.guid, q.unit)
     if unit and not Live.Entry(guid) and CanInspect(unit) and UnitIsConnected(unit) then
-      waiting, lastInspect = { unit = unit, guid = guid }, GetTime()
+      waiting, lastInspect = { unit = unit, guid = guid, empty = q.empty }, GetTime()
       NotifyInspect(unit)
       return
     end
@@ -134,13 +166,42 @@ end
 
 -- Want(unit): read this player when the throttle allows
 function Live.Want(unit)
-  if not unit or not UnitIsPlayer(unit) or UnitIsUnit(unit, "player") then
+  if not unit or not open(UnitIsPlayer(unit)) or isMe(unit) then
     return
   end
-  local guid = UnitGUID(unit)
-  if guid and not hidden(guid) and not Live.Entry(guid) then
-    queue[#queue + 1] = { guid = guid, unit = unit } -- the guid: "mouseover" names someone else a moment later
-    pump()
+  local guid = open(UnitGUID(unit))
+  if not guid or Live.Entry(guid) or (waiting and waiting.guid == guid) then
+    return
+  end
+  if rested[guid] and GetTime() - rested[guid] < REST then
+    return
+  end
+  for _, q in ipairs(queue) do
+    if q.guid == guid then
+      q.unit = unit
+      pump()
+      return
+    end
+  end
+  queue[#queue + 1] = { guid = guid, unit = unit } -- the guid: "mouseover" names someone else a moment later
+  pump()
+end
+
+-- finish(w, empty): an inspect is read, or given up. Only now may the game forget it: item data can come late.
+local function finish(w, empty)
+  if waiting == w then
+    waiting = nil
+  end
+  if not (InspectFrame and InspectFrame:IsShown()) then
+    ClearInspectPlayer()
+  end
+  if empty then -- another addon cleared it first: ask again, a few times
+    local n = (w.empty or 0) + 1
+    if n < INSPECTS then
+      queue[#queue + 1] = { guid = w.guid, unit = w.unit, empty = n }
+    else
+      rested[w.guid] = GetTime()
+    end
   end
 end
 
@@ -234,22 +295,38 @@ local function tipLines(tooltip, e)
   tooltip:AddDoubleLine("Item level", tostring(e.ilvl), 0.81, 0.8, 0.78, 1, 1, 1)
 end
 
+-- tipPlayer(tooltip, data) -> the unit and GUID of the player a tooltip shows, as far as the game tells. A world
+-- tooltip can hide its unit or have none: then the tooltip's own GUID and "mouseover" say who it is.
+local function tipPlayer(tooltip, data)
+  local guid = open(data and data.guid)
+  local _, named = tooltip:GetUnit()
+  local unit = open(named)
+  if not unit then
+    if guid then
+      unit = tokenOf(guid, "mouseover")
+    elseif open(UnitExists("mouseover")) then
+      unit = "mouseover"
+    end
+  end
+  if unit and not open(UnitIsPlayer(unit)) then
+    return
+  end
+  guid = guid or (unit and open(UnitGUID(unit)))
+  if guid and not guid:find("^Player%-") then
+    return
+  end
+  return unit, guid
+end
+
 -- a player's tooltip, when no other GearScore addon is in
-local function onUnit(tooltip)
+local function onUnit(tooltip, data)
   if tooltip ~= GameTooltip or Live.Other() or not ns.Settings.Get("playerTips") then
     return
   end
-  local _, unit = tooltip:GetUnit()
-  if hidden(unit) then
-    unit = UnitExists("mouseover") and "mouseover" or nil -- a world tooltip hides its unit; mouseover is readable
-  end
-  if not unit or not UnitIsPlayer(unit) then
-    return
-  end
-  local e = Live.Entry(unit)
+  local unit, guid = tipPlayer(tooltip, data)
+  local e = Live.Entry(guid) or Live.Entry(unit)
   if not e then
-    local guid = UnitGUID(unit)
-    pendingTip = not hidden(guid) and guid or nil -- the lines come when the inspect answers
+    pendingTip = guid -- the lines come when the inspect answers
     Live.Want(unit)
     return
   end
@@ -299,21 +376,27 @@ end
 
 local function onEvent(_, event, guid)
   if event == "INSPECT_READY" then
+    if hidden(guid) then
+      return
+    end
     local shown = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
     local shownGuid = shown and UnitGUID(shown)
-    if shownGuid and not hidden(shownGuid) and shownGuid == guid then -- the inspect window: read its player
-      store(shown, guid)
-      C_Timer.After(0.5, inspectLine)
-    end
     if waiting and waiting.guid == guid then
-      local unit = tokenOf(guid, waiting.unit)
-      waiting = nil
+      local w = waiting
+      local unit = tokenOf(guid, w.unit)
+      if w.reading then
+        return -- someone else asked for the same player: the read under way sees it
+      end
+      w.reading = true
       if unit then
-        store(unit, guid)
+        store(unit, guid, function(empty)
+          finish(w, empty)
+        end)
+      else
+        finish(w, false)
       end
-      if not (InspectFrame and InspectFrame:IsShown()) then
-        ClearInspectPlayer()
-      end
+    elseif shownGuid and not hidden(shownGuid) and shownGuid == guid then -- the inspect window: read its player
+      store(shown, guid)
     end
   elseif event == "PLAYER_EQUIPMENT_CHANGED" then
     updateBroker()
@@ -349,7 +432,7 @@ function Live.Install()
     pendingTip = nil
   end)
   C_Timer.NewTicker(THROTTLE, function()
-    if waiting and GetTime() - lastInspect > 5 then
+    if waiting and not waiting.reading and GetTime() - lastInspect > 5 then
       waiting = nil -- the server never answered: move on
     end
     pump()
