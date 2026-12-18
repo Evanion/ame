@@ -6,7 +6,7 @@ local _, ns = ...
 local LootUI = {}
 ns.LootUI = LootUI
 
-LootUI.WANT_W = 600
+LootUI.WANT_W = 680
 LootUI.COUNCIL_W, LootUI.COUNCIL_H = 1040, 520
 LootUI.TABS =
   { { id = "council", label = "Council" }, { id = "prices", label = "Prices" }, { id = "log", label = "Log" } }
@@ -57,7 +57,8 @@ end
 
 -- ------------------------------------------------------------------------------------------------------ Want
 
--- w = { header, closes?, rows = { { n, id, sub, gp, answer? } }, foot }
+-- w = { header, closes?, rows = { { n, id, sub, up, gp, answer? } }, foot }; up: the upgrade in loot points, nil
+-- when Kitted cannot score the item
 function LootUI.Want(w)
   local body = {
     {
@@ -125,7 +126,13 @@ function LootUI.Want(w)
       meta = { h = 48 },
       children = {
         { id = "want.r" .. r.n .. ".i", type = "lootitem", props = { id = r.id, sub = r.sub }, meta = { grow = 1 } },
-        text("want.r" .. r.n .. ".gp", r.gp .. " GP", { w = 56 }, { color = "heading", justify = "RIGHT" }),
+        text(
+          "want.r" .. r.n .. ".up",
+          r.up and (r.up > 0 and ("+" .. r.up) or tostring(r.up)) or "\226\128\148",
+          { w = 44 },
+          { color = r.up and r.up > 0 and "up" or "dim", justify = "RIGHT" }
+        ),
+        text("want.r" .. r.n .. ".gp", r.gp .. " GP", { w = 50 }, { color = "heading", justify = "RIGHT" }),
         answer,
       },
     }
