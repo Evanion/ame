@@ -29,6 +29,9 @@ concurrency: crafting-data
 jobs:
   update:
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: addons/AzerothMercantileExchange
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,8 +46,8 @@ jobs:
         id: seen
         uses: actions/cache/restore@v4
         with:
-          path: .cache/handled
-          key: crafting-data-${{ steps.build.outputs.build }}-${{ hashFiles('scripts/gen-recipes.py') }}
+          path: addons/AzerothMercantileExchange/.cache/handled
+          key: crafting-data-${{ steps.build.outputs.build }}-${{ hashFiles('addons/AzerothMercantileExchange/scripts/gen-recipes.py') }}
           lookup-only: true
 
       - name: Generate
@@ -100,8 +103,8 @@ jobs:
       - uses: actions/cache/save@v4
         if: steps.seen.outputs.cache-hit != 'true'
         with:
-          path: .cache/handled
-          key: crafting-data-${{ steps.build.outputs.build }}-${{ hashFiles('scripts/gen-recipes.py') }}
+          path: addons/AzerothMercantileExchange/.cache/handled
+          key: crafting-data-${{ steps.build.outputs.build }}-${{ hashFiles('addons/AzerothMercantileExchange/scripts/gen-recipes.py') }}
 
       - name: Report a failure
         if: failure()

@@ -9,7 +9,7 @@ name: Crafting data release
 on:
   push:
     branches: [main]
-    paths: ["AzerothMercantileExchange_Crafting/**"]
+    paths: ["addons/AzerothMercantileExchange/AzerothMercantileExchange_Crafting/**"]
   workflow_dispatch:
     inputs:
       force:
@@ -26,6 +26,9 @@ concurrency: crafting-data-release
 jobs:
   release:
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: addons/AzerothMercantileExchange
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,7 +38,10 @@ jobs:
         id: diff
         run: |
           LAST=$(git tag --list 'data-v*' --sort=-v:refname | head -n 1)
-          if [ "${{ inputs.force }}" = "true" ] || [ -z "$LAST" ] || ! git diff --quiet "$LAST" -- AzerothMercantileExchange_Crafting; then
+          # the folder as it was in the last release: releases up to data-v1.0.9 had it at the repository's root
+          DIR=AzerothMercantileExchange_Crafting
+          RELEASED=$(git rev-parse -q --verify "$LAST:addons/AzerothMercantileExchange/AzerothMercantileExchange_Crafting" || git rev-parse -q --verify "$LAST:$DIR" || true)
+          if [ "${{ inputs.force }}" = "true" ] || [ -z "$LAST" ] || [ "$RELEASED" != "$(git rev-parse "HEAD:addons/AzerothMercantileExchange/AzerothMercantileExchange_Crafting")" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"

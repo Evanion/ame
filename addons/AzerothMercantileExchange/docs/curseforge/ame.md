@@ -85,7 +85,7 @@ The **Guide** tab in the AME window explains every feature and has a glossary of
 
 ## Feedback and source code
 
-Bug reports and ideas go to GitHub: **https://github.com/Evanion/ame**
+Bug reports and ideas go to GitHub: **https://github.com/Evanion/wow-addons**
 
 ## License
 

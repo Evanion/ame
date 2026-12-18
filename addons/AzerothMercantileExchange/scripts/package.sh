@@ -51,7 +51,7 @@ sed -i "s/^ns.VERSION = .*/ns.VERSION = \"$VERSION\"/" "$CORE/Core/Init.lua"
 
 # checks: every Lua file parses, every file a TOC or XML references exists
 find "$STAGE" -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
-lua5.1 scripts/check-package.lua "$CORE/AzerothMercantileExchange.toc" "$HIST/AzerothMercantileExchange_History.toc"
+lua5.1 ../../tools/check-package.lua "$CORE/AzerothMercantileExchange.toc" "$HIST/AzerothMercantileExchange_History.toc"
 
 ZIP="dist/AzerothMercantileExchange-$VERSION.zip"
 rm -f "$ZIP"

@@ -1,6 +1,6 @@
 -- Verify a packaged addon: every file listed in the TOCs, and every <Script file>/<Include file> in the XML they
 -- pull in, exists (paths are relative to the referencing file, with Windows separators).
---   lua5.1 scripts/check-package.lua path/to/A.toc [path/to/B.toc ...]
+--   lua5.1 tools/check-package.lua path/to/A.toc [path/to/B.toc ...]
 local missing, checked = {}, 0
 
 local function exists(path)

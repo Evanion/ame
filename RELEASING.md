@@ -1,6 +1,8 @@
 # Releasing
 
-The repository holds two CurseForge projects, each named by its TOC's `## X-Curse-Project-ID`:
+The repository holds several addons, one folder each under `addons/`. Two CurseForge projects are released from it
+today, each named by its TOC's `## X-Curse-Project-ID`; Kitted, Restock, Blacklist and Dibs have no release yet. Paths
+below are in AME's folder, `addons/AzerothMercantileExchange`, unless they start with `.github` or `tools`.
 
 - **AME** (`AzerothMercantileExchange.toc`; its zip also carries `AzerothMercantileExchange_History` and the embedded
   `LibAMEChart-1.0`), released from release branches by release-please.
@@ -24,7 +26,8 @@ the owner included, can push to these branches directly.
 
 ## Commits
 
-Pull requests are rebase-merged: every commit lands on the branch as it is, and release-please reads each one. So
+Every commit of a pull request lands on the branch as it is, and release-please reads each one; one that touches
+no file in an addon's folder is not in that addon's changelog. So
 every commit must be a [conventional commit](https://www.conventionalcommits.org/) (`commitlint` checks them all,
 with `commitlint.config.mjs`): a header of at most 100 characters, body lines of at most 120. Tidy a branch with an
 interactive rebase before it merges; a "wip" or "fix typo" commit fails the check.
@@ -44,8 +47,8 @@ CurseForge.
 
 Actions > **Cut release branch** > Run workflow, with the line (`0.6`). It creates `release/0.6` from `main` with a
 commit that writes the line to `.release-line` and whose `Release-As` footer makes the first proposal `0.6.0`
-(or the version given in "first"). The commit must change a file: release-please skips a commit that touches nothing
-outside `exclude-paths`, and an empty one counts as that, footer and all.
+(or the version given in "first"). The commit must change a file in AME's folder: release-please skips the rest, and
+an empty commit counts as that, footer and all.
 
 ## Releasing
 

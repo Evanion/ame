@@ -1,5 +1,9 @@
 name: CI
 
+# Every addon is checked from its own folder (addons/<Name>), with its own luacheck, busted and stylua settings. A pull
+# request checks the addons it touches; a change outside addons/ (workflows, tools) and every push checks them all.
+# "format" and "lint-and-test" are the required checks (the "Protect main" ruleset names them).
+
 on:
   push:
     branches: [main, "release/**"]
@@ -9,6 +13,22 @@ permissions:
   contents: read
 
 jobs:
+  addons:
+    runs-on: ubuntu-24.04
+    outputs:
+      list: ${{ steps.pick.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          list=$(bash tools/changed-addons.sh "$BASE")
+          echo "checking: $list"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
   format:
     runs-on: ubuntu-24.04
     steps:
@@ -17,16 +37,34 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: 2.6.0
-          args: --check .
+          args: --version
+      - name: stylua
+        run: |
+          failed=0
+          for dir in addons/*/; do
+            echo "== $dir"
+            (cd "$dir" && stylua --check .) || failed=1
+          done
+          exit $failed
 
-  lint-and-test:
+  test:
+    needs: addons
+    if: needs.addons.outputs.list != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        addon: ${{ fromJSON(needs.addons.outputs.list) }}
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: addons/${{ matrix.addon }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install Lua 5.1 + LuaRocks
+      - name: Install Lua 5.1, LuaRocks, subversion, zip
         run: |
           sudo apt-get update
-          sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks
+          # subversion: some libraries come from WowAce's SVN (scripts/fetch-libs.sh)
+          sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks subversion zip
       - name: Install busted + luacheck
         run: |
           sudo luarocks --lua-version=5.1 install busted
@@ -37,19 +75,20 @@ jobs:
         run: luacheck .
       - name: busted
         run: busted
+      # The zip, built as a release builds it: a file a TOC or embeds.xml loads but the zip leaves out fails here, on
+      # the pull request, instead of at release time (AME 0.7.0 lost its CurseForge upload that way).
+      - name: Build the zip
+        run: bash ../../tools/package.sh "${{ matrix.addon }}" 0.0.0-ci
 
-  # The release zip, built as the release job builds it: a file embeds.xml or a TOC loads but package.sh leaves out
-  # fails here, on the pull request, instead of at release time (0.7.0 lost its CurseForge upload that way).
-  package:
+  # one required check for the whole matrix: its jobs are named after the addons
+  lint-and-test:
+    needs: [addons, test]
+    if: always()
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Lua 5.1, subversion, zip
+      - env:
+          ADDONS: ${{ needs.addons.result }}
+          TEST: ${{ needs.test.result }}
         run: |
-          sudo apt-get update
-          # subversion: LibDBIcon-1.0 and LibSharedMedia-3.0 come from WowAce's SVN (scripts/fetch-libs.sh)
-          sudo apt-get install -y lua5.1 subversion zip
-      - name: Fetch embedded libraries
-        run: bash scripts/fetch-libs.sh
-      - name: Build the release zip
-        run: bash scripts/package.sh 0.0.0-ci
+          echo "addons: $ADDONS, test: $TEST"
+          [ "$ADDONS" = success ] && { [ "$TEST" = success ] || [ "$TEST" = skipped ]; }
