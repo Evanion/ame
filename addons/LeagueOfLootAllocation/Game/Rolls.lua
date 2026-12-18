@@ -331,11 +331,62 @@ local function countdown(r)
   end)
 end
 
+-- showRoll(v, from): the roll popup for a roll as it is sent (board "RollFor"); from yourself: your own roll, when you
+-- hand out the loot (board "RollForOwn"), and then only for an item you can use -> whether it opened
+local function showRoll(v, from)
+  local me = Loot.Me()
+  local own = from == me
+  if not (ns.LootWindow and ns.LootWindow.RollFor) or (own and not Loot.Usable(tonumber(v.id))) then
+    return false
+  end
+  if type(v.o) == "table" then
+    local mine = false
+    for _, p in ipairs(v.o) do
+      mine = mine or p == me
+    end
+    if not mine then
+      return false
+    end
+  end
+  local reserves = type(v.r) == "table" and v.r or {}
+  local reserved = false
+  for _, p in ipairs(reserves) do
+    reserved = reserved or p == me
+  end
+  ns.LootWindow.RollFor({
+    key = v.k,
+    id = tonumber(v.id),
+    closes = now() + (tonumber(v.s) or 0),
+    boss = v.b,
+    reserved = reserved,
+    others = #reserves > 0 and not reserved,
+    tie = type(v.o) == "table",
+    from = from,
+    own = own,
+  })
+  return true
+end
+
+-- ownRoll(v): your own popup for the roll you started; a roll that is not for you ends the one before it
+local function ownRoll(v)
+  if not showRoll(v, Loot.Me()) then
+    ns.LootWindow.RollForEnded()
+  end
+end
+
+local function wire(r)
+  local reserved = not r.open and r.reserved or nil -- open to everyone: the reserves no longer come first
+  return { k = r.key, id = r.id, s = r.closes - now(), b = r.boss, r = reserved, o = r.only }
+end
+
 -- the raiders' LOLA shows the roll popup (board "RollFor"); only: the tied, in a roll-off
 -- g: Gargul's window opens for those who run it (Game/Gargul.lua)
 local function shareRoll(r)
   local g = ns.GargulBridge.Ready() or nil
-  Comm.Send("R", { k = r.key, id = r.id, s = r.closes - now(), b = r.boss, r = r.reserved, o = r.only, g = g }, "RAID")
+  local v = wire(r)
+  v.g = g
+  Comm.Send("R", v, "RAID")
+  ownRoll(v) -- also with Gargul on here: LOLA does not open Gargul's window then, so there is only this one
   if g then
     ns.GargulBridge.Start(r)
   end
@@ -371,44 +422,29 @@ Comm.On("R", function(v, sender)
   if v.g and ns.GargulBridge.Loaded() then
     return -- they run Gargul too, and its window is open: one is enough
   end
-  local me = Loot.Me()
-  if type(v.o) == "table" then
-    local mine = false
-    for _, p in ipairs(v.o) do
-      mine = mine or p == me
-    end
-    if not mine then
-      return
-    end
-  end
-  local reserved = false
-  for _, p in ipairs(type(v.r) == "table" and v.r or {}) do
-    reserved = reserved or p == me
-  end
-  if ns.LootWindow and ns.LootWindow.RollFor then
-    ns.LootWindow.RollFor({
-      key = v.k,
-      id = tonumber(v.id),
-      closes = now() + (tonumber(v.s) or 0),
-      boss = v.b,
-      reserved = reserved,
-      others = type(v.r) == "table" and #v.r > 0 and not reserved,
-      tie = type(v.o) == "table",
-      from = sender,
-    })
-  end
+  showRoll(v, sender)
 end)
 
--- Pass(roll): the popup's Pass, told to the loot master
+local function passed(key, player)
+  local r = LootRolls.Roll(key)
+  if r and not r.award and LootRolls.Open(LEEWAY) == r then
+    Rolls.Pass(r, player)
+    changed()
+  end
+end
+
+-- SendPass(key, to): the popup's Pass, told to the loot master; your own roll takes it at once
 function LootRolls.SendPass(key, to)
-  Comm.Send("X", { k = key }, "WHISPER", to)
+  if to == Loot.Me() then
+    passed(key, to)
+  else
+    Comm.Send("X", { k = key }, "WHISPER", to)
+  end
 end
 
 Comm.On("X", function(v, sender)
-  local r = type(v) == "table" and LootRolls.Roll(v.k)
-  if r and not r.award and LootRolls.Open(LEEWAY) == r then
-    Rolls.Pass(r, sender)
-    changed()
+  if type(v) == "table" then
+    passed(v.k, sender)
   end
 end)
 
@@ -451,6 +487,9 @@ function LootRolls.OpenToAll(key)
   end
   r.open = true
   Loot.Say(("%s is open to everyone now: /roll for MS, /roll 99 for OS."):format(link(r.id)))
+  if LootRolls.Open() == r and not r.rolls[Loot.Me()] then
+    ownRoll(wire(r))
+  end
   changed()
 end
 
@@ -511,6 +550,7 @@ function LootRolls.CloseNow()
   if r then
     r.closes = now() - 1
     ns.GargulBridge.Stop()
+    ns.LootWindow.RollForEnded(r.key)
     if C_PartyInfo and C_PartyInfo.DoCountdown then
       pcall(C_PartyInfo.DoCountdown, 0)
     end
@@ -601,6 +641,7 @@ function LootRolls.Award(key, player, kind)
   if LootRolls.Open() == r then
     ns.GargulBridge.Stop() -- awarded before its time was up
   end
+  ns.LootWindow.RollForEnded(key)
   r.award = award
   r.closes = math.min(r.closes, now())
   LootRolls.Record({ p = player, id = r.id, how = award.how, v = award.v, plus = award.plus, key = key })

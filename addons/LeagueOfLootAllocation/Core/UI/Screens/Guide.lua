@@ -134,6 +134,7 @@ Guide.SECTIONS = {
       "When you loot a boss, raid chat lists its loot and who reserved each item (Settings, Raid loot).",
       "Pick an item on the Rolls tab and press Roll. A raid warning says who reserved it and how to roll: /roll for main spec, /roll 99 for off spec.",
       "Raiders with LOLA get a small window instead: Main spec, Off spec or Pass, with the time left.",
+      "Hand out the loot yourself? The same window opens for your own rolls, over the loot window, when you can use the item. It closes when you roll or pass.",
       "LOLA reads the rolls from chat, and one a second late still counts. A player's first roll counts; a second shows as rolled twice.",
       "The order: main spec before off spec; fewer +1s first; then the higher roll.",
       "- A soft reserved item goes to those who reserved it and are in the raid. If none of them rolls, it goes to MS and OS for everyone; Open to all does that at once.",

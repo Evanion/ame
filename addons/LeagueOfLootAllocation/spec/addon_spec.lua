@@ -100,6 +100,61 @@ describe("LOLA", function()
     assert.is_false(ns.Settings.Get("rollCards"))
   end)
 
+  it("offers gear by what your class can wear without LOLA Data", function()
+    _G.LOLA_Data = nil
+    local plate = false
+    _G.C_Item = {
+      GetItemInfoInstant = function(id)
+        return id, "Armor", "", "INVTYPE_CHEST", 1, 4, plate and 4 or 2
+      end,
+    }
+    ns.State.Character = function()
+      return { class = "DRUID", level = 60 }
+    end
+    assert.is_true(ns.Loot.Usable(1))
+    plate = true
+    assert.is_false(ns.Loot.Usable(1))
+  end)
+
+  it("puts the loot master's own roll over the loot window's empty foot, and takes it away when they roll", function()
+    local W, shown, point, strata = ns.LootWindow, nil, nil, nil
+    _G.RandomRoll = function() end
+    W.RollFor({ key = "a", id = 1, closes = 0, from = "Wren" })
+    local f, council = W.rollForFrame, _G.CreateFrame("Frame")
+    W.RenderRollFor = function() end
+    function f.Show()
+      shown = true
+    end
+    function f.Hide()
+      shown = false
+    end
+    function f.SetPoint(_, ...)
+      point = { ... }
+    end
+    function f.SetFrameStrata(_, s)
+      strata = s
+    end
+    function council.IsShown()
+      return true
+    end
+    W.councilFrame = council
+    W.RollFor({ key = "a", id = 1, closes = 0, from = "Me", own = true })
+    assert.same({ "BOTTOMRIGHT", council, "BOTTOMRIGHT", -19, 92 }, point)
+    assert.equal("DIALOG", strata)
+    W.rollForHandlers.rollMS()
+    assert.is_false(shown)
+    W.RollFor({ key = "b", id = 1, closes = 0, from = "Me", own = true })
+    W.RollForEnded("a")
+    assert.is_true(shown)
+    W.RollForEnded("b")
+    assert.is_false(shown)
+    W.RollFor({ key = "c", id = 1, closes = 0, from = "Wren" })
+    assert.same({ "CENTER", 0, 160 }, point)
+    assert.equal("HIGH", strata)
+    W.rollForHandlers.rollMS()
+    assert.is_true(shown) -- a raider's says what they did
+  end)
+
   it("says what is missing on the three tabs that need LOLA Data, and scores nothing without it", function()
     _G.LOLA_Data, ns.GearScoreLive = nil, nil
     for _, tab in ipairs({ "bis", "compare", "scales" }) do

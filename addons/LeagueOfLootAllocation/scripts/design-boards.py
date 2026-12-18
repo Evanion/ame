@@ -2229,6 +2229,19 @@ BOARDS["Rolls.dc.html"] = (
                 "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, LOOT_H, "Rolls"),
 )
 
+# the loot master's own roll, when they can use the item: over the empty foot of the rolls, clear of every control
+BOARDS["RollForOwn.dc.html"] = (
+    "Loot by rolls: the loot master rolls too, for an item they can use; it closes when they roll or pass, at Close now "
+    "and at the award",
+    1040,
+    580,
+    '<div style="position: relative; width: 1040px; height: 580px">'
+    + BOARDS["Rolls.dc.html"][3]
+    + '<div style="position: absolute; right: 19px; bottom: 92px; box-shadow: 0 4px 16px #000">'
+    + BOARDS["RollFor.dc.html"][3]
+    + "</div></div>",
+)
+
 SR_TEXT = "eNptkM1OwzAQhF8F7TkioUACvnFA3Pk5kSha4i0xdexiryuqKO/OprQiSBx3duz5dkYYiFEjI6gRjAYFFX49vD9+EmSQghWhZ95GVed1…"
 
 
@@ -2452,7 +2465,7 @@ ROWS = [
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html", "GuideCards.dc.html"],
     ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html", "Trade.dc.html"],
-    ["Rolls.dc.html", "RollFor.dc.html", "RollForGargul.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
+    ["Rolls.dc.html", "RollForOwn.dc.html", "RollFor.dc.html", "RollForGargul.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
     ["CardRoll.dc.html", "CardMissing.dc.html", "CardHeld.dc.html", "CardAfter.dc.html", "CardNames.dc.html",
      "CardSource.dc.html", "CardDisenchant.dc.html", "CardPicker.dc.html", "CardEditMode.dc.html", "CardChat.dc.html"],
 ]
