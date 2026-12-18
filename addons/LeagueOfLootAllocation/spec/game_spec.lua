@@ -184,6 +184,85 @@ describe("the game layer", function()
     assert.is_false(ns.State.Evaluate(4))
   end)
 
+  it("goes by the game's item types for gear that is not in LOLA Data", function()
+    local kind, level, stats
+    _G.C_Item.GetItemInfoInstant = function(id)
+      return id, "", "", kind[1], 0, kind[2], kind[3]
+    end
+    _G.C_Item.GetItemInfo = function()
+      if level then
+        return "Item", "", 2, 10, level
+      end
+    end
+    _G.C_Item.GetItemStats = function()
+      return stats
+    end
+    _G.UnitClass = function()
+      return "Priest", "PRIEST"
+    end
+    _G.C_EquipmentSet.GetEquipmentSetIDs = function()
+      return {}
+    end
+    _G.UnitLevel = function()
+      return 12
+    end
+    local id = 1500
+    -- an item of its own each time: with a link (bags, tooltips), and by its id alone (a roll, an offer)
+    local function usable(equipLoc, classID, subclassID)
+      id, kind = id + 1, { equipLoc, classID, subclassID }
+      local linked = ns.State.Evaluate(id, ("|Hitem:%d::::::::12:::::|h[Item]|h"):format(id))
+      local bare = ns.State.Evaluate(id)
+      assert.equal(linked == false, bare == false)
+      return linked ~= false
+    end
+    level = 8
+    for _, loaded in ipairs({ true, false }) do
+      stats = loaded and { ITEM_MOD_INTELLECT_SHORT = 2 } or nil
+      assert.is_false(usable("INVTYPE_LEGS", 4, 2)) -- leather
+      assert.is_false(usable("INVTYPE_LEGS", 4, 3)) -- mail
+      assert.is_false(usable("INVTYPE_LEGS", 4, 4)) -- plate
+      assert.is_false(usable("INVTYPE_WEAPON", 2, 7)) -- a sword
+      assert.is_false(usable("INVTYPE_2HWEAPON", 2, 5)) -- a two-handed mace
+      assert.is_false(usable("INVTYPE_RANGED", 2, 2)) -- a bow
+      assert.is_false(usable("INVTYPE_SHIELD", 4, 6))
+      assert.is_true(usable("INVTYPE_LEGS", 4, 1)) -- cloth
+      assert.is_true(usable("INVTYPE_CLOAK", 4, 1))
+      assert.is_true(usable("INVTYPE_FINGER", 4, 0))
+      assert.is_true(usable("INVTYPE_HOLDABLE", 4, 0))
+      assert.is_true(usable("INVTYPE_WEAPON", 2, 4)) -- a mace
+      assert.is_true(usable("INVTYPE_2HWEAPON", 2, 10)) -- a staff
+      assert.is_true(usable("INVTYPE_RANGEDRIGHT", 2, 19)) -- a wand
+    end
+    level, stats = 13, { ITEM_MOD_INTELLECT_SHORT = 2 }
+    assert.is_false(usable("INVTYPE_LEGS", 4, 1)) -- cloth for a level they have not reached
+    level = nil -- the game has not loaded it: asked again, not remembered without its level
+    id, kind = id + 1, { "INVTYPE_LEGS", 4, 1 }
+    local link = ("|Hitem:%d::::::::12:::::|h[Item]|h"):format(id)
+    assert.is_nil(ns.State.Evaluate(id, link))
+    level = 13
+    assert.is_false(ns.State.Evaluate(id, link))
+  end)
+
+  it("asks the game for the type of a data item that has none", function()
+    _G.LOLA_Data.items[6] = { t = 7, q = 1, l = 1, st = { [2] = 5 } }
+    _G.C_Item.GetItemInfoInstant = function(id)
+      return id, "", "", "INVTYPE_HAND", 0, 4, 4
+    end
+    assert.is_false(ns.State.Evaluate(6))
+  end)
+
+  it("keeps a data item's own types when its random suffix takes the stats from the game", function()
+    _G.C_Item.GetItemInfoInstant = function(id)
+      return id, "", "", "INVTYPE_SHOULDER", 0, 4, 1
+    end
+    _G.C_Item.GetItemStats = function()
+      return { ITEM_MOD_INTELLECT_SHORT = 2 }
+    end
+    local link = "|Hitem:4::::::1484::60:::::|h[Mail of the Owl]|h"
+    assert.equal(3, ns.State.Item(4, link).armorType)
+    assert.is_false(ns.State.Evaluate(4, link))
+  end)
+
   it("says false for an item that is not gear, without asking for its stats", function()
     _G.C_Item.GetItemInfoInstant = function(id)
       return id, "Consumable", "Other", "INVTYPE_NON_EQUIP_IGNORE"

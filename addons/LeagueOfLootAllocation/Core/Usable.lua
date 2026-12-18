@@ -85,7 +85,7 @@ local GAME_RANGED = { [2] = 1, [18] = 2, [3] = 3, [16] = 4, [19] = 5 }
 local GAME_RELIC = { [8] = 6, [7] = 7, [9] = 8 }
 
 -- FromGame(equipLoc, classID, subclassID) -> an item for Check from what the game says of its type, for when LOLA Data
--- is not there (its level and class limits are not known)
+-- does not have it (its level and class limits are not known here)
 function Usable.FromGame(equipLoc, classID, subclassID)
   local item = { reqLevel = 0, equipLoc = equipLoc }
   if classID == 2 then

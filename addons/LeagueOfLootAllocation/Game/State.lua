@@ -33,6 +33,16 @@ local function suffix(link)
   return false
 end
 
+-- fromGame(id) -> an item LOLA Data does not have (most low-level greens and whites), from the game: its slot, its
+-- armour or weapon type and its required level, no stats; loaded: false while the game has not told the level
+local function fromGame(id)
+  local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
+  local item = ns.Usable.FromGame(equipLoc, classID, subclassID)
+  local level = select(5, C_Item.GetItemInfo(id))
+  item.id, item.reqLevel, item.phase, item.sources = id, level or 0, 1, {}
+  return item, level ~= nil
+end
+
 -- Item(id, link?) -> item as Core/Items.lua shapes it, or nil when the game has not loaded it yet
 function State.Item(id, link)
   local key = link or id
@@ -41,6 +51,11 @@ function State.Item(id, link)
   end
   local row = LOLA_Data and LOLA_Data.items and LOLA_Data.items[id]
   local item = row and ns.Items.FromData(id, row)
+  if item and not (item.armorType or item.weaponType or item.rangedType) then -- a few rows do not say
+    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
+    local typed = ns.Usable.FromGame(equipLoc, classID, subclassID)
+    item.armorType, item.weaponType, item.rangedType = typed.armorType, typed.weaponType, typed.rangedType
+  end
   if not item or (link and suffix(link)) then
     local _, _, _, equipLoc = C_Item.GetItemInfoInstant(id)
     if not equipLoc or equipLoc == "" or not ns.Gear.SLOTS[equipLoc] then
@@ -51,8 +66,13 @@ function State.Item(id, link)
     if not stats then
       return nil -- not loaded yet: asked again on the next tooltip
     end
-    item = item or { id = id, reqLevel = 0, phase = 1, sources = {} }
-    item.equipLoc = item.equipLoc or equipLoc
+    if not item then
+      local loaded
+      item, loaded = fromGame(id)
+      if not loaded then
+        return nil
+      end
+    end
     item.stats = ns.Stats.FromGame(stats)
   end
   item.link = link
@@ -536,6 +556,10 @@ function State.Evaluate(id, link)
   local item = State.Item(id, link)
   if not item then
     if items[link or id] == false then
+      return false
+    end
+    -- no stats yet, or no link to ask them with (a roll's item): its type alone can rule it out
+    if C_Item.GetItemInfoInstant(id) and not ns.Usable.Check(fromGame(id), State.Character()) then
       return false
     end
     return nil
