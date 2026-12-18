@@ -1,0 +1,417 @@
+-- GearScore in the game (G14, board "GearScore"): your score, other players' by inspecting them one at a time, the
+-- group's list, a broker feed, the AzerothDepartmentOfArmaments.GearScore API for other addons. With another
+-- GearScore addon installed, ADA shows no score lines of its own: that addon shows them.
+local _, ns = ...
+
+local GS = ns.GearScore
+local Live = {}
+ns.GearScoreLive = Live
+
+local OTHERS = { "Gearscore_Forever", "GearScore", "GearScoreLite", "TacoTip" }
+local TTL = 300 -- seconds before a player is read again
+local THROTTLE = 1.5 -- seconds between inspects
+local cache = {} -- guid -> { score, ilvl, name, class, spec, time }
+local listeners = {}
+local queue, lastInspect, waiting = {}, 0, nil
+
+-- Other() -> the name of another GearScore addon that is loaded, or nil
+function Live.Other()
+  local loaded = C_AddOns and C_AddOns.IsAddOnLoaded
+  for _, name in ipairs(OTHERS) do
+    if loaded and loaded(name) then
+      return name
+    end
+  end
+end
+
+-- hidden(v): the game hides this value from addons (a world tooltip's unit, some GUIDs in combat)
+local function hidden(v)
+  return issecretvalue and issecretvalue(v)
+end
+
+-- tokenOf(guid, unit): a unit token that still names this player, or nil (the mouse moved on)
+local function tokenOf(guid, unit)
+  local token = UnitTokenFromGUID and UnitTokenFromGUID(guid)
+  if token and not hidden(token) then
+    return token
+  end
+  local now = unit and UnitGUID(unit)
+  if now and not hidden(now) and now == guid then
+    return unit
+  end
+end
+
+local function read(unit)
+  local items, complete = {}, true
+  for slot = 1, 18 do
+    local link = GetInventoryItemLink(unit, slot)
+    if link then
+      local _, _, quality, level, _, _, _, _, equipLoc = C_Item.GetItemInfo(link)
+      if quality then
+        local real = C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(link)
+        items[slot] = { level = real or level, quality = quality, equipLoc = equipLoc }
+      else
+        complete = false
+      end
+    elseif GetInventoryItemID(unit, slot) then
+      complete = false
+    end
+  end
+  local _, class = UnitClass(unit)
+  local score, ilvl = GS.Total(items, class == "HUNTER")
+  return score, ilvl, complete
+end
+
+local function notify(guid, entry)
+  for _, fn in ipairs(listeners) do
+    pcall(fn, guid, entry)
+  end
+end
+
+local function specName(unit)
+  local id = GetInspectSpecialization and GetInspectSpecialization(unit)
+  local name = id and id > 0 and GetSpecializationInfoByID and select(2, GetSpecializationInfoByID(id))
+  return name or (UnitClass(unit))
+end
+
+local function store(unit, guid, tries)
+  local score, ilvl, complete = read(unit)
+  if not complete and (tries or 0) < 8 then
+    C_Timer.After(0.4, function()
+      local token = tokenOf(guid, unit)
+      if token then
+        store(token, guid, (tries or 0) + 1)
+      end
+    end)
+    return
+  end
+  local _, class = UnitClass(unit)
+  cache[guid] =
+    { score = score, ilvl = ilvl, name = UnitName(unit), class = class, spec = specName(unit), time = GetTime() }
+  notify(guid, cache[guid])
+end
+
+-- Entry(unit or guid) -> { score, ilvl, name, class, spec } or nil. The player is always read.
+function Live.Entry(who)
+  if who == "player" or who == UnitGUID("player") then
+    local score, ilvl = read("player")
+    local _, class = UnitClass("player")
+    return {
+      score = score,
+      ilvl = ilvl,
+      name = UnitName("player"),
+      class = class,
+      spec = ns.Specs.Name(ns.Specs.For(class, ns.State.Tree())),
+    }
+  end
+  local guid = who and (who:find("^Player%-") and who or UnitGUID(who))
+  if hidden(guid) then
+    return -- the game hides who this is (combat, a world tooltip): nothing to read
+  end
+  local e = guid and cache[guid]
+  if e and GetTime() - e.time < TTL then
+    return e
+  end
+end
+
+local function pump()
+  if waiting or InCombatLockdown() or (InspectFrame and InspectFrame:IsShown()) then
+    return
+  end
+  if GetTime() - lastInspect < THROTTLE then
+    return
+  end
+  while #queue > 0 do
+    local q = table.remove(queue, 1)
+    local guid, unit = q.guid, tokenOf(q.guid, q.unit)
+    if unit and not Live.Entry(guid) and CanInspect(unit) and UnitIsConnected(unit) then
+      waiting, lastInspect = { unit = unit, guid = guid }, GetTime()
+      NotifyInspect(unit)
+      return
+    end
+  end
+end
+
+-- Want(unit): read this player when the throttle allows
+function Live.Want(unit)
+  if not unit or not UnitIsPlayer(unit) or UnitIsUnit(unit, "player") then
+    return
+  end
+  local guid = UnitGUID(unit)
+  if guid and not hidden(guid) and not Live.Entry(guid) then
+    queue[#queue + 1] = { guid = guid, unit = unit } -- the guid: "mouseover" names someone else a moment later
+    pump()
+  end
+end
+
+-- a group member, read only with the setting on (Settings tab: "Inspect your group")
+local function wantMember(unit)
+  if ns.Settings.Get("inspect") then
+    Live.Want(unit)
+  end
+end
+
+-- Group() -> the group's members (not you): { unit, entry? }, in order
+function Live.Group()
+  local out = {}
+  local raid = IsInRaid()
+  local n = raid and GetNumGroupMembers() or GetNumSubgroupMembers()
+  for i = 1, n do
+    local unit = (raid and "raid" or "party") .. i
+    if UnitExists(unit) and not UnitIsUnit(unit, "player") then
+      out[#out + 1] = { unit = unit, entry = Live.Entry(unit) }
+    end
+  end
+  return out
+end
+
+local function colored(score)
+  return "|cff" .. GS.Hex(score) .. score .. "|r"
+end
+
+local function classColored(name, class)
+  local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+  return c and ("|c%s%s|r"):format(c.colorStr, name or "?") or (name or "?")
+end
+
+-- GroupTip(tooltip): you, then your group (board "Broker feed and the group")
+function Live.GroupTip(tt)
+  tt:AddLine("ADA \194\183 GearScore", 1, 1, 1)
+  local me = Live.Entry("player")
+  tt:AddLine("You", 0.81, 0.8, 0.78)
+  tt:AddDoubleLine(
+    classColored(me.name, me.class) .. "  |cff9a9fa8" .. (me.spec or "") .. "|r",
+    colored(me.score) .. "  |cff9a9fa8iLvl " .. me.ilvl .. "|r"
+  )
+  local group = Live.Group()
+  if #group > 0 then
+    local seen, total = 0, 0
+    for _, m in ipairs(group) do
+      if m.entry then
+        seen, total = seen + 1, total + m.entry.score
+      end
+    end
+    tt:AddLine(" ")
+    tt:AddLine(("Your group, %d of %d read"):format(seen, #group), 0.81, 0.8, 0.78)
+    for _, m in ipairs(group) do
+      local _, class = UnitClass(m.unit)
+      local name = classColored(UnitName(m.unit), class)
+      if m.entry then
+        tt:AddDoubleLine(
+          name .. "  |cff9a9fa8" .. (m.entry.spec or "") .. "|r",
+          colored(m.entry.score) .. "  |cff9a9fa8iLvl " .. m.entry.ilvl .. "|r"
+        )
+      else
+        wantMember(m.unit)
+        local why = (UnitIsConnected(m.unit) and CanInspect(m.unit)) and "reading\226\128\166" or "out of range"
+        if not ns.Settings.Get("inspect") then
+          why = "not read"
+        end
+        tt:AddDoubleLine(name, "|cff9a9fa8" .. why .. "|r")
+      end
+    end
+    if seen > 0 then
+      tt:AddLine(" ")
+      tt:AddDoubleLine("Average", colored(math.floor((total + me.score) / (seen + 1))), 0.81, 0.8, 0.78)
+    end
+  end
+  tt:AddLine(" ")
+  tt:AddLine("Click: open ADA   Right-click: settings", 0.6, 0.62, 0.66)
+end
+
+-- the broker feed: your score as text, the group in its tooltip
+local broker
+local function updateBroker()
+  if broker then
+    broker.text = "GS " .. colored(Live.Entry("player").score)
+  end
+end
+
+local pendingTip -- the GUID of the player on GameTooltip whose score is still being read
+
+local function tipLines(tooltip, e)
+  tooltip:AddDoubleLine("GearScore", colored(e.score), 0.81, 0.8, 0.78)
+  tooltip:AddDoubleLine("Item level", tostring(e.ilvl), 0.81, 0.8, 0.78, 1, 1, 1)
+end
+
+-- a player's tooltip, when no other GearScore addon is in
+local function onUnit(tooltip)
+  if tooltip ~= GameTooltip or Live.Other() or not ns.Settings.Get("playerTips") then
+    return
+  end
+  local _, unit = tooltip:GetUnit()
+  if hidden(unit) then
+    unit = UnitExists("mouseover") and "mouseover" or nil -- a world tooltip hides its unit; mouseover is readable
+  end
+  if not unit or not UnitIsPlayer(unit) then
+    return
+  end
+  local e = Live.Entry(unit)
+  if not e then
+    local guid = UnitGUID(unit)
+    pendingTip = not hidden(guid) and guid or nil -- the lines come when the inspect answers
+    Live.Want(unit)
+    return
+  end
+  tipLines(tooltip, e)
+end
+
+-- the tooltip still shows the player just read: add the lines now
+local function onRead(guid, entry)
+  if pendingTip and guid == pendingTip and GameTooltip:IsShown() then
+    pendingTip = nil
+    tipLines(GameTooltip, entry)
+    GameTooltip:Show() -- resize to the new lines
+  end
+end
+
+-- the line under the model on the character and inspect windows (board "Character and inspect windows")
+local lines = {}
+local function windowLine(model, entry)
+  if not model then
+    return
+  end
+  local fs = lines[model]
+  if not fs then
+    fs = model:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    fs:SetPoint("BOTTOM", model, "BOTTOM", 0, 12)
+    lines[model] = fs
+  end
+  if not entry or Live.Other() or not ns.Settings.Get("gsLines") then
+    fs:Hide()
+    return
+  end
+  fs:SetText(("GearScore %s |cff9a9fa8\194\183 iLvl %d|r"):format(colored(entry.score), entry.ilvl))
+  fs:Show()
+end
+
+local function characterLine()
+  local model = _G.CharacterModelScene or PaperDollFrame
+  if model and model:IsVisible() then
+    windowLine(model, Live.Entry("player"))
+  end
+end
+
+local function inspectLine()
+  local unit = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
+  windowLine(_G.InspectModelFrame, unit and Live.Entry(unit))
+end
+
+local function onEvent(_, event, guid)
+  if event == "INSPECT_READY" then
+    local shown = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
+    local shownGuid = shown and UnitGUID(shown)
+    if shownGuid and not hidden(shownGuid) and shownGuid == guid then -- the inspect window: read its player
+      store(shown, guid)
+      C_Timer.After(0.5, inspectLine)
+    end
+    if waiting and waiting.guid == guid then
+      local unit = tokenOf(guid, waiting.unit)
+      waiting = nil
+      if unit then
+        store(unit, guid)
+      end
+      if not (InspectFrame and InspectFrame:IsShown()) then
+        ClearInspectPlayer()
+      end
+    end
+  elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+    updateBroker()
+    characterLine()
+    notify(UnitGUID("player"), Live.Entry("player"))
+  elseif event == "GROUP_ROSTER_UPDATE" then
+    for _, m in ipairs(Live.Group()) do
+      wantMember(m.unit)
+    end
+  end
+end
+
+-- Lines(): the lines under the character and inspect models again (a setting changed)
+function Live.Lines()
+  characterLine()
+  inspectLine()
+end
+
+function Live.Install()
+  local frame = CreateFrame("Frame")
+  frame:SetScript("OnEvent", onEvent)
+  frame:RegisterEvent("INSPECT_READY")
+  frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+  frame:RegisterEvent("GROUP_ROSTER_UPDATE")
+  if PaperDollFrame then
+    PaperDollFrame:HookScript("OnShow", characterLine)
+  end
+  listeners[#listeners + 1] = function(guid, entry)
+    inspectLine()
+    onRead(guid, entry)
+  end
+  GameTooltip:HookScript("OnTooltipCleared", function()
+    pendingTip = nil
+  end)
+  C_Timer.NewTicker(THROTTLE, function()
+    if waiting and GetTime() - lastInspect > 5 then
+      waiting = nil -- the server never answered: move on
+    end
+    pump()
+  end)
+  if TooltipDataProcessor then
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, onUnit)
+  end
+  local ldb = LibStub and LibStub("LibDataBroker-1.1", true)
+  if ldb then
+    broker = ldb:NewDataObject("ADA", {
+      type = "data source",
+      label = "ADA",
+      icon = "Interface\\AddOns\\LeagueOfLootAllocation\\media\\Icon",
+      text = "GS",
+      OnClick = function(_, button)
+        if button == "RightButton" then
+          ns.Window:ShowTab("settings")
+        else
+          ns.Window:Toggle()
+        end
+      end,
+      OnTooltipShow = Live.GroupTip,
+    })
+    Live.broker = broker
+  end
+  updateBroker()
+end
+
+-- the API other addons read, on the global AzerothDepartmentOfArmaments:
+--   .GearScore(unit or GUID) -> score, r, g, b, item level; nil when the player is not read yet (the call asks for it)
+--   .OnGearScore(fn): fn(guid, { score, ilvl, name, class, spec }) on each new score
+_G.AzerothDepartmentOfArmaments = _G.AzerothDepartmentOfArmaments or {}
+function _G.AzerothDepartmentOfArmaments.GearScore(who)
+  local e = Live.Entry(who)
+  if not e then
+    if who and not who:find("^Player%-") then
+      Live.Want(who)
+    end
+    return nil
+  end
+  local r, g, b = GS.Color(e.score)
+  return e.score, r, g, b, e.ilvl
+end
+
+function _G.AzerothDepartmentOfArmaments.OnGearScore(fn)
+  listeners[#listeners + 1] = fn
+end
+
+-- Print(): /ada gs
+function Live.Print()
+  local me = Live.Entry("player")
+  print(("|cff4fb477ADA|r GearScore %s, item level %d"):format(colored(me.score), me.ilvl))
+  for _, m in ipairs(Live.Group()) do
+    local e = m.entry
+    print(
+      ("  %s %s"):format(
+        UnitName(m.unit) or "?",
+        e and (colored(e.score) .. ", item level " .. e.ilvl) or "not read yet"
+      )
+    )
+    if not e then
+      wantMember(m.unit)
+    end
+  end
+end
