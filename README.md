@@ -5,10 +5,9 @@ Addons for World of Warcraft: Forever, one folder each under `addons/`.
 | Addon | What it does |
 |---|---|
 | [Azeroth Mercantile Exchange](addons/AzerothMercantileExchange) (AME) | Auction house prices over time, with charts, signals, crafting and a ledger |
-| [Azeroth Department of Armaments](addons/AzerothDepartmentOfArmaments) (ADA) | Gear scores, best-in-slot lists and loot for raids |
 | [Reagent Ordering and Supply Exchange](addons/ReagentOrderingAndSupplyExchange) (ROSE) | Keeps reagents and consumables stocked from vendors and the bank |
 | [Nuisance and Offender Registry of Azeroth](addons/NuisanceAndOffenderRegistryOfAzeroth) (NORA) | An ignore list the whole guild shares, with notes |
-| [League of Loot Allocation](addons/LeagueOfLootAllocation) (LOLA) | A clearer frame for group loot rolls |
+| [League of Loot Allocation](addons/LeagueOfLootAllocation) (LOLA) | Roll cards for group loot, gear scores, best-in-slot lists and loot for raids |
 
 ## Development
 

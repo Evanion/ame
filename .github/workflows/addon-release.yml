@@ -1,10 +1,10 @@
 name: Addon releases
 
-# The releases of ADA, ADA Data, LOLA, ROSE and NORA, each on its own version, straight from main (AME has release
+# The releases of LOLA, LOLA Data, ROSE and NORA, each on its own version, straight from main (AME has release
 # branches: release.yml; its crafting data: crafting-data-release.yml).
 #   1. Every push to main runs release-please, which keeps one release pull request open per addon that has changes
 #      for its players: the next version, its CHANGELOG.md entry and the TOC's version.
-#   2. Merging an addon's pull request is its release: release-please tags it (ada-v0.1.0) and makes the GitHub release.
+#   2. Merging an addon's pull request is its release: release-please tags it (lola-v0.1.0) and makes the GitHub release.
 #   3. publish checks the tagged commit (luacheck, busted), builds the zip (tools/package.sh), uploads it to the
 #      CurseForge project in the addon's TOC (tools/upload.py) and attaches it to the GitHub release.
 #   Run it by hand (Run workflow, with a tag) to publish a tag whose upload failed.
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Publish this existing tag (ada-v0.1.0) again: build, upload, attach"
+        description: "Publish this existing tag (lola-v0.1.0) again: build, upload, attach"
         required: true
 
 permissions:
@@ -58,7 +58,7 @@ jobs:
     if: needs.release-please.outputs.releases != '[]'
     strategy:
       fail-fast: false
-      max-parallel: 1 # in order: ADA Data before ADA, which requires it
+      max-parallel: 1 # in order: LOLA Data before LOLA, which uses it
       matrix:
         release: ${{ fromJSON(needs.release-please.outputs.releases) }}
     name: publish ${{ matrix.release.tag }}
@@ -85,7 +85,7 @@ jobs:
 
       - name: Check the tagged commit
         run: |
-          # ADA Data is checked with ADA, whose folder it is in
+          # LOLA Data is checked with LOLA, whose folder it is in
           cd "$(cut -d/ -f1,2 <<<"$ADDON_PATH")"
           bash scripts/fetch-libs.sh
           luacheck .

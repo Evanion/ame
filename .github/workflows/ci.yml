@@ -80,7 +80,7 @@ jobs:
       - name: Build the zip
         run: |
           bash ../../tools/package.sh "${{ matrix.addon }}" 0.0.0-ci
-          # ADA Data is in ADA's folder, and released on its own
+          # LOLA Data is in LOLA's folder, and released on its own
           if [ -d "${{ matrix.addon }}_Data" ]; then
             bash ../../tools/package.sh "${{ matrix.addon }}/${{ matrix.addon }}_Data" 0.0.0-ci
           fi
