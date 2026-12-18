@@ -372,9 +372,18 @@ end
 -- Usable(id) -> false when the player cannot wear the item (then it is not shown to them), else true; items that
 -- are not worn are shown to everyone
 function Loot.Usable(id)
-  local equip = C_Item.GetItemInfoInstant and select(4, C_Item.GetItemInfoInstant(id))
+  if not C_Item.GetItemInfoInstant then
+    return true
+  end
+  local _, _, _, equip, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
   if not equip or equip == "" or equip == "INVTYPE_NON_EQUIP_IGNORE" then
     return true -- a pattern, a bag, a token: everyone may want it, LOLA has no score for it
+  end
+  if not LOLA_Data then -- nothing is scored, but the game knows what a class can wear
+    local ok, can = pcall(function()
+      return ns.Usable.Check(ns.Usable.FromGame(equip, classID, subclassID), ns.State.Character())
+    end)
+    return not ok or can
   end
   local ok, result = pcall(ns.State.Evaluate, id)
   return not ok or result ~= false
