@@ -154,6 +154,16 @@ end
 
 -- ---------------------------------------------------------------------------------------------- the bis tab
 
+-- Crushing(ctx) -> the crushing-blow row for a shield tank's worn gear (the character sheet's numbers), or nil
+function Window.Crushing(ctx)
+  local spec = ctx.spec
+  if spec ~= 8 and spec ~= 17 or not (GetDodgeChance and UnitDefense) then
+    return nil
+  end
+  local base, mod = UnitDefense("player")
+  return ns.Caps.Crushing((base or 0) + (mod or 0), GetDodgeChance() or 0, GetParryChance() or 0, GetBlockChance() or 0)
+end
+
 local function bisState()
   local contexts = ns.State.Contexts()
   local s = { mode = Window.mode, slots = {}, modelSlots = {}, choices = {}, offset = Window.offset }
@@ -233,6 +243,13 @@ local function bisState()
     gear[slot] = item(v.id)
   end
   local score = ns.Gear.Score(ctx.scale, gear, ctx.bonuses)
+  s.caps = ns.Caps.Status(ctx.scale, Window.mode == "mine" and ctx.gear or gear, ctx.bonuses)
+  if Window.mode == "mine" and ctx.worn then
+    local crush = Window.Crushing(ctx)
+    s.caps[#s.caps + 1] = crush
+  end
+  s.capsSub = Window.mode == "mine" and (ctx.name ~= "" and ("your %s set"):format(ctx.name) or "what you wear")
+    or loadout.name
   local mine = ns.Gear.Score(ctx.scale, ctx.gear, ctx.bonuses)
   if Window.mode == "mine" then
     s.score = Kit.Color("dim", "Score ") .. fmt(mine)

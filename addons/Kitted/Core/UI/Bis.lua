@@ -9,6 +9,7 @@
 --     picked = slot | nil, choices = { { ids, note, learn?, score, picked? } }, offset, title, subtitle,
 --     pickedEnchant = slot | nil: the slot's enchants listed instead, choices = { { spell, note, score, picked? } },
 --     score, compare,                                       the toolbar's right side, as text
+--     caps = { Caps.Status rows }, capsSub                  under the model (board "Caps under the model")
 --   }
 local _, ns = ...
 
@@ -178,6 +179,15 @@ end
 function Bis.Tree(s)
   local centre = (s.picked or s.pickedEnchant) and picker(s)
     or { id = "model", type = "model", props = { slots = s.modelSlots or {} }, meta = { grow = 1 } }
+  if not (s.picked or s.pickedEnchant) and s.caps and #s.caps > 0 then
+    centre = {
+      id = "centre",
+      type = "column",
+      props = { gap = 8 },
+      meta = { grow = 1 },
+      children = { centre, ns.Caps.Box("caps", s.caps, "Caps", s.capsSub) },
+    }
+  end
   local weapons = {}
   for i, n in ipairs(Bis.WEAPONS) do
     weapons[#weapons + 1] = slot(s, n, false)

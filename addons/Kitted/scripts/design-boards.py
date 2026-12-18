@@ -1511,6 +1511,16 @@ SETTINGS_BODY = (
             setting("At vendors, in loot and the auction house", True),
         ],
     )
+    + settings_group(
+        "Caps",
+        [
+            setting(
+                "Under your character window",
+                True,
+                "Hit, expertise and defense against your scale's caps. Not for healers.",
+            ),
+        ],
+    )
     + "</div>"
     '<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">'
     + settings_group(

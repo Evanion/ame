@@ -21,6 +21,16 @@ SettingsTab.GROUPS = {
         { "shopArrows", "At vendors, in loot and the auction house" },
       },
     },
+    {
+      "Caps",
+      {
+        {
+          "capsSheet",
+          "Under your character window",
+          "Hit, expertise and defense against your scale's caps. Not for healers.",
+        },
+      },
+    },
   },
   {
     {

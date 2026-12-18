@@ -76,6 +76,9 @@ local APPLY = {
   plates = function()
     ns.Nameplates.Refresh()
   end,
+  capsSheet = function()
+    ns.CharCaps.Refresh()
+  end,
   inspect = function() end, -- the next read
   minimap = Launcher.Minimap,
 }
