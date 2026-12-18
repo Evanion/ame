@@ -645,7 +645,7 @@ end
 -- ------------------------------------------------------------------------------------------------- trade
 
 -- the bags and the reagent bag (bag 5: herbs, cloth, ore drop there)
-local LAST_BAG = (NUM_BAG_SLOTS or 4) + (NUM_REAGENTBAG_SLOTS or 0)
+local LAST_BAG = math.max((NUM_BAG_SLOTS or 4) + (NUM_REAGENTBAG_SLOTS or 0), 5) -- a bag a client lacks has 0 slots
 
 -- TradeLeft(id) -> the text of the time left to trade an item ("1:42"), from its tooltip in the bags, or nil
 function Loot.TradeLeft(id)
