@@ -384,6 +384,10 @@ local function rollsState(db)
   r.startOff = not pickedHeld or open ~= nil
   r.startTip = open and "One roll at a time: close this one first." or nil
   r.closeOff = open == nil
+  if open then
+    r.closes = clock(open.closes - now())
+    r.closesShare = (open.closes - now()) / math.max(1, open.closes - open.t)
+  end
   r.againOff = not (picked and not picked.award) or open ~= nil
   local id = (picked and picked.id) or (pickedHeld and pickedHeld.id)
   if not id then

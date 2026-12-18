@@ -386,6 +386,40 @@ local function handOut(id, rows, main, lesser)
   }
 end
 
+local function join(a, b)
+  local out = {}
+  for _, v in ipairs(a) do
+    out[#out + 1] = v
+  end
+  for _, v in ipairs(b) do
+    out[#out + 1] = v
+  end
+  return out
+end
+
+-- the time left in the hand-out panel, and its bar: the council's answers, a roll
+local function countdown(id, label, left, share)
+  return {
+    id = id,
+    type = "column",
+    props = { gap = 4 },
+    meta = { h = 24 },
+    children = {
+      {
+        id = id .. ".row",
+        type = "row",
+        props = { gap = 6, align = "center" },
+        meta = { h = 16 },
+        children = {
+          text(id .. ".l", label, { grow = 1 }, { color = "dim" }),
+          text(id .. ".t", left, nil, { color = "text" }),
+        },
+      },
+      { id = id .. ".meter", type = "meter", props = { value = share or 0 }, meta = { h = 4 } },
+    },
+  }
+end
+
 -- a labelled row in the hand-out panel
 local function handRow(id, label, kids, h)
   local children = { text(id .. ".l", label, { grow = 1 }, { color = "dim" }) }
@@ -440,16 +474,7 @@ local function councilBody(c)
       })
     end
     if c.closes then -- the loot master's open offer: the time left
-      rows[#rows + 1] = {
-        id = "c.l.state",
-        type = "column",
-        props = { gap = 4 },
-        meta = { h = 24 },
-        children = {
-          handRow("c.l.close", "Answers close in", { text("c.l.close.t", c.closes, nil, { color = "text" }) }, 16),
-          { id = "c.l.meter", type = "meter", props = { value = c.closesShare or 0 }, meta = { h = 4 } },
-        },
-      }
+      rows[#rows + 1] = countdown("c.l.state", "Answers close in", c.closes, c.closesShare)
     end
     left[#left + 1] = handOut(
       "c.l.hand",
@@ -900,34 +925,43 @@ function LootUI.RollsBody(r)
   end
   left[#left + 1] = addSlot("r.l.add")
   left[#left + 1] = { id = "r.l.gap", type = "column", meta = { grow = 1 } }
-  left[#left + 1] = handOut("r.l.hand", {
-    handRow("r.l.time", "Roll time", {
-      {
-        id = "r.l.time.f",
-        type = "field",
-        props = { value = r.time, change = "rollTime", max = 3 },
-        meta = { w = 40 },
-      },
-      text("r.l.time.s", "s", nil, { color = "dim" }),
-    }),
-    handRow("r.l.de", "Disenchanter", {
-      {
-        id = "r.l.de.f",
-        type = "dropdown",
-        props = {
-          label = r.de.label,
-          options = r.de.options,
-          selected = r.de.selected,
-          action = "disenchanter",
-          w = 120,
+  local hand = {}
+  if r.closes then -- a roll open: its time left
+    hand[1] = countdown("r.l.state", "Rolls close in", r.closes, r.closesShare)
+  end
+  left[#left + 1] = handOut(
+    "r.l.hand",
+    join(hand, {
+      handRow("r.l.time", "Roll time", {
+        {
+          id = "r.l.time.f",
+          type = "field",
+          props = { value = r.time, change = "rollTime", max = 3 },
+          meta = { w = 40 },
         },
-        meta = { w = 120 },
-      },
+        text("r.l.time.s", "s", nil, { color = "dim" }),
+      }),
+      handRow("r.l.de", "Disenchanter", {
+        {
+          id = "r.l.de.f",
+          type = "dropdown",
+          props = {
+            label = r.de.label,
+            options = r.de.options,
+            selected = r.de.selected,
+            action = "disenchanter",
+            w = 120,
+          },
+          meta = { w = 120 },
+        },
+      }),
     }),
-  }, { label = "Roll", action = "startRoll", off = r.startOff, tip = r.startTip }, {
-    { label = "Roll again", action = "rollAgain", off = r.againOff },
-    { label = "Close now", action = "closeRoll", off = r.closeOff },
-  })
+    { label = "Roll", action = "startRoll", off = r.startOff, tip = r.startTip },
+    {
+      { label = "Roll again", action = "rollAgain", off = r.againOff },
+      { label = "Close now", action = "closeRoll", off = r.closeOff },
+    }
+  )
   local right
   if r.sel then
     local rows = {}

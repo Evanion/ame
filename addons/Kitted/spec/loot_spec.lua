@@ -337,6 +337,8 @@ describe("LootUI", function()
     c.tab, c.mode = "rolls", "rolls"
     c.rolls = {
       time = "20",
+      closes = "0:14",
+      closesShare = 0.7,
       de = { label = "Pick a player", options = { { key = "", label = "Nobody" } }, selected = "" },
       left = c.left,
       startOff = true,
