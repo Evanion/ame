@@ -23,3 +23,12 @@ ignore:
   - LeagueOfLootAllocation_Data # its own CurseForge project
   - README.md
   - CLAUDE.md
+  # what the libraries keep for themselves (LibEditMode ships whole: its licence says unmodified)
+  - Libs/LibDeflate/dev_docs
+  - Libs/LibDeflate/docs
+  - Libs/LibDeflate/examples
+  - Libs/LibDeflate/rockspecs
+  - Libs/LibDeflate/tools
+  - Libs/LibSerialize/archive
+  - Libs/LibSerialize/buildreadme.lua
+  - Libs/LibSerialize/tests.lua

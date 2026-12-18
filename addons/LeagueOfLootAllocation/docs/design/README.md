@@ -27,6 +27,3 @@ The items on the boards are real classic items used as examples; scores and drop
 | Guide, scrolled down: group loot, the commands (GuideCards) | G8 |
 | Without LOLA Data (NoData) | |
 | Roll cards for group loot (Card*): drawn by `scripts/roll_cards.py` | the cards' D1-D12 |
-
-The boards show the merged addon: LOLA's name, ADA's window, and LOLA's roll cards. `Core/` and `Game/` still say ADA
-until the merge.

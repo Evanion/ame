@@ -1,7 +1,7 @@
 """The roll cards for group loot: their pieces and boards. design-boards.py writes them with the others.
 The pieces are the ones LOLA's boards were drawn from; colours: the cards' own Tokens.lua."""
 
-# colours: Core/UI/Tokens.lua
+# colours: GroupLoot/UI/Tokens.lua
 BG, PANEL, CONTROL = "#0f1014", "#15171c", "#1d2027"
 LINE, CONTROL_LINE, FRAME = "#262930", "#3a3d44", "#5a4a2e"
 TEXT, SOFT, DIM, OFF = "#e6e4df", "#cfcdc7", "#9a9fa8", "#6b6f78"
@@ -15,7 +15,7 @@ Q = {1: "#ffffff", 2: "#1eff00", 3: "#3d9bff", 4: "#b866ff"}
 CLASS = {"Anna": "#f48cba", "Bertil": "#c69b6d", "Cecilia": "#3fc7eb", "David": "#aad372", "Erik": "#ffffff"}
 
 
-# AME's signal after the price: what to do with the item (colours: Core/UI/Tokens.lua, AME's own)
+# AME's signal after the price: what to do with the item (colours: GroupLoot/UI/Tokens.lua, AME's own)
 SIGNAL = {"sell": ("Sell", "#ffffff"), "vendor": ("Vendor", "#c8a272"), "disenchant": ("DE", "#b49cff")}
 
 
