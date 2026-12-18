@@ -88,7 +88,7 @@ ns.Guard = guard
 
 -- whether the cards are on: not switched off, not stopped after an error
 function Rolls:Active()
-  return not self.broken and not (LOLA_DB and LOLA_DB.off)
+  return not self.broken and not ns.DB().off
 end
 
 -- Tells the group when the cards come on or go off: a hello, or a goodbye. Not at login, where the hello of
@@ -282,7 +282,7 @@ function Rolls:Tell(roll, choice)
 end
 
 function Rolls:Start(rollID, rollTime, key)
-  if self.byID[rollID] or (LOLA_DB and LOLA_DB.off) then
+  if self.byID[rollID] or ns.DB().off then
     return
   end
   local texture, name, count, quality, bop, canNeed, canGreed = GetLootRollItemInfo(rollID)
@@ -391,7 +391,7 @@ end
 function Rolls:Resolve(roll, what)
   roll.resolved, roll.settle = true, nil
   roll.yielded = what == "pass" or nil
-  if LOLA_DB and LOLA_DB.needsClick then
+  if ns.DB().needsClick then
     prompt(roll, what)
   else
     roll.auto = GetTime()
@@ -411,7 +411,7 @@ function Rolls:Evaluate(roll)
   end
   local now = GetTime()
   local left = roll.ends - now
-  local deadline = LOLA_DB and LOLA_DB.needsClick and CLICK_DEADLINE or Decide.DEADLINE
+  local deadline = ns.DB().needsClick and CLICK_DEADLINE or Decide.DEADLINE
   local what = Decide.Held(others(roll), left, deadline)
   if what == "pass" then
     self:Resolve(roll, "pass")
@@ -525,7 +525,7 @@ function Rolls:Tick()
       changed = true
     elseif roll.auto and not roll.done and now - roll.auto > AUTO_CHECK then
       -- the game did not take the roll LOLA sent from a timer: from now on, ask for a click
-      LOLA_DB.needsClick = true
+      ns.DB().needsClick = true
       ns.Log("auto", ("not confirmed on %s: rolls need a click here"):format(tostring(roll.name)))
       ns.Say("could not roll for you. Choose on the card; Off spec will ask for a click from now on.")
       prompt(roll, roll.yielded and "pass" or "need")
@@ -625,7 +625,7 @@ function Rolls:Adopt()
 end
 
 function Rolls:Enable(on)
-  LOLA_DB.off = not on or nil
+  ns.DB().off = not on or nil
   if on and not self.broken then
     native(true)
     self:Adopt()
@@ -640,13 +640,11 @@ function Rolls:Enable(on)
 end
 
 function handlers.PLAYER_LOGIN()
-  LOLA_DB = LOLA_DB or {}
-  LOLA_DB.probe = nil -- the API probe's log, from before the rolls were built
-  Rolls:Enable(not LOLA_DB.off)
+  Rolls:Enable(not ns.DB().off)
 end
 
 function handlers.PLAYER_ENTERING_WORLD()
-  if not LOLA_DB.off then
+  if not ns.DB().off then
     Rolls:Adopt()
   end
 end
@@ -694,10 +692,10 @@ SlashCmdList.LOLA = function(msg)
   ns.Say(
     ("version %s, %s. %d of %d others in your group run LOLA%s. /lola off and /lola on switch it; /lola de names a disenchanter."):format(
       ns.Comm.Version(),
-      Rolls.broken and "stopped after an error (see /reload)" or LOLA_DB.off and "off" or "on",
+      Rolls.broken and "stopped after an error (see /reload)" or ns.DB().off and "off" or "on",
       peers,
       rest,
-      LOLA_DB.needsClick and "; Off spec asks for a click here" or ""
+      ns.DB().needsClick and "; Off spec asks for a click here" or ""
     )
   )
 end

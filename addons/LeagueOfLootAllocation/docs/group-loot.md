@@ -83,7 +83,7 @@ A held Off spec that passed shows "You: Off spec, passed to main spec" on the ca
 
 If the game does not take a roll LOLA sent by itself within 2 seconds, LOLA hands the choice back (a line on the
 card and a sound: "Nobody needs it for main spec: click Need now"), remembers that rolls need a click here
-(`LOLA_DB.needsClick`), and from then on asks for that click 10 seconds before the end instead of rolling.
+(`LOLA_DB.groupLoot.needsClick`), and from then on asks for that click 10 seconds before the end instead of rolling.
 
 ### Messages (`GroupLoot/Protocol.lua`, pure encode / decode)
 
@@ -157,7 +157,7 @@ Rules:
   finishing together cannot mix. Only that range counts: a `/roll` (1-100) for anything else, typed or done by
   another addon, is never taken for a materials roll. An item's rolls are collected until everyone who clicked Disenchant has one, or
   15 seconds. Highest wins; a tie goes to whoever of them rolled first. A lone Disenchant click needs no roll.
-- The owed list lives on the disenchanter's client (`LOLA_DB.owed`), since only it sees the materials.
+- The owed list lives on the disenchanter's client (`LOLA_DB.groupLoot.owed`), since only it sees the materials.
 
 Still to verify in game: whether an addon may `/roll` (`RandomRoll`) without a click (if not, LOLA asks you to
 type `/roll 1-1000`), and how to tie a disenchant's materials to the item (the item locked by the Disenchant cast, then
@@ -184,7 +184,7 @@ The game's Edit Mode only knows its own built-in systems, so LOLA embeds **LibEd
 2026-12-08): it draws the
 same selection box and settings dialog as the game's frames and reports the position per layout. Its licence allows
 shipping it unmodified inside an addon and nothing else, so it is fetched by `scripts/fetch-libs.sh` and the
-packager, never committed or changed. Positions are saved in `LOLA_DB.layouts[layoutName]`.
+packager, never committed or changed. Positions are saved in `LOLA_DB.groupLoot.layouts[layoutName]`.
 
 While Edit Mode is open, LOLA shows three sample cards so there is something to move.
 
@@ -225,7 +225,7 @@ GroupLoot/Decide.lua       resolving a held Off spec (pure)
 GroupLoot/Protocol.lua     messages: encode, decode, the peer table (pure)
 GroupLoot/Rolls.lua        the game glue: events, loot history, timers, RollOnLoot, /lola
 GroupLoot/Comm.lua         sending and receiving addon messages, the hello
-GroupLoot/Log.lua          a short diary in LOLA_DB.log: what LOLA rolled by itself, and errors
+GroupLoot/Log.lua          a short diary in LOLA_DB.groupLoot.log: what LOLA rolled by itself, and errors
 GroupLoot/View.lua         what a card shows, worked out from a roll (pure)
 GroupLoot/Materials.lua    the /roll for a disenchanted item's materials, and what the disenchanter owes
 GroupLoot/Disenchant.lua   what a disenchant gives (pure; a copy of AME's)

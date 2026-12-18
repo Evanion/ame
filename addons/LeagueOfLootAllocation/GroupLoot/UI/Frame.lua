@@ -1,5 +1,5 @@
 -- The stack of roll cards, and its place on screen. The game's Edit Mode moves it (through LibEditMode, which draws
--- the game's own selection box and settings); the position is kept per Edit Mode layout in LOLA_DB.layouts.
+-- the game's own selection box and settings); the position is kept per Edit Mode layout in LOLA_DB.groupLoot.layouts.
 local _, addon = ...
 local ns = addon.GroupLoot
 
@@ -10,13 +10,13 @@ local GAP, SLOTS = 4, 3
 local DEFAULT = { point = "BOTTOM", x = 0, y = 260, up = true }
 
 local function layout(name)
-  LOLA_DB = LOLA_DB or {}
-  LOLA_DB.layouts = LOLA_DB.layouts or {}
+  local db = ns.DB()
+  db.layouts = db.layouts or {}
   name = name or Frame.layout or "default"
-  local l = LOLA_DB.layouts[name]
+  local l = db.layouts[name]
   if not l then
     l = { point = DEFAULT.point, x = DEFAULT.x, y = DEFAULT.y, up = DEFAULT.up }
-    LOLA_DB.layouts[name] = l
+    db.layouts[name] = l
   end
   return l
 end

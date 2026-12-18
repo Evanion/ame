@@ -297,7 +297,7 @@ describe("a group roll", function()
       drop(NONE, GREED, PASS)
       wow.pass(1) -- Need is sent
       wow.pass(3) -- and never confirmed
-      assert.is_true(_G.LOLA_DB.needsClick)
+      assert.is_true(_G.LOLA_DB.groupLoot.needsClick)
       assert.equal("Nobody needs it for main spec: click Need now", view().status)
       assert.is_false(view().compact)
       wow.sent = {}
@@ -675,7 +675,7 @@ describe("the hello", function()
   it("is not said at login with the cards off, and no goodbye either", function()
     wow.install()
     wow.group = { { name = "Me" }, { name = "Anna" } }
-    _G.LOLA_DB = { off = true }
+    _G.LOLA_DB = { groupLoot = { off = true } }
     ns = load(unpack(FILES))
     wow.fire("PLAYER_LOGIN")
     wow.fire("PLAYER_ENTERING_WORLD")
