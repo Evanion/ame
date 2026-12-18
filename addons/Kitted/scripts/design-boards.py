@@ -333,7 +333,7 @@ def model(inner=None):
     )
 
 
-def doll(picked=None, centre=None, ench_picked=None):
+def doll(picked=None, centre=None, ench_picked=None, centre_full=None):
     def col(rows, right):
         return (
             '<div style="width: 250px; flex: none; display: flex; flex-direction: column; justify-content: '
@@ -353,7 +353,7 @@ def doll(picked=None, centre=None, ench_picked=None):
         '<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">'
         '<div style="flex: 1; min-height: 0; display: flex; gap: 12px">'
         + col(LEFT, False)
-        + model(centre)
+        + (centre_full or model(centre))
         + col(RIGHT, True)
         + "</div>"
         + weapons
@@ -474,6 +474,91 @@ BOARDS["Main.dc.html"] = (
         "Loadout: Kitted's raid BiS, from your Restoration scale",
         h=DOLL_H,
     ),
+)
+
+# Caps (G15): where the shown gear stands against the scale's caps, under the model; worn gear or the loadout's.
+# Green when reached, red with what is short. Hit and expertise in % and rating, defense in skill.
+def cap_line(label, have, note, ok):
+    return (
+        f'<div style="height: 20px; display: flex; align-items: center; gap: 8px; padding: 0 8px">'
+        f'<span style="width: 72px; flex: none; color: {SOFT}; white-space: nowrap">{label}</span>'
+        f'<span style="width: 100px; flex: none; color: {TEXT}; white-space: nowrap">{have}</span>'
+        f'<span style="flex: 1; min-width: 0; text-align: right; white-space: nowrap; '
+        f'color: {UP if ok else DOWN}">{note}</span></div>'
+    )
+
+
+def caps_box(lines, title="Caps", sub=""):
+    return (
+        f'<div style="flex: none; display: flex; flex-direction: column; padding: 4px 0 6px; background: {PANEL}; '
+        f'border: 1px solid {LINE}">'
+        f'<div style="height: 22px; display: flex; align-items: center; gap: 8px; padding: 0 8px">'
+        f'<span style="font-weight: 600; color: {HEADING}">{title}</span>'
+        f'<span style="flex: 1; text-align: right; font-size: 11px; color: {DIM}">{sub}</span></div>'
+        + "".join(lines)
+        + "</div>"
+    )
+
+
+BEAR_CAPS = [
+    cap_line("Hit", "6.1% of 8%", "19 short", False),
+    cap_line("Expertise", "7.2% of 6.5%", "reached", True),
+    cap_line("Defense", "432 of 440", "8 short", False),
+]
+
+BOARDS["Caps.dc.html"] = (
+    "Caps under the model: what is reached, what is short (G15)",
+    W,
+    DOLL_H,
+    window(
+        "Best in slot",
+        '<div style="display: flex; gap: 8px; flex: none; height: 24px; align-items: center">'
+        + dropdown("Set: Tank \u00b7 Feral (bear)", 190)
+        + dropdown("Loadout: Raid BiS \u00b7 phase 1", 210)
+        + segmented(("Loadout", "My set"), "My set")
+        + '<span style="flex: 1"></span>'
+        + f'<span style="color: {DIM}">Score</span><span style="color: {TEXT}">1840.2</span>'
+        + "</div>"
+        + doll(
+            centre_full='<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
+            + model()
+            + caps_box(BEAR_CAPS, sub="your Tank set")
+            + "</div>"
+        ),
+        f'<span style="color: {TEXT}">9</span> of 16 owned \u00b7 click a slot for every choice',
+        "My set: what you wear, scored with your Feral (bear) scale",
+        h=DOLL_H,
+    ),
+)
+
+# The game's character window with Kitted's caps under it: the worn gear, the active set's scale; a shield tank also
+# sees crushing blows (miss, dodge, parry and block against a boss, from the character sheet).
+CHAR_CAPS = [
+    cap_line("Hit", "8.0% of 8%", "reached", True),
+    cap_line("Expertise", "5.0% of 6.5%", "15 short", False),
+    cap_line("Defense", "441 of 440", "crit immune", True),
+    cap_line("Crushing", "101.2% of 102.4%", "1.2% short", False),
+]
+
+BOARDS["CharCaps.dc.html"] = (
+    "Caps on the character window (G15)",
+    380,
+    520,
+    '<div style="display: flex; flex-direction: column; padding: 16px; gap: 0">'
+    '<div style="height: 380px; box-sizing: border-box; padding: 8px; display: flex; flex-direction: column; gap: 6px; '
+    'background: #1b1b1b; border: 1px solid #666666">'
+    f'<div style="height: 20px; line-height: 20px; text-align: center; color: {HEADING}; font-size: 12px">'
+    "Character</div>"
+    f'<div style="flex: 1; display: flex; align-items: center; justify-content: center; color: {DIM}; '
+    'text-align: center; padding: 0 24px; line-height: 16px">'
+    "The game's own character window: slots, model and stats as the game draws them.</div></div>"
+    + '<div style="margin-top: 2px">'
+    + caps_box(CHAR_CAPS, "Kitted \u00b7 caps", "Protection")
+    + "</div>"
+    + f'<div style="margin-top: 10px; line-height: 16px; color: {DIM}">Under the character window, while the '
+    "character tab is open: the gear you wear against your active scale's caps, your talents and race in. "
+    "Short is in rating (skill for defense, % for crushing). Hidden for healers, and in Settings.</div>"
+    "</div>",
 )
 
 ALTS = [
@@ -1075,6 +1160,9 @@ SCALES = (
     "+0.76</span> (Bloom, with Nature's Splendor's longer HoTs), "
     f'<span style="color: {TEXT}">Intellect +10%</span> (Heart of the Wild), '
     f'<span style="color: {TEXT}">Spirit +15%</span> (Living Spirit). The weights above are without them.</div>'
+    + f'<div style="flex: none; color: {SOFT}">Caps: <span style="color: {TEXT}">none</span>, healers have '
+    "none. Past a cap a stat counts nothing, except hit with two weapons (a third, to 27%) and a tank's expertise "
+    "(half, to 14%).</div>"
     + f'<div style="flex: none; font-size: 11px; color: {DIM}">Every other stat weighs 0. Your own scales are '
     "edited here: type a weight, Enter keeps it.</div>"
     + "</div></div>"
@@ -1846,6 +1934,7 @@ BOARDS["Trade.dc.html"] = (
 
 ROWS = [
     ["Main.dc.html", "Slot.dc.html", "Enchant.dc.html", "Loadouts.dc.html", "Rename.dc.html"],
+    ["Caps.dc.html", "CharCaps.dc.html"],
     ["Tooltip.dc.html", "Bags.dc.html", "Options.dc.html"],
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html"],
