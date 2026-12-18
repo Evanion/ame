@@ -423,8 +423,24 @@ local function councilBody(c)
   left[#left + 1] = { id = "c.l.gap", type = "column", meta = { grow = 1 } }
   if c.canOffer then
     local rows = {}
+    if c.de then
+      rows[1] = handRow("c.l.de", "Disenchanter", {
+        {
+          id = "c.l.de.f",
+          type = "dropdown",
+          props = {
+            label = c.de.label,
+            options = c.de.options,
+            selected = c.de.selected,
+            action = "disenchanter",
+            w = 120,
+          },
+          meta = { w = 120 },
+        },
+      })
+    end
     if c.closes then -- the loot master's open offer: the time left
-      rows[1] = {
+      rows[#rows + 1] = {
         id = "c.l.state",
         type = "column",
         props = { gap = 4 },
@@ -463,6 +479,11 @@ local function councilBody(c)
         children = {
           { id = "c.r.item", type = "itemlink", props = { id = c.sel.id } },
           text("c.r.info", c.sel.info, { grow = 1 }, { color = "dim" }),
+          c.officer and {
+            id = "c.r.de",
+            type = "button",
+            props = { label = "Disenchant", action = "disenchant", off = c.deOff ~= false, tip = c.deTip },
+          } or nil,
         },
       },
       tableBox("c.r.table", head("c.r.th", COLS), rows),

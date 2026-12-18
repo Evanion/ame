@@ -615,6 +615,10 @@ function LootRolls.TakeBack(a)
     Loot.Undo(a.entry) -- the council's: the log takes it back (and says so, LootRolls.Undone)
     return
   end
+  if a.sid then
+    Loot.TakeBackDE(a) -- the council's, to disenchant: offered again
+    return
+  end
   local db = LootRolls.DB()
   a.undone = true
   if a.plus and (db.plus[a.p] or 0) > 0 then

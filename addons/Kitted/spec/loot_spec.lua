@@ -332,6 +332,7 @@ describe("LootUI", function()
       c[k] = v
     end
     c.tab, c.closes, c.closesShare, c.empty = "council", "1:12", 0.8, "Nothing picked."
+    c.de = { label = "Kaelith", options = { { key = "", label = "Nobody" } }, selected = "Kaelith" }
     assert.same({}, Layout.Validate(LootUI.Council(c)))
     c.tab, c.mode = "rolls", "rolls"
     c.rolls = {

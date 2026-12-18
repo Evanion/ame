@@ -1780,6 +1780,7 @@ COUNCIL_BODY = (
     + '<div style="flex: 1"></div>'
     + hand_out(
         [
+            hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
             hand_row("Answers close in", f'<span style="color: {TEXT}">1:12</span>'),
             f'<div style="height: 4px; background: {CONTROL}"><div style="width: 80%; height: 4px; '
             f'background: {ACCENT_HEX}"></div></div>',
@@ -1790,8 +1791,8 @@ COUNCIL_BODY = (
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
     f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
-    f'<span style="color: {DIM}">Trinket · 50 GP · 4 want it, 11 passed, 3 have not answered · '
-    f'3 of 4 officers voted</span></div>'
+    f'<span style="flex: 1; color: {DIM}">Trinket · 50 GP · 4 want it, 11 passed, 3 have not answered · '
+    f'3 of 4 officers voted</span>' + button("Disenchant") + "</div>"
     + table(
         COUNCIL_HEAD,
         [

@@ -704,6 +704,68 @@ local function record(it, player, gp, entryId)
   ns.LootRolls.Record({ p = player, id = it.id, how = "council", gp = gp, entry = entryId })
 end
 
+-- the council's item given to disenchant, kept for the loot report once on each client (no GP, no log entry)
+local function recordDE(sid, n, it, player)
+  local key = sid .. "#" .. n
+  for _, a in ipairs(ns.LootRolls.DB().awards) do
+    if a.de == key and not a.undone then
+      return
+    end
+  end
+  ns.LootRolls.Record({ p = player, id = it.id, how = "de", de = key, sid = sid, n = n })
+end
+
+local function deText(it)
+  local _, link = C_Item.GetItemInfo(it.id)
+  return ("Kitted: %s is yours to disenchant."):format(link or ("item:" .. it.id))
+end
+
+-- Disenchant(sid, n, player): an offered item nobody should have, to the disenchanter: no GP
+function Loot.Disenchant(sid, n, player)
+  local s = sessionById(sid)
+  local it = s and s.items[n]
+  if not it or it.award or not player or not Loot.IsCouncil() then
+    return
+  end
+  Session.Award(s, n, player, 0, nil)
+  it.award.de = true
+  recordDE(sid, n, it, player)
+  Comm.Send("W", { s = sid, n = n, p = player, gp = 0, de = true }, "RAID")
+  local _, link = C_Item.GetItemInfo(it.id)
+  Loot.Tell(("%s goes to %s: disenchant."):format(link or ("item:" .. it.id), player))
+  if s.owner == Loot.Me() then
+    Loot.HandOver(player, deText(it), true, it.id)
+  end
+  changed()
+end
+
+-- TakeBackDE(a): a council item given to disenchant, taken back on the Awards tab: offered again
+function Loot.TakeBackDE(a, quiet)
+  local s = sessionById(a.sid)
+  local it = s and s.items[a.n]
+  a.undone = true
+  if it and it.award and it.award.de then
+    Session.Unaward(s, a.n)
+  end
+  if not quiet then
+    Comm.Send("Y", { s = a.sid, n = a.n }, "RAID")
+    local _, link = C_Item.GetItemInfo(a.id)
+    Loot.Tell(("Taken back: %s from %s."):format(link or ("item:" .. a.id), a.p))
+  end
+  changed()
+end
+
+Comm.On("Y", function(v, sender)
+  if type(v) ~= "table" or not Loot.IsCouncil(sender) then
+    return
+  end
+  for _, a in ipairs(ns.LootRolls.DB().awards) do
+    if a.de == (v.s .. "#" .. v.n) and not a.undone then
+      Loot.TakeBackDE(a, true)
+    end
+  end
+end)
+
 function Loot.Award(sid, n, player)
   local s = sessionById(sid)
   local it = s and s.items[n]
@@ -781,7 +843,19 @@ end)
 
 Comm.On("W", function(v, sender)
   local s = type(v) == "table" and sessionById(v.s)
-  if s and Loot.IsCouncil(sender) and s.items[v.n] then
+  if s and Loot.IsCouncil(sender) and s.items[v.n] and v.de then
+    local it = s.items[v.n]
+    local first = not it.award
+    Session.Award(s, v.n, v.p, 0, nil)
+    if it.award then
+      it.award.de = true
+    end
+    recordDE(v.s, v.n, it, v.p)
+    if first and sender ~= Loot.Me() and s.owner == Loot.Me() then
+      Loot.HandOver(v.p, deText(it), false, it.id)
+    end
+    changed()
+  elseif s and Loot.IsCouncil(sender) and s.items[v.n] then
     local first = not s.items[v.n].award
     Session.Award(s, v.n, v.p, v.gp, v.e)
     record(s.items[v.n], v.p, v.gp, v.e)
