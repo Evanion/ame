@@ -2,7 +2,9 @@
 ## Title: Azeroth Department of Armaments
 ## Notes: Gear scores, upgrade arrows and best-in-slot lists with where each item drops. /ada
 ## Author: Evanion
+# x-release-please-start-version
 ## Version: 0.1.0
+# x-release-please-end
 ## IconTexture: Interface\AddOns\AzerothDepartmentOfArmaments\media\Icon
 ## SavedVariables: ADA_DB
 ## OptionalDeps: LibStub, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate, LibSerialize
@@ -11,6 +13,7 @@
 ## AddonCompartmentFuncOnLeave: ADA_OnAddonCompartmentLeave
 ## X-License: LGPL-3.0-or-later
 ## X-Curse-Project-ID: 1884149
+## X-Curse-Requires: ada-data
 
 embeds.xml
 Core\Init.lua
