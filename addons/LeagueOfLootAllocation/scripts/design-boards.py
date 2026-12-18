@@ -2229,7 +2229,8 @@ BOARDS["Rolls.dc.html"] = (
                 "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, LOOT_H, "Rolls"),
 )
 
-# the loot master's own roll, when they can use the item: over the empty foot of the rolls, clear of every control
+# the loot master's own roll, when they can use the item: where raiders get theirs, 160 above the middle of the screen,
+# and on top of the loot window when that is open (here in the middle too)
 BOARDS["RollForOwn.dc.html"] = (
     "Loot by rolls: the loot master rolls too, for an item they can use; it closes when they roll or pass, at Close now "
     "and at the award",
@@ -2237,7 +2238,7 @@ BOARDS["RollForOwn.dc.html"] = (
     580,
     '<div style="position: relative; width: 1040px; height: 580px">'
     + BOARDS["Rolls.dc.html"][3]
-    + '<div style="position: absolute; right: 19px; bottom: 92px; box-shadow: 0 4px 16px #000">'
+    + '<div style="position: absolute; left: 340px; top: 35px; box-shadow: 0 4px 16px #000">'
     + BOARDS["RollFor.dc.html"][3]
     + "</div></div>",
 )

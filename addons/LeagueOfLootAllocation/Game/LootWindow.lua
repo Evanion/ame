@@ -178,7 +178,7 @@ local RANGE_DAYS = { tonight = 0.5, week = 7 }
 -- ----------------------------------------------------------------------------------------------------- RollFor
 
 -- the raiders' roll popup (board "RollFor"): the loot master started a roll; the buttons roll for them. The loot
--- master's own (board "RollForOwn") stands over the empty foot of the loot window's rolls
+-- master's own (board "RollForOwn") stands in the same place, and goes when they roll
 local rollFor = {}
 LootWindow.rollForHandlers = rollFor
 
@@ -222,29 +222,15 @@ function LootWindow.RenderRollFor()
   LootWindow.rollForRenderer:Render(LootUI.RollFor(rollForState(r)))
 end
 
--- placeRollFor(own): where it stands. Away from the loot window, one dragged elsewhere stays there
-local function placeRollFor(own)
-  local f, loot = LootWindow.rollForFrame, LootWindow.councilFrame
-  local over = own and loot and loot:IsShown() and loot or nil
-  if f.placed and not over and not f.over then
-    return
-  end
-  f.placed, f.over = true, over
-  f:ClearAllPoints()
-  f:SetFrameStrata(over and "DIALOG" or "HIGH")
-  if over then
-    f:SetPoint("BOTTOMRIGHT", over, "BOTTOMRIGHT", -19, 92)
-  else
-    f:SetPoint("CENTER", 0, 160)
-  end
-end
-
 -- RollFor(r): a roll started (Game/Rolls.lua): r = { key, id, closes, boss, reserved, others, tie, from, own };
 -- one from Gargul (Game/Gargul.lua): { id, closes, from, note, bonus, buttons = { { label, lo, hi } }, gargul = true }
 function LootWindow.RollFor(r)
   if not LootWindow.rollForFrame then
     LootWindow.rollForFrame, LootWindow.rollForRenderer =
       makeFrame("LOLARollFor", LootUI.ROLLFOR_W, LootUI.ROLLFOR_H, rollFor)
+    LootWindow.rollForFrame:ClearAllPoints()
+    LootWindow.rollForFrame:SetPoint("CENTER", 0, 160) -- once: dragged elsewhere, it stays there
+    LootWindow.rollForFrame:SetFrameStrata("DIALOG") -- above the loot window, for who hands out the loot
     LootWindow.rollForFrame:SetScript("OnUpdate", function(self, elapsed)
       self.tick = (self.tick or 0) + elapsed
       if self.tick > 0.25 then
@@ -255,7 +241,6 @@ function LootWindow.RollFor(r)
   end
   r.secs = math.max(1, r.closes - now())
   LootWindow.rollFor = r
-  placeRollFor(r.own)
   LootWindow.rollForFrame:SetHeight(LootUI.RollForHeight(r.buttons))
   LootWindow.rollForFrame:Show()
   LootWindow.RenderRollFor()
