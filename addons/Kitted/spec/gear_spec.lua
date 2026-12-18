@@ -195,3 +195,26 @@ describe("Items and scales from Kitted_Data", function()
     assert.is_true(ns.Gear.Score(bear, gear) > 100)
   end)
 end)
+
+describe("Gear.Score past a cap", function()
+  local ns = load(CORE)
+  local scale = { name = "test", specId = 16, weights = { hit = 1 } }
+  local function score(gear)
+    return ns.Gear.Score(scale, gear)
+  end
+
+  it("counts hit past the cap at nothing with one weapon", function()
+    local gear = { [16] = item(1, "INVTYPE_2HWEAPON", { hit = 100 }, { dps = 50 }) }
+    assert.near(80, score(gear), 0.001)
+  end)
+
+  it("counts hit past the cap at a share with two weapons, up to the dual-wield cap", function()
+    local gear = {
+      [16] = item(1, "INVTYPE_WEAPON", { hit = 100 }, { dps = 50 }),
+      [17] = item(2, "INVTYPE_WEAPON", {}, { dps = 40 }),
+    }
+    assert.near(80 + 20 * 0.35, score(gear), 0.001)
+    gear[16].stats.hit = 400
+    assert.near(80 + 190 * 0.35, score(gear), 0.001)
+  end)
+end)
