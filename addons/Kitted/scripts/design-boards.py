@@ -1980,7 +1980,7 @@ ROLLS_BODY = (
     + roll_item("Moonwoven Leggings", "epic", "Taken back from Velise · 4 rolled")
     + boss_head("Tracker Stillwind")
     + roll_item("Featherstorm Longbow", "epic", "Not rolled yet · SR: Kaelith")
-    + roll_item("Band of Sulfuras", "epic", "Not rolled yet")
+    + roll_item("Stormrider's Cord", "rare", "On the boss · not rolled yet")
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">2 more</div>'
     + '<div style="flex: 1"></div>'
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">Alt-click an item in your bags to add and pick it</div>'
@@ -2117,7 +2117,7 @@ def plus_row(who, cls, n):
         f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}">'
         + cell(0, f'<span style="color: {CLASS[cls]}">{who}</span>', grow=True)
         + cell(30, f"+{n}", TEXT, "right")
-        + f'<span style="display: flex; gap: 4px">{button("−", "normal", 22, 20)}{button("+", "normal", 22, 20)}</span>'
+        + f'<span style="display: flex; gap: 4px">{button("-", "normal", 22, 20)}{button("+", "normal", 22, 20)}</span>'
         + "</div>"
     )
 

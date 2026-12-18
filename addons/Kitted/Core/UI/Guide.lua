@@ -112,7 +112,8 @@ Guide.SECTIONS = {
     {
       "For guilds that run loot council with EP/GP. /kitted loot opens the loot window; Kitted shows the Want window when the loot master offers items.",
       "Loot by, at the right of the loot window's tabs, switches between the loot council and rolls (below).",
-      "Alt-click an item in your bags to add it to the loot, while you lead the raid, assist, are its loot master or sit on the council.",
+      "Alt-click an item in your bags, or in a boss's loot, to add it to the loot and pick it, while you lead the raid, assist, are its loot master or sit on the council.",
+      "- An item still on the boss, such as a bind-on-pickup blue, goes to the winner straight from the boss's loot (master loot). If the loot is closed when you award it, it goes the next time you open it.",
       "In a raid, the loot master's Kitted lists the epics they loot from each boss. At the end, Offer all to the raid lists them in a window, and in raid chat for players without Kitted.",
       "Raiders answer Want or Pass for the items they can use. Without Kitted: !w and the numbers (!w 1 3), or !p.",
       "They have 90 seconds, with a countdown on everyone's screen for the last 10: officers set both on the Prices tab. The loot master can Close now when the raid is in a rush; a late answer still counts.",
@@ -129,15 +130,21 @@ Guide.SECTIONS = {
     "Loot by rolls",
     {
       "For raids without the council: soft reserves, then main spec, then off spec, with +1s. No raider needs Kitted.",
+      "When you loot a boss, raid chat lists its loot and who reserved each item (Settings, Loot).",
       "Pick an item on the Rolls tab and press Roll. A raid warning says who reserved it and how to roll: /roll for main spec, /roll 99 for off spec.",
-      "Kitted reads the rolls from chat. A player's first roll counts; a second shows as rolled twice.",
-      "The order: when the item is soft reserved, only those who reserved it and are in the raid; main spec before off spec; fewer +1s first; then the higher roll.",
+      "Raiders with Kitted get a small window instead: Main spec, Off spec or Pass, with the time left.",
+      "Kitted reads the rolls from chat, and one a second late still counts. A player's first roll counts; a second shows as rolled twice.",
+      "The order: main spec before off spec; fewer +1s first; then the higher roll.",
+      "- A soft reserved item goes to those who reserved it and are in the raid. If none of them rolls, it goes to MS and OS for everyone; Open to all does that at once.",
+      "- A tie at the top says so: pick one, or Roll off the tie, and only the tied roll again.",
+      "Give to hands an item to anyone in the raid, rolled for or not.",
       "When the time runs out, raid chat names the highest. Click a player and Award: raid chat says who got it and how, and the trade works as the council's.",
       "Take back a roll's award on the Awards tab and its rolls stay: the player it was taken from drops to the "
         .. "bottom, so award it to the next in line.",
       "Nobody wants it? Pick your disenchanter from the raid under Roll time, then Disenchant: they get "
         .. "it to disenchant, with no +1, and raid chat says so.",
-      "A main spec win adds a +1; a soft reserve or an off-spec win doesn't. +1s stay until you clear them on the Awards tab.",
+      "A main spec win adds a +1; a soft reserve or an off-spec win doesn't. +1s stay until you clear them on the Awards tab, where - and + change a player's by hand.",
+      "A raider who whispers you !+1 is told how many they have.",
     },
   },
   {

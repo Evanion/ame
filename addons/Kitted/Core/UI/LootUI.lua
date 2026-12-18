@@ -167,6 +167,85 @@ function LootUI.Want(w)
   }
 end
 
+-- ----------------------------------------------------------------------------------------------------- RollFor
+
+-- the raiders' roll popup (board "RollFor"): the item, the time left, Main spec, Off spec, Pass
+LootUI.ROLLFOR_W, LootUI.ROLLFOR_H = 360, 190
+
+-- f = { id, sub, left, share (0 to 1), note?, noteColor?, rolled?, off? }
+function LootUI.RollFor(f)
+  local buttons
+  if f.rolled then
+    buttons = text("rf.done", f.rolled, { h = 24 }, { color = "text" })
+  else
+    buttons = {
+      id = "rf.btns",
+      type = "row",
+      props = { gap = 6 },
+      meta = { h = 24 },
+      children = {
+        {
+          id = "rf.ms",
+          type = "button",
+          props = { label = "Main spec", variant = "primary", action = "rollMS", off = f.off },
+          meta = { w = 104 },
+        },
+        {
+          id = "rf.os",
+          type = "button",
+          props = { label = "Off spec", action = "rollOS", off = f.off or f.tie },
+          meta = { w = 104 },
+        },
+        {
+          id = "rf.pass",
+          type = "button",
+          props = { label = "Pass", action = "rollPass", off = f.off },
+          meta = { w = 104 },
+        },
+      },
+    }
+  end
+  return {
+    id = "rf",
+    type = "column",
+    children = {
+      {
+        id = "rf.title",
+        type = "titlebar",
+        props = { title = "Kitted \194\183 Roll", action = "close" },
+        meta = { h = 36 },
+      },
+      {
+        id = "rf.body",
+        type = "column",
+        props = { gap = 8, pad = 10 },
+        meta = { grow = 1 },
+        children = {
+          {
+            id = "rf.head",
+            type = "row",
+            props = { gap = 10 },
+            meta = { h = 40 },
+            children = {
+              { id = "rf.item", type = "lootitem", props = { id = f.id, sub = f.sub, icon = 32 }, meta = { grow = 1 } },
+              text("rf.left", f.left, { w = 40 }, { color = "text", justify = "RIGHT" }),
+            },
+          },
+          { id = "rf.meter", type = "meter", props = { value = f.share }, meta = { h = 4 } },
+          text("rf.note", f.note or "", { h = 16 }, { color = f.noteColor or "dim" }),
+          buttons,
+        },
+      },
+      {
+        id = "rf.status",
+        type = "statusbar",
+        props = { left = f.tie and "Only the tied roll: /roll" or "Main spec: /roll \194\183 Off spec: /roll 99" },
+        meta = { h = 26 },
+      },
+    },
+  }
+end
+
 -- WantHeight(rows) -> the window's height for this many items
 function LootUI.WantHeight(rows)
   return 36 + 10 + 16 + rows * 58 + 10 + 32 + 10 + 2
@@ -758,7 +837,7 @@ function LootUI.RollsBody(r)
   left[#left + 1] = { id = "r.l.gap", type = "column", meta = { grow = 1 } }
   left[#left + 1] = text(
     "r.l.alt",
-    "Alt-click an item in your bags to add it",
+    "Alt-click an item in your bags to add and pick it",
     { h = 16 },
     { color = "dim", size = 11 }
   )
@@ -854,6 +933,17 @@ function LootUI.RollsBody(r)
           { id = "r.r.item", type = "itemlink", props = { id = r.sel.id } },
           text("r.r.info", r.sel.info, { grow = 1 }, { color = "dim" }),
           {
+            id = "r.r.open",
+            type = "button",
+            props = { label = "Open to all", action = "openToAll", off = r.openOff ~= false, tip = r.openTip },
+          },
+          {
+            id = "r.r.give",
+            type = "dropdown",
+            props = { label = "Give to", options = r.give.options, action = "giveTo", w = 90 },
+            meta = { w = 90 },
+          },
+          {
             id = "r.r.de",
             type = "button",
             props = { label = "Disenchant", action = "disenchant", off = r.deOff, tip = r.deTip },
@@ -862,6 +952,23 @@ function LootUI.RollsBody(r)
       },
       tableBox("r.r.table", head("r.r.th", ROLL_COLS), rows),
     }
+    if r.tie and not r.confirm then
+      right[#right + 1] = {
+        id = "r.r.tie",
+        type = "box",
+        props = { fill = "panel", line = "accent", layout = "row", gap = 6, padX = 10 },
+        meta = { h = 40 },
+        children = {
+          text("r.r.t1", r.tie.text, nil, { color = "text" }),
+          text("r.r.t2", "Pick one, or let only them roll again.", { grow = 1 }, { color = "dim" }),
+          {
+            id = "r.r.tieroll",
+            type = "button",
+            props = { label = "Roll off the tie", variant = "primary", action = "rollOffTie" },
+          },
+        },
+      }
+    end
     if r.confirm then
       right[#right + 1] = {
         id = "r.r.confirm",
@@ -1011,7 +1118,19 @@ function LootUI.AwardsBody(a)
       meta = { h = 28 },
       children = {
         cell("aw.p" .. i .. ".n", p.who, 0),
-        cell("aw.p" .. i .. ".v", "+" .. p.n, 40, "text", "RIGHT"),
+        cell("aw.p" .. i .. ".v", "+" .. p.n, 30, p.n > 0 and "text" or "dim", "RIGHT"),
+        {
+          id = "aw.p" .. i .. ".d",
+          type = "button",
+          props = { label = "-", action = "plusDown", payload = p.name, off = p.n == 0 },
+          meta = { w = 22, h = 20 },
+        },
+        {
+          id = "aw.p" .. i .. ".u",
+          type = "button",
+          props = { label = "+", action = "plusUp", payload = p.name },
+          meta = { w = 22, h = 20 },
+        },
       },
     }
   end
@@ -1066,7 +1185,7 @@ function LootUI.AwardsBody(a)
         { grow = 1 },
         "awardScroll"
       ),
-      tableBox("aw.plus", head("aw.ph", { { "+1s", 0 }, { "", 40 } }), plus, { w = 200 }),
+      tableBox("aw.plus", head("aw.ph", { { "+1s", 0 }, { "", 30 }, { "", 54 } }), plus, { w = 200 }),
     },
   }
   return body

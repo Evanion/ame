@@ -47,12 +47,22 @@ function Rolls.Add(roll, player, v, lo, hi)
     return nil
   end
   local old = roll.rolls[player]
+  if old and old.pass then
+    old = nil -- passed, then rolled after all: the roll counts
+  end
   if old then
     old.again = (old.again or 0) + 1 -- the first roll counts
     return nil
   end
   roll.rolls[player] = { v = v, max = hi }
   return hi == Rolls.MS and "ms" or "os"
+end
+
+-- Pass(roll, player): a raider pressed Pass (their Kitted tells the loot master); a roll of theirs stays
+function Rolls.Pass(roll, player)
+  if not roll.rolls[player] then
+    roll.rolls[player] = { pass = true }
+  end
 end
 
 local function isReserved(roll, player)
@@ -64,22 +74,49 @@ local function isReserved(roll, player)
   return false
 end
 
+-- Reserved(roll) -> whether only the reservers win: the item is soft reserved, not opened to all, and a
+-- reserver in the raid has rolled (none rolled, or all passed: MS and OS for everyone)
+function Rolls.Reserved(roll)
+  if roll.open or #(roll.reserved or {}) == 0 then
+    return false
+  end
+  for player, r in pairs(roll.rolls) do
+    if not r.pass and isReserved(roll, player) then
+      return true
+    end
+  end
+  return false
+end
+
+local RANK = { ms = 1, os = 2, pass = 3 }
+
 function Rolls.Order(roll, plus)
   plus = plus or {}
-  local reservedItem = #(roll.reserved or {}) > 0
+  local reservedItem = Rolls.Reserved(roll)
   local rows = {}
-  local back = roll.back or {}
+  local back, only = roll.back or {}, nil
+  if roll.only then
+    only = {}
+    for _, p in ipairs(roll.only) do
+      only[p] = true
+    end
+  end
   for player, r in pairs(roll.rolls) do
     local sr = isReserved(roll, player)
+    local kind = r.pass and "pass" or (only and only[player] and roll.tieKind) or (r.max == Rolls.MS and "ms" or "os")
     rows[#rows + 1] = {
       player = player,
-      kind = r.max == Rolls.MS and "ms" or "os",
-      v = r.v,
+      kind = kind,
+      v = r.v or 0,
       plus = plus[player] or 0,
       sr = sr,
       again = r.again,
       -- taken back from them: the next one wins
-      out = back[player] and "taken back" or (reservedItem and not sr and "not reserved") or nil,
+      out = back[player] and "taken back"
+        or (r.pass and "passed")
+        or (only and not only[player] and "not in the tie")
+        or (reservedItem and not sr and "not reserved")
+        or nil,
     }
   end
   table.sort(rows, function(a, b)
@@ -87,7 +124,7 @@ function Rolls.Order(roll, plus)
       return a.out == nil
     end
     if a.kind ~= b.kind then
-      return a.kind == "ms"
+      return RANK[a.kind] < RANK[b.kind]
     end
     if a.plus ~= b.plus then
       return a.plus < b.plus
@@ -98,6 +135,27 @@ function Rolls.Order(roll, plus)
     return a.player < b.player
   end)
   return rows
+end
+
+-- Tie(order) -> the players tied at the top (same spec, +1s and roll), when two or more are
+function Rolls.Tie(order)
+  local top = order[1]
+  if not top or top.out or top.kind == "pass" then
+    return nil
+  end
+  local tied = {}
+  for _, row in ipairs(order) do
+    if not row.out and row.kind == top.kind and row.plus == top.plus and row.v == top.v and row.sr == top.sr then
+      tied[#tied + 1] = row.player
+    end
+  end
+  return #tied > 1 and tied or nil
+end
+
+-- RollOff(roll, tied, t, closes): only the tied roll again; their first rolls are kept in roll.first
+function Rolls.RollOff(roll, tied, kind, t, closes)
+  roll.first = roll.first or roll.rolls
+  roll.rolls, roll.only, roll.tieKind, roll.t, roll.closes = {}, tied, kind, t, closes
 end
 
 -- Disenchanter(text, raid) -> the raid member the Disenchanter field names: their whole name, or the start
@@ -123,8 +181,9 @@ function Rolls.Disenchanter(text, raid)
 end
 
 -- AwardFor(roll, row) -> the award a row wins: a reserve or off spec adds no +1
-function Rolls.AwardFor(row)
-  local how = row.sr and "sr" or row.kind
+-- reserved: false when the item went to MS and OS for everyone (a reserver who wins it then wins it on MS)
+function Rolls.AwardFor(row, reserved)
+  local how = row.kind == "pass" and "free" or (row.sr and reserved ~= false and "sr") or row.kind
   return { p = row.player, how = how, v = row.v, plus = how == "ms" and 1 or nil }
 end
 

@@ -14,6 +14,8 @@ ns.LootRolls = LootRolls
 local Loot, Comm, SoftRes, Rolls = ns.Loot, ns.Comm, ns.SoftRes, ns.Rolls
 local KEEP_AWARDS = 90 * 24 * 3600
 
+local LEEWAY = 1 -- a roll made as it closes reaches chat a moment later
+
 local function now()
   return GetServerTime and GetServerTime() or time()
 end
@@ -207,10 +209,16 @@ function LootRolls.TipLine(id)
 end
 
 local WHISPER = { ["!sr"] = true, ["!softres"] = true, ["!softreserve"] = true }
+local PLUS = { ["!+1"] = true, ["!plusone"] = true, ["!po"] = true }
 
 -- Whispered(text, sender) -> whether it was !sr: the player is told what they reserved
 function LootRolls.Whispered(text, sender)
-  local word = type(text) == "string" and text:lower():match("^%s*(!%a+)")
+  local word = type(text) == "string" and text:lower():match("^%s*(![%w+]+)")
+  if word and PLUS[word] and LootRolls.Mode() == "rolls" and LootRolls.CanAdd() then
+    local n = LootRolls.DB().plus[Comm.Name(sender)] or 0
+    pcall(SendChatMessage, ("Kitted: you have +%d."):format(n), "WHISPER", nil, sender)
+    return true
+  end
   local sr = LootRolls.DB().sr
   if not (word and WHISPER[word] and sr and sr.mine) then
     return false
@@ -265,11 +273,11 @@ function LootRolls.Roll(key)
   end
 end
 
--- Open() -> the roll players are rolling for, if any
-function LootRolls.Open()
+-- Open(leeway?) -> the roll players are rolling for, if any; leeway: seconds past its close that still count
+function LootRolls.Open(leeway)
   local best
   for _, r in ipairs(LootRolls.DB().rolls) do
-    if not r.award and now() <= r.closes and (not best or r.t > best.t) then
+    if not r.award and now() <= r.closes + (leeway or 0) and (not best or r.t > best.t) then
       best = r
     end
   end
@@ -313,7 +321,9 @@ local function countdown(r)
   C_Timer.After(math.max(0, closes - now()), function()
     if r.closes == closes and not r.award then
       local top = Rolls.Order(r, LootRolls.DB().plus)[1]
-      local who = top and not top.out and (" Highest: %s, %s."):format(top.player, Rolls.How(Rolls.AwardFor(top)))
+      local who = top
+          and not top.out
+          and (" Highest: %s, %s."):format(top.player, Rolls.How(Rolls.AwardFor(top, Rolls.Reserved(r))))
         or " Nobody rolled."
       Loot.Say(("Rolls for %s are closed.%s"):format(link(r.id), who))
       changed()
@@ -321,12 +331,23 @@ local function countdown(r)
   end)
 end
 
+-- the raiders' Kitted shows the roll popup (board "RollFor"); only: the tied, in a roll-off
+local function shareRoll(r)
+  Comm.Send("R", { k = r.key, id = r.id, s = r.closes - now(), b = r.boss, r = r.reserved, o = r.only }, "RAID")
+end
+
 local function announce(r)
   local secs = r.closes - r.t
   local how = ("/roll for MS, /roll 99 for OS. %d seconds."):format(secs)
   local text
-  if #r.reserved > 0 then
-    text = ("Roll for %s: soft reserved by %s: only they roll. %s"):format(
+  if r.only then
+    text = ("Tie for %s: %s: only you roll again, /roll. %d seconds."):format(
+      link(r.id),
+      table.concat(r.only, ", "),
+      secs
+    )
+  elseif #r.reserved > 0 and not r.open then
+    text = ("Roll for %s: soft reserved by %s: they roll first; if none of them do, everyone. %s"):format(
       link(r.id),
       table.concat(r.reserved, ", "),
       how
@@ -335,7 +356,53 @@ local function announce(r)
     text = ("Roll for %s: %s"):format(link(r.id), how)
   end
   Loot.Say(text, true)
+  shareRoll(r)
 end
+
+Comm.On("R", function(v, sender)
+  if sender == Loot.Me() or type(v) ~= "table" or not v.id then
+    return
+  end
+  local me = Loot.Me()
+  if type(v.o) == "table" then
+    local mine = false
+    for _, p in ipairs(v.o) do
+      mine = mine or p == me
+    end
+    if not mine then
+      return
+    end
+  end
+  local reserved = false
+  for _, p in ipairs(type(v.r) == "table" and v.r or {}) do
+    reserved = reserved or p == me
+  end
+  if ns.LootWindow and ns.LootWindow.RollFor then
+    ns.LootWindow.RollFor({
+      key = v.k,
+      id = tonumber(v.id),
+      closes = now() + (tonumber(v.s) or 0),
+      boss = v.b,
+      reserved = reserved,
+      others = type(v.r) == "table" and #v.r > 0 and not reserved,
+      tie = type(v.o) == "table",
+      from = sender,
+    })
+  end
+end)
+
+-- Pass(roll): the popup's Pass, told to the loot master
+function LootRolls.SendPass(key, to)
+  Comm.Send("X", { k = key }, "WHISPER", to)
+end
+
+Comm.On("X", function(v, sender)
+  local r = type(v) == "table" and LootRolls.Roll(v.k)
+  if r and not r.award and LootRolls.Open(LEEWAY) == r then
+    Rolls.Pass(r, sender)
+    changed()
+  end
+end)
 
 -- Start(key): a roll for a held item (key: Loot.Held's), or the same item again (its rolls start over)
 function LootRolls.Start(key)
@@ -347,6 +414,7 @@ function LootRolls.Start(key)
       return
     end
     r.rolls, r.t, r.closes = {}, t, t + db.rollTime
+    r.only, r.tieKind, r.first = nil, nil, nil
     r.reserved = reserversInRaid(r.id)
   else
     local held
@@ -365,6 +433,69 @@ function LootRolls.Start(key)
   countdown(r)
   changed()
   return r
+end
+
+-- OpenToAll(key): a soft reserved item to MS and OS for everyone (the reservers do not want it)
+function LootRolls.OpenToAll(key)
+  local r = LootRolls.Roll(key)
+  if not r or r.award or r.open then
+    return
+  end
+  r.open = true
+  Loot.Say(("%s is open to everyone now: /roll for MS, /roll 99 for OS."):format(link(r.id)))
+  changed()
+end
+
+-- RollOffTie(key): only the players tied at the top roll again
+function LootRolls.RollOffTie(key)
+  local db = LootRolls.DB()
+  local r = LootRolls.Roll(key)
+  if not r or r.award or LootRolls.Open() then
+    return
+  end
+  local order = Rolls.Order(r, db.plus)
+  local tied = Rolls.Tie(order)
+  if not tied then
+    return
+  end
+  local t = now()
+  Rolls.RollOff(r, tied, order[1].kind, t, t + db.rollTime)
+  announce(r)
+  countdown(r)
+  changed()
+end
+
+-- AddPlus(player, delta): a +1 changed by hand on the Awards tab
+function LootRolls.AddPlus(player, delta)
+  local plus = LootRolls.DB().plus
+  plus[player] = math.max(0, (plus[player] or 0) + delta)
+  if plus[player] == 0 then
+    plus[player] = nil
+  end
+  changed()
+end
+
+-- PostLoot(boss, ids): the loot of a boss in raid chat, with who reserved each item (Settings, Loot)
+function LootRolls.PostLoot(boss, ids)
+  if LootRolls.Mode() ~= "rolls" or not ns.Settings.Get("lootPost") or not LootRolls.CanAdd() then
+    return
+  end
+  local sr = LootRolls.DB().sr
+  local parts = {}
+  for _, id in ipairs(ids) do
+    local who = SoftRes.Who(sr, id)
+    parts[#parts + 1] = link(id) .. (#who > 0 and (" (SR " .. table.concat(who, ", ") .. ")") or "")
+  end
+  local line = ("Loot from %s: "):format(boss or "the boss")
+  for i, part in ipairs(parts) do
+    local add = (i > 1 and ", " or "") .. part
+    if #line + #add > 240 then
+      Loot.Say(line .. ",")
+      line, add = "", part
+    end
+    line = line .. add
+  end
+  Loot.Say(line .. ".")
 end
 
 function LootRolls.CloseNow()
@@ -399,7 +530,7 @@ local function onSystem(text)
   end
   pattern = pattern or Rolls.Pattern(_G.RANDOM_ROLL_RESULT)
   local player, v, lo, hi = Rolls.Parse(text, pattern)
-  local r = player and LootRolls.Open()
+  local r = player and LootRolls.Open(LEEWAY)
   if r then
     player = Comm.Name(player)
     for _, p in ipairs((Loot.Raid())) do -- the name as the raid gives it (a roll may give the first name only)
@@ -440,17 +571,19 @@ local function rollFor(key)
   end
 end
 
--- Award(key, player, disenchant?): a roll's item to a player, or to the disenchanter
-function LootRolls.Award(key, player, disenchant)
+-- Award(key, player, how?): a roll's item to a player, its roll deciding how; how: "de" to the disenchanter,
+-- "free" given by hand (Give to), the item rolled for or not
+function LootRolls.Award(key, player, kind)
   local db = LootRolls.DB()
-  local r = disenchant and rollFor(key) or LootRolls.Roll(key)
+  local disenchant = kind == "de"
+  local r = kind and rollFor(key) or LootRolls.Roll(key)
   if not r or r.award or not player then
     return
   end
-  local award = { p = player, how = disenchant and "de" or "free" }
-  for _, row in ipairs(disenchant and {} or Rolls.Order(r, db.plus)) do
+  local award = { p = player, how = kind or "free" }
+  for _, row in ipairs(kind and {} or Rolls.Order(r, db.plus)) do
     if row.player == player then
-      award = Rolls.AwardFor(row)
+      award = Rolls.AwardFor(row, Rolls.Reserved(r))
     end
   end
   if award.plus then
@@ -467,7 +600,8 @@ function LootRolls.Award(key, player, disenchant)
     player,
     disenchant and ("Kitted: %s is yours to disenchant."):format(link(r.id))
       or ("Kitted: %s is yours (%s)."):format(link(r.id), how),
-    true
+    true,
+    r.id
   )
   changed()
 end
@@ -536,8 +670,9 @@ local function onModifiedClick(itemLink)
     return
   end
   lastAlt, lastAltAt = itemLink, GetTime()
-  if Loot.AddHeld(itemLink) then
-    print(("|cff4fb477Kitted|r %s added to the loot. /kitted loot to hand it out."):format(itemLink))
+  local key = Loot.AddHeld(itemLink)
+  if key and ns.LootWindow and ns.LootWindow.Added then
+    ns.LootWindow.Added(key) -- the loot window opens with it picked
   end
 end
 

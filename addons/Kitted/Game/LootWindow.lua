@@ -175,6 +175,92 @@ LootWindow.srOffset, LootWindow.awardOffset, LootWindow.range = 0, 0, "tonight"
 local MAX_SR, MAX_AWARDS = 9, 9
 local RANGE_DAYS = { tonight = 0.5, week = 7 }
 
+-- ----------------------------------------------------------------------------------------------------- RollFor
+
+-- the raiders' roll popup (board "RollFor"): the loot master started a roll; the buttons roll for them
+local rollFor = {}
+LootWindow.rollForHandlers = rollFor
+
+local function rollForState(r)
+  local left = r.closes - now()
+  local f = {
+    id = r.id,
+    sub = slotName(r.id) .. (r.boss and (" \194\183 " .. r.boss) or ""),
+    left = clock(left),
+    share = r.secs > 0 and math.max(0, left) / r.secs or 0,
+    tie = r.tie,
+    off = left < -1,
+    rolled = r.rolled,
+  }
+  if r.tie then
+    f.note, f.noteColor = "You tied: only you roll again.", "accent"
+  elseif r.reserved then
+    f.note, f.noteColor = "You reserved it: the reserves roll first.", "accent"
+  elseif r.others then
+    f.note = "Soft reserved: the reserves roll first; if none do, everyone."
+  end
+  return f
+end
+
+function LootWindow.RenderRollFor()
+  local r = LootWindow.rollFor
+  if not r then
+    return
+  end
+  if now() > r.closes + 3 then
+    LootWindow.rollForFrame:Hide()
+    return
+  end
+  LootWindow.rollForRenderer:Render(LootUI.RollFor(rollForState(r)))
+end
+
+-- RollFor(r): a roll started (Game/Rolls.lua): r = { key, id, closes, boss, reserved, others, tie, from }
+function LootWindow.RollFor(r)
+  if not LootWindow.rollForFrame then
+    LootWindow.rollForFrame, LootWindow.rollForRenderer =
+      makeFrame("KittedRollFor", LootUI.ROLLFOR_W, LootUI.ROLLFOR_H, rollFor)
+    LootWindow.rollForFrame:SetPoint("CENTER", 0, 160)
+    LootWindow.rollForFrame:SetScript("OnUpdate", function(self, elapsed)
+      self.tick = (self.tick or 0) + elapsed
+      if self.tick > 0.25 then
+        self.tick = 0
+        LootWindow.RenderRollFor() -- the clock and its bar
+      end
+    end)
+  end
+  r.secs = math.max(1, r.closes - now())
+  LootWindow.rollFor = r
+  LootWindow.rollForFrame:Show()
+  LootWindow.RenderRollFor()
+end
+
+function rollFor.close()
+  LootWindow.rollForFrame:Hide()
+end
+
+function rollFor.moved() end
+
+local function rolled(text)
+  LootWindow.rollFor.rolled = text
+  LootWindow.RenderRollFor()
+end
+
+function rollFor.rollMS()
+  RandomRoll(1, ns.Rolls.MS)
+  rolled("You rolled for main spec.")
+end
+
+function rollFor.rollOS()
+  RandomRoll(1, ns.Rolls.OS)
+  rolled("You rolled for off spec.")
+end
+
+function rollFor.rollPass()
+  local r = LootWindow.rollFor
+  ns.LootRolls.SendPass(r.key, r.from)
+  rolled("You passed.")
+end
+
 local function nameColor(name)
   return classColor(Loot.ClassOf(name))
 end
@@ -283,7 +369,8 @@ local function rollsState(db)
     table.insert(group(h.boss or "?").items, {
       key = h.key,
       id = h.id,
-      sub = "Not rolled yet" .. (who and (" \194\183 SR: " .. who) or ""),
+      sub = (h.corpse and "On the boss \194\183 not rolled yet" or "Not rolled yet")
+        .. (who and (" \194\183 SR: " .. who) or ""),
       picked = LootWindow.picked == h.key,
     })
     count = count + 1
@@ -309,29 +396,43 @@ local function rollsState(db)
   local parts = { slotName(id) }
   if hard then
     parts[#parts + 1] = "hard reserved" .. (hard["for"] and (" for " .. hard["for"]) or "")
+  elseif #reservers > 0 and picked and picked.open then
+    parts[#parts + 1] = "soft reserved, open to everyone"
   elseif #reservers > 0 then
-    parts[#parts + 1] = ("soft reserved by %d: only they roll for it"):format(#reservers)
+    parts[#parts + 1] = ("soft reserved by %d: they roll first"):format(#reservers)
   end
   r.rows = {}
   if picked then
     local order = Rolls.Order(picked, db.plus)
+    local reserved = Rolls.Reserved(picked)
+    local tied = not picked.award and Rolls.Tie(order)
+    local isTied = {}
+    for _, p in ipairs(tied or {}) do
+      isTied[p] = true
+    end
     parts[#parts + 1] = ("%d rolled"):format(#order)
+    local NOTE = {
+      ["taken back"] = "taken back: the next in line gets it",
+      ["not reserved"] = "not reserved: the reserves roll first",
+      ["not in the tie"] = "not in the tie",
+      passed = "",
+    }
     for i, row in ipairs(order) do
       r.rows[i] = {
         player = row.player,
         color = nameColor(row.player),
         sr = row.sr,
-        roll = (row.kind == "ms" and "MS " or "OS ") .. row.v,
+        roll = row.kind == "pass" and "Passed" or ((row.kind == "ms" and "MS " or "OS ") .. row.v),
         plus = row.plus,
-        note = row.out == "taken back" and "taken back: the next in line gets it"
-          or row.out and "not reserved: the reserves roll first"
+        note = row.out and NOTE[row.out]
           or (row.again and "rolled twice: the first roll counts")
+          or (isTied[row.player] and "tie")
           or nil,
         dim = row.out ~= nil,
         picked = LootWindow.roller == row.player,
       }
       if LootWindow.roller == row.player and not picked.award then
-        local award = Rolls.AwardFor(row)
+        local award = Rolls.AwardFor(row, reserved)
         r.confirm = {
           id = id,
           text = (" to %s? %s"):format(
@@ -347,6 +448,24 @@ local function rollsState(db)
     if picked.award then
       parts = { slotName(id), ("given to %s: %s"):format(picked.award.p, Rolls.How(picked.award)) }
     end
+    -- a tie, once the roll is over: pick one, or only the tied roll again
+    if tied and not (open and open.key == picked.key) and not LootWindow.roller then
+      local names = {}
+      for k, p in ipairs(tied) do
+        names[k] = Kit.Color(nameColor(p), p)
+      end
+      local top = order[1]
+      r.tie = {
+        text = ("%s tie at %s %d, with %s."):format(
+          #names == 2 and (names[1] .. " and " .. names[2]) or table.concat(names, ", "),
+          top.kind == "ms" and "MS" or "OS",
+          top.v,
+          top.plus == 0 and "no +1s" or ("+" .. top.plus)
+        ),
+      }
+    end
+    r.openOff = (picked.award or picked.open or #(picked.reserved or {}) == 0) and true or false
+    r.openTip = "The reservers don't want it: MS and OS for everyone."
   else
     parts[#parts + 1] = "not rolled yet"
     r.none = "Roll starts it: a raid warning says how to roll."
@@ -360,6 +479,23 @@ local function rollsState(db)
       db.disenchanter
     )))
     or nil
+  -- Give to: anyone in the raid, by hand
+  r.give = { options = {} }
+  local raid = { unpack((Loot.Raid())) }
+  table.sort(raid)
+  for _, p in ipairs(raid) do
+    r.give.options[#r.give.options + 1] = { key = p, label = Kit.Color(nameColor(p), p) }
+  end
+  r.giveOff = (picked and picked.award) or rolling or #raid == 0
+  if LootWindow.giveTo and not r.giveOff then
+    r.confirm = {
+      id = id,
+      text = (" to %s? %s"):format(
+        Kit.Color(nameColor(LootWindow.giveTo), LootWindow.giveTo),
+        Kit.Color("dim", "Given by hand \194\183 adds no +1")
+      ),
+    }
+  end
   if LootWindow.disenchant and not r.deOff then
     r.confirm = {
       id = id,
@@ -452,9 +588,16 @@ local function awardsState(db)
     }
   end
   LootWindow.awardCount = #list
+  local listed = {}
   for who, n in pairs(db.plus) do
     if n > 0 then
       a.plus[#a.plus + 1] = { who = Kit.Color(nameColor(who), who), n = n, name = who }
+      listed[who] = true
+    end
+  end
+  for _, who in ipairs((Loot.Raid())) do -- the raid's players at +0, to give one by hand
+    if not listed[who] and ns.LootRolls.Mode() == "rolls" then
+      a.plus[#a.plus + 1] = { who = Kit.Color(nameColor(who), who), n = 0, name = who }
     end
   end
   table.sort(a.plus, function(x, y)
@@ -528,7 +671,7 @@ end
 
 function council.pickRoller(player)
   LootWindow.roller = LootWindow.roller ~= player and player or nil
-  LootWindow.disenchant = nil
+  LootWindow.disenchant, LootWindow.giveTo = nil, nil
   LootWindow.Refresh()
 end
 
@@ -538,17 +681,44 @@ function council.disenchanter(p)
 end
 
 function council.disenchant()
-  LootWindow.disenchant, LootWindow.roller = true, nil
+  LootWindow.disenchant, LootWindow.roller, LootWindow.giveTo = true, nil, nil
   LootWindow.Refresh()
+end
+
+function council.giveTo(p)
+  LootWindow.giveTo, LootWindow.roller, LootWindow.disenchant = p.key, nil, nil
+  LootWindow.Refresh()
+end
+
+function council.openToAll()
+  if LootWindow.picked then
+    ns.LootRolls.OpenToAll(LootWindow.picked)
+  end
+end
+
+function council.rollOffTie()
+  if LootWindow.picked then
+    ns.LootRolls.RollOffTie(LootWindow.picked)
+  end
+end
+
+function council.plusUp(player)
+  ns.LootRolls.AddPlus(player, 1)
+end
+
+function council.plusDown(player)
+  ns.LootRolls.AddPlus(player, -1)
 end
 
 function council.awardRoll()
   if LootWindow.picked and LootWindow.disenchant then
-    ns.LootRolls.Award(LootWindow.picked, ns.LootRolls.Disenchanter(), true)
+    ns.LootRolls.Award(LootWindow.picked, ns.LootRolls.Disenchanter(), "de")
+  elseif LootWindow.picked and LootWindow.giveTo then
+    ns.LootRolls.Award(LootWindow.picked, LootWindow.giveTo, "free")
   elseif LootWindow.picked and LootWindow.roller then
     ns.LootRolls.Award(LootWindow.picked, LootWindow.roller)
   end
-  LootWindow.roller, LootWindow.disenchant = nil, nil
+  LootWindow.roller, LootWindow.disenchant, LootWindow.giveTo = nil, nil, nil
 end
 
 function council.srText(p)
@@ -1019,6 +1189,15 @@ function LootWindow.Toggle()
 end
 
 -- ShowCouncil(): the council window open (an officer when the loot master offers items)
+-- Added(key): an item Alt-clicked into the loot: the loot window opens on it, picked
+function LootWindow.Added(key)
+  LootWindow.picked, LootWindow.pickedPlayer, LootWindow.roller = key, nil, nil
+  LootWindow.disenchant, LootWindow.giveTo = nil, nil
+  LootWindow.tab = LootUI.TABS[ns.LootRolls.Mode()][1].id
+  LootWindow.ShowCouncil()
+  LootWindow.Refresh()
+end
+
 function LootWindow.ShowCouncil()
   if not (LootWindow.councilFrame and LootWindow.councilFrame:IsShown()) then
     LootWindow.Toggle()
@@ -1071,7 +1250,7 @@ end
 
 function council.pickItem(key)
   LootWindow.picked, LootWindow.pickedPlayer, LootWindow.roller = key, nil, nil
-  LootWindow.disenchant = nil
+  LootWindow.disenchant, LootWindow.giveTo = nil, nil
   LootWindow.Refresh()
 end
 
@@ -1081,7 +1260,7 @@ function council.pickPlayer(player)
 end
 
 function council.cancelPick()
-  LootWindow.pickedPlayer, LootWindow.roller, LootWindow.disenchant = nil, nil, nil
+  LootWindow.pickedPlayer, LootWindow.roller, LootWindow.disenchant, LootWindow.giveTo = nil, nil, nil, nil
   LootWindow.Refresh()
 end
 
