@@ -116,7 +116,7 @@ group). Plain text, one line each:
 | A player without LOLA joins while a roll runs | that roll keeps its buttons; a held Off spec still resolves by the rules (their Need counts as main spec). New rolls get Need and a disabled Off spec |
 | A peer disconnects mid-roll | they count as "offline" for rule 2: nobody waits for them |
 | You reload or log back in mid-roll | the cards come back undecided (a held choice is not remembered), matched to the loot history by item; peers answer your hello with `S` |
-| LOLA raises an error | the game's own roll frames come back, with the running rolls, until the next reload (D8). `/lola off` and `/lola on` do the same by hand |
+| LOLA raises an error | the game's own roll frames come back, with the running rolls, until the cards are switched on again (`/lola on`, or the Settings tab) or the game is reloaded (D8). Switched on again, the cards read the running rolls afresh, undecided |
 | You join the group mid-roll | you are not eligible for rolls that started before; nothing is shown for them |
 | The timer is about to run out and data is missing | rule 3: Need at 2 seconds, unless rule 1 already said Pass |
 | Master loot, or any roll the game does not ask you about | LOLA shows nothing; it only replaces the roll popups |
@@ -157,7 +157,8 @@ Rules:
 - Each client that clicked Disenchant does one `/roll 1-1000` per item, in the order the items finished, 0.4 seconds
   apart. Every client gives a player's n-th `/roll 1-1000` to that player's n-th waiting item, so two items
   finishing together cannot mix. Only that range counts: a `/roll` (1-100) for anything else, typed or done by
-  another addon, is never taken for a materials roll. An item's rolls are collected until everyone who clicked Disenchant has one, or
+  another addon, is never taken for a materials roll. The one overlap is a raid roll through Gargul whose button is
+  set to 1-1000, done while an item still waits for your materials roll: it would count for that item. An item's rolls are collected until everyone who clicked Disenchant has one, or
   15 seconds. Highest wins; a tie goes to whoever of them rolled first. A lone Disenchant click needs no roll.
 - The owed list lives on the disenchanter's client (`LOLA_DB.groupLoot.owed`), since only it sees the materials.
 

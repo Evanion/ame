@@ -475,7 +475,7 @@ BOARDS["CardChat.dc.html"] = (
     + caption("/lola status, with the cards off").replace("width: 320px; ", "margin-top: 8px; ")
     + say("version 0.1.0. Roll cards off: the game's own roll frames are used. /lola on turns them on.")
     + caption("/lola status, after an error").replace("width: 320px; ", "margin-top: 8px; ")
-    + say("version 0.1.0. Roll cards stopped after an error: the game's own roll frames are back until you /reload.")
+    + say("version 0.1.0. Roll cards stopped after an error: the game's own roll frames are back. /lola on starts the cards again.")
     + caption("The group leader names a disenchanter; then an item goes to be disenchanted").replace(
         "width: 320px; ", "margin-top: 8px; ")
     + say("Anna disenchants for the group.")
