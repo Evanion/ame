@@ -2,7 +2,9 @@
 ## Title: Reagent Ordering and Supply Exchange
 ## Notes: Keeps your reagents and consumables stocked: buys at vendors, fetches from the bank, warns in a capital. /rose
 ## Author: Evanion
+# x-release-please-start-version
 ## Version: 0.1.0
+# x-release-please-end
 ## IconTexture: Interface\AddOns\ReagentOrderingAndSupplyExchange\media\Icon
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
 ## SavedVariables: ROSE_DB
