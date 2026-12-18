@@ -156,7 +156,10 @@ function Loot.PrintNames()
   end
   for i, unit in ipairs(units) do
     local name, realm = UnitName(unit)
-    local fullName, fullRealm = UnitFullName and UnitFullName(unit)
+    local fullName, fullRealm
+    if UnitFullName then
+      fullName, fullRealm = UnitFullName(unit)
+    end
     local guid = UnitGUID(unit)
     local gName, gRealm = nil, nil
     if guid and GetPlayerInfoByGUID then
