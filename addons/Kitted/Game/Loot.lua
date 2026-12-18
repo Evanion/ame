@@ -672,7 +672,26 @@ local function bagSlotOf(id)
 end
 
 -- the items awarded to the player the loot master trades with go into the trade window, one at a time: the game
--- takes an item into the window only once the one before it has landed
+-- takes an item only once the one before it has landed, and Forever refuses it from a timer; the next one goes in
+-- from the game's TRADE_PLAYER_ITEM_CHANGED
+local function placeNext()
+  local w = tradeWatch
+  while w and w.todo[w.next] do
+    local it = w.todo[w.next]
+    w.next = w.next + 1
+    local bag, bslot = bagSlotOf(it.id)
+    if bag then
+      w[#w + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
+      pcall(function()
+        ClearCursor()
+        C_Container.PickupContainerItem(bag, bslot)
+        ClickTradeButton(#w)
+      end)
+      return -- the next when this one has landed
+    end
+  end
+end
+
 local function onTrade()
   local partner = Comm.Name(UnitName("NPC"))
   if not partner then
@@ -686,26 +705,8 @@ local function onTrade()
       end
     end
   end
-  tradeWatch = {}
-  local function place(i)
-    local it = todo[i]
-    if not it or not tradeWatch then
-      return
-    end
-    local bag, bslot = bagSlotOf(it.id)
-    if bag then
-      tradeWatch[#tradeWatch + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
-      pcall(function()
-        ClearCursor()
-        C_Container.PickupContainerItem(bag, bslot)
-        ClickTradeButton(#tradeWatch)
-      end)
-    end
-    C_Timer.After(0.4, function()
-      place(i + 1)
-    end)
-  end
-  place(1)
+  tradeWatch = { todo = todo, next = 1 }
+  placeNext()
 end
 
 local function afterTrade()
@@ -786,6 +787,8 @@ frame:SetScript("OnEvent", function(_, event, ...)
     onLootOpened()
   elseif event == "TRADE_SHOW" then
     onTrade()
+  elseif event == "TRADE_PLAYER_ITEM_CHANGED" then
+    placeNext()
   elseif event == "TRADE_CLOSED" then
     afterTrade()
   elseif CHAT[event] then
@@ -796,7 +799,14 @@ end)
 function Loot.Install()
   Comm.Install()
   Loot.DB()
-  for _, e in ipairs({ "GUILD_ROSTER_UPDATE", "ENCOUNTER_END", "LOOT_OPENED", "TRADE_SHOW", "TRADE_CLOSED" }) do
+  for _, e in ipairs({
+    "GUILD_ROSTER_UPDATE",
+    "ENCOUNTER_END",
+    "LOOT_OPENED",
+    "TRADE_SHOW",
+    "TRADE_PLAYER_ITEM_CHANGED",
+    "TRADE_CLOSED",
+  }) do
     frame:RegisterEvent(e)
   end
   for e in pairs(CHAT) do
