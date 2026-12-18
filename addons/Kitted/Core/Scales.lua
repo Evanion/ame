@@ -27,14 +27,50 @@ Scales.SPECS = {
   [17] = { class = "WARRIOR", name = "Protection" },
 }
 
--- WoWSims' scale a spec gets by default where WoWSims has several (Kitted_Data.scales keys): how Forever's raids play
--- them. Others take the first by name.
+-- The scale a spec gets by the character's talents, where its trees want different stats: spec -> talent tree (the
+-- one with the most points, in the game's order) -> scale reference
+Scales.BY_TREE = {
+  [5] = { "wowsims:hunter/dps/Turret", "wowsims:hunter/dps/Turret", "wowsims:hunter/dps/Melee" }, -- Survival: melee
+  [6] = { "kitted:6:arcane", "kitted:6:fire", "kitted:6:frost" },
+  [11] = { "wowsims:rogue/dps/Assassination", "wowsims:rogue/dps/Combat Sinister", "wowsims:rogue/dps/Subtlety" },
+  [16] = { "wowsims:warrior/dps/Pre-BiS - Arms", "wowsims:warrior/dps/Pre-BiS - Fury" },
+  [18] = { "wowsims:priest/healer/Disc Raid Healing", "wowsims:priest/healer/Holy Raid Healing" },
+}
+
+-- WoWSims' scale a spec gets when its tree is not known, where WoWSims has several; others take the first by name
 Scales.PREFERRED = {
   [5] = "hunter/dps/Turret", -- ranged
   [11] = "rogue/dps/Subtlety",
   [16] = "warrior/dps/Pre-BiS - Arms",
   [18] = "priest/healer/Holy Raid Healing",
 }
+
+-- DefaultRef(spec, tree, scales) -> the reference of the scale a spec gets by default: by the talent tree where its
+-- trees differ, else Kitted's, else WoWSims' (scales = Kitted_Data.scales)
+function Scales.DefaultRef(spec, tree, scales)
+  local byTree = tree and Scales.BY_TREE[spec] and Scales.BY_TREE[spec][tree]
+  if byTree then
+    local kind, rest = byTree:match("^(%w+):(.+)$")
+    if (kind == "kitted" and Scales.DEFAULTS[rest]) or (kind == "wowsims" and scales and scales[rest]) then
+      return byTree
+    end
+  end
+  if Scales.DEFAULTS[spec] then
+    return "kitted:" .. spec
+  end
+  local preferred = Scales.PREFERRED[spec]
+  if preferred and scales and scales[preferred] then
+    return "wowsims:" .. preferred
+  end
+  local keys = {}
+  for key, row in pairs(scales or {}) do
+    if row.spec == spec then
+      keys[#keys + 1] = key
+    end
+  end
+  table.sort(keys)
+  return keys[1] and "wowsims:" .. keys[1] or nil
+end
 
 -- Kitted's own default weights (Pawn strings: hit, crit, haste and expertise per 1%), for specs WoWSims has none
 -- for; Kitted_Data.scales has WoWSims' for the rest.
@@ -54,6 +90,17 @@ Scales.DEFAULTS = {
   -- and haste per 1% in the range WoWSims gives the other casters and healers (hit about 11, crit 6 to 7, haste 10).
   [6] = '( Pawn: v1: "Kitted Mage": SpellDamage=1, FireSpellDamage=0.4, FrostSpellDamage=0.4, '
     .. "ArcaneSpellDamage=0.3, SpellHitRating=11.5, SpellCritRating=7, SpellHasteRating=10, Intellect=0.25, "
+    .. "Spirit=0.05, Mp5=0.1, Stamina=0.05 )",
+  -- per tree: its school's spell damage counts in full; Arcane keeps more of its mana (intellect, spirit), Fire's
+  -- crits feed Ignite and Critical Mass
+  ["6:arcane"] = '( Pawn: v1: "Kitted Mage (Arcane)": SpellDamage=1, ArcaneSpellDamage=1, FireSpellDamage=0.05, '
+    .. "FrostSpellDamage=0.05, SpellHitRating=11.5, SpellCritRating=6, SpellHasteRating=10, Intellect=0.35, "
+    .. "Spirit=0.2, Mp5=0.3, Stamina=0.05 )",
+  ["6:fire"] = '( Pawn: v1: "Kitted Mage (Fire)": SpellDamage=1, FireSpellDamage=1, FrostSpellDamage=0.05, '
+    .. "ArcaneSpellDamage=0.05, SpellHitRating=11.5, SpellCritRating=9, SpellHasteRating=9, Intellect=0.25, "
+    .. "Spirit=0.05, Mp5=0.1, Stamina=0.05 )",
+  ["6:frost"] = '( Pawn: v1: "Kitted Mage (Frost)": SpellDamage=1, FrostSpellDamage=1, FireSpellDamage=0.05, '
+    .. "ArcaneSpellDamage=0.05, SpellHitRating=11.5, SpellCritRating=7, SpellHasteRating=10, Intellect=0.25, "
     .. "Spirit=0.05, Mp5=0.1, Stamina=0.05 )",
   -- Holy paladin: intellect and crit feed Illumination's mana back
   [7] = '( Pawn: v1: "Kitted Holy Paladin": Healing=1, Intellect=0.6, SpellCritRating=10, SpellHasteRating=8, '
@@ -100,14 +147,15 @@ function Scales.Caps(scale)
   return scale.caps or (scale.specId and Scales.CAPS[scale.specId])
 end
 
--- Default(spec) -> a fresh scale (a copy the player may edit), or nil when Kitted has none for that spec
-function Scales.Default(spec)
-  local text = Scales.DEFAULTS[spec]
+-- Default(key) -> a fresh scale (a copy the player may edit), or nil when Kitted has none; key = a spec, or
+-- "<spec>:<tree>" (DEFAULTS)
+function Scales.Default(key)
+  local text = Scales.DEFAULTS[key] or Scales.DEFAULTS[tonumber(key) or false]
   if not text then
     return nil
   end
   local scale = assert(ns.Pawn.Parse(text))
-  scale.specId = spec
+  scale.specId = tonumber(tostring(key):match("^%d+"))
   scale.source = "default"
   return scale
 end

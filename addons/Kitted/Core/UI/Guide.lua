@@ -13,6 +13,9 @@ Guide.SECTIONS = {
       "Each equipment set and talent group has a spec and a scale: pick them on the Scales tab. "
         .. "Kitted guesses a set's from its name, a talent group's from its points.",
       "Scales: Kitted's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
+      "Until you pick one, a talent group gets the scale for the tree it has most points in, where a class's trees "
+        .. "want different stats: Combat or Subtlety Rogue, Arms or Fury Warrior, Discipline or Holy Priest, ranged "
+        .. "or Survival Hunter, and each Mage tree.",
       "Hit, crit, haste and expertise weigh per 1%, as Pawn and Forever's tooltips count them.",
       "Hit, expertise and a tank's defense count only up to the cap against a raid boss, less the hit your talents "
         .. "and race give.",
