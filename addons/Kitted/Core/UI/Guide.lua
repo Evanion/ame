@@ -14,7 +14,8 @@ Guide.SECTIONS = {
         .. "Kitted guesses a set's from its name, a talent group's from its points.",
       "Scales: Kitted's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
       "Hit, crit, haste and expertise weigh per 1%, as Pawn and Forever's tooltips count them.",
-      "Hit, expertise and a tank's defense count only up to the cap against a raid boss, after the usual talents.",
+      "Hit, expertise and a tank's defense count only up to the cap against a raid boss, less the hit your talents "
+        .. "and race give.",
       "Talents and racials that change what a stat is worth are added to the scale. The Scales tab lists them "
         .. "under the weights:",
       "- A bonus to a stat's total, such as Heart of the Wild's 10% intellect or the Human Spirit, makes the stat "
