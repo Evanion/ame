@@ -637,10 +637,390 @@
   "setBonuses": {
     "_about": "Estimates for set bonuses that change a spell, in the spec's main stat (as the relics in items._relics).",
     "2112": {
+      "2": {
+        "_name": "Grovekeeper Raiment 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Raiment 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Raiment 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      },
       "5": {
         "_name": "Grovekeeper Raiment 5: Swiftmend 3 s shorter cooldown, one more Swiftmend a minute (about 1,600 healing); Forever's Swiftmend keeps its HoT, so none of it is lost: estimated as 80 healing",
         "st": {
           "4": 80
+        }
+      }
+    },
+    "2098": {
+      "2": {
+        "_name": "Manaflare Regalia 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Manaflare Regalia 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Manaflare Regalia 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "4": {
+            "5": 21
+          }
+        }
+      }
+    },
+    "2099": {
+      "2": {
+        "_name": "Grimstitch Armor 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Grimstitch Armor 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grimstitch Armor 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "6": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      }
+    },
+    "2100": {
+      "2": {
+        "_name": "Demonheart Raiment 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Demonheart Raiment 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Demonheart Raiment 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "2": {
+            "5": 21
+          }
+        }
+      }
+    },
+    "2101": {
+      "2": {
+        "_name": "Wildstalker Armor 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Wildstalker Armor 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Wildstalker Armor 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "1": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      }
+    },
+    "2102": {
+      "2": {
+        "_name": "Battlegear of Glory 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Battlegear of Glory 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Battlegear of Glory 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "6": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      }
+    },
+    "2103": {
+      "2": {
+        "_name": "Battleplate of Glory 2: stats",
+        "st": {
+          "22": 7
+        }
+      },
+      "3": {
+        "_name": "Battleplate of Glory 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Battleplate of Glory 4: 1.2% less dodged or parried, as expertise",
+        "st": {
+          "21": 12
+        }
+      }
+    },
+    "2104": {
+      "2": {
+        "_name": "Vestments of Conviction 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "Vestments of Conviction 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Vestments of Conviction 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      }
+    },
+    "2105": {
+      "2": {
+        "_name": "Raiments of Conviction 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Raiments of Conviction 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Raiments of Conviction 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "8": {
+            "5": 21
+          }
+        }
+      }
+    },
+    "2106": {
+      "2": {
+        "_name": "Justice Battlegear 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Justice Battlegear 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Justice Battlegear 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "8": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      }
+    },
+    "2107": {
+      "2": {
+        "_name": "Justice Armor 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "Justice Armor 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Justice Armor 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      }
+    },
+    "2108": {
+      "2": {
+        "_name": "Justice Battleplate 2: stats",
+        "st": {
+          "22": 7
+        }
+      },
+      "3": {
+        "_name": "Justice Battleplate 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Justice Battleplate 4: 1.2% less dodged or parried, as expertise",
+        "st": {
+          "21": 12
+        }
+      }
+    },
+    "2109": {
+      "2": {
+        "_name": "The Spiritcaller 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "The Spiritcaller 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "The Spiritcaller 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      }
+    },
+    "2110": {
+      "2": {
+        "_name": "The Spiritcaller's Rage 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "The Spiritcaller's Rage 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "The Spiritcaller's Rage 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "4": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      }
+    },
+    "2111": {
+      "2": {
+        "_name": "The Spiritcaller's Storm 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "The Spiritcaller's Storm 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "The Spiritcaller's Storm 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "4": {
+            "5": 21
+          }
+        }
+      }
+    },
+    "2113": {
+      "2": {
+        "_name": "Grovekeeper Rage 2: stats",
+        "st": {
+          "22": 7
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Rage 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Rage 4: 1.2% less dodged or parried, as expertise",
+        "st": {
+          "21": 12
+        }
+      }
+    },
+    "2114": {
+      "2": {
+        "_name": "Grovekeeper Eclipse 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Eclipse 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Eclipse 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "2": {
+            "5": 21
+          }
+        }
+      }
+    },
+    "2115": {
+      "2": {
+        "_name": "Grovekeeper Ferocity 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Ferocity 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Ferocity 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "2": {
+            "14": 36,
+            "15": 36
+          }
         }
       }
     }

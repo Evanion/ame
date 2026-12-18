@@ -88,4 +88,12 @@ describe("Kitted_Data", function()
     assert.equals("proc", hoj.fx[1].on)
     assert.equals(2, hoj.fx[1].icd)
   end)
+
+  it("scores every tier 1 set's 2- and 4-piece bonus", function()
+    for set = 2098, 2115 do
+      local rows = D.setBonuses[set]
+      assert.is_table(rows and rows[2] and rows[2].st, "set " .. set .. " 2")
+      assert.is_table(rows[4] and rows[4].st, "set " .. set .. " 4")
+    end
+  end)
 end)
