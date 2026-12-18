@@ -23,6 +23,11 @@ function Protocol.Hello(version, ame, enchanting)
   return text
 end
 
+-- "my cards are off": the sender stops counting as someone who runs LOLA until it says hello again
+function Protocol.Bye()
+  return "B"
+end
+
 -- the group's disenchanter, from the leader; nil ends it. A name may hold spaces: it is the rest of the line.
 function Protocol.Disenchanter(name)
   return "E " .. (name or "-")
@@ -53,6 +58,7 @@ end
 
 -- A received message as a table, or nil for anything malformed (another addon's text, a newer client's message):
 --   { type = "hello", protocol = 1, version = "0.1.0", ame = true, enchanting = 300 }
+--   { type = "bye" }
 --   { type = "disenchanter", name = "Anna" } (name nil: nobody)
 --   { type = "verdict", roll = "12", worth = true }
 --   { type = "choice", roll = "12:3", choice = "os" }
@@ -70,7 +76,9 @@ function Protocol.Decode(text)
     words[#words + 1] = word
   end
   local kind = words[1]
-  if kind == "H" and #words >= 3 then
+  if kind == "B" and #words == 1 then
+    return { type = "bye" }
+  elseif kind == "H" and #words >= 3 then
     local protocol = tonumber(words[2])
     if protocol and protocol == math.floor(protocol) and protocol > 0 then
       local hello = { type = "hello", protocol = protocol, version = words[3] }
@@ -138,6 +146,11 @@ end
 
 function Peers:Hello(name, protocol, version, ame, enchanting)
   self.list[name] = { protocol = protocol, version = version, ame = ame, enchanting = enchanting }
+end
+
+-- they said goodbye: their cards are off
+function Peers:Bye(name)
+  self.list[name] = nil
 end
 
 -- forget everyone who is no longer in the group. roster: name -> true

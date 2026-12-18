@@ -78,9 +78,30 @@ local function guard(fn, ...)
     Rolls.broken = true
     ns.Log("error", err)
     native(false)
+    Rolls:Announce()
     pcall(ns.Frame.Show, ns.Frame, {})
     ns.Say("stopped after an error; the game's own roll frames are back until you reload. " .. tostring(err))
   end
+end
+ns.Guard = guard
+
+-- whether the cards are on: not switched off, not stopped after an error
+function Rolls:Active()
+  return not self.broken and not (LOLA_DB and LOLA_DB.off)
+end
+
+-- Tells the group when the cards come on or go off: a hello, or a goodbye. Not at login, where the hello of
+-- entering the world says it.
+function Rolls:Announce()
+  local active = self:Active()
+  if self.announced ~= nil and active ~= self.announced then
+    if active then
+      pcall(ns.Comm.Hello, ns.Comm)
+    else
+      pcall(ns.Comm.Bye, ns.Comm)
+    end
+  end
+  self.announced = active
 end
 
 local function encounterOf(key)
@@ -614,6 +635,7 @@ function Rolls:Enable(on)
     end
     self:Refresh()
   end
+  self:Announce()
 end
 
 function handlers.PLAYER_LOGIN()

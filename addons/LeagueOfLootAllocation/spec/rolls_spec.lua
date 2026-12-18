@@ -388,6 +388,34 @@ describe("the group's disenchanter", function()
     end)
   end)
 
+  it("counts only clients whose cards are on as enchanters and as the price keeper", function()
+    ame()
+    wow.enchanting = 280
+    from("Anna", "H 1 0.1.0 A E300")
+    assert.same({ "Anna", "Bertil", "Me" }, {
+      ns.Comm:Enchanters()[1].name,
+      ns.Comm:Enchanters()[2].name,
+      ns.Comm:Enchanters()[3].name,
+    })
+    assert.equal("Anna", ns.Comm:Keeper())
+    from("Anna", "B")
+    assert.same({ { name = "Bertil", skill = 215 }, { name = "Me", skill = 280 } }, ns.Comm:Enchanters())
+    assert.equal("Me", ns.Comm:Keeper())
+    _G.SlashCmdList.LOLA("off")
+    assert.same({ { name = "Bertil", skill = 215 } }, ns.Comm:Enchanters())
+    assert.is_nil(ns.Comm:Keeper())
+  end)
+
+  it("has no disenchanter once the one named says goodbye", function()
+    ns.Comm:Name("Anna")
+    from("Anna", "B")
+    assert.is_nil(ns.Comm.de)
+    wow.enchanting = 280
+    ns.Comm:Name("Me")
+    _G.SlashCmdList.LOLA("off")
+    assert.is_nil(ns.Comm.de)
+  end)
+
   it("takes the disenchanter only from the leader", function()
     wow.leader = "Anna"
     assert.is_false(ns.Comm:Name("Bertil"))
@@ -605,6 +633,87 @@ describe("the hello", function()
     wow.group = {}
     wow.fire("GROUP_ROSTER_UPDATE")
     assert.same({}, ns.Comm:Protocols())
+  end)
+
+  local function texts()
+    local out = {}
+    for _, m in ipairs(wow.sent) do
+      out[#out + 1] = m.text
+    end
+    return out
+  end
+
+  it("is not said while the cards are off, and a goodbye is said when they go off", function()
+    wow.fire("PLAYER_ENTERING_WORLD")
+    wow.pass(10)
+    wow.sent = {}
+    _G.SlashCmdList.LOLA("off")
+    assert.same({ "B" }, texts())
+    wow.group[3] = { name = "Bertil" }
+    wow.fire("GROUP_ROSTER_UPDATE")
+    wow.fire("PLAYER_ENTERING_WORLD")
+    wow.pass(10)
+    assert.same({ "B" }, texts())
+  end)
+
+  it("does not follow the goodbye when it was already waiting to be said", function()
+    wow.fire("PLAYER_ENTERING_WORLD") -- a hello is now waiting its 0.5-2 seconds
+    _G.SlashCmdList.LOLA("off")
+    wow.pass(10)
+    assert.same({ "B" }, texts())
+  end)
+
+  it("is said when the cards come back on", function()
+    _G.SlashCmdList.LOLA("off")
+    wow.pass(10)
+    wow.sent = {}
+    _G.SlashCmdList.LOLA("on")
+    wow.pass(3)
+    assert.same({ "H 1 0.1.0" }, texts())
+  end)
+
+  it("is not said at login with the cards off, and no goodbye either", function()
+    wow.install()
+    wow.group = { { name = "Me" }, { name = "Anna" } }
+    _G.LOLA_DB = { off = true }
+    ns = load(unpack(FILES))
+    wow.fire("PLAYER_LOGIN")
+    wow.fire("PLAYER_ENTERING_WORLD")
+    wow.pass(10)
+    assert.same({}, texts())
+  end)
+
+  it("gets no answer from a client whose cards are off, which still listens", function()
+    _G.SlashCmdList.LOLA("off")
+    wow.pass(10)
+    wow.sent = {}
+    wow.fire("CHAT_MSG_ADDON", "LeagueOfLoot", "H 1 0.1.0", "PARTY", "Anna")
+    wow.pass(10)
+    assert.same({}, texts())
+    assert.same({ Anna = 1 }, ns.Comm:Protocols())
+  end)
+
+  it("is taken back by a goodbye: the sender is no peer until the next hello", function()
+    wow.fire("CHAT_MSG_ADDON", "LeagueOfLoot", "H 1 0.1.0", "PARTY", "Anna")
+    wow.fire("CHAT_MSG_ADDON", "LeagueOfLoot", "B", "PARTY", "Anna")
+    assert.same({}, ns.Comm:Protocols())
+    wow.fire("CHAT_MSG_ADDON", "LeagueOfLoot", "H 1 0.1.0", "PARTY", "Anna")
+    assert.same({ Anna = 1 }, ns.Comm:Protocols())
+  end)
+
+  it("ends with a goodbye when LOLA stops after an error, also one in the messages", function()
+    wow.fire("PLAYER_ENTERING_WORLD")
+    wow.pass(10)
+    wow.sent = {}
+    ns.Comm.Roster = function()
+      error("boom")
+    end
+    wow.fire("GROUP_ROSTER_UPDATE")
+    assert.is_true(ns.Rolls.broken)
+    assert.same({ "B" }, texts())
+    wow.fire("CHAT_MSG_ADDON", "LeagueOfLoot", "H 1 0.1.0", "PARTY", "Anna")
+    wow.pass(10)
+    assert.same({ "B" }, texts())
   end)
 
   it("says once that a newer LOLA is out", function()
