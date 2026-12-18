@@ -528,8 +528,7 @@ local function announce(s)
   end
 end
 
--- the last ten seconds of an offer: the game's own countdown on everyone's screen (the one a pull timer uses), with
--- a raid warning saying what closes; without it, the numbers in raid chat
+-- the last ten seconds of an offer: a raid warning saying what closes, and the countdown (Game/Countdown.lua)
 local function countdown(s)
   local closes = s.closes
   local secs = Loot.DB().prices.countdown or Prices.COUNTDOWN
@@ -546,16 +545,9 @@ local function countdown(s)
       return
     end
     pcall(SendChatMessage, ("Loot closes in %d seconds: Want or Pass now."):format(secs), channel)
-    local shown = C_PartyInfo and C_PartyInfo.DoCountdown and pcall(C_PartyInfo.DoCountdown, secs)
-    if not shown then
-      for _, left in ipairs({ 5, 3, 2, 1 }) do
-        C_Timer.After(math.max(0, secs - left), function()
-          if s.closes == closes and left < secs then
-            pcall(SendChatMessage, tostring(left), IsInRaid() and "RAID" or "PARTY")
-          end
-        end)
-      end
-    end
+    ns.Countdown.Start(secs, function()
+      return s.closes == closes
+    end)
   end)
 end
 
@@ -589,6 +581,7 @@ function Loot.OfferAgain()
   local s = Loot.Latest()
   if s and s.owner == Loot.Me() then
     s.closes = math.max(s.closes, now() + (Loot.DB().prices.answer or Session.ANSWER_TIME))
+    ns.Countdown.Stop()
     Comm.Send("O", Session.Wire(s), "RAID")
     announce(s)
     countdown(s)
@@ -603,9 +596,7 @@ function Loot.CloseNow()
     return
   end
   s.closes = now()
-  if C_PartyInfo and C_PartyInfo.DoCountdown then
-    pcall(C_PartyInfo.DoCountdown, 0) -- a countdown on the screens stops
-  end
+  ns.Countdown.Stop()
   Comm.Send("O", Session.Wire(s), "RAID")
   local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   if channel then

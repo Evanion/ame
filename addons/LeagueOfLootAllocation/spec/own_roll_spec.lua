@@ -17,7 +17,6 @@ describe("The loot master's own roll", function()
       return at
     end)
     set("C_Timer", { After = function() end })
-    set("C_PartyInfo", nil)
     set("C_Item", { GetItemInfo = function() end })
     set("CreateFrame", function()
       return { SetScript = function() end, RegisterEvent = function() end }
@@ -54,6 +53,7 @@ describe("The loot master's own roll", function()
       Tell = function() end,
       HandOver = function() end,
     }
+    ns.Countdown = { Start = function() end, Stop = function() end }
     ns.GargulBridge = {
       Ready = function()
         return not gargul

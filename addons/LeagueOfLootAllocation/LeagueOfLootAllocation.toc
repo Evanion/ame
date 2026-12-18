@@ -98,6 +98,7 @@ Game\CharCaps.lua
 Game\Nameplates.lua
 Game\Launcher.lua
 Game\Comm.lua
+Game\Countdown.lua
 Game\Loot.lua
 Game\Rolls.lua
 Game\Gargul.lua

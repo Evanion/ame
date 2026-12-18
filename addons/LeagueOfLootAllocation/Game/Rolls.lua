@@ -308,18 +308,21 @@ local function reserversInRaid(id)
   return out
 end
 
+local counting = {} -- roll key -> its latest countdown: Roll again can end in the same second as the one before
 local function countdown(r)
-  local closes, secs = r.closes, math.min(5, LootRolls.DB().rollTime)
+  local closes, secs, this = r.closes, math.min(5, LootRolls.DB().rollTime), {}
+  counting[r.key] = this
+  local function running()
+    return counting[r.key] == this and r.closes == closes and not r.award
+  end
   C_Timer.After(math.max(0, closes - now() - secs), function()
-    if r.closes == closes and not r.award then
+    if running() then
       Loot.Say(("Rolls for %s close in %d seconds."):format(link(r.id), secs))
-      if C_PartyInfo and C_PartyInfo.DoCountdown then
-        pcall(C_PartyInfo.DoCountdown, secs)
-      end
+      ns.Countdown.Start(secs, running)
     end
   end)
   C_Timer.After(math.max(0, closes - now()), function()
-    if r.closes == closes and not r.award then
+    if running() then
       local top = Rolls.Order(r, LootRolls.DB().plus)[1]
       local who = top
           and not top.out
@@ -457,6 +460,9 @@ function LootRolls.Start(key)
     if r.award then
       return
     end
+    if LootRolls.Open() == r then
+      ns.Countdown.Stop() -- rolled again while the last one counted down
+    end
     r.rolls, r.t, r.closes = {}, t, t + db.rollTime
     r.only, r.tieKind, r.first = nil, nil, nil
     r.reserved = reserversInRaid(r.id)
@@ -551,9 +557,7 @@ function LootRolls.CloseNow()
     r.closes = now() - 1
     ns.GargulBridge.Stop()
     ns.LootWindow.RollForEnded(r.key)
-    if C_PartyInfo and C_PartyInfo.DoCountdown then
-      pcall(C_PartyInfo.DoCountdown, 0)
-    end
+    ns.Countdown.Stop()
     local top = Rolls.Order(r, LootRolls.DB().plus)[1]
     Loot.Say(
       ("Rolls for %s are closed.%s"):format(
@@ -640,6 +644,7 @@ function LootRolls.Award(key, player, kind)
   end
   if LootRolls.Open() == r then
     ns.GargulBridge.Stop() -- awarded before its time was up
+    ns.Countdown.Stop()
   end
   ns.LootWindow.RollForEnded(key)
   r.award = award
