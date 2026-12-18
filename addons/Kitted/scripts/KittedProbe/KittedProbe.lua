@@ -8,6 +8,7 @@
 --                    and out, in an instance and out? Type "!w probe" to test.
 --   /kprobe addon    sends a test addon message to the guild, the group and yourself: does it arrive?
 --   /kprobe restore  puts your officer note and the guild info back from the saved copy, if a test was cut off.
+--   /kprobe api     lists which guild functions this client has.
 --   /kprobe report   prints every result. They are saved in KittedProbeDB (WTF\...\SavedVariables).
 -- Every original is saved before anything is written.
 local PREFIX = "KittedProbe"
@@ -17,7 +18,6 @@ local MARK_INFO = "[GP]probe[/GP]"
 KittedProbeDB = KittedProbeDB or {}
 
 local frame = CreateFrame("Frame")
-local pending -- the step waiting for the guild roster to update
 local listening = false
 
 local function db()
@@ -52,13 +52,13 @@ local function roster()
   end
 end
 
--- myIndex() -> the player's index in the guild roster and their officer note
-local function myIndex()
-  local me = UnitName("player")
+-- me() -> the player's roster index, GUID and officer note
+local function me()
+  local name = UnitName("player")
   for i = 1, (GetNumGuildMembers() or 0) do
-    local name, _, _, _, _, _, _, officerNote = GetGuildRosterInfo(i)
-    if name and (name == me or name:match("^([^-]+)") == me) then
-      return i, officerNote or ""
+    local n, _, _, _, _, _, _, officerNote, _, _, _, _, _, _, _, _, guid = GetGuildRosterInfo(i)
+    if n and (n == name or n:match("^([^-]+)") == name) then
+      return i, guid or UnitGUID("player"), officerNote or ""
     end
   end
 end
@@ -77,57 +77,97 @@ local function canEditInfo()
   return CanEditGuildInfo and CanEditGuildInfo()
 end
 
+-- setNote(index, guid, text) -> ok, how: the old roster call, or C_GuildInfo.SetNote(guid, text, isPublic)
+local function setNote(index, guid, text)
+  if GuildRosterSetOfficerNote then
+    local ok, err = pcall(GuildRosterSetOfficerNote, index, text)
+    return ok, "GuildRosterSetOfficerNote" .. (ok and "" or (": " .. tostring(err)))
+  end
+  if C_GuildInfo and C_GuildInfo.SetNote then
+    local ok, err = pcall(C_GuildInfo.SetNote, guid, text, false)
+    return ok, "C_GuildInfo.SetNote" .. (ok and "" or (": " .. tostring(err)))
+  end
+  return false, "no function to set an officer note"
+end
+
+-- poll(test, done): asks for the roster every 2 seconds, up to 15, until test() is true; done(ok, seconds)
+local function poll(test, done)
+  local t = 0
+  local function step()
+    if test() then
+      return done(true, t)
+    end
+    if t >= 15 then
+      return done(false, t)
+    end
+    t = t + 2
+    roster()
+    C_Timer.After(2, step)
+  end
+  roster()
+  C_Timer.After(1, step)
+end
+
 -- officer note ---------------------------------------------------------------------------------------------------
+
+local function noteRestore(index, guid)
+  setNote(index, guid, db().noteBackup or "")
+  poll(function()
+    local _, _, note = me()
+    return note == (db().noteBackup or "")
+  end, function(ok)
+    result("officer note restored", ok, ok and "your note is as it was" or "type /kprobe restore")
+    if ok then
+      db().noteBackup = nil
+    end
+  end)
+end
 
 local function noteStart()
   if not IsInGuild() then
     return result("officer note", false, "not in a guild")
   end
-  if not GuildRosterSetOfficerNote then
-    return result("officer note", false, "GuildRosterSetOfficerNote is missing")
-  end
   if not canEditNote() then
     return result("officer note", false, "your rank cannot edit officer notes")
   end
-  local index, note = myIndex()
+  local index, guid, note = me()
   if not index then
     roster()
-    pending = "noteStart"
-    return print("|cff4fb477Kitted Probe|r reading the guild roster, a moment...")
+    return print("|cff4fb477Kitted Probe|r the guild roster is not read yet; try again in a moment")
   end
   db().noteBackup = note
   local test = (MARK_NOTE .. " " .. date("%H%M%S")):sub(1, 31)
-  db().noteTest = test
-  local ok, err = pcall(GuildRosterSetOfficerNote, index, test)
+  local ok, how = setNote(index, guid, test)
   if not ok then
-    return result("officer note", false, "writing failed: " .. tostring(err))
+    return result("officer note", false, how)
   end
-  pending = "noteCheck"
-  C_Timer.After(1, roster)
-end
-
-local function noteCheck()
-  local index, note = myIndex()
-  local test = db().noteTest
-  local ok = index and note == test
-  result("officer note", ok, ok and "wrote and read back " .. test or ("read back " .. tostring(note)))
-  if index then
-    pcall(GuildRosterSetOfficerNote, index, db().noteBackup or "")
-    pending = "noteRestored"
-    C_Timer.After(1, roster)
-  end
-end
-
-local function noteRestored()
-  local _, note = myIndex()
-  local ok = note == (db().noteBackup or "")
-  result("officer note restored", ok, ok and "your note is as it was" or "type /kprobe restore")
-  if ok then
-    db().noteBackup = nil
-  end
+  poll(function()
+    local _, _, now = me()
+    return now == test
+  end, function(found, secs)
+    result(
+      "officer note",
+      found,
+      found and ("wrote and read back %s after %ds, via %s"):format(test, secs, how)
+        or ("not read back after %ds, via %s"):format(secs, how)
+    )
+    noteRestore(index, guid)
+  end)
 end
 
 -- guild info ------------------------------------------------------------------------------------------------------
+
+local function infoRestore()
+  pcall(SetGuildInfoText, db().infoBackup or "")
+  poll(function()
+    return (GetGuildInfoText() or "") == (db().infoBackup or "")
+  end, function(ok)
+    result("guild info restored", ok, ok and "guild info is as it was" or "type /kprobe restore")
+    if ok then
+      db().infoBackup = nil
+    end
+  end)
+end
 
 local function infoStart()
   if not IsInGuild() then
@@ -141,61 +181,75 @@ local function infoStart()
   end
   local text = GetGuildInfoText() or ""
   db().infoBackup = text
-  local test = text .. (text ~= "" and "\n" or "") .. MARK_INFO
-  db().infoLength = #text
-  local ok, err = pcall(SetGuildInfoText, test)
+  local ok, err = pcall(SetGuildInfoText, text .. (text ~= "" and "\n" or "") .. MARK_INFO)
   if not ok then
     return result("guild info", false, "writing failed: " .. tostring(err))
   end
-  pending = "infoCheck"
-  C_Timer.After(2, roster)
-end
-
-local function infoCheck()
-  local text = GetGuildInfoText() or ""
-  local ok = text:find(MARK_INFO, 1, true) ~= nil
-  result(
-    "guild info",
-    ok,
-    ("%s; your text is %d characters, so about %d are left"):format(
-      ok and "wrote and read back the test line" or "the test line is not there",
-      db().infoLength or 0,
-      500 - (db().infoLength or 0)
+  poll(function()
+    return (GetGuildInfoText() or ""):find(MARK_INFO, 1, true) ~= nil
+  end, function(found, secs)
+    result(
+      "guild info",
+      found,
+      ("%s after %ds; your text is %d characters"):format(
+        found and "wrote and read back the test line" or "the test line is not there",
+        secs,
+        #text
+      )
     )
-  )
-  pcall(SetGuildInfoText, db().infoBackup or "")
-  pending = "infoRestored"
-  C_Timer.After(2, roster)
-end
-
-local function infoRestored()
-  local ok = (GetGuildInfoText() or "") == (db().infoBackup or "")
-  result("guild info restored", ok, ok and "guild info is as it was" or "type /kprobe restore")
-  if ok then
-    db().infoBackup = nil
-  end
+    infoRestore()
+  end)
 end
 
 local function restore()
   local done = false
   if db().noteBackup then
-    local index = myIndex()
+    local index, guid = me()
     if index then
-      pcall(GuildRosterSetOfficerNote, index, db().noteBackup)
-      pending = "noteRestored"
+      noteRestore(index, guid)
       done = true
     end
   end
   if db().infoBackup and SetGuildInfoText then
-    pcall(SetGuildInfoText, db().infoBackup)
-    C_Timer.After(2, infoRestored)
+    infoRestore()
     done = true
   end
-  if done then
-    C_Timer.After(1, roster)
-  else
+  if not done then
     print("|cff4fb477Kitted Probe|r nothing to restore")
   end
+end
+
+-- api: which guild functions this client has
+local API = {
+  "GuildRosterSetOfficerNote",
+  "GuildRosterSetPublicNote",
+  "C_GuildInfo.SetNote",
+  "C_GuildInfo.CanEditOfficerNote",
+  "C_GuildInfo.CanViewOfficerNote",
+  "CanEditOfficerNote",
+  "SetGuildInfoText",
+  "GetGuildInfoText",
+  "C_GuildInfo.CanEditGuildInfo",
+  "CanEditGuildInfo",
+  "C_GuildInfo.GuildRoster",
+  "GuildRoster",
+  "C_ChatInfo.SendAddonMessage",
+}
+
+local function api()
+  local have, missing = {}, {}
+  for _, name in ipairs(API) do
+    local v = _G
+    for part in name:gmatch("[^%.]+") do
+      v = type(v) == "table" and v[part] or nil
+    end
+    table.insert(type(v) == "function" and have or missing, name)
+  end
+  result(
+    "guild functions",
+    #missing == 0,
+    "has " .. table.concat(have, ", ") .. "; missing " .. table.concat(missing, ", ")
+  )
 end
 
 -- chat and addon messages -----------------------------------------------------------------------------------------
@@ -261,27 +315,12 @@ end
 
 -- events ----------------------------------------------------------------------------------------------------------
 
-local STEPS = {
-  noteStart = noteStart,
-  noteCheck = noteCheck,
-  noteRestored = noteRestored,
-  infoCheck = infoCheck,
-  infoRestored = infoRestored,
-}
-
-frame:RegisterEvent("GUILD_ROSTER_UPDATE")
 frame:RegisterEvent("CHAT_MSG_ADDON")
 for _, e in ipairs(CHAT) do
   frame:RegisterEvent(e)
 end
 frame:SetScript("OnEvent", function(_, event, ...)
-  if event == "GUILD_ROSTER_UPDATE" then
-    local step = pending and STEPS[pending]
-    if step then
-      pending = nil
-      step()
-    end
-  elseif event == "CHAT_MSG_ADDON" then
+  if event == "CHAT_MSG_ADDON" then
     onAddon(...)
   else
     onChat(event, ...)
@@ -324,9 +363,11 @@ SlashCmdList.KITTEDPROBE = function(msg)
     sendAddon()
   elseif cmd == "restore" then
     restore()
+  elseif cmd == "api" then
+    api()
   elseif cmd == "report" then
     report()
   else
-    print("|cff4fb477Kitted Probe|r /kprobe note | info | chat | addon | restore | report")
+    print("|cff4fb477Kitted Probe|r /kprobe api | note | info | chat | addon | restore | report")
   end
 end
