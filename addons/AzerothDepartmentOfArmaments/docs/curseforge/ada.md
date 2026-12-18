@@ -1,62 +1,57 @@
-The **Azeroth Department of Armaments**, or just **ADA**, answers the question every drop raises: is this better than what I have? It works that out for your spec, your talents and the equipment sets you actually use, then helps you plan what to go after next. It's made for WoW Forever and its own items, dungeons and raids.
+# Is it an upgrade? Ask ADA.
 
-## Is it an upgrade?
+The **Azeroth Department of Armaments** (ADA) scores gear for your spec, marks your upgrades and shows you what to farm next. Made for WoW Forever.
 
-- **Item tooltips** show a score for your spec and the change against your gear, set by set.
-- **A green arrow** marks upgrades in your bags, at vendors, in loot and at the auction house.
-- **Every set counts.** Items are compared with each set in the game's Equipment Manager, so a tank piece still gets its arrow while you're wearing healing gear.
-- **Set bonuses and procs** are part of the score where they can be estimated. The tooltip says when an effect isn't scored.
-- **Caps** for hit, expertise and defense are taken into account, and ADA shows how far you are from each one.
+---
 
-## Best in slot
+## Spot upgrades at a glance
 
-Pick an equipment set and ADA builds three loadouts for it: Raid BiS, Pre-raid BiS, and Low effort from quests, dungeons, vendors and crafting. Each slot shows the item, where it comes from, an enchant and whether you own it. Click a slot to see every alternative, ranked.
+- **Green arrows** in your bags, at vendors, in loot and at the auction house
+- **Scores on item tooltips**, with the change against what you wear
+- **All your equipment sets** count, so a tank piece gets its arrow even while you're healing
+- **Set bonuses, procs and caps** are part of the score where they can be estimated
 
-You can also make your own loadouts. With Azeroth Mercantile Exchange or Auctionator installed, ADA turns the missing pieces you can buy into a shopping list.
+## Plan your best in slot
 
-## Compare
+- **Three ready-made loadouts** per set: Raid, Pre-raid and Low effort
+- **Every slot** shows the item, where it drops and whether you own it
+- **Shopping lists** for the pieces you can buy, with Azeroth Mercantile Exchange or Auctionator
 
-Put an item next to what it would replace and see every stat that goes up or down, along with any set bonus you would gain or lose. For a full simulation, copy both setups and paste them into WoWSims.
+## Compare before you swap
 
-## Your own weights
+- **Every stat** that goes up or down, side by side
+- **Set bonuses** you would gain or lose
+- **WoWSims export** for a full simulation
 
-Each spec starts with default weights. Copy them, change them, or import and export Pawn scale strings. Talents and racials that change what a stat is worth are added for you.
+## Make the weights yours
 
-## GearScore
+- **Defaults for every spec**, adjusted for your talents and racials
+- **Pawn scale strings** can be imported and exported
 
-See a GearScore on your own character, on other players' tooltips and in the inspect window. `/ada gs` lists your group.
+## Check GearScores
 
-## Loot for raids
+- On your character, player tooltips and the inspect window
+- `/ada gs` lists your whole group
 
-ADA can also run your raid's loot, in one of two ways. A person always makes the final award.
+## Run your raid's loot
 
-- **Loot council:** raiders answer Want or Pass, and officers see each raider's upgrade, raid spec and EP/GP priority, then vote.
-- **Rolls:** soft reserves imported from softres.it, then main spec, then off spec, with +1s.
+- **Loot council:** raiders answer Want or Pass, officers see each upgrade and vote
+- **Rolls:** soft reserves from softres.it, then main spec, then off spec
+- **No addon? No problem.** Raiders without ADA can answer in chat
+- **You decide.** A person always makes the final award
 
-Raiders without ADA can still take part through chat. Awarded items go into the trade window for you, and the awards can be exported as a CSV file.
+---
 
-## Getting started
+## Get started
 
-1. Install ADA together with **ADA Data**, which holds the items and where they drop.
-2. Type `/ada` to open the window.
-3. On the Scales tab, check that each equipment set has the right spec.
+1. Install ADA and **ADA Data** (required)
+2. Type `/ada`
+3. On the Scales tab, check the spec of each equipment set
 
-Use `/ada loot` for the loot window. The Guide tab explains how everything is calculated, and the Settings tab turns off any part you don't want.
+**Good to know:** ADA is in beta and in English. The raid loot tools are the newest part, so try them on a small run first. Scores are estimates, not a simulation.
 
-## Good to know
+## Links and credits
 
-- Scores are estimates that help you choose. They don't replace a simulation.
-- ADA is in beta, and the raid loot tools are its newest part. Try them on a small run first.
-- The addon is in English.
-
-## Credits
-
-Item data and many of the default weights come from the WoWSims project (MIT license).
-
-## Feedback and source code
-
-Bug reports and ideas are welcome on GitHub: https://github.com/Evanion/wow-addons/issues
-
-## License
-
-GNU LGPL v3.0 or later. The bundled fonts, Inter and Marcellus, are under the SIL Open Font License.
+- **Bugs and ideas:** https://github.com/Evanion/wow-addons/issues
+- **Item data and many default weights:** the WoWSims project (MIT)
+- **License:** GNU LGPL v3.0 or later. Fonts: Inter and Marcellus (SIL OFL)

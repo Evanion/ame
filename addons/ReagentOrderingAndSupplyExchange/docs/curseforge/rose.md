@@ -1,42 +1,39 @@
-The **Reagent Ordering and Supply Exchange**, or just **ROSE**, is for anyone who has arrived at a raid with three Runes of Portals and no flasks. Make a list of what your character should carry, and ROSE fills it up as you go about your business in town. It's made for WoW Forever and needs no other addon.
+# Never turn up without reagents again
 
-## How it works
+The **Reagent Ordering and Supply Exchange** (ROSE) keeps your bags stocked while you go about your business in town. Made for WoW Forever.
 
-For each item you set two numbers: **Keep**, how many you want in your bags, and **Low at**, when you want to be told.
+---
 
-- **Open a vendor** that sells something on your list, and ROSE buys enough to reach Keep. Vendors sell some goods in bundles, so you may end up slightly over, and it never spends more than you have.
-- **Open your bank**, and ROSE moves what you're short of into your bags.
-- **Enter a capital city** while something is low, and you get one message naming the items, on screen and in chat.
+## Set it once
 
-Chat tells you what was bought, what it cost and what came out of the bank.
+- **Keep:** how many you want to carry
+- **Low at:** when you want to be warned
+- **A list for each character**
 
-## You stay in control
+## Let ROSE do the rest
 
-- Prefer to approve purchases? Turn off "Buy at vendors without asking", and a small box beside the vendor shows the items and the total. One click buys them.
-- Each item has its own Buy and Bank ticks. Untick both and it's only a reminder.
-- Taking from the bank and the capital city message can each be turned off.
-- Every character has its own list.
+- **At a vendor**, it buys what you're short of
+- **At the bank**, it moves what you need into your bags
+- **In a capital city**, it warns you about anything running low
 
-## Getting started
+## Stay in control
 
-1. Type `/rose` or click the minimap button.
-2. Drag an item from your bags onto the window, Shift-click it while the window is open, or pick it under "In your bags".
-3. Set Keep and Low at.
+- **Only your list:** ROSE never buys anything you didn't add
+- **Ask first:** turn off automatic buying and approve each purchase with one click
+- **Per item:** choose Buy, Bank, both, or just a reminder
+- **Clear receipts:** chat shows what was bought and what it cost
 
-Right-click the minimap button to switch automatic buying on or off.
+---
 
-## Good to know
+## Get started
 
-- Automatic buying is on from the start, but only for items you put on the list.
-- Only what's in your bags counts as carried, not what's in the bank.
-- ROSE only buys goods sold for gold, and only from vendors, not from the auction house.
-- It doesn't put surplus back in the bank or use the guild bank.
-- ROSE is in beta, and the addon is in English.
+1. Type `/rose` or click the minimap button
+2. Drag an item from your bags onto the window
+3. Set Keep and Low at
 
-## Feedback and source code
+**Good to know:** ROSE is in beta and in English. Automatic buying is on from the start. It buys from vendors for gold, not from the auction house. Some goods come in bundles, so you may end up slightly over.
 
-Bug reports and ideas are welcome on GitHub: https://github.com/Evanion/wow-addons/issues
+## Links
 
-## License
-
-GNU LGPL v3.0 or later. The bundled fonts, Inter and Marcellus, are under the SIL Open Font License.
+- **Bugs and ideas:** https://github.com/Evanion/wow-addons/issues
+- **License:** GNU LGPL v3.0 or later. Fonts: Inter and Marcellus (SIL OFL)

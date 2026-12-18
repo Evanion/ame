@@ -1,44 +1,45 @@
-The **League of Loot Allocation**, or just **LOLA**, shows what the game's Need and Greed popups leave out: how the roll is actually going. Each item gets a card with live counts of who needs, who's greedy, who passed and who everyone is waiting for. It's made for WoW Forever and needs no other addon.
+# See who's rolling, and who's holding it up
 
-## On every roll
+The **League of Loot Allocation** (LOLA) replaces the Need and Greed popups with cards that show how every roll is going. Made for WoW Forever.
 
-- **Live counts** for Need, Greed, Pass and Waiting. Hover over them to see the names.
-- **It stays after you choose.** The card shrinks to one line, follows the roll to the end and then shows who won.
-- **The item at a glance:** a full tooltip, whether it binds when picked up, and the time left.
-- **Its market price**, if you have Azeroth Mercantile Exchange installed and the item can be traded.
+---
 
-## Main spec and off spec
+## Follow every roll
 
-When everyone in the group runs LOLA, Need becomes two buttons: **Main spec** and **Off spec**.
+- **Live counts** for Need, Greed, Pass and Waiting. Hover to see the names
+- **Cards stay** after you choose, then show who won
+- **Item details:** tooltip, time left and whether it binds when picked up
+- **Market price**, with Azeroth Mercantile Exchange installed
 
-Main spec rolls Need straight away. Off spec waits to see what the others do. If someone wants the item for their main spec, you pass. If nobody does, LOLA rolls Need for you, against anyone else who chose off spec. You can change your mind while it waits.
+## Main spec before off spec
 
-If someone in the group doesn't have LOLA, you get the normal Need button, and the Off spec tooltip tells you who is missing it.
+*When everyone in the group runs LOLA.*
 
-## Disenchanting
+- **Main spec** rolls Need straight away
+- **Off spec** waits. If nobody wants the item for main spec, LOLA rolls Need for you
+- **Changed your mind?** You can switch while it waits
 
-If the whole group runs LOLA, the leader can name a disenchanter with `/lola de`. Items that bind when picked up and are worth more as materials then get a Disenchant button in place of Greed. Those who clicked it roll for the materials, and `/lola de list` shows the disenchanter who is owed what.
+## Share the disenchants
 
-At least one person in the group needs Azeroth Mercantile Exchange for this, because LOLA uses its prices.
+*When everyone runs LOLA, and at least one of you has Azeroth Mercantile Exchange.*
 
-## Getting started
+- **Name a disenchanter** with `/lola de`
+- **A Disenchant button** replaces Greed on soulbound drops worth more as materials
+- **Who gets what:** LOLA rolls for the materials and keeps the list
 
-Install it and join a group. The cards appear on the next group loot roll.
+---
 
-- Move the cards in the game's Edit Mode, where you can also make them stack upwards.
-- `/lola off` brings back the game's own roll frames, and `/lola on` returns to LOLA.
+## Get started
 
-## Good to know
+1. Install LOLA and join a group
+2. The cards appear on the next group loot roll
+3. Move them in the game's Edit Mode
 
-- The game still decides every winner. LOLA only chooses when to send your roll.
-- If someone picks main spec in the last two seconds, off-spec rolls may already have been sent, and they then count as equal.
-- LOLA replaces the roll popups only. Master loot and the game's Loot Rolls window work as usual.
-- LOLA is in beta, and disenchanting is its newest part. The addon is in English.
+`/lola off` brings back the game's own roll frames, and `/lola on` returns to LOLA.
 
-## Feedback and source code
+**Good to know:** LOLA is in beta and in English. The game still decides every winner; LOLA only chooses when to send your roll. A main spec pick in the last two seconds can come too late to stop off-spec rolls. Master loot works as usual.
 
-Bug reports and ideas are welcome on GitHub: https://github.com/Evanion/wow-addons/issues
+## Links
 
-## License
-
-GNU LGPL v3.0 or later. The bundled Inter font is under the SIL Open Font License.
+- **Bugs and ideas:** https://github.com/Evanion/wow-addons/issues
+- **License:** GNU LGPL v3.0 or later. Font: Inter (SIL OFL)

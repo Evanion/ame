@@ -1,31 +1,33 @@
-**Azeroth Department of Armaments Data** (ADA Data) is the database behind the **Azeroth Department of Armaments** (ADA), the gear score and best-in-slot addon for WoW Forever. Install the two together: without this one, ADA has no item lists, loadouts or drop sources to show you.
+# The armory behind ADA
 
-It adds no window, buttons or commands of its own, and it stays unloaded until ADA needs it.
+**Azeroth Department of Armaments Data** (ADA Data) holds the items, drop sources and gear sets that the **Azeroth Department of Armaments** (ADA) works from. Made for WoW Forever.
+
+**Install it together with ADA.** It does nothing on its own.
+
+---
 
 ## What's inside
 
-- **More than 11,000 items**, including the ones WoW Forever added, with their stats
-- **Where they come from:** dungeon and raid drops, quests, vendors, crafting, reputation and PvP
-- **Set bonuses**, and how often procs and on-use effects are active
+- **More than 11,000 items** with their stats, including the ones WoW Forever added
+- **Where to get them:** dungeons, raids, quests, vendors, crafting, reputation and PvP
+- **Set bonuses, procs and on-use effects**
 - **Enchants** for each slot
-- **Stat weights and gear sets** for the specs WoWSims covers
+- **Stat weights and gear sets** from WoWSims
 
-Item, spell and quest names come from your game client. Names of creatures, zones and factions are in English.
+## Why it's separate
 
-## Why it's a separate addon
+- **Light:** it uses no memory until ADA needs it
+- **Quick to update:** new game data doesn't have to wait for a new version of ADA
 
-The data is large and changes when the game does, while ADA changes when it gets new features. Keeping them apart means a data update doesn't need a new version of ADA, and the data takes up no memory until it's used.
+---
 
-## Credits
+## Good to know
 
-The database is generated from the WoWSims project's WoW Forever data (MIT license) and from the game's own data tables. Thank you to everyone who works on WoWSims.
+- No windows, buttons or commands
+- Item, spell and quest names follow your game's language. Creature, zone and faction names are in English
 
-## Feedback and source code
+## Links and credits
 
-Bug reports and ideas are welcome on GitHub: https://github.com/Evanion/wow-addons/issues
-
-Found an item with the wrong stats or source? Please include the item's name or ID.
-
-## License
-
-MIT.
+- **Wrong stats or source?** Report the item's name or ID: https://github.com/Evanion/wow-addons/issues
+- **Data:** the WoWSims project (MIT) and the game's own data tables. Thank you, WoWSims!
+- **License:** MIT
