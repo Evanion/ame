@@ -108,12 +108,14 @@ return {{}};
 """
 
 
-def button(label, kind="normal", w=None, h=24):
+def button(label, kind="normal", w=None, h=24, off=False):
     look = {
         "normal": f"background: {CONTROL}; border: 1px solid {CONTROL_LINE}; color: {SOFT}",
         "primary": f"background: {PRIMARY}; border: 1px solid {ACCENT_HEX}; color: {WHITE}",
     }[kind]
     width = f"width: {w}px; padding: 0" if w else "padding: 0 11px"
+    if off:  # as the game draws it: faded, the primary one without its green
+        look = f"background: {CONTROL}; border: 1px solid {CONTROL_LINE}; color: {SOFT}; opacity: 0.45"
     return f'<button style="flex: none; height: {h}px; {width}; {look}">{label}</button>'
 
 
@@ -1809,14 +1811,16 @@ def addslot():
 
 def handout(rows, main, second):
     """The widget handout (Core/UI/Parts/Loot.lua): the loot master's controls under the item list, in one panel: its settings or state, then the main
-    action across the panel, the two lesser ones side by side under it"""
+    action across the panel, the lesser ones side by side under it; main: a label, or a button already drawn"""
     return (
         f'<div style="flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; '
         f'padding: 8px; background: {PANEL}; border: 1px solid {LINE}">'
         + "".join(rows)
         + f'<div style="height: 1px; background: {LINE_SOFT}"></div>'
-        + button(main, "primary", 232)
-        + '<div style="display: flex; gap: 6px">' + "".join(button(b, "normal", 113) for b in second) + "</div>"
+        + (main if main.startswith("<") else button(main, "primary", 232))
+        + '<div style="display: flex; gap: 6px">'
+        + "".join(b if b.startswith("<") else button(b, "normal", 113) for b in second)
+        + "</div>"
         + "</div>"
     )
 
@@ -1841,6 +1845,16 @@ def hand_row(label, control):
 def hand_head(label):
     """A label on its own line in the handout panel, over a control as wide as the panel"""
     return f'<div style="height: 16px; line-height: 16px; color: {DIM}">{label}</div>'
+
+
+def de_row(off=False):
+    """The disenchanter picked, and Disenchant beside it: gives them the item picked"""
+    return (
+        '<div style="display: flex; gap: 6px">'
+        + dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 138)
+        + button("Disenchant", "normal", 88, off=off)
+        + "</div>"
+    )
 
 
 def boss_head(name):
@@ -1898,7 +1912,7 @@ COUNCIL_BODY = (
     + handout(
         [
             hand_head("Disenchanter for raid loot"),
-            dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 232),
+            de_row(),
             countdown("Answers close in", "1:12", 80),
         ],
         "Offer all to the raid",
@@ -1908,7 +1922,7 @@ COUNCIL_BODY = (
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
     f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
     f'<span style="flex: 1; color: {DIM}">Trinket · 50 GP · 4 want it, 11 passed, 3 have not answered · '
-    f'3 of 4 officers voted</span>' + button("Disenchant") + "</div>"
+    f'3 of 4 officers voted</span></div>'
     + table(
         COUNCIL_HEAD,
         [
@@ -2122,55 +2136,73 @@ def roller(name, cls, sr, roll, plus, note="", picked=False, dim=False):
     )
 
 
-ROLLS_BODY = (
-    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
-    '<div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 4px">'
-    f'<div style="height: 16px; color: {TEXT}">To hand out · 6 items</div>'
-    + boss_head("Anara Chillwind")
-    + roll_item("Seed of Eternity", "epic", f'Rolling · <span style="color: {TEXT}">0:14</span> left · SR 2', on=True)
-    + boss_head("Elder Minderel")
-    + roll_item("Moonwoven Leggings", "epic", "Taken back from Velise · 4 rolled")
-    + boss_head("Tracker Stillwind")
-    + roll_item("Stormrider's Cord", "rare", "On the boss · not rolled yet")
-    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">3 more</div>'
-    + addslot()
-    + '<div style="flex: 1"></div>'
-    + handout(
-        [
-            hand_head("Disenchanter for raid loot"),
-            dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 232),
-            hand_row("Roll time", '<input type="text" aria-label="Roll time" value="20" '
-                     f'style="width: 40px; text-align: right"><span style="color: {DIM}">s</span>'),
-            countdown("Rolls close in", "0:14", 70),
-        ],
-        "Roll",
-        ("Roll again", "Close now"),
+TIE_ROLLS = [
+    ("Brannoc", "PRIEST", True, "MS 64", 0, "tie"),
+    ("Orwyn", "PALADIN", True, "MS 64", 0, "tie"),
+    ("Velise", "SHAMAN", False, "MS 97", 2, "not reserved: the reserves roll first", False, True),
+    ("Kaelith", "MAGE", False, "OS 88", 0, "not reserved", False, True),
+    ("Thistlewren", "DRUID", False, "MS 12", 0, "rolled twice: the first roll counts", False, True),
+    ("Selka", "ROGUE", False, "Passed", 0, "", False, True),
+]
+
+
+def rolls_body(state):
+    """The Rolls tab with an item picked; state: rolling, closed (a tie) or none (closed, nobody rolled)"""
+    rolling, rolls = state == "rolling", [] if state == "none" else TIE_ROLLS
+    note = {
+        "rolling": f'Rolling · <span style="color: {TEXT}">0:14</span> left · 6 rolled',
+        "closed": "Rolls closed · 6 rolled",
+        "none": "Rolls closed · 0 rolled",
+    }[state]
+    reserved = "" if state == "none" else "soft reserved by 2: they roll first · "
+    tie = (
+        f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
+        f'padding: 0 10px; background: {PANEL}; border: 1px solid {ACCENT_HEX}">'
+        f'<span style="flex: 1; color: {TEXT}"><span style="color: {CLASS["PRIEST"]}">Brannoc</span> and '
+        f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span> tie at MS 64, with no +1s. '
+        f'<span style="color: {DIM}">&nbsp;Click one to award it, or let only them roll again.</span></span>'
+        + button("Roll off the tie", "primary")
+        + "</div>"
     )
-    + "</div>"
-    '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
-    f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
-    f'<span style="flex: 1; color: {DIM}">Trinket · soft reserved by 2: they roll first · 6 rolled</span>'
-    + button("Open to all") + dropdown("Give to", 90) + button("Disenchant") + "</div>"
-    + table(
-        cell(130, "Player") + cell(70, "Reserve") + cell(90, "Roll") + cell(40, "+1", align="right")
-        + cell(0, "", grow=True),
-        [
-            roller("Brannoc", "PRIEST", True, "MS 64", 0, "tie"),
-            roller("Orwyn", "PALADIN", True, "MS 64", 0, "tie"),
-            roller("Velise", "SHAMAN", False, "MS 97", 2, "not reserved: the reserves roll first", dim=True),
-            roller("Kaelith", "MAGE", False, "OS 88", 0, "not reserved", dim=True),
-            roller("Thistlewren", "DRUID", False, "MS 12", 0, "rolled twice: the first roll counts", dim=True),
-            roller("Selka", "ROGUE", False, "Passed", 0, "", dim=True),
-        ],
+    return (
+        '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+        '<div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 4px">'
+        f'<div style="height: 16px; color: {TEXT}">To hand out · 6 items</div>'
+        + boss_head("Anara Chillwind")
+        + roll_item("Seed of Eternity", "epic", note, on=True)
+        + boss_head("Elder Minderel")
+        + roll_item("Moonwoven Leggings", "epic", "Taken back from Velise · 4 rolled")
+        + boss_head("Tracker Stillwind")
+        + roll_item("Stormrider's Cord", "rare", "On the boss · not rolled yet")
+        + f'<div style="height: 16px; font-size: 11px; color: {DIM}">3 more</div>'
+        + addslot()
+        + '<div style="flex: 1"></div>'
+        + handout(
+            [
+                hand_head("Disenchanter for raid loot"),
+                de_row(off=rolling),
+                hand_row("Roll time", '<input type="text" aria-label="Roll time" value="20" '
+                         f'style="width: 40px; text-align: right"><span style="color: {DIM}">s</span>'),
+            ]
+            + ([countdown("Rolls close in", "0:14", 70)] if rolling else []),
+            button("Roll again", "normal", 232, off=rolling),
+            (button("Close now", "normal", 232, off=not rolling),),
+        )
+        + "</div>"
+        '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
+        f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
+        f'<span style="flex: 1; color: {DIM}">Trinket · {reserved}{len(rolls)} rolled</span>'
+        + button("Open to all", off=state == "none") + dropdown("Give to", 90) + "</div>"
+        + table(
+            cell(130, "Player") + cell(70, "Reserve") + cell(90, "Roll") + cell(40, "+1", align="right")
+            + cell(0, "", grow=True),
+            [roller(*row) for row in rolls]
+            or [f'<div style="padding: 8px; color: {DIM}">Nobody has rolled.</div>'],
+        )
+        + (tie if state == "closed" else "")
+        + "</div></div>"
     )
-    + f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
-    f'padding: 0 10px; background: {PANEL}; border: 1px solid {ACCENT_HEX}">'
-    f'<span style="flex: 1; color: {TEXT}"><span style="color: {CLASS["PRIEST"]}">Brannoc</span> and '
-    f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span> tie at MS 64, with no +1s. '
-    f'<span style="color: {DIM}">&nbsp;Click one to award it, or let only them roll again.</span></span>'
-    + button("Roll off the tie", "primary")
-    + "</div></div></div>"
-)
+
 
 ROLLFOR_BODY = (
     '<div style="height: 40px; flex: none; display: flex; align-items: center; gap: 10px">'
@@ -2220,14 +2252,19 @@ BOARDS["RollForGargul.dc.html"] = (
     loot_window("LOLA · Roll", (), None, ROLLFOR_GARGUL_BODY, "The buttons roll for you", "", 360, 232),
 )
 
-BOARDS["Rolls.dc.html"] = (
-    "Loot by rolls: soft reserves first, then MS, then OS; fewer +1s first, then the roll",
-    W + 200,
-    LOOT_H,
-    loot_window("LOLA · Loot", ROLL_TABS, "Rolls", ROLLS_BODY,
-                "Order: soft reserves, MS (/roll), OS (/roll 99); fewer +1s first, then the higher roll",
-                "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, LOOT_H, "Rolls"),
-)
+for _name, _state, _title in (
+    ("Rolls", "rolling", "Loot by rolls: soft reserves first, then MS, then OS; fewer +1s first, then the roll"),
+    ("RollsClosed", "closed", "Loot by rolls: the time is up: the clock goes, and award, roll again or disenchant; here a tie"),
+    ("RollsNone", "none", "Loot by rolls: the time is up and nobody rolled: Disenchant, beside the disenchanter"),
+):
+    BOARDS[_name + ".dc.html"] = (
+        _title,
+        W + 200,
+        LOOT_H,
+        loot_window("LOLA · Loot", ROLL_TABS, "Rolls", rolls_body(_state),
+                    "Order: soft reserves, MS (/roll), OS (/roll 99); fewer +1s first, then the higher roll",
+                    "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, LOOT_H, "Rolls"),
+    )
 
 # the loot master's own roll, when they can use the item: where raiders get theirs, 160 above the middle of the screen,
 # and on top of the loot window when that is open (here in the middle too)
@@ -2466,7 +2503,7 @@ ROWS = [
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html", "GuideCards.dc.html"],
     ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html", "Trade.dc.html"],
-    ["Rolls.dc.html", "RollForOwn.dc.html", "RollFor.dc.html", "RollForGargul.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
+    ["Rolls.dc.html", "RollsClosed.dc.html", "RollsNone.dc.html", "RollForOwn.dc.html", "RollFor.dc.html", "RollForGargul.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
     ["CardRoll.dc.html", "CardMissing.dc.html", "CardHeld.dc.html", "CardAfter.dc.html", "CardNames.dc.html",
      "CardSource.dc.html", "CardDisenchant.dc.html", "CardPicker.dc.html", "CardEditMode.dc.html", "CardChat.dc.html"],
 ]

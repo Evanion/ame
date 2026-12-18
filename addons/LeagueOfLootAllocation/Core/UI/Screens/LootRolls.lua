@@ -1,6 +1,6 @@
 -- The Rolls tab (board "Rolls"): the items to hand out on the left with the roll's panel under them; on the right,
 -- the picked item's rolls in order, a tie's bar or the award bar.
---   r = { left, time, de, closes?, closesShare?, startOff, startTip, closeOff, againOff, sel? = { id, info },
+--   r = { left, time, de, closes?, closesShare?, again, startOff, startTip, closeOff, sel? = { id, info },
 --         rows = { { player, color, sr, roll, plus, note, dim, picked } }, tie?, confirm? = { id, text }, empty?,
 --         give = { options }, openOff, openTip, deOff, deTip }
 local _, ns = ...
@@ -16,6 +16,7 @@ function LootUI.RollsBody(r)
       label = "Disenchanter for raid loot",
       wide = true,
       dropdown = { label = r.de.label, options = r.de.options, selected = r.de.selected, action = "disenchanter" },
+      button = { label = "Disenchant", action = "disenchant", off = r.deOff, tip = r.deTip },
     },
     { label = "Roll time", field = { value = r.time, change = "rollTime", max = 3, suffix = "s" } },
   }
@@ -29,11 +30,14 @@ function LootUI.RollsBody(r)
       type = "handout",
       props = {
         rows = rows,
-        main = { label = "Roll", action = "startRoll", off = r.startOff, tip = r.startTip },
-        lesser = {
-          { label = "Roll again", action = "rollAgain", off = r.againOff },
-          { label = "Close now", action = "closeRoll", off = r.closeOff },
+        main = {
+          label = r.again and "Roll again" or "Roll",
+          variant = r.again and "normal" or "primary",
+          action = "startRoll",
+          off = r.startOff,
+          tip = r.startTip,
         },
+        lesser = { { label = "Close now", action = "closeRoll", off = r.closeOff } },
       },
     },
   }
@@ -64,7 +68,6 @@ function LootUI.RollsBody(r)
           tools = {
             { button = { label = "Open to all", action = "openToAll", off = r.openOff ~= false, tip = r.openTip } },
             { dropdown = { label = "Give to", options = r.give.options, action = "giveTo" }, w = 90 },
-            { button = { label = "Disenchant", action = "disenchant", off = r.deOff, tip = r.deTip } },
           },
         },
       },

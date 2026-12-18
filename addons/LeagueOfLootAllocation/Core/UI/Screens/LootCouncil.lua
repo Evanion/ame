@@ -59,6 +59,7 @@ function LootUI.CouncilBody(c)
         label = "Disenchanter for raid loot",
         wide = true,
         dropdown = { label = c.de.label, options = c.de.options, selected = c.de.selected, action = "disenchanter" },
+        button = { label = "Disenchant", action = "disenchant", off = c.deOff ~= false, tip = c.deTip },
       }
     end
     if c.closes then -- the loot master's open offer: the time left
@@ -90,11 +91,6 @@ function LootUI.CouncilBody(c)
         props = {
           id = c.sel.id,
           info = c.sel.info,
-          tools = c.officer
-              and {
-                { button = { label = "Disenchant", action = "disenchant", off = c.deOff ~= false, tip = c.deTip } },
-              }
-            or nil,
         },
       },
       { id = "c.table", type = "datatable", props = { cols = COLS, rows = rows, empty = "Nobody wants it yet." } },

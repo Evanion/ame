@@ -100,13 +100,23 @@ Layout.Compose("countdown", {
 })
 
 local HAND_W = 232 -- the panel's width inside its padding
+local BESIDE_W = 88 -- a button beside a wide row's dropdown
 
 local function handHeight(r)
   return r.wide and 16 + 6 + 24 or 24
 end
 
+local function button(id, b, variant, meta)
+  return {
+    id = id,
+    type = "button",
+    props = { label = b.label, variant = variant, action = b.action, payload = b.payload, off = b.off, tip = b.tip },
+    meta = meta,
+  }
+end
+
 -- a row of the panel: a label on the left, its control on the right; wide: the label on its own line, over a control
--- as wide as the panel
+-- as wide as the panel, or shared with a button that acts on what it picks
 local function handRow(id, r)
   if r.countdown then
     return { id = id, type = "countdown", props = r.countdown }
@@ -130,21 +140,26 @@ local function handRow(id, r)
     end
     if r.wide then
       kids[1].meta = { h = 16 }
-      kids[2] = { id = id .. ".f", type = "dropdown", props = props, meta = { h = 24 } }
+      if r.button then
+        props.w = HAND_W - 6 - BESIDE_W
+        kids[2] = {
+          id = id .. ".pair",
+          type = "row",
+          props = { gap = 6 },
+          meta = { h = 24 },
+          children = {
+            { id = id .. ".f", type = "dropdown", props = props, meta = { w = props.w } },
+            button(id .. ".b", r.button, nil, { w = BESIDE_W }),
+          },
+        }
+      else
+        kids[2] = { id = id .. ".f", type = "dropdown", props = props, meta = { h = 24 } }
+      end
       return { id = id, type = "column", props = { gap = 6 }, meta = { h = handHeight(r) }, children = kids }
     end
     kids[2] = { id = id .. ".f", type = "dropdown", props = props, meta = { w = props.w } }
   end
   return { id = id, type = "row", props = { gap = 6, align = "center" }, meta = { h = 24 }, children = kids }
-end
-
-local function button(id, b, variant, meta)
-  return {
-    id = id,
-    type = "button",
-    props = { label = b.label, variant = variant, action = b.action, payload = b.payload, off = b.off, tip = b.tip },
-    meta = meta,
-  }
 end
 
 Layout.Compose("handout", {
@@ -160,7 +175,7 @@ Layout.Compose("handout", {
       kids[#kids + 1] =
         { id = id .. ".rule", type = "box", props = { fill = "lineSoft", line = "lineSoft" }, meta = { h = 1 } }
     end
-    kids[#kids + 1] = button(id .. ".main", p.main, "primary", { h = 24 })
+    kids[#kids + 1] = button(id .. ".main", p.main, p.main.variant or "primary", { h = 24 })
     local two = {}
     for i, b in ipairs(p.lesser) do
       two[i] = button(id .. ".b" .. i, b, nil, { grow = 1 })

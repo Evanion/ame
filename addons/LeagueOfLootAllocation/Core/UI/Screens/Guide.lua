@@ -122,7 +122,7 @@ Guide.SECTIONS = {
       "The upgrade is measured against the better of what the raider wears now and what they wore at the week's boss kills, slot by slot: putting on a worse item before the loot is handed out doesn't make it bigger. The council's Checked column says kill gear when that made a difference.",
       "The raid spec is the talent tree a raider had at each boss kill over four weeks, each raid counting the same. Officers can pick it instead on the Log tab.",
       "The council window opens for every officer when items are offered. Officers see each wanter's priority (EP / GP), upgrade, raid spec and the officers' votes. One of them clicks a player's row and presses Award; nothing is given out on its own.",
-      "Nobody wants it? Pick the disenchanter for raid loot under the items, then Disenchant: they get it to disenchant, for no GP and with no entry in the log. Take it back on the Awards tab to offer it again.",
+      "Nobody wants it? Pick the disenchanter for raid loot under the items, then Disenchant beside it: they get it to disenchant, for no GP and with no entry in the log. Take it back on the Awards tab to offer it again.",
       "On Award, the loot master's LOLA opens a trade with the winner if they stand close enough, else whispers them to come and trade. LOLA puts every item awarded to them in the trade window.",
       "EP/GP is a log in the officers' LOLA, shared over the guild channel: awards, EP to the raid (the players logged in), decay, raid-spec picks, each with Undo. The game doesn't let addons write officer notes or guild info.",
       "Prices: GP per item type, and items with their own price, set by officers on the Prices tab. Your GP starts at the base GP (100).",
@@ -145,7 +145,7 @@ Guide.SECTIONS = {
       "When the time runs out, raid chat names the highest. Click a player and Award: raid chat says who got it and how, and the trade works as the council's.",
       "Take back a roll's award on the Awards tab and its rolls stay: the player it was taken from drops to the "
         .. "bottom, so award it to the next in line.",
-      "Nobody wants it? Pick the disenchanter for raid loot from the raid, under the items, then Disenchant: they get "
+      "Nobody wants it? Pick the disenchanter for raid loot from the raid, under the items, then Disenchant beside it: they get "
         .. "it to disenchant, with no +1, and raid chat says so.",
       "A main spec win adds a +1; a soft reserve or an off-spec win doesn't. +1s stay until you clear them on the Awards tab, where - and + change a player's by hand.",
       "A raider who whispers you !+1 is told how many they have.",
