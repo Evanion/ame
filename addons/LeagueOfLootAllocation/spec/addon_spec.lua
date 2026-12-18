@@ -76,6 +76,30 @@ describe("LOLA", function()
     assert.equal(1, opened)
   end)
 
+  it("keeps the rest of LOLA working when the roll cards fail or never loaded", function()
+    local opened, printed, real = 0, {}, _G.print
+    ns.Window.Toggle = function()
+      opened = opened + 1
+    end
+    ns.GroupLoot.Command = function()
+      error("boom")
+    end
+    _G.print = function(text)
+      printed[#printed + 1] = text
+    end
+    local ok, err = pcall(_G.SlashCmdList.LOLA, "de")
+    _G.print = real
+    assert(ok, err)
+    assert.truthy(printed[1]:find("boom", 1, true))
+    ns.GroupLoot.Command, ns.GroupLoot.Rolls = nil, nil
+    _G.SlashCmdList.LOLA("")
+    assert.equal(1, opened)
+    ns.Launcher.Install()
+    assert.is_false(ns.Settings.Get("rollCards"))
+    ns.Settings.Set("rollCards", true)
+    assert.is_false(ns.Settings.Get("rollCards"))
+  end)
+
   it("says what is missing on the three tabs that need LOLA Data, and scores nothing without it", function()
     _G.LOLA_Data, ns.GearScoreLive = nil, nil
     for _, tab in ipairs({ "bis", "compare", "scales" }) do

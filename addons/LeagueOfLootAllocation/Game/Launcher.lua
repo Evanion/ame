@@ -85,11 +85,15 @@ local APPLY = {
 
 function Launcher.Install()
   -- the roll cards keep their own switch, so that /lola off, an error and this check always agree
-  local cards = ns.GroupLoot.Rolls
+  -- (cards that failed to load show as off, and the rest of LOLA works)
+  local cards = ns.GroupLoot and ns.GroupLoot.Rolls
+  local loaded = cards and cards.Switch
   ns.Settings.Bind("rollCards", function()
-    return cards:Active()
+    return loaded and cards:Active() or false
   end, function(on)
-    cards:Switch(on)
+    if loaded then
+      cards:Switch(on)
+    end
   end)
   optionsPage()
   Launcher.Minimap()
