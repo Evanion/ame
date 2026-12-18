@@ -14,14 +14,24 @@ local joiner = ns.Codec.Joiner(function()
   return GetTime()
 end)
 
--- Name(full) -> a player's name as Kitted keeps it: the character's name alone. Forever shows two words ("Tyken
--- Evanion") in chat and as the sender of addon messages, where UnitName and the raid's list give only the first;
--- one form for all of them, so an answer, a vote and a trade partner are the same player.
+-- Name(full) -> a player's name as Kitted keeps it: the whole name, "Wren Alder". Forever gives a surname where
+-- other clients give the realm (UnitName -> "Wren", "Alder"), and first names repeat ("Wren Ashdown"): only the
+-- whole name tells players apart. "Name-Surname" and "Name Surname" are the same player.
 function Comm.Name(full)
   if type(full) ~= "string" then
     return nil
   end
-  return full:match("^[^%s%-]+") or full
+  return strtrim((full:gsub("%-", " ")))
+end
+
+-- UnitFull(unit) -> the whole name of a unit ("player", "raid3", "NPC"), as Name keeps it
+function Comm.UnitFull(unit)
+  local name = GetUnitName and GetUnitName(unit, true)
+  if not name or name == "" then
+    local first, surname = UnitName(unit)
+    name = first and (surname and surname ~= "" and (first .. " " .. surname) or first)
+  end
+  return Comm.Name(name)
 end
 
 function Comm.On(kind, fn)

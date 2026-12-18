@@ -20,7 +20,7 @@ local function now()
 end
 
 function Loot.Me()
-  return Comm.Name(UnitName("player"))
+  return Comm.UnitFull("player")
 end
 
 function Loot.DB()
@@ -71,7 +71,7 @@ function Loot.UnitOf(name)
   end
   for i = 1, n do
     local unit = prefix .. i
-    if Comm.Name(UnitName(unit)) == name then
+    if Comm.UnitFull(unit) == name then
       return unit
     end
   end
@@ -119,7 +119,7 @@ function Loot.Raid()
     local me = Loot.Me()
     names[1], classes[me] = me, select(2, UnitClass("player"))
     for i = 1, (GetNumSubgroupMembers and GetNumSubgroupMembers() or 0) do
-      local name = Comm.Name(UnitName("party" .. i))
+      local name = Comm.UnitFull("party" .. i)
       if name then
         names[#names + 1], classes[name] = name, select(2, UnitClass("party" .. i))
       end
@@ -777,7 +777,7 @@ function Loot.TradePut()
 end
 
 local function onTrade()
-  local partner = Comm.Name(UnitName("NPC"))
+  local partner = Comm.UnitFull("NPC")
   if not partner then
     return
   end
