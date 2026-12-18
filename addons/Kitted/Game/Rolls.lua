@@ -410,8 +410,7 @@ function LootRolls.Award(key, player)
   LootRolls.Record({ p = player, id = r.id, how = award.how, v = award.v, plus = award.plus, key = key })
   local how = Rolls.How(award)
   Loot.Tell(
-    ("%s goes to %s: %s%s."):format(link(r.id), player, how, award.plus and (", now +" .. db.plus[player]) or ""),
-    true
+    ("%s goes to %s: %s%s."):format(link(r.id), player, how, award.plus and (", now +" .. db.plus[player]) or "")
   )
   Loot.HandOver(player, ("Kitted: %s is yours (%s)."):format(link(r.id), how), true)
   changed()
