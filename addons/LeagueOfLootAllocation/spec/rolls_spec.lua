@@ -479,11 +479,15 @@ describe("the group's disenchanter", function()
       wow.fire("LOOT_ROLLS_COMPLETE", KEY)
       wow.pass(0.5)
       assert.equal(1, wow.randoms)
+      assert.same({ 1, 1000 }, wow.randomRange)
       assert.equal("To %s to disenchant: rolling for the materials", view().result.text)
-      wow.fire("CHAT_MSG_SYSTEM", "Anna rolls 12 (1-100)")
+      wow.fire("CHAT_MSG_SYSTEM", "Anna rolls 12 (1-1000)")
       wow.fire("CHAT_MSG_SYSTEM", "Bertil rolls 99 (1-50)") -- not a materials roll
-      wow.fire("CHAT_MSG_SYSTEM", "Me rolls 87 (1-100)")
-      wow.fire("CHAT_MSG_SYSTEM", "Bertil rolls 87 (1-100)") -- a tie goes to the first
+      wow.fire("CHAT_MSG_SYSTEM", "Bertil rolls 100 (1-100)") -- nor this: a roll for something else
+      wow.fire("CHAT_MSG_SYSTEM", "Bertil rolls 99 (1-99)")
+      assert.is_nil(view().result.to)
+      wow.fire("CHAT_MSG_SYSTEM", "Me rolls 87 (1-1000)")
+      wow.fire("CHAT_MSG_SYSTEM", "Bertil rolls 87 (1-1000)") -- a tie goes to the first
       assert.equal("Me", view().result.to)
       assert.equal(87, view().result.roll)
       wow.pass(7)
@@ -501,8 +505,8 @@ describe("the group's disenchanter", function()
         winner = { "Me", GREED, 40 },
       }
       wow.fire("LOOT_ROLLS_COMPLETE", KEY)
-      wow.fire("CHAT_MSG_SYSTEM", "Bertil rolls 70 (1-100)")
-      wow.fire("CHAT_MSG_SYSTEM", "Me rolls 3 (1-100)")
+      wow.fire("CHAT_MSG_SYSTEM", "Bertil rolls 70 (1-1000)")
+      wow.fire("CHAT_MSG_SYSTEM", "Me rolls 3 (1-1000)")
       local owed = ns.Materials.Owed()
       assert.equal("Bertil", owed[1].to)
       assert.equal(LINK, owed[1].items[1].link)
@@ -521,7 +525,7 @@ describe("the group's disenchanter", function()
         winner = { "Anna", GREED, 40 },
       }
       wow.fire("LOOT_ROLLS_COMPLETE", KEY)
-      wow.fire("CHAT_MSG_SYSTEM", "Me rolls 5 (1-100)")
+      wow.fire("CHAT_MSG_SYSTEM", "Me rolls 5 (1-1000)")
       wow.pass(16)
       assert.equal("Me", ns.Rolls.list[1] and view().result.to or "Me")
     end)

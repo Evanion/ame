@@ -148,8 +148,9 @@ function M.game()
   _G.GetProfessionInfo = function()
     return "Enchanting", 0, M.enchanting, 300, 0, 0, 333
   end
-  _G.RandomRoll = function()
+  _G.RandomRoll = function(low, high)
     M.randoms = M.randoms + 1
+    M.randomRange = { low, high }
   end
   _G.RANDOM_ROLL_RESULT = "%s rolls %d (%d-%d)"
   _G.time = os.time
