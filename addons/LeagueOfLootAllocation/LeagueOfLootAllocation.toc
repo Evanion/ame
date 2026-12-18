@@ -2,7 +2,9 @@
 ## Title: League of Loot Allocation
 ## Notes: A loot roll frame that shows who rolled what and who is still to roll, with main spec / off spec rolls when the whole group runs it. /lola
 ## Author: Evanion
-## Version: 0.0.1
+# x-release-please-start-version
+## Version: 0.1.0
+# x-release-please-end
 ## IconTexture: Interface\AddOns\LeagueOfLootAllocation\media\Icon
 ## OptionalDeps: AzerothMercantileExchange
 ## SavedVariables: LOLA_DB
