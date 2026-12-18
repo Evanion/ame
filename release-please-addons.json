@@ -23,29 +23,6 @@
     { "type": "chore", "section": "Chores", "hidden": true }
   ],
   "packages": {
-    "addons/AzerothDepartmentOfArmaments": {
-      "package-name": "AzerothDepartmentOfArmaments",
-      "component": "ada",
-      "extra-files": [
-        {
-          "type": "generic",
-          "path": "AzerothDepartmentOfArmaments.toc"
-        }
-      ],
-      "exclude-paths": [
-        "addons/AzerothDepartmentOfArmaments/AzerothDepartmentOfArmaments_Data"
-      ]
-    },
-    "addons/AzerothDepartmentOfArmaments/AzerothDepartmentOfArmaments_Data": {
-      "package-name": "AzerothDepartmentOfArmaments_Data",
-      "component": "ada-data",
-      "extra-files": [
-        {
-          "type": "generic",
-          "path": "AzerothDepartmentOfArmaments_Data.toc"
-        }
-      ]
-    },
     "addons/LeagueOfLootAllocation": {
       "package-name": "LeagueOfLootAllocation",
       "component": "lola",
@@ -53,6 +30,19 @@
         {
           "type": "generic",
           "path": "LeagueOfLootAllocation.toc"
+        }
+      ],
+      "exclude-paths": [
+        "addons/LeagueOfLootAllocation/LeagueOfLootAllocation_Data"
+      ]
+    },
+    "addons/LeagueOfLootAllocation/LeagueOfLootAllocation_Data": {
+      "package-name": "LeagueOfLootAllocation_Data",
+      "component": "lola-data",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "LeagueOfLootAllocation_Data.toc"
         }
       ]
     },

@@ -4,7 +4,8 @@
   tools/upload.py <addon> <version> <release|beta|alpha> <changelog.md>      after tools/package.sh <addon> <version>
 
 The addon's TOC says where and how: X-Curse-Project-ID, Title, Interface (16001 -> game version 1.60.1), and
-X-Curse-Requires, the slugs of the projects it needs. The token comes from CURSEFORGE_CI_API_TOKEN.
+X-Curse-Requires and X-Curse-Optional, the slugs of the projects it needs or works with. The token comes from
+CURSEFORGE_CI_API_TOKEN.
 AME has its own scripts/release.sh.
 """
 import json
@@ -62,9 +63,13 @@ def main():
         "gameVersions": ids,
         "releaseType": release_type,
     }
-    requires = toc.get("X-Curse-Requires", "").replace(",", " ").split()
-    if requires:
-        meta["relations"] = {"projects": [{"slug": slug, "type": "requiredDependency"} for slug in requires]}
+    related = [
+        {"slug": slug, "type": kind}
+        for key, kind in (("X-Curse-Requires", "requiredDependency"), ("X-Curse-Optional", "optionalDependency"))
+        for slug in toc.get(key, "").replace(",", " ").split()
+    ]
+    if related:
+        meta["relations"] = {"projects": related}
 
     def upload():
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
@@ -76,9 +81,9 @@ def main():
             os.unlink(f.name)
 
     code, body = upload()
-    if code != 200 and requires and "relation" in body.lower():
+    if code != 200 and related and "relation" in body.lower():
         # a project CurseForge has not approved yet can't be named as a dependency
-        print(f"::warning::CurseForge refused the dependency on {', '.join(requires)} ({body}). Set it by hand.")
+        print(f"::warning::CurseForge refused the dependency on {', '.join(r['slug'] for r in related)} ({body}). Set it by hand.")
         del meta["relations"]
         code, body = upload()
     if code != 200:

@@ -1,7 +1,7 @@
 # Releasing
 
 The repository holds several addons, one folder each under `addons/`, and each is released on its own version to the
-CurseForge project its TOC names (`## X-Curse-Project-ID`). **ADA, ADA Data, LOLA, ROSE and NORA** are released
+CurseForge project its TOC names (`## X-Curse-Project-ID`). **LOLA, LOLA Data, ROSE and NORA** are released
 straight from `main`: see [The other addons](#the-other-addons). The rest of this page is about AME, and its paths are
 in AME's folder, `addons/AzerothMercantileExchange`, unless they start with `.github` or `tools`.
 
@@ -86,9 +86,8 @@ The data folder is left out of AME's changelog and versions (`exclude-paths` in 
 
 | Addon | Tag | CurseForge project |
 |---|---|---|
-| ADA | `ada-v0.1.0` | 1884149 (`ada`) |
-| ADA Data (in ADA's folder) | `ada-data-v0.1.0` | 1884166 (`ada-data`) |
 | LOLA | `lola-v0.1.0` | 1884153 (`lola`) |
+| LOLA Data (in LOLA's folder) | `lola-data-v0.1.0` | 1884166 (`ada-data`) |
 | ROSE | `rose-v0.1.0` | 1884158 (`rose`) |
 | NORA | `nora-v0.1.0` | 1884161 (`nora`) |
 
@@ -101,8 +100,10 @@ They have no release branches:
    uploaded (`tools/upload.py`) and attached to the GitHub release.
 3. If the upload fails, fix the cause and run the workflow by hand with the tag.
 
-A commit counts for the addons whose folders it touches, so keep one addon to a commit. Release ADA Data before ADA when
-ADA needs its changes: `## X-Curse-Requires` in ADA's TOC makes it a required dependency on CurseForge.
+A commit counts for the addons whose folders it touches, so keep one addon to a commit. Release LOLA Data before LOLA when
+LOLA needs its changes: `## X-Curse-Optional` in LOLA's TOC lists it on CurseForge as an optional dependency
+(`## X-Curse-Requires` would make it a required one). ADA was joined into LOLA before either was released; LOLA Data
+keeps the project made for ADA Data.
 The settings are in `release-please-addons.json`, the released versions in `.release-please-addons-manifest.json`.
 
 ## One-time setup

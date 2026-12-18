@@ -2,7 +2,7 @@
 """What the "Addon releases" workflow publishes, as a JSON list of {path, tag, version}.
 
   OUTPUTS='<the release-please step's outputs as JSON>' tools/release-matrix.py     the releases it just made
-  TAG=ada-v0.1.0 tools/release-matrix.py                                            one existing tag, by hand
+  TAG=lola-v0.1.0 tools/release-matrix.py                                            one existing tag, by hand
 """
 import json
 import os
@@ -22,6 +22,6 @@ else:
     outputs = json.loads(os.environ["OUTPUTS"])
     for path in json.loads(outputs.get("paths_released") or "[]"):
         found.append({"path": path, "tag": outputs[f"{path}--tag_name"], "version": outputs[f"{path}--version"]})
-# an addon inside another's folder first: ADA requires ADA Data
+# an addon inside another's folder first: LOLA uses LOLA Data
 found.sort(key=lambda release: -release["path"].count("/"))
 print(json.dumps(found))

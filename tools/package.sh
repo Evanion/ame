@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build an addon's zip: addons/<Name>/dist/<Name>-<version>.zip, ready to unzip into Interface/AddOns.
 #   tools/package.sh ReagentOrderingAndSupplyExchange 0.1.0
-#   tools/package.sh AzerothDepartmentOfArmaments/AzerothDepartmentOfArmaments_Data 0.1.0     an addon kept inside another's folder, zipped on its own
+#   tools/package.sh LeagueOfLootAllocation/LeagueOfLootAllocation_Data 0.1.0   (in another's folder, zipped on its own)
 # An addon with its own scripts/package.sh (AME) is built by that. The others follow their .pkgmeta: the tracked files,
 # less what it ignores, plus the libraries it lists, which scripts/fetch-libs.sh has put in Libs/.
 # Needs: bash, git, zip, luac5.1, lua5.1, python3.
@@ -48,7 +48,13 @@ for f in filter(None, tracked):
 for lib in libs:
     if not os.path.isdir(lib):
         sys.exit(f"missing {lib} - run scripts/fetch-libs.sh")
-    shutil.copytree(lib, os.path.join(stage, lib), ignore=shutil.ignore_patterns(".*", "tests", "*.md", "*.textile"))
+    skip = shutil.ignore_patterns(".*", "tests", "*.md", "*.textile")
+    # what .pkgmeta ignores inside a library (its tools, old versions) stays out too
+    shutil.copytree(
+        lib,
+        os.path.join(stage, lib),
+        ignore=lambda d, names: skip(d, names) | {n for n in names if os.path.join(d, n).replace(os.sep, "/") in ignored},
+    )
 PY
 sed -i "s/^## Version:.*/## Version: $VERSION/" "$STAGE/$NAME/$NAME.toc"
 
