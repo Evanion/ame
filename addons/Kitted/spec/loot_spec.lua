@@ -330,4 +330,8 @@ describe("LootUI", function()
     c.log.export = "Player,EP,GP,Priority"
     assert.same({}, Layout.Validate(LootUI.Council(c)))
   end)
+
+  it("draws the strip under the trade window", function()
+    assert.same({}, Layout.Validate(LootUI.TradeStrip({ id = 278208 })))
+  end)
 end)

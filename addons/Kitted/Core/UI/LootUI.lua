@@ -158,6 +158,29 @@ function LootUI.WantHeight(rows)
   return 36 + 10 + 16 + rows * 58 + 10 + 32 + 10 + 2
 end
 
+-- ----------------------------------------------------------------------------------------------------- Trade
+
+LootUI.TRADE_H = 40
+
+-- TradeStrip(t) -> the strip under the game's trade window (board "Trade"); t = { id } the next item to put in
+function LootUI.TradeStrip(t)
+  return {
+    id = "trade",
+    type = "box",
+    props = { fill = "bg", line = "frame", layout = "row", gap = 8, padX = 8 },
+    children = {
+      text("trade.l", "Next:", nil, { color = "dim" }),
+      { id = "trade.item", type = "itemlink", props = { id = t.id }, meta = { grow = 1 } },
+      {
+        id = "trade.put",
+        type = "button",
+        props = { label = "Put it in", variant = "primary", action = "tradePut" },
+        meta = { w = 80 },
+      },
+    },
+  }
+end
+
 -- --------------------------------------------------------------------------------------------------- Council
 
 -- c.left = { title, groups = { { boss, items = { { key, id, sub, picked } } } }, more? }

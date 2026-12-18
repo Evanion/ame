@@ -1795,12 +1795,47 @@ BOARDS["Log.dc.html"] = (
 )
 
 # rows of the canvas, left to right; each row starts below the tallest board above it, so no two boards overlap
+
+def trade_slot(name=None, quality=None):
+    inner = item(name, quality, 28) if name else ""
+    return (
+        f'<div style="height: 36px; display: flex; align-items: center; padding: 0 6px; background: #111111; '
+        f'border: 1px solid #444444; font-size: 12px">{inner}</div>'
+    )
+
+
+BOARDS["Trade.dc.html"] = (
+    "Loot: trading awarded items to their winner",
+    600,
+    360,
+    '<div style="display: flex; gap: 24px; padding: 16px; align-items: flex-start">'
+    '<div style="display: flex; flex-direction: column; gap: 6px; flex: none; width: 300px">'
+    + game_panel(
+        "Trade · Wren",
+        trade_slot("Lord's Crest", "uncommon") + trade_slot() + trade_slot() + trade_slot(),
+        w=300,
+    )
+    + f'<div style="height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; '
+    f'padding: 0 8px; background: {BG}; border: 1px solid {FRAME}; font-size: 12px; color: {SOFT}">'
+    f'<span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px">'
+    f'<span style="color: {DIM}">Next:</span>' + item("Stranglevine", "uncommon") + "</span>"
+    + button("Put it in", "primary")
+    + "</div></div>"
+    f'<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; line-height: 16px; color: {SOFT}; '
+    'font-size: 12px">'
+    f'<div style="font-weight: 600; color: {HEADING}">Under the game\'s trade window</div>'
+    "<div>When the winner opens a trade, Kitted puts in every item awarded to them, as if you right-clicked each "
+    "in your bags. An item the game does not take stays on the strip: a click puts it in.</div>"
+    "<div>The strip shows while awarded items are left for this player, and closes with the trade.</div>"
+    "</div></div>",
+)
+
 ROWS = [
     ["Main.dc.html", "Slot.dc.html", "Enchant.dc.html", "Loadouts.dc.html", "Rename.dc.html"],
     ["Tooltip.dc.html", "Bags.dc.html", "Options.dc.html"],
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html"],
-    ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html"],
+    ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html", "Trade.dc.html"],
 ]
 GAP_X, GAP_Y = 80, 140  # the canvas draws each board's title above it
 LAYOUT, _y = {}, 0
