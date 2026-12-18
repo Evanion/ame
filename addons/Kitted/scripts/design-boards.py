@@ -1537,8 +1537,8 @@ WANT_BODY = (
     + want_row("Seed of Eternity", "epic", "Trinket", "Royal Seal of Eldre'Thalas", "rare", 50, boss="Anara Chillwind")
     + want_row("Moonwoven Leggings", "epic", "Legs", "Wildheart Kilt", "rare", 50, "Want", boss="Elder Minderel")
     + want_row("Featherstorm Longbow", "epic", "Ranged", None, None, 30, "Pass", boss="Tracker Stillwind")
-    + f'<div style="height: 16px; color: {DIM}">Only items you can use are listed. An officer awards each one; its '
-    "price comes off your EP/GP only if it goes to you.</div>"
+    + f'<div style="height: 16px; color: {DIM}">Your priority <span style="color: {TEXT}">2.91</span> '
+    "(1250 EP / 430 GP). You pay an item's GP only if an officer gives it to you.</div>"
 )
 
 BOARDS["Want.dc.html"] = (
@@ -1676,11 +1676,12 @@ PRICES_BODY = (
         [
             price_row("Two-handed weapon", 100),
             price_row("One-handed, main hand", 60),
-            price_row("Head, chest, legs", 50, "tier tokens: their slot's"),
+            price_row("Head, chest, legs", 50),
             price_row("Trinket", 50),
             price_row("Shoulders, hands, feet, waist", 40),
             price_row("Wrist, neck, back, ring", 30),
             price_row("Off hand, shield, ranged, relic", 30),
+            price_row("Tier tokens, other items", 50),
         ],
     )
     + "</div>"
@@ -1696,6 +1697,11 @@ PRICES_BODY = (
     )
     + '<div style="display: flex; gap: 6px"><input type="text" placeholder="Shift-click an item" '
     'aria-label="Item" style="flex: 1">' + button("Add") + "</div>"
+    + f'<div style="height: 24px; display: flex; align-items: center; gap: 8px; margin-top: 6px">'
+    f'<span style="color: {TEXT}">Loot council</span>' + dropdown("Officer and above", 170)
+    + f'<span style="color: {DIM}">Base GP</span>'
+    '<input type="text" aria-label="Base GP" value="100" style="width: 50px; text-align: right">'
+    + "</div>"
     + "</div></div>"
     + f'<div style="height: 24px; flex: none; display: flex; align-items: center; justify-content: space-between">'
     f'<span style="color: {DIM}">Only officers can change prices. Saving sends them to the officers online; '
@@ -1711,13 +1717,87 @@ BOARDS["Prices.dc.html"] = (
                 "Prices v3 · saved by Thistlewren, 2026-12-18", "In step with 2 officers", W + 80, H),
 )
 
+def stand_row(name, cls, ep, gp, spec, share, pick=False):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}">'
+        + cell(0, f'<span style="color: {CLASS[cls]}">{name}</span>', grow=True)
+        + cell(50, f"{ep}", SOFT, "right")
+        + cell(44, f"{gp}", SOFT, "right")
+        + cell(54, f'{ep / gp:.2f}', TEXT, "right")
+        + cell(160, dropdown(spec + (" · officers" if pick else f" · {share}"), 152), align="right")
+        + "</div>"
+    )
+
+
+def log_row(when, who, what, undone=False):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}; opacity: {0.45 if undone else 1}">'
+        + cell(66, when, DIM)
+        + cell(80, who, DIM)
+        + cell(0, what, TEXT, grow=True)
+        + cell(40, "" if undone else '<a href="#">Undo</a>', align="right")
+        + "</div>"
+    )
+
+
+LOG_BODY = (
+    '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
+    f'<span style="color: {TEXT}">EP to the raid</span>'
+    '<input type="text" aria-label="EP" value="10" style="width: 50px; text-align: right">'
+    '<input type="text" aria-label="Note" placeholder="What for: a boss, on time" style="width: 200px">'
+    + button("Give", "primary")
+    + '<span style="flex: 1"></span>'
+    + f'<span style="color: {TEXT}">Decay</span>'
+    '<input type="text" aria-label="Decay" value="10" style="width: 40px; text-align: right">'
+    f'<span style="color: {DIM}">%</span>' + button("Decay everyone")
+    + button("Export")
+    + "</div>"
+    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+    '<div style="width: 470px; flex: none; display: flex; flex-direction: column; gap: 6px">'
+    f'<div style="height: 16px; font-weight: 600; color: {HEADING}">Standings</div>'
+    + table(
+        cell(0, "Player", grow=True) + cell(50, "EP", align="right") + cell(44, "GP", align="right")
+        + cell(54, "Priority", align="right") + cell(160, "Raid spec", align="right"),
+        [
+            stand_row("Orwyn", "PALADIN", 860, 240, "Holy", "3 of 8", True),
+            stand_row("Brannoc", "PRIEST", 980, 310, "Holy", "7 of 10"),
+            stand_row("Thistlewren", "DRUID", 1250, 430, "Restoration", "11 of 11"),
+            stand_row("Velise", "SHAMAN", 1105, 520, "Restoration", "9 of 9"),
+        ],
+    )
+    + "</div>"
+    '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">'
+    f'<div style="height: 16px; font-weight: 600; color: {HEADING}">Log</div>'
+    + table(
+        cell(66, "When") + cell(80, "Officer") + cell(0, "What", grow=True) + cell(40, ""),
+        [
+            log_row("Thu 22:41", "Thistlewren", item("Seed of Eternity", "epic", 14, 4) + "&nbsp;Brannoc, 50 GP"),
+            log_row("Thu 22:40", "Maelis", item("Moonwoven Leggings", "epic", 14, 4) + "&nbsp;Velise, 50 GP", True),
+            log_row("Thu 22:40", "Maelis", "Undo: Velise's award"),
+            log_row("Thu 22:05", "Thistlewren", "10 EP to 25: Anara Chillwind"),
+            log_row("Thu 20:00", "Thistlewren", "10 EP to 24: on time"),
+            log_row("Mon 00:00", "Maelis", "Decay 10%"),
+            log_row("Sun 19:12", "Maelis", "Orwyn's raid spec: Holy"),
+        ],
+    )
+    + "</div></div>"
+)
+
+BOARDS["Log.dc.html"] = (
+    "Loot log: standings, EP to the raid, decay, every entry with undo (officers)",
+    W + 200,
+    H,
+    loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Log", LOG_BODY,
+                "214 entries, in step with 2 officers", "Base GP 100", W + 200, H),
+)
+
 # rows of the canvas, left to right; each row starts below the tallest board above it, so no two boards overlap
 ROWS = [
     ["Main.dc.html", "Slot.dc.html", "Enchant.dc.html", "Loadouts.dc.html", "Rename.dc.html"],
     ["Tooltip.dc.html", "Bags.dc.html", "Options.dc.html"],
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html"],
-    ["Want.dc.html", "Council.dc.html", "Prices.dc.html"],
+    ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html"],
 ]
 GAP_X, GAP_Y = 80, 140  # the canvas draws each board's title above it
 LAYOUT, _y = {}, 0
