@@ -14,6 +14,7 @@
 embeds.xml
 Core\Init.lua
 Core\Stats.lua
+Core\Raids.lua
 Core\Pawn.lua
 Core\Scales.lua
 Core\Items.lua

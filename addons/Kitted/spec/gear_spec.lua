@@ -2,6 +2,7 @@ local load = require("spec.helpers.load")
 
 local CORE = {
   "Core/Stats.lua",
+  "Core/Raids.lua",
   "Core/Pawn.lua",
   "Core/Scales.lua",
   "Core/Items.lua",
@@ -107,6 +108,21 @@ describe("Gear.Compare", function()
     assert.equals(30, adding(3).delta)
     assert.equals(80, adding(4).delta)
     assert.equals(0, adding(5).delta)
+  end)
+
+  it("counts stats against a creature type as often as the phase's bosses are it", function()
+    local raids = { a = { p = 1, b = { { 6 }, { 6 }, { 6, 1 }, { 3 } } }, later = { p = 2, b = { { 8 } } } }
+    local share = ns.Raids.Share(raids, 1)
+    assert.near(2.5 / 4, share[6], 1e-9)
+    assert.near(0.5 / 4, share[1], 1e-9)
+    assert.is_nil(share[8])
+    local against = ns.Raids.Against({ [6] = { [0] = 40 }, [8] = { [0] = 100 } }, share)
+    assert.near(25, against.strength, 1e-9)
+    local bonuses = ns.Gear.Bonuses({
+      raids = raids,
+      setBonuses = { [300] = { [4] = { st = { [0] = 10 }, mob = { [6] = { [0] = 8 } } } } },
+    })
+    assert.near(15, bonuses[300][4].strength, 1e-9)
   end)
 
   it("refuses an item that has no slot", function()

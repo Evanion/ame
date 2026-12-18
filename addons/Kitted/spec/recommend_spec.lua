@@ -2,6 +2,7 @@ local load = require("spec.helpers.load")
 
 local CORE = {
   "Core/Stats.lua",
+  "Core/Raids.lua",
   "Core/Pawn.lua",
   "Core/Scales.lua",
   "Core/Items.lua",

@@ -186,6 +186,14 @@ def item(i, npcs):
     st = stats_of(i.get("scalingOptions"))
     if st:
         out["st"] = st
+    mob = {}  # stats against a creature type: { type: { stat: value } }
+    for row in base.get("mobTypeStats", []):
+        for t in row.get("mobTypes", []):
+            for k, v in row.get("stats", {}).items():
+                if v:
+                    mob.setdefault(t, {})[int(k)] = mob.get(t, {}).get(int(k), 0) + v
+    if mob:
+        out["mob"] = mob
     if base.get("weaponSkills"):
         out["ws"] = base["weaponSkills"]
     if i.get("classAllowlist"):
@@ -613,6 +621,9 @@ def main():
           "Item set id -> pieces -> stats (WoWSims' Stat numbers; x: part of it is not scored).")
     write("Loadouts", "loadouts", loadouts, "WoWSims' gear sets: spec, name, slot -> item and enchant.")
     write("Scales", "scales", scales, "WoWSims' stat weights (EP): spec, name, Stat -> weight, PseudoStat -> weight.")
+    raids = {k: numeric({f: x for f, x in v.items() if not f.startswith("_")})
+             for k, v in over.get("raids", {}).items() if not k.startswith("_")}
+    write("Raids", "raids", raids, "Raid -> name, phase, its bosses' creature types (scripts/data-overrides.json).")
     write("Meta", "meta", {k: v for k, v in meta.items()}, "Where the data came from.")
     for path, miss in missing_all.items():
         print(f"warning: {path}: no id for {', '.join(miss)}", file=sys.stderr)

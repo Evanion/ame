@@ -5,6 +5,7 @@ local load = require("spec.helpers.load")
 local FILES = {
   "Core/Init.lua",
   "Core/Stats.lua",
+  "Core/Raids.lua",
   "Core/Pawn.lua",
   "Core/Scales.lua",
   "Core/Items.lua",

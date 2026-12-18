@@ -55,6 +55,7 @@ function Items.FromData(id, row)
     quality = row.q,
     level = row.l,
     stats = ns.Stats.FromData(row.st),
+    against = row.mob, -- { [creature type] = stats } that count only against that type (Core/Raids.lua)
     setId = row.set,
     unique = row.u or false,
     effects = row.fx,

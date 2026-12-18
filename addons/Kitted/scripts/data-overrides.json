@@ -1118,5 +1118,98 @@
       "n": "Lesser Arcanum of Voracity"
     },
     "_arcanums": "Burning Steppes' head and leg arcanums: WoWSims names them Lesser Arcane Amalgamation; the items are these (checked in game)"
+  },
+  "raids": {
+    "_about": "Each phase's raids and their bosses' creature types (MobType: 1 Beast, 2 Demon, 3 Dragonkin, 4 Elemental, 5 Giant, 6 Humanoid, 7 Mechanical, 8 Undead), from Forever's NPC tooltips, else Warcraft Tavern's guides. A fight of several types counts each type equally. A boss whose type is unknown is left out (Barrow Deeps' Umbrinoth).",
+    "onyxia": {
+      "n": "Onyxia's Lair",
+      "p": 1,
+      "b": [
+        [
+          3
+        ]
+      ]
+    },
+    "hyjal": {
+      "n": "Hyjal Summit",
+      "p": 1,
+      "_bosses": "Bandalar, Ancient of Decay, Time-Lost Battalion, Sylvestris Dusksong (and a beast), Old Gloomlurker, Gharalis, Kathris, Anara Chillwind, Elder Minderel, Tracker Stillwind, Council of Thorns, Nythus, The Wild King",
+      "b": [
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          6,
+          2,
+          4,
+          3
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          4
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ],
+        [
+          6
+        ],
+        [
+          6
+        ],
+        [
+          6
+        ],
+        [
+          6
+        ],
+        [
+          3
+        ],
+        [
+          6
+        ]
+      ]
+    },
+    "barrow": {
+      "n": "Barrow Deeps",
+      "p": 1,
+      "_bosses": "Chillhowl, Elder Tangleclaw, Khalith, Well of Sorrow, Amethrax, Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow",
+      "b": [
+        [
+          1
+        ],
+        [
+          6
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ]
+    }
   }
 }

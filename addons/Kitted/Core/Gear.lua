@@ -37,10 +37,15 @@ Gear.SLOTS = {
 
 local DPS_STAT = { [16] = "mainHandDps", [17] = "offHandDps", [18] = "rangedDps" }
 
--- ItemScore(scale, item, slot) -> its stats under the scale, its weapon damage under the slot's weight, and the
--- estimated value of its effects (Core/Procs.lua); the effects part is also returned on its own
+-- ItemScore(scale, item, slot) -> its stats under the scale (those against a creature type as often as the phase's
+-- bosses are it), its weapon damage under the slot's weight, and the estimated value of its effects (Core/Procs.lua);
+-- the effects part is also returned on its own
 function Gear.ItemScore(scale, item, slot)
   local score = ns.Scales.Score(scale, item.stats)
+  if item.against and ns.Raids then -- stats against a creature type, as often as the phase's bosses are it
+    item.againstStats = item.againstStats or ns.Raids.Against(item.against, ns.Raids.Current())
+    score = score + ns.Scales.Score(scale, item.againstStats)
+  end
   local dpsWeight = item.dps and DPS_STAT[slot] and scale.weights[DPS_STAT[slot]]
   if dpsWeight then
     score = score + item.dps * dpsWeight
@@ -225,7 +230,8 @@ function Gear.Compare(scale, gear, item, bonuses, canDualWield, mains)
 end
 
 -- Bonuses(data) -> { [setId] = { [pieces] = stats } } from Kitted_Data.setBonuses (WoWSims' set bonus spells, the
--- stat part of each: a bonus that changes a spell or procs counts nothing), in Kitted's stat names; read once
+-- stat part of each: a bonus that changes a spell or procs counts nothing; one against a creature type counts as
+-- often as the phase's bosses are it), in Kitted's stat names; read once
 local bonusCache
 function Gear.Bonuses(data)
   if not bonusCache then
@@ -233,8 +239,14 @@ function Gear.Bonuses(data)
     for setId, rows in pairs(data and data.setBonuses or {}) do
       for pieces, row in pairs(rows) do
         if row.st then
+          local stats = ns.Stats.FromData(row.st)
+          if row.mob and ns.Raids then
+            for stat, v in pairs(ns.Raids.Against(row.mob, ns.Raids.Share(data.raids, ns.Raids.PHASE))) do
+              stats[stat] = (stats[stat] or 0) + v
+            end
+          end
           bonusCache[setId] = bonusCache[setId] or {}
-          bonusCache[setId][pieces] = ns.Stats.FromData(row.st)
+          bonusCache[setId][pieces] = stats
         end
       end
     end

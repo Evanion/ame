@@ -16,5 +16,6 @@ Generated\Zones.lua
 Generated\Factions.lua
 Generated\SetProcs.lua
 Generated\SetBonuses.lua
+Generated\Raids.lua
 Generated\Loadouts.lua
 Generated\Scales.lua
