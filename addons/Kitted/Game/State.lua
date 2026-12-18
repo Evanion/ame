@@ -223,7 +223,7 @@ function State.Scale(ref)
   end
   local kind, rest = ref:match("^(%a+):(.+)$")
   if kind == "kitted" then
-    return ns.Scales.Default(tonumber(rest))
+    return ns.Scales.Default(tonumber(rest) or rest)
   elseif kind == "wowsims" then
     local row = KittedData and KittedData.scales and KittedData.scales[rest]
     return row and ns.Scales.FromData(row) or nil
@@ -243,9 +243,11 @@ function State.ScaleRefs(class)
     specs[spec] = info.class == class or nil
   end
   local out = {}
-  for spec in pairs(specs) do
-    if ns.Scales.DEFAULTS[spec] then
-      out[#out + 1] = { ref = "kitted:" .. spec, name = ns.Specs.Name(spec), spec = spec, source = "kitted" }
+  for key in pairs(ns.Scales.DEFAULTS) do
+    local spec = tonumber(tostring(key):match("^%d+"))
+    if specs[spec] then
+      local name = key == spec and ns.Specs.Name(spec) or ns.Scales.Default(key).name:gsub("^Kitted ", "")
+      out[#out + 1] = { ref = "kitted:" .. key, name = name, spec = spec, source = "kitted" }
     end
   end
   for key, row in pairs(KittedData and KittedData.scales or {}) do
@@ -276,33 +278,21 @@ function State.ScaleRefs(class)
   return out
 end
 
--- DefaultRef(spec) -> the reference of the scale a spec gets when the player has picked none
-function State.DefaultRef(spec)
+-- DefaultRef(spec, tree) -> the reference of the scale a spec gets when the player has picked none: theirs for the
+-- spec, else Kitted's default by the talent tree (Scales.DefaultRef)
+function State.DefaultRef(spec, tree)
   if KittedDB.scales and KittedDB.scales[spec] then
     return "own:" .. (KittedDB.scales[spec].name or "")
   end
-  if ns.Scales.DEFAULTS[spec] then
-    return "kitted:" .. spec
-  end
-  local keys = {}
-  for key, row in pairs(KittedData and KittedData.scales or {}) do
-    if row.spec == spec then
-      keys[#keys + 1] = key
-    end
-  end
-  table.sort(keys)
-  local preferred = ns.Scales.PREFERRED[spec]
-  if preferred and KittedData.scales[preferred] then
-    return "wowsims:" .. preferred
-  end
-  return keys[1] and "wowsims:" .. keys[1] or nil
+  return ns.Scales.DefaultRef(spec, tree, KittedData and KittedData.scales)
 end
 
 -- ScaleFor(spec, picked) -> the scale the player put on the set or talent group, else the spec's default
 -- with what the talents of the group scored as that spec, and the race, change (Core/Talents.lua)
 function State.ScaleFor(spec, picked)
-  local scale = State.Scale(picked) or State.Scale(State.DefaultRef(spec))
-  return ns.Talents.Apply(scale, State.Known(State.GroupFor(spec)), State.Race())
+  local group = State.GroupFor(spec)
+  local scale = State.Scale(picked) or State.Scale(State.DefaultRef(spec, State.Tree(group)))
+  return ns.Talents.Apply(scale, State.Known(group), State.Race())
 end
 
 -- Users() -> who is scored with what: each equipment set and talent group, its spec and scale, and whether Kitted
@@ -321,7 +311,7 @@ function State.Users()
         who = name,
         kind = "equipment set",
         spec = spec,
-        scale = pick.scale or (spec and State.DefaultRef(spec)),
+        scale = pick.scale or (spec and State.DefaultRef(spec, State.Tree(State.GroupFor(spec)))),
         guessed = pick.spec == nil,
       }
     end
@@ -338,7 +328,7 @@ function State.Users()
       kind = ("talents, %d/%d/%d"):format(points[1], points[2], points[3])
         .. (group == who.group and " \194\183 active" or ""),
       spec = spec,
-      scale = pick.scale or (spec and State.DefaultRef(spec)),
+      scale = pick.scale or (spec and State.DefaultRef(spec, tree)),
       guessed = pick.spec == nil,
     }
   end
