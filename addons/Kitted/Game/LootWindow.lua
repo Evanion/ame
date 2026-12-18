@@ -541,6 +541,13 @@ function LootWindow.Toggle()
   end
 end
 
+-- ShowCouncil(): the council window open (an officer when the loot master offers items)
+function LootWindow.ShowCouncil()
+  if not (LootWindow.councilFrame and LootWindow.councilFrame:IsShown()) then
+    LootWindow.Toggle()
+  end
+end
+
 function council.close()
   LootWindow.councilFrame:Hide()
 end

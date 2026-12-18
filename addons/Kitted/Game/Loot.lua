@@ -20,7 +20,7 @@ local function now()
 end
 
 function Loot.Me()
-  return UnitName("player")
+  return Comm.Name(UnitName("player"))
 end
 
 function Loot.DB()
@@ -71,8 +71,7 @@ function Loot.UnitOf(name)
   end
   for i = 1, n do
     local unit = prefix .. i
-    local who, realm = UnitName(unit)
-    if who and (who == name or Comm.Name(who .. "-" .. (realm or "")) == name or Comm.Name(who) == name) then
+    if Comm.Name(UnitName(unit)) == name then
       return unit
     end
   end
@@ -120,7 +119,7 @@ function Loot.Raid()
     local me = Loot.Me()
     names[1], classes[me] = me, select(2, UnitClass("player"))
     for i = 1, (GetNumSubgroupMembers and GetNumSubgroupMembers() or 0) do
-      local name = UnitName("party" .. i)
+      local name = Comm.Name(UnitName("party" .. i))
       if name then
         names[#names + 1], classes[name] = name, select(2, UnitClass("party" .. i))
       end
@@ -487,6 +486,9 @@ Comm.On("O", function(w, sender)
   end
   if ns.LootWindow then
     ns.LootWindow.Offered(old or s)
+    if Loot.IsCouncil() then
+      ns.LootWindow.ShowCouncil() -- the other officers see the answers come in, and vote
+    end
   end
   changed()
 end)
@@ -666,7 +668,7 @@ end
 
 -- the items awarded to the player the loot master trades with go into the trade window
 local function onTrade()
-  local partner = UnitName("NPC")
+  local partner = Comm.Name(UnitName("NPC"))
   if not partner then
     return
   end
