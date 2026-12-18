@@ -78,7 +78,12 @@ jobs:
       # The zip, built as a release builds it: a file a TOC or embeds.xml loads but the zip leaves out fails here, on
       # the pull request, instead of at release time (AME 0.7.0 lost its CurseForge upload that way).
       - name: Build the zip
-        run: bash ../../tools/package.sh "${{ matrix.addon }}" 0.0.0-ci
+        run: |
+          bash ../../tools/package.sh "${{ matrix.addon }}" 0.0.0-ci
+          # ADA Data is in ADA's folder, and released on its own
+          if [ -d "${{ matrix.addon }}_Data" ]; then
+            bash ../../tools/package.sh "${{ matrix.addon }}/${{ matrix.addon }}_Data" 0.0.0-ci
+          fi
 
   # one required check for the whole matrix: its jobs are named after the addons
   lint-and-test:

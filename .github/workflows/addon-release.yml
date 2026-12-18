@@ -1,0 +1,115 @@
+name: Addon releases
+
+# The releases of ADA, ADA Data, LOLA, ROSE and NORA, each on its own version, straight from main (AME has release
+# branches: release.yml; its crafting data: crafting-data-release.yml).
+#   1. Every push to main runs release-please, which keeps one release pull request open per addon that has changes
+#      for its players: the next version, its CHANGELOG.md entry and the TOC's version.
+#   2. Merging an addon's pull request is its release: release-please tags it (ada-v0.1.0) and makes the GitHub release.
+#   3. publish checks the tagged commit (luacheck, busted), builds the zip (tools/package.sh), uploads it to the
+#      CurseForge project in the addon's TOC (tools/upload.py) and attaches it to the GitHub release.
+#   Run it by hand (Run workflow, with a tag) to publish a tag whose upload failed.
+#
+# Config: release-please-addons.json. Secrets: RELEASE_PLEASE_TOKEN, CURSEFORGE_CI_API_TOKEN (as in release.yml).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Publish this existing tag (ada-v0.1.0) again: build, upload, attach"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: addon-releases
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    outputs:
+      releases: ${{ steps.matrix.outputs.releases }}
+    steps:
+      - id: rp
+        if: github.event_name == 'push'
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          target-branch: main
+          config-file: release-please-addons.json
+          manifest-file: .release-please-addons-manifest.json
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - id: matrix
+        env:
+          OUTPUTS: ${{ toJSON(steps.rp.outputs) }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          releases=$(python3 tools/release-matrix.py)
+          echo "releases: $releases"
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.releases != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # in order: ADA Data before ADA, which requires it
+      matrix:
+        release: ${{ fromJSON(needs.release-please.outputs.releases) }}
+    name: publish ${{ matrix.release.tag }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ matrix.release.tag }}
+      VERSION: ${{ matrix.release.version }}
+      ADDON_PATH: ${{ matrix.release.path }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ matrix.release.tag }}
+
+      - name: Install Lua 5.1, busted, luacheck, subversion
+        run: |
+          sudo apt-get update
+          # subversion: some libraries come from WowAce's SVN (scripts/fetch-libs.sh)
+          sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks subversion zip
+          sudo luarocks --lua-version=5.1 install busted
+          sudo luarocks --lua-version=5.1 install luacheck
+
+      - name: Check the tagged commit
+        run: |
+          # ADA Data is checked with ADA, whose folder it is in
+          cd "$(cut -d/ -f1,2 <<<"$ADDON_PATH")"
+          bash scripts/fetch-libs.sh
+          luacheck .
+          busted
+
+      - name: Release notes and type
+        id: notes
+        run: |
+          case "$VERSION" in
+            *-alpha*) type=alpha ;;
+            *-beta*) type=beta ;;
+            *) type=release ;;
+          esac
+          gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          echo "type=$type" >> "$GITHUB_OUTPUT"
+
+      - name: Build the zip
+        run: bash tools/package.sh "${ADDON_PATH#addons/}" "$VERSION"
+
+      - name: Upload to CurseForge
+        env:
+          CURSEFORGE_CI_API_TOKEN: ${{ secrets.CURSEFORGE_CI_API_TOKEN }}
+          TYPE: ${{ steps.notes.outputs.type }}
+        run: python3 tools/upload.py "${ADDON_PATH#addons/}" "$VERSION" "$TYPE" "$RUNNER_TEMP/notes.md"
+
+      - name: Attach the zip to the GitHub release
+        run: gh release upload "$TAG" "$ADDON_PATH/dist/$(basename "$ADDON_PATH")-$VERSION.zip" --clobber
