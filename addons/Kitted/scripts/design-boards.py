@@ -1700,7 +1700,7 @@ def add_slot():
     """The end of the item list: where an Alt-clicked item goes"""
     return (
         f'<div style="height: 30px; flex: none; box-sizing: border-box; display: flex; align-items: center; '
-        f'justify-content: center; border: 1px dashed {CONTROL_LINE}; font-size: 11px; color: {DIM}">'
+        f'justify-content: center; background: {BG}; border: 1px solid {CONTROL_LINE}; font-size: 11px; color: {DIM}">'
         "Alt-click an item in your bags or a boss's loot</div>"
     )
 

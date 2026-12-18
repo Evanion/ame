@@ -333,6 +333,68 @@ local function wanterRow(i, r, officer)
   }
 end
 
+-- the end of the item list: where an Alt-clicked item goes
+local function addSlot(id)
+  return {
+    id = id,
+    type = "box",
+    props = { fill = "bg", line = "controlLine", layout = "row", padX = 8 },
+    meta = { h = 30 },
+    children = {
+      text(id .. ".t", "Alt-click an item in your bags or a boss's loot", { grow = 1 }, {
+        color = "dim",
+        size = 11,
+        justify = "CENTER",
+      }),
+    },
+  }
+end
+
+-- the loot master's controls under the item list, in one panel: its state or settings (rows), then the main
+-- action across it, and the two lesser ones side by side under that; buttons = { label, action, off?, tip? }
+local function handOut(id, rows, main, lesser)
+  local kids = {}
+  for _, r in ipairs(rows) do
+    kids[#kids + 1] = r
+  end
+  if #rows > 0 then
+    kids[#kids + 1] =
+      { id = id .. ".rule", type = "box", props = { fill = "lineSoft", line = "lineSoft" }, meta = { h = 1 } }
+  end
+  kids[#kids + 1] = {
+    id = id .. ".main",
+    type = "button",
+    props = { label = main.label, variant = "primary", action = main.action, off = main.off, tip = main.tip },
+    meta = { h = 24 },
+  }
+  local two = {}
+  for i, b in ipairs(lesser) do
+    two[i] = {
+      id = id .. ".b" .. i,
+      type = "button",
+      props = { label = b.label, action = b.action, off = b.off, tip = b.tip },
+      meta = { grow = 1 },
+    }
+  end
+  kids[#kids + 1] = { id = id .. ".two", type = "row", props = { gap = 6 }, meta = { h = 24 }, children = two }
+  return {
+    id = id,
+    type = "box",
+    props = { fill = "panel", line = "line", layout = "column", gap = 6, padX = 8, padY = 8 },
+    meta = { h = 16 + 24 + 6 + 24 + #rows * 30 + (#rows > 0 and 7 or 0) + 2 },
+    children = kids,
+  }
+end
+
+-- a labelled row in the hand-out panel
+local function handRow(id, label, kids, h)
+  local children = { text(id .. ".l", label, { grow = 1 }, { color = "dim" }) }
+  for _, k in ipairs(kids) do
+    children[#children + 1] = k
+  end
+  return { id = id, type = "row", props = { gap = 6, align = "center" }, meta = { h = h or 24 }, children = children }
+end
+
 local function councilBody(c)
   local left = { text("c.l.t", c.left.title, { h = 16 }, { color = "text" }) }
   for gi, g in ipairs(c.left.groups) do
@@ -357,50 +419,31 @@ local function councilBody(c)
   if c.left.more then
     left[#left + 1] = text("c.l.more", c.left.more, { h = 16 }, { color = "dim", size = 11 })
   end
+  left[#left + 1] = addSlot("c.l.add")
   left[#left + 1] = { id = "c.l.gap", type = "column", meta = { grow = 1 } }
-  left[#left + 1] = text(
-    "c.l.alt",
-    "Alt-click an item in your bags to add it",
-    { h = 16 },
-    { color = "dim", size = 11 }
-  )
-  if c.closes then -- the loot master's open offer: the time left, and closing it early
-    left[#left + 1] = {
-      id = "c.l.close",
-      type = "row",
-      props = { gap = 6 },
-      meta = { h = 24 },
-      children = {
-        text("c.l.close.t", "Answers close in " .. c.closes, { grow = 1 }, { color = "dim" }),
-        { id = "c.l.close.b", type = "button", props = { label = "Close now", action = "closeNow" } },
-      },
-    }
-  end
   if c.canOffer then
-    left[#left + 1] = {
-      id = "c.l.btns",
-      type = "row",
-      props = { gap = 6 },
-      meta = { h = 24 },
-      children = {
-        {
-          id = "c.l.offer",
-          type = "button",
-          props = {
-            label = "Offer all to the raid",
-            variant = "primary",
-            action = "offer",
-            off = c.offerOff,
-            tip = c.offerTip,
-          },
+    local rows = {}
+    if c.closes then -- the loot master's open offer: the time left
+      rows[1] = {
+        id = "c.l.state",
+        type = "column",
+        props = { gap = 4 },
+        meta = { h = 24 },
+        children = {
+          handRow("c.l.close", "Answers close in", { text("c.l.close.t", c.closes, nil, { color = "text" }) }, 16),
+          { id = "c.l.meter", type = "meter", props = { value = c.closesShare or 0 }, meta = { h = 4 } },
         },
-        {
-          id = "c.l.again",
-          type = "button",
-          props = { label = "Offer again", action = "offerAgain", off = c.againOff },
-        },
-      },
-    }
+      }
+    end
+    left[#left + 1] = handOut(
+      "c.l.hand",
+      rows,
+      { label = "Offer all to the raid", action = "offer", off = c.offerOff, tip = c.offerTip },
+      {
+        { label = "Offer again", action = "offerAgain", off = c.againOff },
+        { label = "Close now", action = "closeNow", off = not c.closes },
+      }
+    )
   end
   local right
   if c.sel then
@@ -834,20 +877,10 @@ function LootUI.RollsBody(r)
   if r.left.more then
     left[#left + 1] = text("r.l.more", r.left.more, { h = 16 }, { color = "dim", size = 11 })
   end
+  left[#left + 1] = addSlot("r.l.add")
   left[#left + 1] = { id = "r.l.gap", type = "column", meta = { grow = 1 } }
-  left[#left + 1] = text(
-    "r.l.alt",
-    "Alt-click an item in your bags to add and pick it",
-    { h = 16 },
-    { color = "dim", size = 11 }
-  )
-  left[#left + 1] = {
-    id = "r.l.time",
-    type = "row",
-    props = { gap = 6, align = "center" },
-    meta = { h = 24 },
-    children = {
-      text("r.l.time.l", "Roll time", { grow = 1 }, { color = "dim" }),
+  left[#left + 1] = handOut("r.l.hand", {
+    handRow("r.l.time", "Roll time", {
       {
         id = "r.l.time.f",
         type = "field",
@@ -855,15 +888,8 @@ function LootUI.RollsBody(r)
         meta = { w = 40 },
       },
       text("r.l.time.s", "s", nil, { color = "dim" }),
-    },
-  }
-  left[#left + 1] = {
-    id = "r.l.de",
-    type = "row",
-    props = { gap = 6, align = "center" },
-    meta = { h = 24 },
-    children = {
-      text("r.l.de.l", "Disenchanter", { grow = 1 }, { color = "dim" }),
+    }),
+    handRow("r.l.de", "Disenchanter", {
       {
         id = "r.l.de.f",
         type = "dropdown",
@@ -876,24 +902,11 @@ function LootUI.RollsBody(r)
         },
         meta = { w = 120 },
       },
-    },
-  }
-  left[#left + 1] = {
-    id = "r.l.btns",
-    type = "row",
-    props = { gap = 6 },
-    meta = { h = 24 },
-    children = {
-      {
-        id = "r.l.roll",
-        type = "button",
-        props = { label = "Roll", variant = "primary", action = "startRoll", off = r.startOff, tip = r.startTip },
-        meta = { w = 70 },
-      },
-      { id = "r.l.close", type = "button", props = { label = "Close now", action = "closeRoll", off = r.closeOff } },
-      { id = "r.l.again", type = "button", props = { label = "Roll again", action = "rollAgain", off = r.againOff } },
-    },
-  }
+    }),
+  }, { label = "Roll", action = "startRoll", off = r.startOff, tip = r.startTip }, {
+    { label = "Roll again", action = "rollAgain", off = r.againOff },
+    { label = "Close now", action = "closeRoll", off = r.closeOff },
+  })
   local right
   if r.sel then
     local rows = {}
