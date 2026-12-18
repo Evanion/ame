@@ -156,6 +156,102 @@ describe("LOLA", function()
     assert.equal(placed, #points) -- one dragged elsewhere stays there
   end)
 
+  it("draws the loot window once more when a roll's time is up, and then rests", function()
+    local W, open, drawn, tick = ns.LootWindow, {}, 0, nil
+    ns.LootRolls.Open = function()
+      return open
+    end
+    ns.Loot.Latest = function() end
+    W.HookLinks = function() end
+    W.councilFrame = {
+      IsShown = function()
+        return false
+      end,
+      Show = function() end,
+      SetScript = function(_, _, fn)
+        tick = fn
+      end,
+    }
+    W.Toggle()
+    W.Refresh = function()
+      drawn = drawn + 1
+    end
+    tick(W.councilFrame, 1.1)
+    assert.equal(1, drawn)
+    open = nil -- the closing second passes
+    tick(W.councilFrame, 1.1)
+    assert.equal(2, drawn)
+    tick(W.councilFrame, 1.1)
+    assert.equal(2, drawn)
+    -- a council offer the same way
+    _G.GetServerTime = function()
+      return 1000
+    end
+    local offer = { owner = ns.Loot.Me(), closes = GetServerTime() + 60, t = GetServerTime() }
+    ns.Loot.Latest = function()
+      return offer
+    end
+    tick(W.councilFrame, 1.1)
+    offer.closes = GetServerTime() - 5
+    tick(W.councilFrame, 1.1)
+    assert.equal(4, drawn)
+    tick(W.councilFrame, 1.1)
+    assert.equal(4, drawn)
+  end)
+
+  it("readies the Rolls tab for the next step when a roll's time is up", function()
+    local W, LR, now = ns.LootWindow, ns.LootRolls, 1000
+    local shown
+    _G.GetServerTime = function()
+      return now
+    end
+    _G.C_Item = _G.C_Item or {}
+    _G.LOLA_DB = {}
+    local roll = { key = "a", id = 1, t = 1000, closes = 1020, rolls = {}, reserved = {}, boss = "B" }
+    local db = LR.DB()
+    db.rolls = { roll }
+    ns.Loot.Held = function()
+      return { { key = "b", id = 2, boss = "B" } }
+    end
+    ns.Loot.Raid = function()
+      return { "Kaelith" }
+    end
+    ns.Loot.ClassOf = function() end
+    db.disenchanter = "Kaelith"
+    LR.Mode = function()
+      return "rolls"
+    end
+    W.councilFrame = {
+      IsShown = function()
+        return true
+      end,
+    }
+    W.councilRenderer = { Render = function() end }
+    local layout = ns.LootUI.Council
+    ns.LootUI.Council = function(c)
+      shown = c.rolls
+      assert.same({}, ns.Layout.Validate(layout(c)))
+    end
+    W.tab, W.picked = "rolls", "a"
+    W.Refresh()
+    assert.equal("0:20", shown.closes)
+    assert.is_true(shown.startOff and not shown.closeOff)
+    assert.truthy(shown.deOff)
+    now = 1021
+    W.Refresh()
+    assert.is_nil(shown.closes)
+    assert.is_true(shown.closeOff and shown.again)
+    assert.is_false(shown.startOff) -- Roll again
+    assert.falsy(shown.deOff)
+    W.picked = "b"
+    W.Refresh()
+    assert.is_false(shown.again) -- Roll
+    assert.is_false(shown.startOff)
+    W.picked = nil
+    W.Refresh()
+    assert.is_true(shown.startOff and shown.deOff)
+  end)
+
   it("says what is missing on the three tabs that need LOLA Data, and scores nothing without it", function()
     _G.LOLA_Data, ns.GearScoreLive = nil, nil
     for _, tab in ipairs({ "bis", "compare", "scales" }) do

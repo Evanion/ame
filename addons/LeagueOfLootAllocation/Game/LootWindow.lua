@@ -423,14 +423,15 @@ local function rollsState(db)
   local kept, more = capped(groups, count)
   r.left = { title = ("To hand out \194\183 %d items"):format(count), groups = kept, more = more }
   local open = LR.Open()
-  r.startOff = not pickedHeld or open ~= nil
+  r.again = picked ~= nil -- rolled before: the one button rolls it again
+  r.startOff = not (pickedHeld or (picked and not picked.award)) or open ~= nil
+  r.deOff = true -- until an item is picked
   r.startTip = open and "One roll at a time: close this one first." or nil
   r.closeOff = open == nil
   if open then
     r.closes = clock(open.closes - now())
     r.closesShare = (open.closes - now()) / math.max(1, open.closes - open.t)
   end
-  r.againOff = not (picked and not picked.award) or open ~= nil
   local id = (picked and picked.id) or (pickedHeld and pickedHeld.id)
   if not id then
     r.empty = count > 0 and "Pick an item on the left, then Roll: everyone sees it in a raid warning."
@@ -519,9 +520,9 @@ local function rollsState(db)
   -- the disenchanter: for what nobody wants, once its roll is over
   local de = LR.Disenchanter()
   local rolling = open and open.key == LootWindow.picked
-  r.deOff = (picked and picked.award) or rolling or not de
+  r.deOff = (picked and picked.award or rolling or not de) and true or false
   r.deTip = rolling and "Wait for the roll to close."
-    or (not de and (db.disenchanter == "" and "Pick the disenchanter for raid loot, under the items." or ("%s is not in the raid."):format(
+    or (not de and (db.disenchanter == "" and "Pick the disenchanter for raid loot first." or ("%s is not in the raid."):format(
       db.disenchanter
     )))
     or nil
@@ -705,10 +706,6 @@ function council.startRoll()
     ns.LootRolls.Start(LootWindow.picked)
     LootWindow.roller = nil
   end
-end
-
-function council.rollAgain()
-  council.startRoll()
 end
 
 function council.closeRoll()
@@ -986,7 +983,7 @@ local function councilState()
     c.deOff = not officer or it.award ~= nil or not de
     c.deTip = officer
         and not de
-        and (db.disenchanter == "" and "Pick the disenchanter for raid loot, under the items." or ("%s is not in the raid."):format(
+        and (db.disenchanter == "" and "Pick the disenchanter for raid loot first." or ("%s is not in the raid."):format(
           db.disenchanter
         ))
       or nil
@@ -1239,12 +1236,14 @@ function LootWindow.Toggle()
     LootWindow.HookLinks()
     f:SetScript("OnUpdate", function(self, elapsed)
       self.tick = (self.tick or 0) + elapsed
-      if self.tick > 1 then -- the time left on the loot master's offer
+      if self.tick > 1 then -- the time left on the loot master's offer or roll
         self.tick = 0
         local s = Loot.Latest()
-        if (s and s.owner == Loot.Me() and s.closes + 1 >= now()) or ns.LootRolls.Open() then
+        local counting = (s and s.owner == Loot.Me() and s.closes > now()) or ns.LootRolls.Open() ~= nil
+        if counting or self.counting then -- and once more when it ends: the clock goes, the buttons come back
           LootWindow.Refresh()
         end
+        self.counting = counting
       end
     end)
     f:Show()
