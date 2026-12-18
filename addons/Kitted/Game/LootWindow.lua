@@ -203,7 +203,7 @@ local function wantersRows(it)
       replaces = r and r.r,
       report = r,
       -- typed in chat: Kitted knows nothing of their gear; their Kitted without a report: it cannot score the item
-      checked = r and "their Kitted" or (w.via == "chat" and "typed in chat" or "Kitted can't score it"),
+      checked = r and "their Kitted" or (w.via == "chat" and "typed in chat" or "not scored"),
       checkedColor = r and "dim" or "down",
       votes = w.votes,
       voters = w.voters,

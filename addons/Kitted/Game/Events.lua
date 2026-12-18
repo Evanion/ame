@@ -32,6 +32,9 @@ local function clearSoon()
     ns.Bags.Refresh()
     ns.Arrows.Refresh()
     ns.Window:Refresh()
+    if ns.LootWindow then
+      ns.LootWindow.Refresh() -- an item a raider's report names has come: its link instead of "item:<id>"
+    end
   end)
 end
 
