@@ -8,6 +8,10 @@ ns.Materials = Materials
 
 local WAIT = 15 -- seconds to collect an item's rolls before settling with the ones that came
 local SPACING = 0.4 -- between your own rolls, when several items finish together
+-- The range of a materials roll. Not 1-100: that is what people type, and what other loot addons read, so a roll
+-- for something else is never taken for this one.
+local LOW, HIGH = 1, 1000
+Materials.LOW, Materials.HIGH = LOW, HIGH
 
 -- "%s rolls %d (%d-%d)" as a pattern
 local function pattern()
@@ -70,23 +74,29 @@ function Materials:Begin(item, disenchanter, rollers, done)
     local after = math.max(0, (self.nextRoll or 0) - GetTime())
     self.nextRoll = GetTime() + after + SPACING
     C_Timer.After(after, function()
-      local ok, err = pcall(RandomRoll, 1, 100)
+      local ok, err = pcall(RandomRoll, LOW, HIGH)
       if not ok then
         ns.Log("roll", "/roll failed: " .. tostring(err))
-        ns.Say("could not /roll for you: type /roll for the materials of " .. tostring(entry.link or entry.name))
+        ns.Say(
+          ("could not /roll for you: type /roll %d-%d for the materials of %s"):format(
+            LOW,
+            HIGH,
+            tostring(entry.link or entry.name)
+          )
+        )
       end
     end)
   end
   return entry.materials
 end
 
--- a system chat line: someone's /roll 1-100 counts for their first waiting item
+-- a system chat line: someone's /roll 1-1000 counts for their first waiting item, and no other range does
 function Materials:Chat(text)
   if #self.pending == 0 or type(text) ~= "string" then
     return
   end
   local name, roll, low, high = text:match(pattern())
-  if not name or tonumber(low) ~= 1 or tonumber(high) ~= 100 then
+  if not name or tonumber(low) ~= LOW or tonumber(high) ~= HIGH then
     return
   end
   for _, entry in ipairs(self.pending) do

@@ -130,7 +130,7 @@ Like Off spec, all of it needs every eligible player to run LOLA.
 |---|---|---|
 | D9 | name the group's disenchanter | every client tells the group whether its character has Enchanting, and at what skill (in the hello). The group leader's `/lola de` opens a small list of the members who have it; clicking one names them, clicking them again ends it. Every client is told and prints one line; a new member learns it with the hello. Only the leader can name one (user, 2026-12-08: the addons report to the leader, who designates) |
 | D10 | send an item nobody needs to the disenchanter | on a bind-on-pickup item whose materials are worth more than a vendor pays for the item, Greed is replaced by **Disenchant** (default: replaces, no fifth button). Clicking it passes in the game for everyone but the disenchanter, whose client rolls Greed, so the item goes to them unless someone rolls Need. The card counts Disenchant like Off spec, as its own count |
-| D11 | get my share of the materials | when the disenchanter wins such an item, every client that clicked Disenchant does a `/roll` (default: visible in chat, the disenchanter rolls too); every client records the rolls and the highest gets that item's materials. The card's result line names them |
+| D11 | get my share of the materials | when the disenchanter wins such an item, every client that clicked Disenchant does a `/roll 1-1000` (default: visible in chat, the disenchanter rolls too); every client records the rolls and the highest gets that item's materials. The card's result line names them |
 | D12 | (as the disenchanter) know what to hand to whom | LOLA notes which materials each of those items gave when disenchanted, and a list (`/lola de list`) shows, per player, the materials owed, each as an item link, until ticked off or cleared |
 
 **Is it worth disenchanting?** The user's rule: only when the materials are worth more than the item's vendor price.
@@ -151,14 +151,15 @@ Rules:
 - Disenchant is offered on a roll only when: a disenchanter is named and is eligible for that roll, everyone
   eligible is a peer, the item binds when picked up, and the verdict is 1. The verdict arrives a moment after the
   roll starts; a Greed clicked before it stands as a normal Greed.
-- Each client that clicked Disenchant does one `/roll` per item, in the order the items finished, 0.4 seconds
-  apart. Every client gives a player's n-th `/roll 1-100` to that player's n-th waiting item, so two items
-  finishing together cannot mix. An item's rolls are collected until everyone who clicked Disenchant has one, or
+- Each client that clicked Disenchant does one `/roll 1-1000` per item, in the order the items finished, 0.4 seconds
+  apart. Every client gives a player's n-th `/roll 1-1000` to that player's n-th waiting item, so two items
+  finishing together cannot mix. Only that range counts: a `/roll` (1-100) for anything else, typed or done by
+  another addon, is never taken for a materials roll. An item's rolls are collected until everyone who clicked Disenchant has one, or
   15 seconds. Highest wins; a tie goes to whoever of them rolled first. A lone Disenchant click needs no roll.
 - The owed list lives on the disenchanter's client (`LOLA_DB.owed`), since only it sees the materials.
 
 Still to verify in game: whether an addon may `/roll` (`RandomRoll`) without a click (if not, LOLA asks you to
-type `/roll`), and how to tie a disenchant's materials to the item (the item locked by the Disenchant cast, then
+type `/roll 1-1000`), and how to tie a disenchant's materials to the item (the item locked by the Disenchant cast, then
 the loot that follows). Until the second is known, the owed list names the item whose materials are owed, not the
 materials.
 
