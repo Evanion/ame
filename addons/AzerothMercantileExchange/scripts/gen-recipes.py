@@ -32,7 +32,7 @@ OUT = os.path.join(ROOT, "AzerothMercantileExchange_Crafting", "Recipes.lua")
 CACHE = os.path.join(ROOT, ".cache", "wago")
 PRODUCT = "wowf"
 # an honest User-Agent that names the tool (wago.tools answers it)
-USER_AGENT = "AME-recipe-generator/1.0 (+https://github.com/Evanion/ame)"
+USER_AGENT = "AME-recipe-generator/1.0 (+https://github.com/Evanion/wow-addons)"
 
 # crafting and gathering professions; everything else in the skill tables (racials, riding, poisons, test lines,
 # Comprehension) is left out

@@ -1,11 +1,11 @@
 name: Release
 
-# Releases run only from release branches (release/0.5, release/0.6, ... cut from main by "Cut release branch").
+# AME's releases. They run only from release branches (release/0.5, release/0.6, ... cut from main by "Cut release branch").
 #   1. Every push to a release branch runs release-please. It keeps one release pull request open on that branch:
 #      the next version (0.6.1, 0.6.2, ... from the conventional commits since the last release) and the
 #      CHANGELOG.md entry.
 #   2. Merging that pull request is the release: release-please tags it (v0.6.1) and makes the GitHub release.
-#   3. publish then checks the tagged commit (luacheck, busted), builds the zip (scripts/package.sh, which generates
+#   3. publish then checks the tagged commit (luacheck, busted), builds the zip (its scripts/package.sh, which generates
 #      Locales/enUS.lua into it from the code's L["..."] calls - the repo has none), uploads it to CurseForge with the
 #      release notes as its changelog, attaches the zip to the GitHub release and opens an issue to archive the files
 #      it replaces (CurseForge has no API for archiving).
@@ -39,8 +39,9 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     outputs:
-      created: ${{ steps.rp.outputs.release_created }}
-      tag: ${{ steps.rp.outputs.tag_name }}
+      # release-please names a package's outputs after its folder
+      created: ${{ steps.rp.outputs['addons/AzerothMercantileExchange--release_created'] }}
+      tag: ${{ steps.rp.outputs['addons/AzerothMercantileExchange--tag_name'] }}
     steps:
       - id: rp
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
@@ -55,6 +56,9 @@ jobs:
     # after a release, or by hand for an existing tag (release-please skipped then)
     if: always() && (needs.release-please.outputs.created == 'true' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: addons/AzerothMercantileExchange
     env:
       TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
       GH_TOKEN: ${{ github.token }}
