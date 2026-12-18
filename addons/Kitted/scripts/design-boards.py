@@ -1116,13 +1116,33 @@ USERS = (
     + user_row("Resto", "equipment set", "Restoration", "Restoration · Kitted", False)
     + user_row("Feral", "equipment set", "Feral (cat)", "Feral (cat) · Kitted", True)
     + user_row("Tank", "equipment set", "Feral (bear)", "Feral (bear) · Kitted", True)
-    + user_row("Primary", "talents, 9/32/10", "Feral (cat)", "Feral (cat) · Kitted", True)
+    + user_row("Primary", "talents, 9/32/10", "Balance", "Balance · Kitted", False)
     + user_row("Secondary", "talents, 7/0/44 · active", "Restoration", "Restoration, my weights", False)
+    + "</div>"
+)
+
+# Suggestions (the Scales tab): what Kitted would change from your talents, one at a time on a row of its own; Apply
+# changes it, Dismiss hides it until it changes, Next shows the one after
+SUGGEST = (
+    f'<div style="height: 34px; flex: none; box-sizing: border-box; {COLS}; background: {PANEL}; '
+    f'border: 1px solid {ACCENT_HEX}">'
+    f'<span style="flex: none; font-weight: 600; color: {HEADING}">Suggestion</span>'
+    f'<span style="flex: none; font-size: 11px; color: {DIM}">1 of 2</span>'
+    + cell(
+        0,
+        f'<span style="color: {TEXT}">Primary</span>&nbsp;is mostly Feral (9/32/10), but it is scored as Balance.',
+        SOFT,
+        grow=True,
+    )
+    + button("Use Feral (cat)", "primary")
+    + button("Dismiss")
+    + button("Next")
     + "</div>"
 )
 
 SCALES = (
     USERS
+    + SUGGEST
     + '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     f'<div style="width: 200px; flex: none; display: flex; flex-direction: column; background: {PANEL}; '
     f'border: 1px solid {LINE}">'
@@ -1152,8 +1172,6 @@ SCALES = (
             weight("Crit, per 1%", "12.00"),
             weight("Haste, per 1%", "10.00"),
             weight("Mana per 5 sec", "0.90"),
-            weight("Intellect", "0.45"),
-            weight("Stamina", "0.20"),
         ],
     )
     + f'<div style="flex: none; color: {SOFT}">Your Secondary talents and race: <span style="color: {TEXT}">Spirit '
@@ -1536,6 +1554,14 @@ SETTINGS_BODY = (
         ],
     )
     + settings_group(
+        "Loot",
+        [
+            setting("Alt-click an item in your bags to add it to the loot", True,
+                    "While you lead the raid, are its loot master or sit on the loot council."),
+            setting("Awards, trades and take-backs in raid chat", True, "Rolls and offers are always said."),
+        ],
+    )
+    + settings_group(
         "Minimap",
         [setting("Minimap button", False, "Click: Kitted. Right-click: these settings. Hover: your group's GearScore.")],
     )
@@ -1570,8 +1596,9 @@ CLASS = {"DRUID": "#ff7d0a", "PRIEST": "#ffffff", "MAGE": "#3fc7eb", "HUNTER": "
          "SHAMAN": "#0070dd", "WARLOCK": "#8788ee", "PALADIN": "#f48cba", "WARRIOR": "#c69b6d"}
 
 
-def loot_window(title, tab_names, active, body, left, right, w, h):
-    """Kitted's loot window: the main window's chrome and tabs, its own title"""
+def loot_window(title, tab_names, active, body, left, right, w, h, mode=None):
+    """Kitted's loot window: the main window's chrome and tabs, its own title; mode: the loot master's toggle
+    between the loot council and rolls, at the right of the tabs"""
     out = []
     for name in tab_names:
         on = name == active
@@ -1580,9 +1607,15 @@ def loot_window(title, tab_names, active, body, left, right, w, h):
             f'border-bottom: 2px solid {ACCENT_HEX if on else "transparent"}; font-size: 12px; '
             f'color: {HEADING if on else DIM}">{name}</button>'
         )
+    toggle = (
+        '<span style="flex: 1"></span><span style="display: flex; align-items: center; gap: 8px">'
+        f'<span style="font-size: 11px; color: {DIM}">Loot by</span>'
+        + segmented(("Loot council", "Rolls"), mode).replace("height: 24px", "height: 22px")
+        + "</span>"
+    ) if mode else ""
     tabs_html = (
-        f'<div style="height: 28px; flex: none; box-sizing: border-box; display: flex; gap: 2px; padding: 0 8px; '
-        f'border-bottom: 1px solid {LINE}">' + "".join(out) + "</div>"
+        f'<div style="height: 28px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 2px; '
+        f'padding: 0 8px; border-bottom: 1px solid {LINE}">' + "".join(out) + toggle + "</div>"
     ) if tab_names else ""
     return (
         f'<div style="width: {w}px; height: {h}px; flex: none; box-sizing: border-box; display: flex; '
@@ -1712,7 +1745,7 @@ COUNCIL_BODY = (
     + offered("Featherstorm Longbow", "epic", 30, "", done="Velise · to trade, 1:58 left")
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">6 more</div>'
     + '<div style="flex: 1"></div>'
-    + '<input type="text" placeholder="Shift-click an item to add it" aria-label="Add an item" style="width: 100%">'
+    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">Alt-click an item in your bags to add it</div>'
     + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
     f'<span style="flex: 1; color: {DIM}">Answers close in <span style="color: {TEXT}">1:12</span></span>'
     + button("Close now") + "</div>"
@@ -1744,9 +1777,9 @@ BOARDS["Council.dc.html"] = (
     "Loot council: who wants each item, their priority, upgrade and officers' votes; an officer awards it",
     W + 200,
     H,
-    loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Council", COUNCIL_BODY,
+    loot_window("Kitted · Loot", ("Council", "Prices", "Log", "Awards"), "Council", COUNCIL_BODY,
                 "Upgrade in loot points (Raid BiS from Pre-raid BiS = 1000) · loot scales v3",
-                "EP/GP log: 214 entries, in step with 2 officers", W + 200, H),
+                "EP/GP log: 214 entries, in step with 2 officers", W + 200, H, "Loot council"),
 )
 
 
@@ -1826,8 +1859,8 @@ BOARDS["Prices.dc.html"] = (
     "Loot prices: GP per item type, and items with their own price (officers only)",
     W + 80,
     H,
-    loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Prices", PRICES_BODY,
-                "Prices v3 · saved by Thistlewren, 2026-12-18", "In step with 2 officers", W + 80, H),
+    loot_window("Kitted · Loot", ("Council", "Prices", "Log", "Awards"), "Prices", PRICES_BODY,
+                "Prices v3 · saved by Thistlewren, 2026-12-18", "In step with 2 officers", W + 80, H, "Loot council"),
 )
 
 def stand_row(name, cls, ep, gp, spec, share, pick=False):
@@ -1900,8 +1933,264 @@ BOARDS["Log.dc.html"] = (
     "Loot log: standings, EP to the raid, decay, every entry with undo (officers)",
     W + 200,
     H,
-    loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Log", LOG_BODY,
-                "214 entries, in step with 2 officers", "Base GP 100", W + 200, H),
+    loot_window("Kitted · Loot", ("Council", "Prices", "Log", "Awards"), "Log", LOG_BODY,
+                "214 entries, in step with 2 officers", "Base GP 100", W + 200, H, "Loot council"),
+)
+
+
+
+# --- loot by rolls: soft reserves, MS/OS rolls and +1s, for raids without the loot council -----------------------
+ROLL_TABS = ("Rolls", "Soft reserves", "Awards")
+
+
+def roll_item(name, quality, note, on=False, done=None):
+    return (
+        f'<div style="height: 40px; {COLS}; gap: 8px; background: {CONTROL if on else PANEL}; '
+        f'border: 1px solid {ACCENT_HEX if on else LINE}">'
+        f'{icon(quality, 24)}<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">'
+        f'<div style="display: flex">{item(name, quality, 0, 0).replace(icon(quality, 0), "")}</div>'
+        f'<div style="font-size: 11px; color: {DIM}; white-space: nowrap">'
+        + (f'<span style="color: {TEXT}">{done}</span>' if done else note)
+        + "</div></div></div>"
+    )
+
+
+def roller(name, cls, sr, roll, plus, note="", picked=False, dim=False):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}; opacity: {0.5 if dim else 1}; '
+        f'background: {CONTROL if picked else "transparent"}; box-shadow: inset 2px 0 0 {ACCENT_HEX if picked else "transparent"}">'
+        + cell(130, f'<span style="color: {CLASS[cls]}">{name}</span>')
+        + cell(70, "SR" if sr else "—", TEXT if sr else DIM)
+        + cell(90, roll, TEXT)
+        + cell(40, str(plus), TEXT if plus else DIM, "right")
+        + cell(0, note, DIM, grow=True)
+        + "</div>"
+    )
+
+
+ROLLS_BODY = (
+    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+    '<div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 4px">'
+    f'<div style="height: 16px; color: {TEXT}">In your bags · 6 items</div>'
+    + boss_head("Anara Chillwind")
+    + roll_item("Seed of Eternity", "epic", f'Rolling · <span style="color: {TEXT}">0:14</span> left · SR 2', on=True)
+    + boss_head("Elder Minderel")
+    + roll_item("Moonwoven Leggings", "epic", "", done="Velise · MS 97 · traded")
+    + boss_head("Tracker Stillwind")
+    + roll_item("Featherstorm Longbow", "epic", "Not rolled yet · SR: Kaelith")
+    + roll_item("Band of Sulfuras", "epic", "Not rolled yet")
+    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">2 more</div>'
+    + '<div style="flex: 1"></div>'
+    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">Alt-click an item in your bags to add it</div>'
+    + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
+    f'<span style="flex: 1; color: {DIM}">Roll time</span>'
+    '<input type="text" aria-label="Roll time" value="20" style="width: 40px; text-align: right">'
+    f'<span style="color: {DIM}">s</span></div>'
+    + '<div style="display: flex; gap: 6px">' + button("Roll", "primary", 70) + button("Close now") + button("Roll again") + "</div>"
+    + "</div>"
+    '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
+    f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
+    f'<span style="color: {DIM}">Trinket · soft reserved by 2: only they roll for it · 5 rolled</span></div>'
+    + table(
+        cell(130, "Player") + cell(70, "Reserve") + cell(90, "Roll") + cell(40, "+1", align="right")
+        + cell(0, "", grow=True),
+        [
+            roller("Brannoc", "PRIEST", True, "MS 64", 0, picked=True),
+            roller("Orwyn", "PALADIN", True, "MS 31", 1),
+            roller("Velise", "SHAMAN", False, "MS 97", 2, "not reserved: the reserves roll first", dim=True),
+            roller("Kaelith", "MAGE", False, "OS 88", 0, "not reserved", dim=True),
+            roller("Thistlewren", "DRUID", False, "MS 12", 0, "rolled twice: the first roll counts", dim=True),
+        ],
+    )
+    + f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
+    f'padding: 0 10px; background: {PANEL}; border: 1px solid {ACCENT_HEX}">'
+    f'<span style="flex: 1; color: {TEXT}">Give {item("Seed of Eternity", "epic", 14, 4)} to '
+    f'<span style="color: {CLASS["PRIEST"]}">Brannoc</span>? '
+    f'<span style="color: {DIM}">&nbsp;Soft reserve, MS 64 · a reserve adds no +1</span></span>'
+    + button("Award", "primary", 80) + button("Cancel", "normal", 70)
+    + "</div></div></div>"
+)
+
+BOARDS["Rolls.dc.html"] = (
+    "Loot by rolls: soft reserves first, then MS, then OS; fewer +1s first, then the roll",
+    W + 200,
+    H,
+    loot_window("Kitted · Loot", ROLL_TABS, "Rolls", ROLLS_BODY,
+                "Order: soft reserves, MS (/roll), OS (/roll 99); fewer +1s first, then the higher roll",
+                "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, H, "Rolls"),
+)
+
+SR_TEXT = (
+    "ID,Item,Boss,Attendee,Class,Specialization,Comment,Date (GMT)<br>"
+    "22710,Seed of Eternity,Anara Chillwind,Brannoc,Priest,Holy,,2026-12-18 19:02:11<br>"
+    "22710,Seed of Eternity,Anara Chillwind,Orwyn,Paladin,Holy,,2026-12-18 19:05:40<br>…"
+)
+
+
+def sr_row(name, quality, boss, who):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}">'
+        + cell(0, item(name, quality, 14, 4), grow=True)
+        + cell(150, boss, DIM)
+        + cell(260, f"<span>{who}</span>", TEXT)
+        + "</div>"
+    )
+
+
+SR_BODY = (
+    '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
+    f'<span style="color: {TEXT}">Page</span>'
+    '<input type="text" aria-label="Soft reserve page" value="https://softres.it/raid/k3m9q" style="width: 300px">'
+    f'<span style="flex: 1; color: {DIM}">said with every reminder</span>'
+    + button("Remind who has not reserved")
+    + "</div>"
+    f'<div style="height: 16px; flex: none; color: {SOFT}">Paste the soft reserves from softres.it: its CSV '
+    "export, or the block it makes for loot addons. A new paste replaces the old.</div>"
+    f'<div style="height: 64px; flex: none; box-sizing: border-box; padding: 6px 8px; line-height: 16px; font-size: 11px; '
+    f'color: {TEXT}; background: {BG}; border: 1px solid {ACCENT_HEX}; overflow: hidden">{SR_TEXT}</div>'
+    '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
+    f'<span style="flex: 1; color: {DIM}">Read 38 reserves by 21 players, on 24 items. Skipped 1 line: no item. '
+    f'Not reserved yet, in the raid: <span style="color: {TEXT}">Dornhelm, Selka, Ravi</span>.</span>'
+    + button("Import", "primary") + button("Clear")
+    + "</div>"
+    + table(
+        cell(0, "Item", grow=True) + cell(150, "Boss") + cell(260, "Reserved by"),
+        [
+            sr_row("Seed of Eternity", "epic", "Anara Chillwind", f'<span style="color: {CLASS["PRIEST"]}">Brannoc</span>, '
+                   f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span>'),
+            sr_row("Featherstorm Longbow", "epic", "Tracker Stillwind", f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>'),
+            sr_row("Moonwoven Leggings", "epic", "Elder Minderel", f'<span style="color: {CLASS["DRUID"]}">Thistlewren</span> '
+                   f'<span style="color: {DIM}">not in the raid</span>'),
+            sr_row("Band of Sulfuras", "epic", "Ragnaros", f'<span style="color: {CLASS["WARRIOR"]}">Dornhelm</span>, '
+                   f'<span style="color: {CLASS["ROGUE"]}">Selka</span>, <span style="color: {CLASS["HUNTER"]}">Ravi</span>'),
+        ],
+    )
+)
+
+BOARDS["SoftRes.dc.html"] = (
+    "Loot by rolls: soft reserves, pasted from softres.it",
+    W + 200,
+    H,
+    loot_window("Kitted · Loot", ROLL_TABS, "Soft reserves", SR_BODY,
+                "Soft reserves: 38 by 21 players, read 19:40", "", W + 200, H, "Rolls"),
+)
+
+
+def award_row(when, name, quality, who, cls, how, undone=False):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}; opacity: {0.45 if undone else 1}">'
+        + cell(66, when, DIM)
+        + cell(0, item(name, quality, 14, 4), grow=True)
+        + cell(110, f'<span style="color: {CLASS[cls]}">{who}</span>')
+        + cell(150, how, SOFT)
+        + cell(70, "" if undone else '<a href="#">Take back</a>', align="right")
+        + "</div>"
+    )
+
+
+def plus_row(who, cls, n):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}">'
+        + cell(0, f'<span style="color: {CLASS[cls]}">{who}</span>', grow=True)
+        + cell(40, f"+{n}", TEXT, "right")
+        + "</div>"
+    )
+
+
+REPORT = (
+    "date,player,item,item id,how,gp,roll<br>"
+    "2026-12-18 22:41,Brannoc,Seed of Eternity,22710,soft reserve,,64<br>"
+    "2026-12-18 22:38,Velise,Moonwoven Leggings,22721,MS,,97<br>…"
+)
+
+AWARDS_BODY = (
+    '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
+    + segmented(("Tonight", "7 days", "All"), "Tonight")
+    + '<span style="flex: 1"></span>'
+    + button("Export loot report", "primary") + button("Clear +1s")
+    + "</div>"
+    f'<div style="height: 52px; flex: none; box-sizing: border-box; padding: 4px 8px; line-height: 14px; font-size: 11px; '
+    f'color: {TEXT}; background: {BG}; border: 1px solid {ACCENT_HEX}; overflow: hidden">{REPORT}</div>'
+    f'<div style="height: 14px; flex: none; font-size: 11px; color: {DIM}">Ctrl+C copies it: a CSV for a '
+    "spreadsheet, a loot sheet or your guild's site.</div>"
+    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+    + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">'
+    + table(
+        cell(66, "When") + cell(0, "Item", grow=True) + cell(110, "Player") + cell(150, "How") + cell(70, ""),
+        [
+            award_row("22:41", "Seed of Eternity", "epic", "Brannoc", "PRIEST", "soft reserve, MS 64"),
+            award_row("22:38", "Moonwoven Leggings", "epic", "Velise", "SHAMAN", "MS 97 · +1 → 2"),
+            award_row("22:30", "Featherstorm Longbow", "epic", "Kaelith", "MAGE", "OS 88", True),
+            award_row("21:12", "Band of Sulfuras", "epic", "Dornhelm", "WARRIOR", "MS 71 · +1 → 1"),
+            award_row("20:55", "Lord's Crest", "epic", "Orwyn", "PALADIN", "loot council, 50 GP"),
+        ],
+    )
+    + "</div>"
+    '<div style="width: 200px; flex: none; display: flex; flex-direction: column; gap: 6px">'
+    + table(
+        cell(0, "+1s", grow=True) + cell(40, "", align="right"),
+        [
+            plus_row("Velise", "SHAMAN", 2),
+            plus_row("Dornhelm", "WARRIOR", 1),
+            plus_row("Orwyn", "PALADIN", 1),
+        ],
+    )
+    + "</div></div>"
+)
+
+BOARDS["Awards.dc.html"] = (
+    "Loot: every award, by rolls or the council; the loot report to export; +1s",
+    W + 200,
+    H,
+    loot_window("Kitted · Loot", ROLL_TABS, "Awards", AWARDS_BODY,
+                "An MS win adds a +1; a soft reserve or OS does not. +1s stay until you clear them.",
+                "5 awards tonight", W + 200, H, "Rolls"),
+)
+
+RW, RAID, WHISPER = "#ff4800", "#ff7f00", "#ff80ff"
+
+
+def chat_line(kind, who, text):
+    color = RW if kind == "Raid Warning" else WHISPER if kind in ("whispers", "To") else RAID
+    if kind == "whispers":
+        return f'<div style="line-height: 18px; color: {color}">[{who}] whispers: {text}</div>'
+    if kind == "To":
+        return f'<div style="line-height: 18px; color: {color}">To [{who}]: {text}</div>'
+    return f'<div style="line-height: 18px; color: {color}">[{kind}] {who + ": " if who else ""}{text}</div>'
+
+
+def chat_link(name):
+    return f'<span style="color: {Q["epic"]}">[{name}]</span>'
+
+
+SR_TIP = game_tip(
+    "Seed of Eternity",
+    "epic",
+    tip_line(f'<span><span style="color: {ACCENT_HEX}">Kitted</span> · soft reserved by Brannoc, Orwyn</span>'),
+    w=280,
+)
+
+BOARDS["RaidChat.dc.html"] = (
+    "Loot in chat: soft reserves, rolls, awards, trades and take-backs, for everyone to see; who reserved an item",
+    W + 120,
+    360,
+    '<div style="flex: 1; display: flex; gap: 16px; padding: 12px">'
+    + SR_TIP
+    + '<div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 0; padding: 12px 14px; '
+    'background: rgba(0, 0, 0, 0.55); font-size: 13px">'
+    + chat_line("Raid", "Thistlewren", "Not reserved yet: Dornhelm, Selka, Ravi. Reserve at "
+                "https://softres.it/raid/k3m9q, or whisper me !sr to see yours.")
+    + chat_line("whispers", "Brannoc", "!sr")
+    + chat_line("To", "Brannoc", f"Kitted: you reserved {chat_link('Seed of Eternity')} (Anara Chillwind).")
+    + chat_line("Raid Warning", "Thistlewren", f"Roll for {chat_link('Seed of Eternity')}: soft reserved by Brannoc, "
+                "Orwyn: only they roll. /roll for MS, /roll 99 for OS. 20 seconds.")
+    + chat_line("Raid", "Thistlewren", f"Rolls for {chat_link('Seed of Eternity')} close in 5 seconds.")
+    + chat_line("Raid", "Thistlewren", f"{chat_link('Seed of Eternity')} goes to Brannoc: soft reserve, MS 64.")
+    + chat_line("Raid", "Thistlewren", f"{chat_link('Moonwoven Leggings')} goes to Velise: MS 97, now +2.")
+    + chat_line("Raid", "Thistlewren", f"Traded {chat_link('Moonwoven Leggings')} to Velise.")
+    + chat_line("Raid", "Thistlewren", f"Taken back: {chat_link('Featherstorm Longbow')} from Kaelith.")
+    + chat_line("Raid", "Thistlewren", f"{chat_link('Lord&#39;s Crest')} goes to Orwyn for 50 GP.")
+    + "</div></div>",
 )
 
 # rows of the canvas, left to right; each row starts below the tallest board above it, so no two boards overlap
@@ -1949,6 +2238,7 @@ ROWS = [
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html"],
     ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html", "Trade.dc.html"],
+    ["Rolls.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
 ]
 GAP_X, GAP_Y = 80, 140  # the canvas draws each board's title above it
 LAYOUT, _y = {}, 0
