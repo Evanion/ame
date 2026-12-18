@@ -104,15 +104,19 @@ function Loot.IsCouncil(name)
   return rank ~= nil and rank <= (Loot.DB().prices.council or Prices.COUNCIL_RANK)
 end
 
--- Raid() -> { name, ... } the raid's (or party's) players, and { [name] = class }
-function Loot.Raid()
+-- Raid(online?) -> { name, ... } the raid's (or party's) players (with online, only those logged in), and
+-- { [name] = class } of all of them
+function Loot.Raid(online)
   local names, classes = {}, {}
   if IsInRaid() then
     for i = 1, GetNumGroupMembers() do
-      local name, _, _, _, _, class = GetRaidRosterInfo(i)
+      local name, _, _, _, _, class, _, isOnline = GetRaidRosterInfo(i)
       if name then
         name = Comm.Name(name)
-        names[#names + 1], classes[name] = name, class
+        classes[name] = class
+        if isOnline or not online then
+          names[#names + 1] = name
+        end
       end
     end
   else
@@ -121,7 +125,10 @@ function Loot.Raid()
     for i = 1, (GetNumSubgroupMembers and GetNumSubgroupMembers() or 0) do
       local name = Comm.UnitFull("party" .. i)
       if name then
-        names[#names + 1], classes[name] = name, select(2, UnitClass("party" .. i))
+        classes[name] = select(2, UnitClass("party" .. i))
+        if UnitIsConnected("party" .. i) or not online then
+          names[#names + 1] = name
+        end
       end
     end
   end
@@ -216,7 +223,7 @@ function Loot.GiveEP(amount, note)
   if not Loot.IsCouncil() or not amount or amount == 0 then
     return
   end
-  local names = Loot.Raid()
+  local names = Loot.Raid(true) -- the players logged in: an offline character earns nothing
   add(entry("ep", { p = names, v = amount, note = note ~= "" and note or nil }))
 end
 
