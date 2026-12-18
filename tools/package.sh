@@ -35,7 +35,9 @@ if os.path.exists(".pkgmeta"):
         elif section == "externals" and (m := re.match(r"  (Libs/[^:\s]+):", line)):
             libs.append(m[1])
 
-tracked = subprocess.run(["git", "ls-files", "-z"], check=True, capture_output=True).stdout.decode().split("\0")
+# in WSL, git can't follow a worktree made by Git for Windows: ask that git instead
+git = "git" if subprocess.run(["git", "rev-parse"], capture_output=True).returncode == 0 else "git.exe"
+tracked = subprocess.run([git, "ls-files", "-z"], check=True, capture_output=True).stdout.decode().split("\0")
 for f in filter(None, tracked):
     # dotfiles are the repository's (.pkgmeta, .luacheckrc, ...), never the addon's
     if f.startswith(".") or any(f == i or f.startswith(i + "/") for i in ignored):

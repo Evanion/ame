@@ -7,5 +7,4 @@ ignore:
   - .busted
   - .luacheckrc
   - .stylua.toml
-  - commitlint.config.mjs
   - README.md
