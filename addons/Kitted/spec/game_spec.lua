@@ -430,7 +430,7 @@ describe("the game layer", function()
       end
     end
     find(W.Tree())
-    assert.truthy(found and found:find("Your Secondary talents add", 1, true))
+    assert.truthy(found and found:find("Your Secondary talents and race", 1, true))
     _G.IsPlayerSpell = nil
   end)
 

@@ -15,9 +15,14 @@ Guide.SECTIONS = {
       "Scales: Kitted's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
       "Hit, crit, haste and expertise weigh per 1%, as Pawn and Forever's tooltips count them.",
       "Hit, expertise and a tank's defense count only up to the cap against a raid boss, after the usual talents.",
-      "Talents that change what a stat is worth are added to the scale: Bloom makes each point of spirit worth "
-        .. "about 0.95 healing, 0.76 with Nature's Splendor (four Rejuvenations and a Regrowth kept rolling, each "
-        .. "running out).",
+      "Talents and racials that change what a stat is worth are added to the scale. The Scales tab lists them "
+        .. "under the weights:",
+      "- A bonus to a stat's total, such as Heart of the Wild's 10% intellect or the Human Spirit, makes the stat "
+        .. "worth that much more.",
+      "- A stat that adds another, such as Careful Aim's intellect to attack power, adds that stat's weight.",
+      "- Hit from talents or race, such as Precision, lowers the hit gear needs.",
+      "- Bloom makes each point of spirit worth about 0.95 healing, 0.76 with Nature's Splendor (four "
+        .. "Rejuvenations and a Regrowth kept rolling, each running out).",
     },
   },
   {

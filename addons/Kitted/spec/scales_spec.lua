@@ -95,11 +95,42 @@ describe("Talents", function()
     assert.near(1.4 + 0.759, both.weights.spirit, 0.01)
     assert.equals(1.4, scale.weights.spirit) -- the scale itself stays as it is
     assert.equals(
-      "Your Secondary talents add Spirit +0.76: Bloom, with Nature's Splendor's longer HoTs. "
+      "Your Secondary talents and race: Spirit +0.76 (Bloom, with Nature's Splendor's longer HoTs). "
         .. "The weights above are without them.",
       T.Text(both.talents, "Secondary", function()
         return "Spirit"
       end)
     )
+  end)
+
+  it("multiply a stat whose total they raise, after the stats it adds from", function()
+    local druid = { specId = 4, weights = { healing = 1, intellect = 0.45, spirit = 1.4 } }
+    local s = T.Apply(druid, { [17003] = 5, [1223242] = 2, [1309631] = 3 }, "Human")
+    -- Natural Instinct: 25% of intellect as healing, then Heart of the Wild's +10% intellect
+    assert.near((0.45 + 0.25) * 1.1, s.weights.intellect, 0.001)
+    -- Living Spirit 15% and the Human Spirit 10%
+    assert.near(1.4 * 1.15 * 1.1, s.weights.spirit, 0.001)
+    assert.equals(0.45, druid.weights.intellect)
+  end)
+
+  it("count a talent's ranks and a spec-only effect", function()
+    local s = T.Apply({ specId = 4, weights = { intellect = 1, stamina = 1 } }, { [17003] = 2 })
+    assert.near(1.04, s.weights.intellect, 0.001)
+    assert.equals(1, s.weights.stamina) -- bear form's stamina is not a resto druid's
+    local bear = T.Apply({ specId = 3, weights = { stamina = 1 } }, { [17003] = true })
+    assert.near(1.2, bear.weights.stamina, 0.001)
+  end)
+
+  it("lower the hit cap by talents and race, and add attack power from intellect", function()
+    local hunter = { specId = 5, weights = { rangedAttackPower = 1, intellect = 0 } }
+    local s = T.Apply(hunter, { [1223984] = 5 }, "Dwarf")
+    assert.near(1, s.weights.intellect, 0.001)
+    assert.equals(70, ns.Scales.Caps(s).hit)
+    local mage = T.Apply({ specId = 6, weights = { spellDamage = 1 } }, { [29438] = 3 })
+    assert.equals(110, ns.Scales.Caps(mage).hit)
+    assert.equals(170, ns.Scales.CAPS[6].hit) -- the spec's own caps stay as they are
+    assert.truthy(T.Text(mage.talents, "Primary", function(stat)
+      return stat
+    end):find("hit cap \226\136\1466%% %(Precision%)"))
   end)
 end)
