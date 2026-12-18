@@ -523,6 +523,33 @@ function Loot.Vote(sid, n, player)
   end
 end
 
+-- the loot master tells the winner: a trade at once when they stand close enough (on the officer's click, which the
+-- game asks for), else a whisper to come and trade
+local function handOver(it, player, gp, clicked)
+  local _, link = C_Item.GetItemInfo(it.id)
+  link = link or ("item:" .. it.id)
+  local unit = Loot.UnitOf(player)
+  local tradeOpen = _G.TradeFrame and _G.TradeFrame:IsShown()
+  if clicked and unit and not tradeOpen and CheckInteractDistance(unit, 2) then
+    pcall(InitiateTrade, unit)
+    pcall(
+      SendChatMessage,
+      ("Kitted: %s is yours, for %d GP. Trading you now."):format(link, gp),
+      "WHISPER",
+      nil,
+      player
+    )
+  else
+    pcall(
+      SendChatMessage,
+      ("Kitted: %s is yours, for %d GP. Come and trade me to get it."):format(link, gp),
+      "WHISPER",
+      nil,
+      player
+    )
+  end
+end
+
 function Loot.Award(sid, n, player)
   local s = sessionById(sid)
   local it = s and s.items[n]
@@ -536,6 +563,9 @@ function Loot.Award(sid, n, player)
   local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   if channel then
     pcall(SendChatMessage, ("%s goes to %s for %d GP."):format(link or ("item:" .. it.id), player, it.gp), channel)
+  end
+  if s.owner == Loot.Me() then
+    handOver(it, player, it.gp, true)
   end
   changed()
 end
@@ -600,7 +630,11 @@ end)
 Comm.On("W", function(v, sender)
   local s = type(v) == "table" and sessionById(v.s)
   if s and Loot.IsCouncil(sender) and s.items[v.n] then
+    local first = not s.items[v.n].award
     Session.Award(s, v.n, v.p, v.gp, v.e)
+    if first and sender ~= Loot.Me() and s.owner == Loot.Me() then
+      handOver(s.items[v.n], v.p, v.gp, false) -- another officer awarded: the loot master's Kitted whispers
+    end
     if v.p == Loot.Me() then
       local _, link = C_Item.GetItemInfo(s.items[v.n].id)
       print(("|cff4fb477Kitted|r %s is yours, for %d GP."):format(link or "The item", v.gp))
@@ -783,16 +817,7 @@ function Loot.TradePut()
   w.next = w.next + 1
   local bag, bslot = bagSlotOf(it.id, w)
   w[#w + 1] = { it = it, count = C_Item.GetItemCount(it.id), bag = bag, slot = bslot }
-  local ok, err = pcall(C_Container.UseContainerItem, bag, bslot)
-  local _, link = C_Item.GetItemInfo(it.id)
-  print(
-    ("|cff4fb477Kitted|r %s into the trade (bag %d slot %d)%s"):format(
-      link or it.id,
-      bag,
-      bslot,
-      ok and "" or (": " .. tostring(err))
-    )
-  )
+  pcall(C_Container.UseContainerItem, bag, bslot)
   if ns.LootWindow then
     ns.LootWindow.RefreshTrade()
   end
