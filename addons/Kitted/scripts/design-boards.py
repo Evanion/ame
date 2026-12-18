@@ -1696,6 +1696,36 @@ def offered(name, quality, gp, note, on=False, done=None):
     )
 
 
+def add_slot():
+    """The end of the item list: where an Alt-clicked item goes"""
+    return (
+        f'<div style="height: 30px; flex: none; box-sizing: border-box; display: flex; align-items: center; '
+        f'justify-content: center; border: 1px dashed {CONTROL_LINE}; font-size: 11px; color: {DIM}">'
+        "Alt-click an item in your bags or a boss's loot</div>"
+    )
+
+
+def hand_out(rows, main, second):
+    """The loot master's controls under the item list, in one panel: its settings or state, then the main
+    action across the panel, the two lesser ones side by side under it"""
+    return (
+        f'<div style="flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; '
+        f'padding: 8px; background: {PANEL}; border: 1px solid {LINE}">'
+        + "".join(rows)
+        + f'<div style="height: 1px; background: {LINE_SOFT}"></div>'
+        + button(main, "primary", 232)
+        + '<div style="display: flex; gap: 6px">' + "".join(button(b, "normal", 113) for b in second) + "</div>"
+        + "</div>"
+    )
+
+
+def hand_row(label, control):
+    return (
+        f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
+        f'<span style="flex: 1; color: {DIM}">{label}</span>{control}</div>'
+    )
+
+
 def boss_head(name):
     return f'<div style="height: 16px; margin-top: 2px; font-size: 11px; color: {DIM}">{name}</div>'
 
@@ -1738,7 +1768,7 @@ COUNCIL_HEAD = (
 COUNCIL_BODY = (
     '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     '<div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 4px">'
-    f'<div style="height: 16px; color: {TEXT}">In your bags · 9 items</div>'
+    f'<div style="height: 16px; color: {TEXT}">To hand out · 9 items</div>'
     + boss_head("Anara Chillwind")
     + offered("Seed of Eternity", "epic", 50, "4 want it · trade 1:42 left", on=True)
     + boss_head("Elder Minderel")
@@ -1746,12 +1776,17 @@ COUNCIL_BODY = (
     + boss_head("Tracker Stillwind")
     + offered("Featherstorm Longbow", "epic", 30, "", done="Velise · to trade, 1:58 left")
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">6 more</div>'
+    + add_slot()
     + '<div style="flex: 1"></div>'
-    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">Alt-click an item in your bags to add it</div>'
-    + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
-    f'<span style="flex: 1; color: {DIM}">Answers close in <span style="color: {TEXT}">1:12</span></span>'
-    + button("Close now") + "</div>"
-    + '<div style="display: flex; gap: 6px">' + button("Offer all to the raid", "primary") + button("Offer again") + "</div>"
+    + hand_out(
+        [
+            hand_row("Answers close in", f'<span style="color: {TEXT}">1:12</span>'),
+            f'<div style="height: 4px; background: {CONTROL}"><div style="width: 80%; height: 4px; '
+            f'background: {ACCENT_HEX}"></div></div>',
+        ],
+        "Offer all to the raid",
+        ("Offer again", "Close now"),
+    )
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
     f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
@@ -1973,25 +2008,25 @@ def roller(name, cls, sr, roll, plus, note="", picked=False, dim=False):
 ROLLS_BODY = (
     '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     '<div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 4px">'
-    f'<div style="height: 16px; color: {TEXT}">In your bags · 6 items</div>'
+    f'<div style="height: 16px; color: {TEXT}">To hand out · 6 items</div>'
     + boss_head("Anara Chillwind")
     + roll_item("Seed of Eternity", "epic", f'Rolling · <span style="color: {TEXT}">0:14</span> left · SR 2', on=True)
     + boss_head("Elder Minderel")
     + roll_item("Moonwoven Leggings", "epic", "Taken back from Velise · 4 rolled")
     + boss_head("Tracker Stillwind")
-    + roll_item("Featherstorm Longbow", "epic", "Not rolled yet · SR: Kaelith")
     + roll_item("Stormrider's Cord", "rare", "On the boss · not rolled yet")
-    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">2 more</div>'
+    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">3 more</div>'
+    + add_slot()
     + '<div style="flex: 1"></div>'
-    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">Alt-click an item in your bags to add and pick it</div>'
-    + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
-    f'<span style="flex: 1; color: {DIM}">Roll time</span>'
-    '<input type="text" aria-label="Roll time" value="20" style="width: 40px; text-align: right">'
-    f'<span style="color: {DIM}">s</span></div>'
-    + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
-    f'<span style="flex: 1; color: {DIM}">Disenchanter</span>'
-    + dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120) + "</div>"
-    + '<div style="display: flex; gap: 6px">' + button("Roll", "primary", 70) + button("Close now") + button("Roll again") + "</div>"
+    + hand_out(
+        [
+            hand_row("Roll time", '<input type="text" aria-label="Roll time" value="20" '
+                     f'style="width: 40px; text-align: right"><span style="color: {DIM}">s</span>'),
+            hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
+        ],
+        "Roll",
+        ("Roll again", "Close now"),
+    )
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
     f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
