@@ -1514,17 +1514,23 @@ BOARDS["GearScore.dc.html"] = (
     + panel(
         caption(
             "Character and inspect windows",
-            "Under the model: the score and item level, yours on the character window, theirs when you inspect. "
+            "Above the weapon slots, on a dark strip: the score and item level, yours on the character window, "
+            "theirs when you inspect. "
             "Only without another GearScore addon.",
         )
         + '<div style="position: relative; height: 230px; box-sizing: border-box; background: '
         'linear-gradient(180deg, #2a2620, #14120f); border: 1px solid #5a4a2e">'
-        f'<div style="position: absolute; left: 0; right: 0; top: 70px; text-align: center; color: {DIM}">'
+        f'<div style="position: absolute; left: 0; right: 0; top: 60px; text-align: center; color: {DIM}">'
         "The game's character model</div>"
-        '<div style="position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; '
-        f'gap: 6px; font-size: 13px; text-shadow: 0 1px 1px #000"><span style="color: {HEADING}">GearScore</span>'
+        '<div style="position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; '
+        'gap: 5px">'
+        + '<div style="width: 37px; height: 37px; box-sizing: border-box; background: #0f1014; '
+        'border: 1px solid #5a4a2e"></div>' * 3
+        + '</div><div style="position: absolute; left: 0; right: 0; bottom: 63px; display: flex; '
+        'justify-content: center"><div style="height: 20px; display: flex; align-items: center; padding: 0 8px; '
+        f'gap: 6px; font-size: 13px; background: #000000a6; text-shadow: 0 1px 1px #000"><span style="color: {HEADING}">GearScore</span>'
         + gs(776, 13)
-        + f'<span style="color: {DIM}">· iLvl 61</span></div></div>',
+        + f'<span style="color: {DIM}">· iLvl 61</span></div></div></div>',
         260,
     )
     + panel(

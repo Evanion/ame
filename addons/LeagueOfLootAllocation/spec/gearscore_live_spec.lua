@@ -4,6 +4,38 @@ describe("GearScore on a player's tooltip", function()
   local ME, ANNA, SECRET = "Player-1-ME", "Player-1-ANNA", {}
   local ns, now, timers, tickers, onEvent, post, tip, units, gear, known, inspects, cleared, saved
 
+  -- a line LOLA puts on a window: where it stands, what it says
+  local function windowFrame(parent)
+    local f = { parent = parent, shown = true }
+    local function nothing() end
+    f.SetHeight, f.SetWidth = nothing, nothing
+    function f.SetPoint(_, ...)
+      f.point = { ... }
+    end
+    function f.Show()
+      f.shown = true
+    end
+    function f.Hide()
+      f.shown = false
+    end
+    function f.CreateTexture()
+      return { SetAllPoints = nothing, SetColorTexture = nothing }
+    end
+    function f.CreateFontString()
+      return {
+        SetPoint = nothing,
+        SetText = function(_, text)
+          f.said = text
+        end,
+        GetStringWidth = function()
+          return 100
+        end,
+      }
+    end
+    parent.line = f
+    return f
+  end
+
   -- globals stubbed here, put back after each test
   local function set(name, value)
     saved[name] = saved[name] or { _G[name] }
@@ -125,7 +157,10 @@ describe("GearScore on a player's tooltip", function()
         post = fn
       end,
     })
-    set("CreateFrame", function()
+    set("CreateFrame", function(_, _, parent)
+      if parent then
+        return windowFrame(parent)
+      end
       return {
         RegisterEvent = function() end,
         SetScript = function(_, _, fn)
@@ -236,6 +271,34 @@ describe("GearScore on a player's tooltip", function()
     onEvent(nil, "INSPECT_READY", ANNA)
     assert.same(LINES, tip.lines)
     assert.is_true(ns.GearScoreLive.Entry(ANNA).score > 0)
+  end)
+
+  it("stands above the weapon slots on the character and inspect windows, and never shows the last player's", function()
+    local model, sheet, slot, slots = {}, {}, {}, {}
+    function model.IsVisible()
+      return true
+    end
+    set("CharacterModelScene", model)
+    set("PaperDollItemsFrame", sheet)
+    set("InspectSecondaryHandSlot", slot)
+    set("InspectPaperDollItemsFrame", slots)
+    set("InspectFrame", {
+      unit = "target",
+      IsShown = function()
+        return true
+      end,
+    })
+    units.target = ANNA
+    ns.GearScoreLive.Lines()
+    assert.same({ "BOTTOM", model, "BOTTOM", 0, 77 }, sheet.line.point)
+    assert.truthy(sheet.line.said:find("GearScore", 1, true))
+    assert.is_nil(slots.line) -- not read yet
+    onEvent(nil, "INSPECT_READY", ANNA)
+    assert.same({ "BOTTOM", slot, "TOP", 0, 10 }, slots.line.point)
+    assert.is_true(slots.line.shown)
+    units.target = "Player-1-BERTIL" -- no gear given yet
+    onEvent(nil, "INSPECT_READY", units.target)
+    assert.is_false(slots.line.shown)
   end)
 
   it("leaves a player alone for a while after three empty inspects", function()
