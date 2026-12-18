@@ -354,6 +354,9 @@ function Loot.Offer()
   keep(s)
   Comm.Send("O", Session.Wire(s), "RAID")
   announce(s)
+  if ns.LootWindow then
+    ns.LootWindow.Offered(s) -- the loot master may want an item too
+  end
   changed()
   return s
 end
