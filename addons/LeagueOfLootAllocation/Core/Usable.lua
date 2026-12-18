@@ -68,6 +68,39 @@ function Usable.CanDualWield(class, level)
   return from ~= nil and level >= from
 end
 
+-- the game's item subclasses -> WoWSims' weapon and ranged types
+local GAME_WEAPON = {
+  [0] = AXE,
+  [1] = AXE,
+  [4] = MACE,
+  [5] = MACE,
+  [6] = POLEARM,
+  [7] = SWORD,
+  [8] = SWORD,
+  [10] = STAFF,
+  [13] = FIST,
+  [15] = DAGGER,
+}
+local GAME_RANGED = { [2] = 1, [18] = 2, [3] = 3, [16] = 4, [19] = 5 }
+local GAME_RELIC = { [8] = 6, [7] = 7, [9] = 8 }
+
+-- FromGame(equipLoc, classID, subclassID) -> an item for Check from what the game says of its type, for when LOLA Data
+-- is not there (its level and class limits are not known)
+function Usable.FromGame(equipLoc, classID, subclassID)
+  local item = { reqLevel = 0, equipLoc = equipLoc }
+  if classID == 2 then
+    item.weaponType, item.rangedType = GAME_WEAPON[subclassID], GAME_RANGED[subclassID]
+  elseif classID == 4 then
+    if subclassID == 6 then
+      item.weaponType = SHIELD
+    elseif subclassID >= 1 and subclassID <= 4 then
+      item.armorType = subclassID
+    end
+    item.rangedType = GAME_RELIC[subclassID]
+  end
+  return item
+end
+
 -- Check(item, who) -> ok, learn
 -- who = { class = "DRUID", level = 60, knows = function(weaponType, twoHanded) -> bool }
 -- ok: the character can use it, now or after training a weapon skill; learn: the weapon type to train first
