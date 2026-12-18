@@ -39,6 +39,6 @@ files["scripts/KittedProbe/**"] = {
   read_globals = {
     "C_GuildInfo", "GuildRoster", "GetNumGuildMembers", "GetGuildRosterInfo", "CanEditOfficerNote", "CanEditGuildInfo",
     "GuildRosterSetOfficerNote", "IsInGuild", "SetGuildInfoText", "GetGuildInfoText", "IsInInstance",
-    "UnitAffectingCombat", "C_ChatInfo", "IsInGroup", "UnitGUID",
+    "UnitAffectingCombat", "C_ChatInfo", "IsInGroup", "UnitGUID", "GuildRosterSetPublicNote",
   },
 }
