@@ -1,10 +1,10 @@
 -- Loot by rolls in game (the Guide's Loot; boards "Rolls", "Soft reserves", "Awards", "Loot in chat"): the loot
 -- master's toggle between the loot council and rolls, soft reserves pasted from softres.it (shared with the raid's
--- ADA for tooltips, !sr answered in whispers, a reminder for who has not reserved), one roll at a time read from
+-- LOLA for tooltips, !sr answered in whispers, a reminder for who has not reserved), one roll at a time read from
 -- /roll in chat, +1s, every award kept for the loot report, Alt-click in the bags to add an item, and what is said in
 -- raid chat. Core/Loot/Rolls.lua and Core/Loot/SoftRes.lua do the sums.
 --
--- ADA_DB.loot: mode = "council" | "rolls", rolls = { roll }, plus = { [player] = n }, sr, rollTime,
+-- LOLA_DB.loot: mode = "council" | "rolls", rolls = { roll }, plus = { [player] = n }, sr, rollTime,
 --   awards = { { t, p, id, how, gp?, v?, plus?, key? (a roll's), entry? (the council's log entry), undone? } }
 local _, ns = ...
 
@@ -216,7 +216,7 @@ function LootRolls.Whispered(text, sender)
   local word = type(text) == "string" and text:lower():match("^%s*(![%w+]+)")
   if word and PLUS[word] and LootRolls.Mode() == "rolls" and LootRolls.CanAdd() then
     local n = LootRolls.DB().plus[Comm.Name(sender)] or 0
-    pcall(SendChatMessage, ("ADA: you have +%d."):format(n), "WHISPER", nil, sender)
+    pcall(SendChatMessage, ("LOLA: you have +%d."):format(n), "WHISPER", nil, sender)
     return true
   end
   local sr = LootRolls.DB().sr
@@ -228,8 +228,8 @@ function LootRolls.Whispered(text, sender)
   for _, r in ipairs(SoftRes.Of(sr, player)) do
     list[#list + 1] = link(r.id) .. (r.times > 1 and (" (" .. r.times .. "x)") or "")
   end
-  local reply = #list > 0 and ("ADA: you reserved " .. table.concat(list, ", ") .. ".")
-    or ("ADA: you have not reserved anything" .. (sr.url and (". Reserve at " .. sr.url) or "") .. ".")
+  local reply = #list > 0 and ("LOLA: you reserved " .. table.concat(list, ", ") .. ".")
+    or ("LOLA: you have not reserved anything" .. (sr.url and (". Reserve at " .. sr.url) or "") .. ".")
   pcall(SendChatMessage, reply:sub(1, 255), "WHISPER", nil, sender)
   return true
 end
@@ -331,7 +331,7 @@ local function countdown(r)
   end)
 end
 
--- the raiders' ADA shows the roll popup (board "RollFor"); only: the tied, in a roll-off
+-- the raiders' LOLA shows the roll popup (board "RollFor"); only: the tied, in a roll-off
 -- g: Gargul's window opens for those who run it (Game/Gargul.lua)
 local function shareRoll(r)
   local g = ns.GargulBridge.Ready() or nil
@@ -610,8 +610,8 @@ function LootRolls.Award(key, player, kind)
   )
   Loot.HandOver(
     player,
-    disenchant and ("ADA: %s is yours to disenchant."):format(link(r.id))
-      or ("ADA: %s is yours (%s)."):format(link(r.id), how),
+    disenchant and ("LOLA: %s is yours to disenchant."):format(link(r.id))
+      or ("LOLA: %s is yours (%s)."):format(link(r.id), how),
     true,
     r.id
   )

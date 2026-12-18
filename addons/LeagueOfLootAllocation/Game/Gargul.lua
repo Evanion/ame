@@ -1,5 +1,5 @@
 -- Rolls together with Gargul, in game (the Guide's "Loot by rolls"; board "RollForGargul"): a roll the loot master
--- starts in ADA opens Gargul's roll window for the raiders who run Gargul, and one started in Gargul opens ADA's.
+-- starts in LOLA opens Gargul's roll window for the raiders who run Gargul, and one started in Gargul opens LOLA's.
 -- Both read the rolls themselves from chat. Core/Loot/Gargul.lua has the messages.
 --   Bridge.Ready() -> whether rolls go out to Gargul     Bridge.Start(roll)   Bridge.Stop()
 --   Bridge.Loaded() -> whether the player runs Gargul too: its window is the one they get
@@ -39,8 +39,8 @@ function Bridge.Ready()
     if not told then
       told = true
       print(
-        "|cff4fb477ADA|r You run Gargul too, so this roll does not open Gargul's window for the raid. "
-          .. "Turn Gargul off to roll from ADA."
+        "|cff4fb477LOLA|r You run Gargul too, so this roll does not open Gargul's window for the raid. "
+          .. "Turn Gargul off to roll from LOLA."
       )
     end
     return false

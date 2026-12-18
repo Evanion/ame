@@ -91,7 +91,7 @@ describe("Upgrade", function()
       text[#text + 1] = plain(line.left) .. (line.right and (" | " .. line.right) or "")
     end
     assert.same({
-      "ADA · your equipment sets",
+      "LOLA · your equipment sets",
       "Set Bear: [item 2] | |A:bags-greenarrow:12:12|a +9.0 (90%)",
       "Its [item 2] is in your bank",
       "Set Resto: [item 1] | -20.0",
@@ -112,7 +112,7 @@ describe("Upgrade", function()
       text[#text + 1] = plain(line.left) .. (line.right and (" | " .. line.right) or "")
     end
     assert.same({
-      "ADA · Restoration",
+      "LOLA · Restoration",
       "Score | 17.0",
       "Wearing: [item 1] | -23.0",
       "With an empty off hand",
@@ -139,13 +139,13 @@ describe("Upgrade", function()
       return text
     end
     assert.same({
-      "ADA · Restoration",
+      "LOLA · Restoration",
       "Score | 22.0",
       "Set Resto: [item 1] | " .. plain(ns.Lines.UP_MARK) .. " +12.0 (30%)",
       "With your [item 3] in the main hand",
     }, show({ wand, mace }))
     assert.same({
-      "ADA · Restoration",
+      "LOLA · Restoration",
       "Score | 22.0",
       "Set Resto: [item 1] | needs a main hand",
     }, show({}))

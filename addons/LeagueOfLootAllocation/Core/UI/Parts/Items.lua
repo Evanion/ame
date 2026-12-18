@@ -1,4 +1,4 @@
--- ADA's own widgets, on top of Core/UI/Widgets.lua: the pieces of the boards "Best in slot", "A slot opened" and
+-- LOLA's own widgets, on top of Core/UI/Widgets.lua: the pieces of the boards "Best in slot", "A slot opened" and
 -- "Loadouts". Every item name is a link: its quality colour and icon, the game's tooltip on hover, and a modified
 -- click (Shift: link it in chat, Ctrl: try it on) does what it does on a link in your bags.
 --
@@ -429,7 +429,7 @@ Layout.Register("dollslot", {
     f.ring:SetShown(p.picked == true)
     f.ench:ClearAllPoints()
     f.ench:SetPoint(side, f.big, other, 6 * dir, 0)
-    local row = p.enchant and ADA_Data and ADA_Data.enchants and ADA_Data.enchants[p.enchant]
+    local row = p.enchant and LOLA_Data and LOLA_Data.enchants and LOLA_Data.enchants[p.enchant]
     local spell = row and row.spell
     f.ench.spell, f.ench.item = spell, row and row.item
     if spell and C_Spell and C_Spell.GetSpellTexture then

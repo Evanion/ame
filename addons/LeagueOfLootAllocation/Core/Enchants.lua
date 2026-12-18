@@ -1,4 +1,4 @@
--- The best enchant for an item under a scale, from ADA Data's enchants (WoWSims' data): the one whose stats score
+-- The best enchant for an item under a scale, from LOLA Data's enchants (WoWSims' data): the one whose stats score
 -- highest, among those that fit the item and that the character may use. Pure.
 local _, ns = ...
 

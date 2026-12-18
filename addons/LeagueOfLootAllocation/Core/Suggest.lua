@@ -1,7 +1,7 @@
--- Suggestions on the Scales tab (board "Scales"): what ADA would change from the player's talents, each applied
--- only on the player's click. ADA already scores every set and talent group by the talents' tree when the player
+-- Suggestions on the Scales tab (board "Scales"): what LOLA would change from the player's talents, each applied
+-- only on the player's click. LOLA already scores every set and talent group by the talents' tree when the player
 -- has picked nothing; these are for picks that no longer fit, and for the player's own copies of a scale whose
--- weights ADA has changed since. Pure.
+-- weights LOLA has changed since. Pure.
 --
 --   Suggest.Spec(u, name) / Suggest.Tree(u, want, wantName, pickedName, pickedSpec, byTree) /
 --   Suggest.Update(name, own, default, label) -> a suggestion or nil:
@@ -44,7 +44,7 @@ function Suggest.Spec(u, name)
 end
 
 -- Tree(u, want, wantName, pickedName, pickedSpec, byTree): a scale the player picked that is another talent tree's
--- (ADA's Fire scale on Frost talents), or another spec's, where ADA's default for the tree is want
+-- (LOLA's Fire scale on Frost talents), or another spec's, where LOLA's default for the tree is want
 function Suggest.Tree(u, want, wantName, pickedName, pickedSpec, byTree)
   local picked = u.pickedScale
   if not picked or not want or picked == want or picked:match("^own:") then
@@ -75,7 +75,7 @@ local function moved(a, b)
 end
 
 -- Update(name, own, default, label): the player's copy of a scale (own.base: the weights it was copied from) whose
--- scale ADA has changed since; label(stat, w) -> "Spirit 1.20"
+-- scale LOLA has changed since; label(stat, w) -> "Spirit 1.20"
 function Suggest.Update(name, own, default, label)
   if not (own and own.base and default and default.weights) then
     return nil

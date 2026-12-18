@@ -1,6 +1,6 @@
 -- Raids: how often a phase's raid bosses are each creature type, to value stats that count only against a type
 -- (Forever's "+36 attack power against Humanoids"). All of the phase's raids count together: each boss is one
--- fight, a fight of several types split between them (ADA Data raids, from scripts/data-overrides.json). Pure.
+-- fight, a fight of several types split between them (LOLA Data raids, from scripts/data-overrides.json). Pure.
 local _, ns = ...
 
 local Raids = {}
@@ -29,15 +29,15 @@ function Raids.Share(raids, phase)
 end
 
 local current
--- Current() -> the share for the phase in the game, from ADA_Data (none without it)
+-- Current() -> the share for the phase in the game, from LOLA_Data (none without it)
 function Raids.Current()
   if not current then
-    current = Raids.Share(ADA_Data and ADA_Data.raids, Raids.PHASE)
+    current = Raids.Share(LOLA_Data and LOLA_Data.raids, Raids.PHASE)
   end
   return current
 end
 
--- Against(mob, share) -> { stat = what it is worth on average over the fights }, ADA's stat names;
+-- Against(mob, share) -> { stat = what it is worth on average over the fights }, LOLA's stat names;
 -- mob = { [mobType] = { [WoWSims stat] = value } }
 function Raids.Against(mob, share)
   local out = {}

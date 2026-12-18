@@ -123,7 +123,7 @@ end
 -- Offered(s): a new offer: the Want window opens when it lists something the player can use
 function LootWindow.Offered(s)
   if not LootWindow.wantFrame then
-    LootWindow.wantFrame, LootWindow.wantRenderer = makeFrame("ADALootWant", LootUI.WANT_W, 300, want)
+    LootWindow.wantFrame, LootWindow.wantRenderer = makeFrame("LOLALootWant", LootUI.WANT_W, 300, want)
     LootWindow.wantFrame:SetPoint("CENTER", 0, 120)
     LootWindow.wantFrame:SetScript("OnUpdate", function(self, elapsed)
       self.tick = (self.tick or 0) + elapsed
@@ -138,7 +138,7 @@ function LootWindow.Offered(s)
     LootWindow.wantFrame:Show()
     LootWindow.RenderWant()
   else
-    print(("|cff4fb477ADA|r %s offers %d items; none of them is one you can use."):format(s.owner, #s.items))
+    print(("|cff4fb477LOLA|r %s offers %d items; none of them is one you can use."):format(s.owner, #s.items))
   end
 end
 
@@ -226,7 +226,7 @@ end
 function LootWindow.RollFor(r)
   if not LootWindow.rollForFrame then
     LootWindow.rollForFrame, LootWindow.rollForRenderer =
-      makeFrame("ADARollFor", LootUI.ROLLFOR_W, LootUI.ROLLFOR_H, rollFor)
+      makeFrame("LOLARollFor", LootUI.ROLLFOR_W, LootUI.ROLLFOR_H, rollFor)
     LootWindow.rollForFrame:SetPoint("CENTER", 0, 160)
     LootWindow.rollForFrame:SetScript("OnUpdate", function(self, elapsed)
       self.tick = (self.tick or 0) + elapsed
@@ -419,7 +419,7 @@ local function rollsState(db)
   local id = (picked and picked.id) or (pickedHeld and pickedHeld.id)
   if not id then
     r.empty = count > 0 and "Pick an item on the left, then Roll: everyone sees it in a raid warning."
-      or "No loot yet. ADA lists the epics you loot from bosses in a raid; Alt-click any item in your bags to add it."
+      or "No loot yet. LOLA lists the epics you loot from bosses in a raid; Alt-click any item in your bags to add it."
     return r
   end
   local hard = sr and sr.hard[id]
@@ -574,10 +574,10 @@ local function srState(db)
       names[#names + 1] =
         Kit.Color("text", "hard reserved" .. (sr.hard[id]["for"] and (" for " .. sr.hard[id]["for"]) or ""))
     end
-    local row = ADA_Data and ADA_Data.items and ADA_Data.items[id]
+    local row = LOLA_Data and LOLA_Data.items and LOLA_Data.items[id]
     s.rows[#s.rows + 1] = {
       id = id,
-      boss = row and ns.Sources.First(row, ADA_Data) or "",
+      boss = row and ns.Sources.First(row, LOLA_Data) or "",
       who = table.concat(names, ", "),
     }
   end
@@ -588,7 +588,7 @@ local function srState(db)
       sr.count,
       sr.players,
       #ids,
-      sr.from and (" From " .. sr.from .. "'s ADA.") or "",
+      sr.from and (" From " .. sr.from .. "'s LOLA.") or "",
       IsInGroup()
           and #missing > 0
           and (" Not reserved yet, in the raid: " .. Kit.Color("text", table.concat(missing, ", ")) .. ".")
@@ -840,9 +840,9 @@ local function wantersRows(it)
       upgradeColor = r and r.d > 0 and "up" or "dim",
       replaces = r and r.r,
       report = r,
-      -- typed in chat: ADA knows nothing of their gear; their ADA without a report: it cannot score the item
+      -- typed in chat: LOLA knows nothing of their gear; their LOLA without a report: it cannot score the item
       -- kill gear: measured against what they wore at a boss kill this week, better than what they wear now
-      checked = r and (r.kg and "kill gear" or "their ADA") or (w.via == "chat" and "typed in chat" or "not scored"),
+      checked = r and (r.kg and "kill gear" or "their LOLA") or (w.via == "chat" and "typed in chat" or "not scored"),
       checkedColor = r and r.kg and "text" or ((r or w.via ~= "chat") and "dim" or "down"),
       votes = w.votes,
       voters = w.voters,
@@ -941,7 +941,7 @@ local function councilState()
   c.canOffer = officer
   c.de = deState(db)
   c.offerOff = #held == 0
-  c.offerTip = #held == 0 and "Nothing to offer: ADA lists the epics you loot from bosses in a raid." or nil
+  c.offerTip = #held == 0 and "Nothing to offer: LOLA lists the epics you loot from bosses in a raid." or nil
   c.againOff = not (s and s.owner == me)
   if s and s.owner == me and s.closes > now() then
     c.closes = clock(s.closes - now())
@@ -1007,10 +1007,10 @@ local function councilState()
     end
   elseif LootWindow.picked and LootWindow.picked:match("^held#") then
     c.empty = "Not offered yet. Offer all to the raid sends every item you hold for Want or Pass, and lists "
-      .. "them in raid chat for players without ADA."
+      .. "them in raid chat for players without LOLA."
   else
     c.empty = s and "Pick an item on the left."
-      or "No loot yet. In a raid, ADA lists the epics you loot from "
+      or "No loot yet. In a raid, LOLA lists the epics you loot from "
         .. "bosses here; at the end, offer them to the raid."
   end
   local n2 = #db.log.entries
@@ -1029,7 +1029,7 @@ local function councilState()
   if c.tab == "prices" then
     c.prices = LootWindow.PricesState()
     c.statusLeft = db.prices.v > 0 and ("Prices saved by %s, %s"):format(db.prices.by, date("%Y-%m-%d", db.prices.v))
-      or "Prices: ADA's defaults"
+      or "Prices: LOLA's defaults"
   elseif c.tab == "log" then
     c.log = LootWindow.LogState()
     c.statusLeft = ("%d entries"):format(n2)
@@ -1215,7 +1215,7 @@ end
 function LootWindow.Toggle()
   if not LootWindow.councilFrame then
     LootWindow.councilFrame, LootWindow.councilRenderer =
-      makeFrame("ADALootCouncil", LootUI.COUNCIL_W, LootUI.COUNCIL_H, council)
+      makeFrame("LOLALootCouncil", LootUI.COUNCIL_W, LootUI.COUNCIL_H, council)
   end
   local f = LootWindow.councilFrame
   if f:IsShown() then
@@ -1272,7 +1272,7 @@ function LootWindow.RefreshTrade()
     return
   end
   if not LootWindow.tradeFrame then
-    local f = CreateFrame("Frame", "ADALootTrade", tf)
+    local f = CreateFrame("Frame", "LOLALootTrade", tf)
     f:SetHeight(LootUI.TRADE_H)
     f:SetPoint("TOPLEFT", tf, "BOTTOMLEFT", 0, -4)
     f:SetPoint("TOPRIGHT", tf, "BOTTOMRIGHT", 0, -4)
@@ -1509,7 +1509,7 @@ end
 
 -- Shift-click on an item while a field of the council window has the keyboard: the link goes into the field
 -- (Prices: an item with its own price; Council: an item to add). Forever's chat code names the insert function
--- differently from one version to the next, and loads after ADA: every name is hooked, when the window first
+-- differently from one version to the next, and loads after LOLA: every name is hooked, when the window first
 -- opens, and a link that comes through two of them goes in once.
 local lastLink, lastAt
 local function insert(link)

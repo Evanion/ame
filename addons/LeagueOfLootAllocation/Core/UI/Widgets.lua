@@ -1,4 +1,4 @@
--- ADA's widgets, registered with the layout engine (Core/UI/Layout.lua) and drawn with Core/UI/Kit.lua. Each
+-- LOLA's widgets, registered with the layout engine (Core/UI/Layout.lua) and drawn with Core/UI/Kit.lua. Each
 -- is the board component of the same look (docs/design). A widget reports a click by dispatching its named action.
 --
 --   text      { text, color?, font? "ui"|"display", size?, bold?, justify?, wrap? }

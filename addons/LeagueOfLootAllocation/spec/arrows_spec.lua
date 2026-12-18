@@ -44,7 +44,7 @@ describe("Arrows", function()
     for i = 1, 10 do
       _G["MerchantItem" .. i .. "ItemButton"] = button()
     end
-    _G.ADA_DB = {}
+    _G.LOLA_DB = {}
     ns = load({ "Core/Settings.lua", "Game/Arrows.lua" })
     ns.Bags = {
       IsUpgrade = function(id)
@@ -57,8 +57,8 @@ describe("Arrows", function()
   it("marks a vendor's upgrade", function()
     hooks.MerchantFrame_UpdateMerchantInfo()
     assert.is_true(shown)
-    assert.is_truthy(_G.MerchantItem1ItemButton.ADAArrow)
-    assert.is_nil(_G.MerchantItem2ItemButton.ADAArrow) -- no arrow made where none is needed
+    assert.is_truthy(_G.MerchantItem1ItemButton.LOLAArrow)
+    assert.is_nil(_G.MerchantItem2ItemButton.LOLAArrow) -- no arrow made where none is needed
   end)
 
   it("hides it with the setting off", function()

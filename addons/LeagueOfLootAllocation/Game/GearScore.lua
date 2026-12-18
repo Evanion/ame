@@ -1,6 +1,6 @@
 -- GearScore in the game (G14, board "GearScore"): your score, other players' by inspecting them one at a time, the
--- group's list, a broker feed, the AzerothDepartmentOfArmaments.GearScore API for other addons. With another
--- GearScore addon installed, ADA shows no score lines of its own: that addon shows them.
+-- group's list, a broker feed, the LeagueOfLootAllocation.GearScore API for other addons. With another
+-- GearScore addon installed, LOLA shows no score lines of its own: that addon shows them.
 local _, ns = ...
 
 local GS = ns.GearScore
@@ -176,7 +176,7 @@ end
 
 -- GroupTip(tooltip): you, then your group (board "Broker feed and the group")
 function Live.GroupTip(tt)
-  tt:AddLine("ADA \194\183 GearScore", 1, 1, 1)
+  tt:AddLine("LOLA \194\183 GearScore", 1, 1, 1)
   local me = Live.Entry("player")
   tt:AddLine("You", 0.81, 0.8, 0.78)
   tt:AddDoubleLine(
@@ -216,7 +216,7 @@ function Live.GroupTip(tt)
     end
   end
   tt:AddLine(" ")
-  tt:AddLine("Click: open ADA   Right-click: settings", 0.6, 0.62, 0.66)
+  tt:AddLine("Click: open LOLA   Right-click: settings", 0.6, 0.62, 0.66)
 end
 
 -- the broker feed: your score as text, the group in its tooltip
@@ -359,9 +359,9 @@ function Live.Install()
   end
   local ldb = LibStub and LibStub("LibDataBroker-1.1", true)
   if ldb then
-    broker = ldb:NewDataObject("ADA", {
+    broker = ldb:NewDataObject("LOLA", {
       type = "data source",
-      label = "ADA",
+      label = "LOLA",
       icon = "Interface\\AddOns\\LeagueOfLootAllocation\\media\\Icon",
       text = "GS",
       OnClick = function(_, button)
@@ -378,11 +378,11 @@ function Live.Install()
   updateBroker()
 end
 
--- the API other addons read, on the global AzerothDepartmentOfArmaments:
+-- the API other addons read, on the global LeagueOfLootAllocation:
 --   .GearScore(unit or GUID) -> score, r, g, b, item level; nil when the player is not read yet (the call asks for it)
 --   .OnGearScore(fn): fn(guid, { score, ilvl, name, class, spec }) on each new score
-_G.AzerothDepartmentOfArmaments = _G.AzerothDepartmentOfArmaments or {}
-function _G.AzerothDepartmentOfArmaments.GearScore(who)
+_G.LeagueOfLootAllocation = _G.LeagueOfLootAllocation or {}
+function _G.LeagueOfLootAllocation.GearScore(who)
   local e = Live.Entry(who)
   if not e then
     if who and not who:find("^Player%-") then
@@ -394,14 +394,14 @@ function _G.AzerothDepartmentOfArmaments.GearScore(who)
   return e.score, r, g, b, e.ilvl
 end
 
-function _G.AzerothDepartmentOfArmaments.OnGearScore(fn)
+function _G.LeagueOfLootAllocation.OnGearScore(fn)
   listeners[#listeners + 1] = fn
 end
 
--- Print(): /ada gs
+-- Print(): /lola gs
 function Live.Print()
   local me = Live.Entry("player")
-  print(("|cff4fb477ADA|r GearScore %s, item level %d"):format(colored(me.score), me.ilvl))
+  print(("|cff4fb477LOLA|r GearScore %s, item level %d"):format(colored(me.score), me.ilvl))
   for _, m in ipairs(Live.Group()) do
     local e = m.entry
     print(

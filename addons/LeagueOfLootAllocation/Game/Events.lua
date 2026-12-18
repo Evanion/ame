@@ -1,4 +1,4 @@
--- Start-up, and clearing what ADA read when the game says it changed.
+-- Start-up, and clearing what LOLA read when the game says it changed.
 local addonName, ns = ...
 
 local frame = CreateFrame("Frame")

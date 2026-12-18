@@ -1,4 +1,4 @@
--- ADA's tooltip lines, as on the Tooltip board: a head, the score, each set's change, set pieces, best in slot,
+-- LOLA's tooltip lines, as on the Tooltip board: a head, the score, each set's change, set pieces, best in slot,
 -- notes. Pure: returns { left, right?, leftColor, rightColor } rows; the game layer adds them to the tooltip.
 local _, ns = ...
 
@@ -52,7 +52,7 @@ function Lines.Build(item, rows, opts)
   local out = {}
   local single = #rows == 1 and rows[1].context or opts.single
   local head = single and ns.Specs.Name(single.spec) or "your equipment sets"
-  add(out, color(Lines.COLOR.accent, "ADA") .. " \194\183 " .. head, nil, Lines.COLOR.white)
+  add(out, color(Lines.COLOR.accent, "LOLA") .. " \194\183 " .. head, nil, Lines.COLOR.white)
   if single then
     local score, effects = ns.Gear.ItemScore(single.scale, item, rows[1] and rows[1].slot or 0)
     add(out, "Score", number(score), Lines.COLOR.soft, Lines.COLOR.white)

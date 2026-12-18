@@ -1,6 +1,6 @@
 -- Caps under the game's character window (board "Caps on the character window"): the gear you wear against the
 -- active set's scale, talents and race in; a shield tank also sees crushing blows. Hidden for healers (no caps), on
--- other tabs of the window, and with the setting off. ADA's own frame, anchored under CharacterFrame.
+-- other tabs of the window, and with the setting off. LOLA's own frame, anchored under CharacterFrame.
 local _, ns = ...
 
 local CharCaps = {}
@@ -30,12 +30,12 @@ function CharCaps.Refresh()
   rows[#rows + 1] = ns.Window.Crushing(ctx)
   if not frame then
     local parent = _G.CharacterFrame or paper
-    frame = CreateFrame("Frame", "ADACharCaps", parent)
+    frame = CreateFrame("Frame", "LOLACharCaps", parent)
     frame:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 0, -2)
     frame:SetPoint("TOPRIGHT", parent, "BOTTOMRIGHT", 0, -2)
     renderer = ns.Layout.Renderer(frame, ns.Layout.Context({}, { window = frame }))
   end
-  local tree = ns.Caps.Box("charcaps", rows, "ADA \194\183 caps", ns.Specs.Name(ctx.spec))
+  local tree = ns.Caps.Box("charcaps", rows, "LOLA \194\183 caps", ns.Specs.Name(ctx.spec))
   frame:SetHeight(tree.meta.h)
   frame:Show()
   renderer:Render(tree)

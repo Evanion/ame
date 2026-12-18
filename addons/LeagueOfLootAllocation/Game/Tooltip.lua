@@ -1,4 +1,4 @@
--- ADA's lines on item tooltips (the Tooltip board): added after the game builds the tooltip, on the game's own
+-- LOLA's lines on item tooltips (the Tooltip board): added after the game builds the tooltip, on the game's own
 -- tooltip and the one a clicked link opens.
 local _, ns = ...
 
@@ -21,7 +21,7 @@ local setSizes -- set id -> pieces in LeagueOfLootAllocation_Data
 local function setSize(setId)
   if not setSizes then
     setSizes = {}
-    for _, row in pairs(ADA_Data and ADA_Data.items or {}) do
+    for _, row in pairs(LOLA_Data and LOLA_Data.items or {}) do
       if row.set then
         setSizes[row.set] = (setSizes[row.set] or 0) + 1
       end
@@ -41,7 +41,7 @@ local function onItem(tooltip, data)
   -- loot by rolls: who soft reserved it (board "Loot in chat")
   local reserved = ns.LootRolls and ns.LootRolls.TipLine(id)
   if reserved then
-    tooltip:AddLine("|cff4fb477ADA|r \194\183 " .. reserved, 1, 1, 1)
+    tooltip:AddLine("|cff4fb477LOLA|r \194\183 " .. reserved, 1, 1, 1)
   end
   local _, link = tooltip:GetItem()
   local item, rows = ns.State.Evaluate(id, link)
@@ -52,7 +52,7 @@ local function onItem(tooltip, data)
     linkOf = linkOf,
     setName = setName,
     setSize = setSize,
-    source = ADA_Data and ns.Sources.First(item, ADA_Data, ns.State.Character().faction),
+    source = LOLA_Data and ns.Sources.First(item, LOLA_Data, ns.State.Character().faction),
   })
   for _, line in ipairs(lines) do
     local r, g, b = rgb(line.leftColor)

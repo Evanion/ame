@@ -1,5 +1,5 @@
 -- EP/GP as a log (the Guide's Loot): every award, EP grant, decay, undo and raid-spec override is an entry, kept by
--- the officers' ADA and shared between them; standings are worked out from the log, never stored. Pure.
+-- the officers' LOLA and shared between them; standings are worked out from the log, never stored. Pure.
 --
 -- entry = { id, t, by, k, p?, v?, item?, note?, ref?, tree? }
 --   k "gp"     p = player, v = GP, item = item id           an award

@@ -10,39 +10,39 @@ ns.LootScales = LootScales
 LootScales.VERSION = 4 -- raised with every change, and carried in every loot report
 
 LootScales.SCALES = {
-  ["ada:1"] = { spec = 1, factor = 6.062804 },
-  ["ada:2"] = { spec = 2, factor = 2.695994 },
-  ["ada:3"] = { spec = 3, factor = 8.662603 },
-  ["ada:4"] = { spec = 4, factor = 2.279315 },
+  ["preset:1"] = { spec = 1, factor = 6.062804 },
+  ["preset:2"] = { spec = 2, factor = 2.695994 },
+  ["preset:3"] = { spec = 3, factor = 8.662603 },
+  ["preset:4"] = { spec = 4, factor = 2.279315 },
   ["wowsims:hunter/dps/Turret"] = { spec = 5, factor = 3.871840 },
   ["wowsims:hunter/dps/Melee"] = { spec = 5, factor = 3.590485 },
-  ["ada:6"] = { spec = 6, factor = 6.788068 },
-  ["ada:6:arcane"] = { spec = 6, factor = 6.759119 },
-  ["ada:6:fire"] = { spec = 6, factor = 6.201420 },
-  ["ada:6:frost"] = { spec = 6, factor = 7.120799 },
-  ["ada:7"] = { spec = 7, factor = 3.395058 },
-  ["ada:8"] = { spec = 8, factor = 3.893067 },
+  ["preset:6"] = { spec = 6, factor = 6.788068 },
+  ["preset:6:arcane"] = { spec = 6, factor = 6.759119 },
+  ["preset:6:fire"] = { spec = 6, factor = 6.201420 },
+  ["preset:6:frost"] = { spec = 6, factor = 7.120799 },
+  ["preset:7"] = { spec = 7, factor = 3.395058 },
+  ["preset:8"] = { spec = 8, factor = 3.893067 },
   ["wowsims:paladin/retribution/Holy Shock"] = { spec = 9, factor = 1.289692 },
-  ["ada:10"] = { spec = 10, factor = 5.916800 },
+  ["preset:10"] = { spec = 10, factor = 5.916800 },
   ["wowsims:rogue/dps/Subtlety"] = { spec = 11, factor = 2.433272 },
   ["wowsims:rogue/dps/Assassination"] = { spec = 11, factor = 2.308870 },
   ["wowsims:rogue/dps/Combat Sinister"] = { spec = 11, factor = 2.393700 },
   ["wowsims:shaman/elemental/Default"] = { spec = 12, factor = 4.549977 },
   ["wowsims:shaman/enhancement/Pre-BiS"] = { spec = 13, factor = 1.568782 },
-  ["ada:14"] = { spec = 14, factor = 2.582419 },
-  ["ada:15"] = { spec = 15, factor = 5.926086 },
-  ["ada:15:affliction"] = { spec = 15, factor = 5.328682 },
-  ["ada:15:demonology"] = { spec = 15, factor = 6.165343 },
-  ["ada:15:destruction"] = { spec = 15, factor = 6.284830 },
+  ["preset:14"] = { spec = 14, factor = 2.582419 },
+  ["preset:15"] = { spec = 15, factor = 5.926086 },
+  ["preset:15:affliction"] = { spec = 15, factor = 5.328682 },
+  ["preset:15:demonology"] = { spec = 15, factor = 6.165343 },
+  ["preset:15:destruction"] = { spec = 15, factor = 6.284830 },
   ["wowsims:warrior/dps/Pre-BiS - Arms"] = { spec = 16, factor = 2.050389 },
-  ["ada:16:fury"] = { spec = 16, factor = 2.075224 },
-  ["ada:17"] = { spec = 17, factor = 4.018090 },
+  ["preset:16:fury"] = { spec = 16, factor = 2.075224 },
+  ["preset:17"] = { spec = 17, factor = 4.018090 },
   ["wowsims:priest/healer/Holy Raid Healing"] = { spec = 18, factor = 2.891153 },
   ["wowsims:priest/healer/Disc Raid Healing"] = { spec = 18, factor = 2.999668 },
 }
 
 -- For(spec, tree, data) -> the loot scale for a character of that spec whose talents are mostly in that tree (nil when
--- not known), a fresh copy; or nil. data = ADA_Data (its scales)
+-- not known), a fresh copy; or nil. data = LOLA_Data (its scales)
 function LootScales.For(spec, tree, data)
   local ref = ns.Scales.DefaultRef(spec, tree, data and data.scales)
   local row = ref and LootScales.SCALES[ref]
@@ -51,7 +51,7 @@ function LootScales.For(spec, tree, data)
   end
   local kind, rest = ref:match("^(%w+):(.+)$")
   local scale
-  if kind == "ada" then
+  if kind == "preset" then
     scale = ns.Scales.Default(tonumber(rest) or rest)
   else
     local s = data and data.scales and data.scales[rest]

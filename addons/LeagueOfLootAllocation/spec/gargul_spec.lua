@@ -13,7 +13,7 @@ describe("Gargul's messages", function()
   it("writes a roll the way Gargul reads one", function()
     local m = Gargul.Unpack(Gargul.Pack(Gargul.Start({ id = 22710, secs = 20, note = "Hi" }), libs), libs)
     assert.are.equal(10, m.a)
-    assert.are.same({ item = "item:22710", time = 20, note = "Hi", SupportedRolls = MS_OS, ada = true }, m.b)
+    assert.are.same({ item = "item:22710", time = 20, note = "Hi", SupportedRolls = MS_OS, lola = true }, m.b)
     assert.is_nil(m.r)
     assert.are.equal("Wren Alder", Gargul.Start({ id = 1, secs = 20 }, "Wren Alder").r)
     assert.are.equal(11, Gargul.Stop().a)
@@ -81,7 +81,7 @@ describe("Gargul's messages", function()
     local b = { item = "item:22710", time = 15, SupportedRolls = MS_OS }
     assert.is_nil(read({ a = 10, b = b, r = "Selka Dunn" }))
     assert.truthy(read({ a = 10, b = b, r = "wren-alder" }))
-    assert.is_nil(read(Gargul.Start({ id = 22710, secs = 20 }))) -- ADA's own: told by ADA already
+    assert.is_nil(read(Gargul.Start({ id = 22710, secs = 20 }))) -- LOLA's own: told by LOLA already
     assert.is_nil(read({ a = 26, b = {} }))
     assert.is_nil(read({ a = 10, b = { item = "item:22710" } }))
     assert.is_nil(read({ a = 10, b = { time = 15 } }))
@@ -194,7 +194,7 @@ describe("The Gargul bridge", function()
         stopped = from
       end,
     }
-    assert(loadfile("Game/Gargul.lua"))("ADA", ns)
+    assert(loadfile("Game/Gargul.lua"))("LOLA", ns)
     Bridge = ns.GargulBridge
     Bridge.Install()
   end)
@@ -262,7 +262,7 @@ describe("The Gargul bridge", function()
   end
   local ROLL = { a = 10, b = { item = "item:22710", time = 15, SupportedRolls = MS_OS } }
 
-  it("opens ADA's window for a roll started in Gargul, and closes it when it stops", function()
+  it("opens LOLA's window for a roll started in Gargul, and closes it when it stops", function()
     fromGargul(ROLL)
     assert.are.equal(22710, shown.id)
     assert.are.equal(1015, shown.closes)
@@ -282,14 +282,14 @@ describe("The Gargul bridge", function()
     assert.is_nil(shown)
   end)
 
-  it("still carries ADA's own messages", function()
+  it("still carries LOLA's own messages", function()
     local got
     ns.Comm.On("R", function(v, sender)
       got = { v.id, sender }
     end)
     ns.Comm.Send("R", { id = 7 }, "RAID")
-    assert.are.equal("AzDeptArms", sent[1].prefix)
-    receive("AzDeptArms", sent[1].text, "RAID", "Selka-Dunn")
+    assert.are.equal("LeagueOfLootRaid", sent[1].prefix)
+    receive("LeagueOfLootRaid", sent[1].text, "RAID", "Selka-Dunn")
     assert.are.same({ 7, "Selka Dunn" }, got)
   end)
 end)

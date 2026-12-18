@@ -1,11 +1,11 @@
--- The stats ADA scores, by name, and how the other sources spell them: WoWSims' Stat enum (ADA Data keeps
+-- The stats LOLA scores, by name, and how the other sources spell them: WoWSims' Stat enum (LOLA Data keeps
 -- item stats under those numbers) and Pawn scale strings. Pure: no game API.
 local _, ns = ...
 
 local Stats = {}
 ns.Stats = Stats
 
--- WoWSims' Stat enum (proto/common.proto), index -> ADA's name
+-- WoWSims' Stat enum (proto/common.proto), index -> LOLA's name
 Stats.FROM_WOWSIMS = {
   [0] = "strength",
   [1] = "agility",
@@ -45,12 +45,12 @@ Stats.FROM_WOWSIMS = {
   [35] = "natureResistance",
   [36] = "shadowResistance",
   [39] = "hp5",
-  -- not WoWSims': ADA's number for crit with melee and ranged attacks only (old items such as Blackhand's
+  -- not WoWSims': LOLA's number for crit with melee and ranged attacks only (old items such as Blackhand's
   -- Breadth say so; Forever's own items give crit for everything), set in scripts/data-overrides.json
   [118] = "meleeCrit",
 }
 
--- every name ADA knows, for checks
+-- every name LOLA knows, for checks
 Stats.KNOWN = {}
 for _, name in pairs(Stats.FROM_WOWSIMS) do
   Stats.KNOWN[name] = true
@@ -59,7 +59,7 @@ for _, name in ipairs({ "mainHandDps", "offHandDps", "rangedDps", "weaponSpeed" 
   Stats.KNOWN[name] = true
 end
 
--- Pawn's stat names (its scale string format), lower-cased -> ADA's name. The game has one rating each for
+-- Pawn's stat names (its scale string format), lower-cased -> LOLA's name. The game has one rating each for
 -- hit, crit and haste on this client, so Pawn's melee and spell variants fold into one stat.
 Stats.FROM_PAWN = {
   strength = "strength",
@@ -108,7 +108,7 @@ Stats.FROM_PAWN = {
   speed = "weaponSpeed",
 }
 
--- ADA's name -> the Pawn name it exports as (the first, plainest spelling)
+-- LOLA's name -> the Pawn name it exports as (the first, plainest spelling)
 Stats.TO_PAWN = {
   strength = "Strength",
   agility = "Agility",
@@ -152,7 +152,7 @@ Stats.TO_PAWN = {
   weaponSpeed = "Speed",
 }
 
--- The game's GetItemStats keys -> ADA's names, for items ADA Data does not have (or random suffixes)
+-- The game's GetItemStats keys -> LOLA's names, for items LOLA Data does not have (or random suffixes)
 Stats.FROM_GAME = {
   ITEM_MOD_STRENGTH_SHORT = "strength",
   ITEM_MOD_AGILITY_SHORT = "agility",
@@ -187,17 +187,17 @@ Stats.FROM_GAME = {
   RESISTANCE6_NAME = "arcaneResistance",
 }
 
--- FromGame(stats) -> GetItemStats' table under ADA's names; unknown keys are left out
--- Rating per 1% at level 60 (docs/research/stat-caps.md). ADA's data counts these stats in rating; Forever's
--- tooltips and Pawn count them in percent, so a Pawn weight is per 1% and ADA's own is per rating point.
+-- FromGame(stats) -> GetItemStats' table under LOLA's names; unknown keys are left out
+-- Rating per 1% at level 60 (docs/research/stat-caps.md). LOLA's data counts these stats in rating; Forever's
+-- tooltips and Pawn count them in percent, so a Pawn weight is per 1% and LOLA's own is per rating point.
 Stats.PER_PCT = { hit = 10, crit = 14, meleeCrit = 14, haste = 10, expertise = 10 }
 
--- PawnWeight(stat, w) -> the weight per 1% (as Pawn and the Scales tab show it) for ADA's weight per rating point
+-- PawnWeight(stat, w) -> the weight per 1% (as Pawn and the Scales tab show it) for LOLA's weight per rating point
 function Stats.PawnWeight(stat, w)
   return w * (Stats.PER_PCT[stat] or 1)
 end
 
--- RatingWeight(stat, w) -> ADA's weight per rating point for a weight per 1%
+-- RatingWeight(stat, w) -> LOLA's weight per rating point for a weight per 1%
 function Stats.RatingWeight(stat, w)
   return w / (Stats.PER_PCT[stat] or 1)
 end
@@ -213,7 +213,7 @@ function Stats.FromGame(stats)
   return out
 end
 
--- An item's stats from ADA Data (WoWSims numbers) as ADA's names. Unknown numbers are left out.
+-- An item's stats from LOLA Data (WoWSims numbers) as LOLA's names. Unknown numbers are left out.
 function Stats.FromData(st)
   local out = {}
   for index, value in pairs(st or {}) do

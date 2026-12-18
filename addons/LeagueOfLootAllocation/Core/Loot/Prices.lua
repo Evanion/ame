@@ -1,5 +1,5 @@
 -- Loot prices (board "Prices"): GP per item type, and items with their own price. Officers change them; each
--- officer's ADA keeps the newest copy and sends it to the others and with every offer. Pure.
+-- officer's LOLA keeps the newest copy and sends it to the others and with every offer. Pure.
 --
 -- prices = { v = time saved, by = officer, types = { [type] = GP }, items = { [item id] = GP }, council = the
 --            lowest guild rank (index, 0 the Guild Master) that sits on the loot council }

@@ -2,7 +2,7 @@
 -- and Pass with each raider's upgrade report, officers' votes and awards, the EP/GP log shared between officers,
 -- prices, raid specs from boss kills, answers typed in chat, and trading the item to its winner.
 --
--- ADA_DB.loot = { log = { entries }, prices, kills = { kill }, held = { { id, boss, t } }, sessions = { session } }
+-- LOLA_DB.loot = { log = { entries }, prices, kills = { kill }, held = { { id, boss, t } }, sessions = { session } }
 local _, ns = ...
 
 local Loot = {}
@@ -24,8 +24,8 @@ function Loot.Me()
 end
 
 function Loot.DB()
-  ADA_DB.loot = ADA_DB.loot or {}
-  local db = ADA_DB.loot
+  LOLA_DB.loot = LOLA_DB.loot or {}
+  local db = LOLA_DB.loot
   if not db.log or not db.log.ids then
     db.log = Ledger.Index(db.log or {})
   end
@@ -72,7 +72,7 @@ local function readGuild()
   end
 end
 
--- UnitOf(name) -> the unit ("raid3", "party1", "player") of a player in the group, by name as ADA keeps it.
+-- UnitOf(name) -> the unit ("raid3", "party1", "player") of a player in the group, by name as LOLA keeps it.
 -- Forever's names have two words: the game's functions that take a name do not always find them, a unit always.
 function Loot.UnitOf(name)
   if not name then
@@ -157,13 +157,13 @@ function Loot.ClassOf(name)
   return classes[name] or (guild[name] and guild[name].class)
 end
 
--- PrintNames(): every way the game names the player and their group, in chat (/ada names)
+-- PrintNames(): every way the game names the player and their group, in chat (/lola names)
 function Loot.PrintNames()
   local function show(v)
     return v == nil and "nil" or ("'" .. tostring(v) .. "'")
   end
   print(
-    "|cff4fb477ADA|r realm",
+    "|cff4fb477LOLA|r realm",
     show(GetRealmName()),
     show(GetNormalizedRealmName and GetNormalizedRealmName()),
     "full",
@@ -307,10 +307,10 @@ function Loot.SpecNow()
   return { spec = ns.Specs.For(who.class, who.tree), tree = who.tree }
 end
 
--- Report(id) -> the upgrade report for an item, under the loot scale of the player's raid spec (nil when ADA
+-- Report(id) -> the upgrade report for an item, under the loot scale of the player's raid spec (nil when LOLA
 -- cannot score it: no data, not loaded yet, not wearable)
 function Loot.Report(id)
-  if not ADA_Data then
+  if not LOLA_Data then
     return nil
   end
   local item = ns.State.Item(id)
@@ -318,7 +318,7 @@ function Loot.Report(id)
     return nil
   end
   local rs = Loot.SpecNow()
-  local scale = rs.spec and ns.LootScales.For(rs.spec, rs.tree, ADA_Data)
+  local scale = rs.spec and ns.LootScales.For(rs.spec, rs.tree, LOLA_Data)
   if not scale then
     return nil
   end
@@ -374,7 +374,7 @@ end
 function Loot.Usable(id)
   local equip = C_Item.GetItemInfoInstant and select(4, C_Item.GetItemInfoInstant(id))
   if not equip or equip == "" or equip == "INVTYPE_NON_EQUIP_IGNORE" then
-    return true -- a pattern, a bag, a token: everyone may want it, ADA has no score for it
+    return true -- a pattern, a bag, a token: everyone may want it, LOLA has no score for it
   end
   local ok, result = pcall(ns.State.Evaluate, id)
   return not ok or result ~= false
@@ -466,7 +466,7 @@ function Loot.AddHeld(link)
     for _, h in ipairs(Loot.Held()) do
       if h.corpse and h.id == id then
         local _, itemLink = C_Item.GetItemInfo(id)
-        print(("|cff4fb477ADA|r %s is in the loot already."):format(itemLink or id))
+        print(("|cff4fb477LOLA|r %s is in the loot already."):format(itemLink or id))
         return false
       end
     end
@@ -476,7 +476,7 @@ function Loot.AddHeld(link)
   end
   if id and C_Item.GetItemCount(id) == 0 then
     local _, itemLink = C_Item.GetItemInfo(id)
-    print(("|cff4fb477ADA|r %s is not in your bags: only items you hold can be offered."):format(itemLink or id))
+    print(("|cff4fb477LOLA|r %s is not in your bags: only items you hold can be offered."):format(itemLink or id))
     return false
   end
   local listed = 0
@@ -485,7 +485,7 @@ function Loot.AddHeld(link)
   end
   if id and listed >= C_Item.GetItemCount(id) then
     local _, itemLink = C_Item.GetItemInfo(id)
-    print(("|cff4fb477ADA|r %s is in the loot already."):format(itemLink or id))
+    print(("|cff4fb477LOLA|r %s is in the loot already."):format(itemLink or id))
     return false
   end
   if id then
@@ -613,7 +613,7 @@ function Loot.Answer(sid, n, a)
   end
   local it = s.items[n]
   local report = it and a == "want" and Loot.Report(it.id) or nil
-  if Session.Answer(s, n, Loot.Me(), a, report, "ada") then
+  if Session.Answer(s, n, Loot.Me(), a, report, "lola") then
     Comm.Send("A", { s = sid, a = { [n] = a }, r = { [n] = report } }, "RAID")
     changed()
   end
@@ -665,7 +665,7 @@ local function markGiven(id)
   end
 end
 
--- HandOver(player, text, clicked, id?): the loot master tells the winner (text: "ADA: [item] is yours ..."):
+-- HandOver(player, text, clicked, id?): the loot master tells the winner (text: "LOLA: [item] is yours ..."):
 -- an item still on the boss goes to them from its loot (now, or when the loot is opened again); one in the bags,
 -- a trade at once when they stand close enough (on the click, which the game asks for), else to come and trade
 function Loot.HandOver(player, text, clicked, id)
@@ -691,7 +691,7 @@ end
 
 local function handOver(it, player, gp, clicked)
   local _, link = C_Item.GetItemInfo(it.id)
-  Loot.HandOver(player, ("ADA: %s is yours, for %d GP."):format(link or ("item:" .. it.id), gp), clicked, it.id)
+  Loot.HandOver(player, ("LOLA: %s is yours, for %d GP."):format(link or ("item:" .. it.id), gp), clicked, it.id)
 end
 
 -- the council's award, kept for the loot report (Awards tab), once on each client
@@ -717,7 +717,7 @@ end
 
 local function deText(it)
   local _, link = C_Item.GetItemInfo(it.id)
-  return ("ADA: %s is yours to disenchant."):format(link or ("item:" .. it.id))
+  return ("LOLA: %s is yours to disenchant."):format(link or ("item:" .. it.id))
 end
 
 -- Disenchant(sid, n, player): an offered item nobody should have, to the disenchanter: no GP
@@ -792,7 +792,7 @@ Comm.On("O", function(w, sender)
   end
   local unit = Loot.UnitOf(sender)
   if not (Loot.IsCouncil(sender) or (unit and UnitIsGroupLeader(unit))) then
-    print(("|cff4fb477ADA|r ignored %s's loot offer: not an officer of your guild or the raid leader."):format(sender))
+    print(("|cff4fb477LOLA|r ignored %s's loot offer: not an officer of your guild or the raid leader."):format(sender))
     return
   end
   local s = Session.FromWire(w)
@@ -820,7 +820,7 @@ Comm.On("A", function(v, sender)
   if not s or type(v.a) ~= "table" then
     return
   end
-  local player, via = sender, "ada"
+  local player, via = sender, "lola"
   if v.p and sender == s.owner then
     player, via = v.p, "chat" -- the loot master passes on what someone typed
   end
@@ -858,11 +858,11 @@ Comm.On("W", function(v, sender)
     Session.Award(s, v.n, v.p, v.gp, v.e)
     record(s.items[v.n], v.p, v.gp, v.e)
     if first and sender ~= Loot.Me() and s.owner == Loot.Me() then
-      handOver(s.items[v.n], v.p, v.gp, false) -- another officer awarded: the loot master's ADA whispers
+      handOver(s.items[v.n], v.p, v.gp, false) -- another officer awarded: the loot master's LOLA whispers
     end
     if v.p == Loot.Me() then
       local _, link = C_Item.GetItemInfo(s.items[v.n].id)
-      print(("|cff4fb477ADA|r %s is yours, for %d GP."):format(link or "The item", v.gp))
+      print(("|cff4fb477LOLA|r %s is yours, for %d GP."):format(link or "The item", v.gp))
     end
     changed()
   end
@@ -927,7 +927,7 @@ Comm.On("H", function(v, sender)
       Comm.Send("P", db.prices, "GUILD")
     end
   end
-  -- they hold what this one lacks: say hello back, so their officer's ADA sends it
+  -- they hold what this one lacks: say hello back, so their officer's LOLA sends it
   local lacks = (v.pv or 0) > db.prices.v
   for _, w in ipairs(differ) do
     lacks = lacks or not mine[w] or v.w[w] ~= mine[w]
@@ -969,8 +969,8 @@ local function onChat(text, sender)
     end
   end
   Comm.Send("A", { s = s.id, a = answers, p = player }, "RAID")
-  local reply = #wanted > 0 and ("ADA: you want " .. table.concat(wanted, ", ") .. ".")
-    or "ADA: you passed. Type !w and the numbers to want items."
+  local reply = #wanted > 0 and ("LOLA: you want " .. table.concat(wanted, ", ") .. ".")
+    or "LOLA: you passed. Type !w and the numbers to want items."
   pcall(SendChatMessage, reply:sub(1, 255), "WHISPER", nil, sender)
   changed()
 end
@@ -1032,7 +1032,7 @@ function Loot.TradeNext()
     end
     w.next = w.next + 1 -- not in the bags (traded already, or sold): the one after
     local _, link = C_Item.GetItemInfo(it.id)
-    print(("|cff4fb477ADA|r %s, awarded to %s, is not in your bags."):format(link or it.id, w.partner))
+    print(("|cff4fb477LOLA|r %s, awarded to %s, is not in your bags."):format(link or it.id, w.partner))
   end
 end
 
@@ -1084,7 +1084,7 @@ local function onTrade()
   end
 end
 
--- TradePartner() -> the name of the player in the trade, while ADA has items for them
+-- TradePartner() -> the name of the player in the trade, while LOLA has items for them
 function Loot.TradePartner()
   return tradeWatch and tradeWatch.partner
 end

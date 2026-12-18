@@ -1,5 +1,5 @@
--- An item as ADA compares it: where it goes, its stats under ADA's names, its weapon damage per second, its
--- set and effects. Built from ADA Data here; from the game's item info later. Pure.
+-- An item as LOLA compares it: where it goes, its stats under LOLA's names, its weapon damage per second, its
+-- set and effects. Built from LOLA Data here; from the game's item info later. Pure.
 local _, ns = ...
 
 local Items = {}

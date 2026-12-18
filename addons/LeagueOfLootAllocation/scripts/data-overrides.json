@@ -2,7 +2,7 @@
   "items": {
     "_about": "Fixes to WoWSims' data, applied last. fx 'equip' = an always-on bonus WoWSims keeps in its code; raid = a reward that needs a raid (a raid boss's quest item). Checked against the game's tooltips (Wowhead, WoW Forever).",
     "13965": {
-      "_name": "Blackhand's Breadth: Equip 1% melee and ranged crit; Use 5% crit on the target for 20 s, 5 min cooldown (118: ADA's melee-only crit)",
+      "_name": "Blackhand's Breadth: Equip 1% melee and ranged crit; Use 5% crit on the target for 20 s, 5 min cooldown (118: LOLA's melee-only crit)",
       "fx": [
         {
           "on": "equip",

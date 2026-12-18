@@ -5,12 +5,12 @@ describe("Pawn strings", function()
   local RESTO = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, '
     .. "SpellHasteRating=10, HasteRating=10, Mp5=0.9, Intellect=0.45, Stamina=0.2 )"
 
-  it("reads a scale: its name and each weight, under ADA's stat names", function()
+  it("reads a scale: its name and each weight, under LOLA's stat names", function()
     local scale, unknown = ns.Pawn.Parse(RESTO)
     assert.equals("Resto Druid Forever P1", scale.name)
     local w = scale.weights
     assert.same({ 1, 1.4, 0.9, 0.45, 0.2 }, { w.healing, w.spirit, w.mp5, w.intellect, w.stamina })
-    -- crit and haste are per 1% in Pawn, per rating point in ADA: 14 crit rating and 10 haste rating are 1%
+    -- crit and haste are per 1% in Pawn, per rating point in LOLA: 14 crit rating and 10 haste rating are 1%
     assert.near(12 / 14, w.crit, 1e-9)
     assert.near(1, w.haste, 1e-9)
     assert.same({}, unknown)

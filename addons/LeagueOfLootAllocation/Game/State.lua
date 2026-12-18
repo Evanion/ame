@@ -1,4 +1,4 @@
--- What ADA knows about this character, read from the game and kept until something changes (Game/Events.lua
+-- What LOLA knows about this character, read from the game and kept until something changes (Game/Events.lua
 -- clears it): items by link, who the character is, the gear it is scored against.
 local _, ns = ...
 
@@ -39,7 +39,7 @@ function State.Item(id, link)
   if items[key] ~= nil then
     return items[key] or nil
   end
-  local row = ADA_Data and ADA_Data.items and ADA_Data.items[id]
+  local row = LOLA_Data and LOLA_Data.items and LOLA_Data.items[id]
   local item = row and ns.Items.FromData(id, row)
   if not item or (link and suffix(link)) then
     local _, _, _, equipLoc = C_Item.GetItemInfoInstant(id)
@@ -115,7 +115,7 @@ function State.Points(group)
   return points
 end
 
--- Known(group) -> { [spellID] = rank } for the talents of a group ADA weighs (Core/Talents.lua). Forever's
+-- Known(group) -> { [spellID] = rank } for the talents of a group LOLA weighs (Core/Talents.lua). Forever's
 -- talents are traits: each node's active entry names its spell. The active group falls back on the spells known.
 function State.Known(group)
   known = known or {}
@@ -158,12 +158,12 @@ end
 function State.GroupFor(spec)
   local who = State.Character()
   local groups = GetNumSpecGroups and GetNumSpecGroups() or 1
-  ADA_DB.groupSpecs = ADA_DB.groupSpecs or {}
-  if ns.Specs.For(who.class, who.tree, nil, (ADA_DB.groupSpecs[who.group] or {}).spec) == spec then
+  LOLA_DB.groupSpecs = LOLA_DB.groupSpecs or {}
+  if ns.Specs.For(who.class, who.tree, nil, (LOLA_DB.groupSpecs[who.group] or {}).spec) == spec then
     return who.group
   end
   for group = 1, math.max(1, groups) do
-    local pick = ADA_DB.groupSpecs[group] or {}
+    local pick = LOLA_DB.groupSpecs[group] or {}
     if ns.Specs.For(who.class, State.Tree(group), nil, pick.spec) == spec then
       return group
     end
@@ -215,28 +215,28 @@ function State.Character()
   return character
 end
 
--- Scale references, as the picks keep them: "ada:<spec>" (ADA's default), "wowsims:<key>" (ADA Data),
--- "own:<name>" (the player's, ADA_DB.ownScales). A plain name is an own scale (as older picks kept them).
+-- Scale references, as the picks keep them: "preset:<spec>" (LOLA's default), "wowsims:<key>" (LOLA Data),
+-- "own:<name>" (the player's, LOLA_DB.ownScales). A plain name is an own scale (as older picks kept them).
 function State.Scale(ref)
   if type(ref) ~= "string" then
     return nil
   end
   local kind, rest = ref:match("^(%a+):(.+)$")
-  if kind == "ada" then
+  if kind == "preset" then
     return ns.Scales.Default(tonumber(rest) or rest)
   elseif kind == "wowsims" then
-    local row = ADA_Data and ADA_Data.scales and ADA_Data.scales[rest]
+    local row = LOLA_Data and LOLA_Data.scales and LOLA_Data.scales[rest]
     return row and ns.Scales.FromData(row) or nil
   end
-  local own = ADA_DB.ownScales and ADA_DB.ownScales[kind == "own" and rest or ref]
+  local own = LOLA_DB.ownScales and LOLA_DB.ownScales[kind == "own" and rest or ref]
   if own then
     own.source = "yours"
   end
   return own
 end
 
--- ScaleRefs(class) -> every scale the class can pick: ADA's defaults, WoWSims', the player's.
--- { { ref, name, note, spec?, source = "ada" | "wowsims" | "yours" } }, by spec then name
+-- ScaleRefs(class) -> every scale the class can pick: LOLA's defaults, WoWSims', the player's.
+-- { { ref, name, note, spec?, source = "preset" | "wowsims" | "yours" } }, by spec then name
 function State.ScaleRefs(class)
   local specs = {}
   for spec, info in pairs(ns.Scales.SPECS) do
@@ -246,23 +246,23 @@ function State.ScaleRefs(class)
   for key in pairs(ns.Scales.DEFAULTS) do
     local spec = tonumber(tostring(key):match("^%d+"))
     if specs[spec] then
-      local name = key == spec and ns.Specs.Name(spec) or ns.Scales.Default(key).name:gsub("^ADA ", "")
-      out[#out + 1] = { ref = "ada:" .. key, name = name, spec = spec, source = "ada" }
+      local name = key == spec and ns.Specs.Name(spec) or ns.Scales.Default(key).name:gsub("^LOLA ", "")
+      out[#out + 1] = { ref = "preset:" .. key, name = name, spec = spec, source = "preset" }
     end
   end
-  for key, row in pairs(ADA_Data and ADA_Data.scales or {}) do
+  for key, row in pairs(LOLA_Data and LOLA_Data.scales or {}) do
     if specs[row.spec] then
       out[#out + 1] = { ref = "wowsims:" .. key, name = row.name, spec = row.spec, source = "wowsims" }
     end
   end
-  for name, scale in pairs(ADA_DB.ownScales or {}) do
+  for name, scale in pairs(LOLA_DB.ownScales or {}) do
     out[#out + 1] = { ref = "own:" .. name, name = name, spec = scale.specId, source = "yours" }
   end
-  local by = { ada = "ADA", wowsims = "WoWSims", yours = "yours" }
+  local by = { preset = "LOLA", wowsims = "WoWSims", yours = "yours" }
   for _, r in ipairs(out) do
     r.note = (r.spec and ns.Specs.Name(r.spec) .. " \194\183 " or "") .. by[r.source]
     if r.spec == 3 and r.source ~= "yours" then -- the two Bear scales: what each puts first
-      r.note = r.note .. (r.source == "ada" and ", survival first" or ", threat first")
+      r.note = r.note .. (r.source == "preset" and ", survival first" or ", threat first")
     end
   end
   table.sort(out, function(a, b)
@@ -279,12 +279,12 @@ function State.ScaleRefs(class)
 end
 
 -- DefaultRef(spec, tree) -> the reference of the scale a spec gets when the player has picked none: theirs for the
--- spec, else ADA's default by the talent tree (Scales.DefaultRef)
+-- spec, else LOLA's default by the talent tree (Scales.DefaultRef)
 function State.DefaultRef(spec, tree)
-  if ADA_DB.scales and ADA_DB.scales[spec] then
-    return "own:" .. (ADA_DB.scales[spec].name or "")
+  if LOLA_DB.scales and LOLA_DB.scales[spec] then
+    return "own:" .. (LOLA_DB.scales[spec].name or "")
   end
-  return ns.Scales.DefaultRef(spec, tree, ADA_Data and ADA_Data.scales)
+  return ns.Scales.DefaultRef(spec, tree, LOLA_Data and LOLA_Data.scales)
 end
 
 -- ScaleFor(spec, picked) -> the scale the player put on the set or talent group, else the spec's default
@@ -295,16 +295,16 @@ function State.ScaleFor(spec, picked)
   return ns.Talents.Apply(scale, State.Known(group), State.Race())
 end
 
--- Users() -> who is scored with what: each equipment set and talent group, its spec and scale, and whether ADA
+-- Users() -> who is scored with what: each equipment set and talent group, its spec and scale, and whether LOLA
 -- guessed them. { { key = "set:<name>" | "group:<n>", who, kind, spec, scale (ref), guessed } }
 function State.Users()
   local who = State.Character()
   local out = {}
-  ADA_DB.setSpecs, ADA_DB.groupSpecs = ADA_DB.setSpecs or {}, ADA_DB.groupSpecs or {}
+  LOLA_DB.setSpecs, LOLA_DB.groupSpecs = LOLA_DB.setSpecs or {}, LOLA_DB.groupSpecs or {}
   for _, setId in ipairs(C_EquipmentSet.GetEquipmentSetIDs() or {}) do
     local name = C_EquipmentSet.GetEquipmentSetInfo(setId)
     if name then
-      local pick = ADA_DB.setSpecs[name] or {}
+      local pick = LOLA_DB.setSpecs[name] or {}
       local spec = ns.Specs.For(who.class, C_EquipmentSet.GetEquipmentSetAssignedSpec(setId), name, pick.spec)
       out[#out + 1] = {
         key = "set:" .. name,
@@ -320,7 +320,7 @@ function State.Users()
   for group = 1, math.max(1, groups) do
     local points = State.Points(group)
     local tree = State.Tree(group)
-    local pick = ADA_DB.groupSpecs[group] or {}
+    local pick = LOLA_DB.groupSpecs[group] or {}
     local spec = ns.Specs.For(who.class, tree, nil, pick.spec)
     out[#out + 1] = {
       key = "group:" .. group,
@@ -346,16 +346,16 @@ end
 function State.Pick(key, spec, scale)
   local kind, rest = key:match("^(%a+):(.+)$")
   local store = kind == "set" and "setSpecs" or "groupSpecs"
-  ADA_DB[store] = ADA_DB[store] or {}
+  LOLA_DB[store] = LOLA_DB[store] or {}
   local id = kind == "set" and rest or tonumber(rest)
-  local pick = ADA_DB[store][id] or {}
+  local pick = LOLA_DB[store][id] or {}
   if spec then
     pick.spec, pick.scale = spec, nil -- a new spec: its default scale until one is picked
   end
   if scale then
     pick.scale = scale
   end
-  ADA_DB[store][id] = pick
+  LOLA_DB[store][id] = pick
   State.Clear()
 end
 
@@ -375,17 +375,17 @@ end
 -- the links of a set's items, remembered while it is worn: the game keeps only item ids, and a random suffix
 -- needs the link
 local function remember(name, gear)
-  ADA_DB.setLinks = ADA_DB.setLinks or {}
+  LOLA_DB.setLinks = LOLA_DB.setLinks or {}
   local links = {}
   for slot, item in pairs(gear) do
     links[slot] = item.link
   end
-  ADA_DB.setLinks[name] = links
+  LOLA_DB.setLinks[name] = links
 end
 
 local function setGear(setId, name, isEquipped, wornGear)
   local ids = C_EquipmentSet.GetItemIDs(setId) or {}
-  local links = ADA_DB.setLinks and ADA_DB.setLinks[name] or {}
+  local links = LOLA_DB.setLinks and LOLA_DB.setLinks[name] or {}
   local gear, away = {}, {}
   for _, slot in ipairs(SLOTS) do
     local id = ids[slot]
@@ -418,11 +418,11 @@ function State.Contexts()
   local who = State.Character()
   local wornGear = worn()
   contexts = {}
-  ADA_DB.setSpecs = ADA_DB.setSpecs or {}
+  LOLA_DB.setSpecs = LOLA_DB.setSpecs or {}
   for _, setId in ipairs(C_EquipmentSet.GetEquipmentSetIDs() or {}) do
     local name, _, _, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(setId)
     local tree = C_EquipmentSet.GetEquipmentSetAssignedSpec(setId)
-    local pick = ADA_DB.setSpecs[name] or {}
+    local pick = LOLA_DB.setSpecs[name] or {}
     local spec = name and ns.Specs.For(who.class, tree, name, pick.spec)
     local scale = spec and State.ScaleFor(spec, pick.scale)
     if scale then
@@ -435,14 +435,14 @@ function State.Contexts()
         away = away,
         worn = isEquipped,
         canDualWield = who.canDualWield,
-        bonuses = ns.Gear.Bonuses(ADA_Data),
+        bonuses = ns.Gear.Bonuses(LOLA_Data),
       }
     end
   end
   if #contexts == 0 then
     -- the player's pick for the active talent group (builds mix trees), else the guess from its points
-    ADA_DB.groupSpecs = ADA_DB.groupSpecs or {}
-    local pick = ADA_DB.groupSpecs[who.group] or {}
+    LOLA_DB.groupSpecs = LOLA_DB.groupSpecs or {}
+    local pick = LOLA_DB.groupSpecs[who.group] or {}
     local spec = ns.Specs.For(who.class, who.tree, nil, pick.spec)
     local scale = spec and State.ScaleFor(spec, pick.scale)
     if scale then
@@ -453,7 +453,7 @@ function State.Contexts()
         gear = wornGear,
         worn = true,
         canDualWield = who.canDualWield,
-        bonuses = ns.Gear.Bonuses(ADA_Data),
+        bonuses = ns.Gear.Bonuses(LOLA_Data),
       }
     end
   end
@@ -501,9 +501,9 @@ local function who()
   return (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
 end
 
--- Bank() -> the item links in this character's bank, as ADA saw it the last time the bank was open
+-- Bank() -> the item links in this character's bank, as LOLA saw it the last time the bank was open
 function State.Bank()
-  local banks = ADA_DB.bank or {}
+  local banks = LOLA_DB.bank or {}
   return banks[who()] or {}
 end
 
@@ -523,8 +523,8 @@ function State.ScanBank()
       end
     end
   end
-  ADA_DB.bank = ADA_DB.bank or {}
-  ADA_DB.bank[who()] = links
+  LOLA_DB.bank = LOLA_DB.bank or {}
+  LOLA_DB.bank[who()] = links
 end
 
 -- Evaluate(id, link) -> item, rows; false when the character cannot use it or it has no slot, nil when the game

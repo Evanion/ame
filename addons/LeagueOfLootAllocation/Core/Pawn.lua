@@ -1,7 +1,7 @@
--- Pawn scale strings, read and written, so scales move between ADA and Pawn:
+-- Pawn scale strings, read and written, so scales move between LOLA and Pawn:
 --   ( Pawn: v1: "Name": Stat=1.5, Other=0.4, Class=Druid )
--- ADA's own reading of the published format, not Pawn's code. Hit, crit, haste and expertise weights are per 1%
--- in Pawn, as Forever's tooltips show them, and per rating point inside ADA (Stats.PER_PCT). Pure.
+-- LOLA's own reading of the published format, not Pawn's code. Hit, crit, haste and expertise weights are per 1%
+-- in Pawn, as Forever's tooltips show them, and per rating point inside LOLA (Stats.PER_PCT). Pure.
 local _, ns = ...
 
 local Pawn = {}
@@ -12,7 +12,7 @@ local function trim(s)
 end
 
 -- Parse(text) -> scale, unknown | nil, reason
--- scale = { name, weights = { [stat] = number }, class?, spec? }; unknown lists the entries ADA skipped.
+-- scale = { name, weights = { [stat] = number }, class?, spec? }; unknown lists the entries LOLA skipped.
 function Pawn.Parse(text)
   if type(text) ~= "string" then
     return nil, "not text"

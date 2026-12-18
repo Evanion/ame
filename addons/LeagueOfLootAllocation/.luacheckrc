@@ -43,13 +43,13 @@ read_globals = {
 }
 
 -- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table
-globals = { "SLASH_LOLA1", "SlashCmdList.LOLA", "LOLA_DB", "SLASH_ADA1", "ADA", "ADA_DB", "ADA_Data", "SlashCmdList.ADA", "_G" }
+globals = { "SLASH_LOLA1", "SlashCmdList.LOLA", "LOLA_DB", "LOLA_Data", "_G" }
 
 files["spec/**"] = { std = "+busted" }
 
 -- the in-game test addon (not packaged): its own globals and the guild API it tests
-files["scripts/ADAProbe/**"] = {
-  globals = { "ADAProbeDB", "SLASH_ADAPROBE1", "SlashCmdList.ADAPROBE" },
+files["scripts/LOLAProbe/**"] = {
+  globals = { "LOLAProbeDB", "SLASH_LOLAPROBE1", "SlashCmdList.LOLAPROBE" },
   read_globals = {
     "C_GuildInfo", "GuildRoster", "GetNumGuildMembers", "GetGuildRosterInfo", "CanEditOfficerNote", "CanEditGuildInfo",
     "GuildRosterSetOfficerNote", "IsInGuild", "SetGuildInfoText", "GetGuildInfoText", "IsInInstance",

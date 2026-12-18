@@ -36,7 +36,7 @@ local allItems
 local function items()
   if not allItems then
     allItems = {}
-    for id, row in pairs(ADA_Data and ADA_Data.items or {}) do
+    for id, row in pairs(LOLA_Data and LOLA_Data.items or {}) do
       allItems[#allItems + 1] = ns.Items.FromData(id, row)
     end
     table.sort(allItems, function(a, b)
@@ -67,12 +67,12 @@ local function options()
     class = who.class,
     faction = who.faction,
     level = who.level,
-    phase = ADA_DB.phase or 1,
+    phase = LOLA_DB.phase or 1,
     professions = who.professions,
     knows = who.knows,
     exists = ns.ItemInfo.Exists,
-    bonuses = ns.Gear.Bonuses(ADA_Data),
-    enchants = ADA_Data.enchants,
+    bonuses = ns.Gear.Bonuses(LOLA_Data),
+    enchants = LOLA_Data.enchants,
     isBoP = function(id)
       local bind = ns.ItemInfo.Bind(id)
       return bind == nil or bind == 1 -- not known yet: as if it binds on pickup, until the game says
@@ -83,7 +83,7 @@ end
 -- the enchant that scores best on an item in a slot, for the set's scale and this character
 local function bestEnchant(ctx, id, slot)
   local it = id and item(id)
-  return it and ns.Enchants.Best(ctx.scale, ADA_Data.enchants, it, slot, options()) or nil
+  return it and ns.Enchants.Best(ctx.scale, LOLA_Data.enchants, it, slot, options()) or nil
 end
 
 -- slotsOf(loadout, ctx) -> { [slot] = { id, e } }: the loadout with the choices tried on. An item tried on gets
@@ -109,10 +109,10 @@ function Window.Clear()
   built = {}
 end
 
-local function ada(ctx, stage)
+local function presetLoadout(ctx, stage)
   local key = ctx.name .. "|" .. stage
   if not built[key] then
-    local loadout, c = ns.Loadouts.ADA(ctx.scale, items(), stage, options())
+    local loadout, c = ns.Loadouts.Preset(ctx.scale, items(), stage, options())
     built[key] = { loadout = loadout, candidates = c }
   end
   return built[key].loadout, built[key].candidates
@@ -125,12 +125,12 @@ end
 local function loadoutsFor(ctx)
   local list = {}
   for _, stage in ipairs(ns.Recommend.STAGES) do
-    list[#list + 1] = (ada(ctx, stage))
+    list[#list + 1] = (presetLoadout(ctx, stage))
   end
-  for _, l in ipairs(ns.Loadouts.WoWSims(ctx.spec, ADA_Data or {})) do
+  for _, l in ipairs(ns.Loadouts.WoWSims(ctx.spec, LOLA_Data or {})) do
     list[#list + 1] = l
   end
-  for _, l in ipairs(ns.Loadouts.Yours(ADA_DB.loadouts and ADA_DB.loadouts[ctx.name])) do
+  for _, l in ipairs(ns.Loadouts.Yours(LOLA_DB.loadouts and LOLA_DB.loadouts[ctx.name])) do
     list[#list + 1] = l
   end
   return list
@@ -140,7 +140,7 @@ local function source(it)
   if not it then
     return nil
   end
-  return ns.Sources.First(it, ADA_Data or {}, ns.State.Character().faction)
+  return ns.Sources.First(it, LOLA_Data or {}, ns.State.Character().faction)
     or "Source not in the data: likely a raid's last bosses"
 end
 
@@ -168,7 +168,7 @@ local function bisState()
   local contexts = ns.State.Contexts()
   local s = { mode = Window.mode, slots = {}, modelSlots = {}, choices = {}, offset = Window.offset }
   if #contexts == 0 then
-    return nil, "ADA has no scale for your spec: pick one on the Scales tab"
+    return nil, "LOLA has no scale for your spec: pick one on the Scales tab"
   end
   local ctx = contexts[1]
   s.sets = {}
@@ -186,7 +186,7 @@ local function bisState()
   local lastBy
   for _, l in ipairs(list) do
     if l.by ~= lastBy then
-      local head = ({ ada = "ADA", wowsims = "WoWSims", yours = "Yours" })[l.by]
+      local head = ({ preset = "LOLA", wowsims = "WoWSims", yours = "Yours" })[l.by]
       s.loadouts[#s.loadouts + 1] = { head = true, key = "head." .. l.by, label = head }
       lastBy = l.by
     end
@@ -267,11 +267,11 @@ local function bisState()
   local enchSlot = Window.pickedEnchant
   local enchItem = enchSlot and shown[enchSlot] and item(shown[enchSlot].id)
   if enchItem then
-    local ranked = ns.Enchants.List(ctx.scale, ADA_Data.enchants, enchItem, enchSlot, options())
+    local ranked = ns.Enchants.List(ctx.scale, LOLA_Data.enchants, enchItem, enchSlot, options())
     local current = shown[enchSlot].enchant
     for i, row in ipairs(ranked) do
-      local e = ADA_Data.enchants[row.id]
-      local from = ns.Sources.First({ sources = e.src }, ADA_Data, ns.State.Character().faction)
+      local e = LOLA_Data.enchants[row.id]
+      local from = ns.Sources.First({ sources = e.src }, LOLA_Data, ns.State.Character().faction)
         or (e.item and "Applied with an item" or "Source not in the data")
       local gives = ns.Enchants.Text(e, ns.Compare.StatName)
       s.choices[i] = {
@@ -298,7 +298,7 @@ local function bisState()
   -- a slot opened: every choice, ranked
   if Window.picked then
     local stage = loadout.stage or "raid"
-    local _, c = ada(ctx, stage)
+    local _, c = presetLoadout(ctx, stage)
     local weapons = Window.picked == 16 or Window.picked == 17
     local around = { gear = gear, scale = ctx.scale, bonuses = ctx.bonuses }
     local choices = ns.Recommend.Choices(c, Window.picked, 60, around)
@@ -333,7 +333,7 @@ local function bisState()
     )
   end
 
-  local by = ({ ada = "ADA's", wowsims = "WoWSims'", yours = "yours," })[loadout.by]
+  local by = ({ preset = "LOLA's", wowsims = "WoWSims'", yours = "yours," })[loadout.by]
   local hint = loadout.by == "yours" and "to change it" or "for every choice"
   s.left = Window.mode == "mine" and "Your set, as the Equipment Manager has it"
     or (Kit.Color("text", have) .. (" of %d owned \194\183 click a slot %s"):format(count, hint))
@@ -347,7 +347,7 @@ end
 
 local function setSize(setId)
   local n = 0
-  for _, row in pairs(ADA_Data and ADA_Data.items or {}) do
+  for _, row in pairs(LOLA_Data and LOLA_Data.items or {}) do
     n = n + (row.set == setId and 1 or 0)
   end
   return n
@@ -460,7 +460,7 @@ local function scalesState()
     u.specName = u.spec and ns.Specs.Name(u.spec) or "No spec"
     local r = u.scale and byRef[u.scale]
     u.scaleName = r
-        and (r.name .. " \194\183 " .. (r.source == "ada" and "ADA" or r.source == "wowsims" and "WoWSims" or "yours"))
+        and (r.name .. " \194\183 " .. (r.source == "preset" and "LOLA" or r.source == "wowsims" and "WoWSims" or "yours"))
       or "No scale"
     u.specOptions, u.scaleOptions = {}, {}
     for _, spec in ipairs(specs) do
@@ -484,7 +484,7 @@ local function scalesState()
   s.scale = (r and ns.State.Scale(r.ref)) or { name = "No scale", weights = {} }
   s.own = r ~= nil and r.source == "yours"
   s.note = r
-      and (r.source == "ada" and "ADA's, read-only" or r.source == "wowsims" and "WoWSims', read-only" or "yours")
+      and (r.source == "preset" and "LOLA's, read-only" or r.source == "wowsims" and "WoWSims', read-only" or "yours")
     or ""
   s.rows = ns.ScalesTab.Rows(s.scale, s.own)
   for _, u in ipairs(s.users) do -- what the talents add to this scale where a set or group uses it (Core/Talents.lua)
@@ -510,10 +510,10 @@ local function scalesState()
       end
       im.ok = #im.rows > 0
       im.note = ('Named "%s"%s.'):format(scale.name, scale.class and (", for " .. scale.class) or "")
-        .. (#unknown > 0 and (" Skipped, not known to ADA: " .. table.concat(unknown, ", ")) or "")
+        .. (#unknown > 0 and (" Skipped, not known to LOLA: " .. table.concat(unknown, ", ")) or "")
       Window.import.scale = scale
     else
-      im.note = im.text == "" and "" or ("ADA cannot read it: " .. tostring(unknown))
+      im.note = im.text == "" and "" or ("LOLA cannot read it: " .. tostring(unknown))
       Window.import.scale = nil
     end
     s.import = im
@@ -530,15 +530,15 @@ local function scalesState()
 end
 
 local function uniqueName(base)
-  ADA_DB.ownScales = ADA_DB.ownScales or {}
+  LOLA_DB.ownScales = LOLA_DB.ownScales or {}
   local name, n = base, 2
-  while ADA_DB.ownScales[name] do
+  while LOLA_DB.ownScales[name] do
     name, n = base .. " " .. n, n + 1
   end
   return name
 end
 
--- addOwn(scale, name, spec, from?): a scale of the player's own; from: the reference of ADA's or WoWSims' scale it
+-- addOwn(scale, name, spec, from?): a scale of the player's own; from: the reference of LOLA's or WoWSims' scale it
 -- copies, kept with the weights as they were, so a later change to that scale can be suggested (Core/Suggest.lua)
 local function addOwn(scale, name, spec, from)
   local copy = { name = uniqueName(name), specId = spec, weights = {} }
@@ -551,7 +551,7 @@ local function addOwn(scale, name, spec, from)
       copy.base[k] = v
     end
   end
-  ADA_DB.ownScales[copy.name] = copy
+  LOLA_DB.ownScales[copy.name] = copy
   Window.selected = "own:" .. copy.name
   Window.wOffset = 0
   ns.State.Clear()
@@ -586,7 +586,7 @@ function Window.Tree()
       body, left = ns.Compare.Tree(c), s.right
       right = "Score under your " .. ns.Specs.Name(Window.ctx.spec) .. " scale"
     else
-      body = placeholder("ADA has no scale for your spec: pick one on the Scales tab")
+      body = placeholder("LOLA has no scale for your spec: pick one on the Scales tab")
     end
   elseif Window.tab == "scales" then
     local sc = scalesState()
@@ -610,7 +610,7 @@ function Window.Tree()
       me.ilvl
     )
   end
-  local data = ADA_Data and ADA_Data.meta
+  local data = LOLA_Data and LOLA_Data.meta
   return {
     id = "window",
     type = "column",
@@ -618,7 +618,7 @@ function Window.Tree()
       {
         id = "title",
         type = "titlebar",
-        props = { title = "ADA", action = "close", right = gsText, stripe = stripe },
+        props = { title = "LOLA", action = "close", right = gsText, stripe = stripe },
         meta = { h = 36 },
       },
       { id = "tabs", type = "tabs", props = { tabs = TABS, active = Window.tab, action = "tab" }, meta = { h = 28 } },
@@ -647,7 +647,7 @@ end
 local handlers = {}
 
 -- Suggestions(who, users, byRef) -> the one suggestion to show ({ text, label, n, of }), or nil: a talent group's
--- spec or scale that no longer fits its talents, and copies of a scale ADA has changed since (Core/Suggest.lua).
+-- spec or scale that no longer fits its talents, and copies of a scale LOLA has changed since (Core/Suggest.lua).
 -- Dismissed ones stay hidden until what they say changes.
 local function suggestLabel(stat, w, valueOnly)
   local v = ns.Stats.PawnWeight(stat, w)
@@ -656,10 +656,10 @@ local function suggestLabel(stat, w, valueOnly)
 end
 
 function Window.Suggestions(who, users, byRef)
-  ADA_DB.dismissed = ADA_DB.dismissed or {}
+  LOLA_DB.dismissed = LOLA_DB.dismissed or {}
   local list = {}
   local function add(sug)
-    if sug and not ADA_DB.dismissed[sug.id] then
+    if sug and not LOLA_DB.dismissed[sug.id] then
       list[#list + 1] = sug
     end
   end
@@ -667,20 +667,20 @@ function Window.Suggestions(who, users, byRef)
     if u.group then
       u.treeName = ns.Specs.TreeName(who.class, u.tree)
       add(ns.Suggest.Spec(u, ns.Specs.Name))
-      local want = u.spec and ns.Scales.DefaultRef(u.spec, u.tree, ADA_Data and ADA_Data.scales)
+      local want = u.spec and ns.Scales.DefaultRef(u.spec, u.tree, LOLA_Data and LOLA_Data.scales)
       local p, w = u.pickedScale and byRef[u.pickedScale], want and byRef[want]
       add(ns.Suggest.Tree(u, want, w and w.name, p and p.name, p and p.spec, ns.Scales.BY_TREE[u.spec]))
     end
   end
   local names = {}
-  for name, own in pairs(ADA_DB.ownScales or {}) do
+  for name, own in pairs(LOLA_DB.ownScales or {}) do
     if own.from then
       names[#names + 1] = name
     end
   end
   table.sort(names)
   for _, name in ipairs(names) do
-    local own = ADA_DB.ownScales[name]
+    local own = LOLA_DB.ownScales[name]
     add(ns.Suggest.Update(name, own, ns.State.Scale(own.from), suggestLabel))
   end
   Window.suggestions = list
@@ -699,7 +699,7 @@ function handlers.applySuggest()
     return
   end
   if a.own then
-    local own = ADA_DB.ownScales and ADA_DB.ownScales[a.own]
+    local own = LOLA_DB.ownScales and LOLA_DB.ownScales[a.own]
     local default = own and ns.State.Scale(own.from)
     if default then
       own.weights = ns.Suggest.Merge(own.weights, own.base, default.weights)
@@ -719,8 +719,8 @@ end
 function handlers.dismissSuggest()
   local sug = Window.suggestions and Window.suggestions[Window.suggestAt or 1]
   if sug then
-    ADA_DB.dismissed = ADA_DB.dismissed or {}
-    ADA_DB.dismissed[sug.id] = true
+    LOLA_DB.dismissed = LOLA_DB.dismissed or {}
+    LOLA_DB.dismissed[sug.id] = true
   end
   Window:Refresh()
 end
@@ -740,7 +740,7 @@ end
 function handlers.moved()
   local f = Window.frame
   local point, _, to, x, y = f:GetPoint(1)
-  ADA_DB.window = { point = point, to = to, x = x, y = y }
+  LOLA_DB.window = { point = point, to = to, x = x, y = y }
 end
 
 -- a check on the Settings tab: its key, on or off
@@ -763,9 +763,9 @@ end
 
 local function mine()
   local set = Window.ctx and Window.ctx.name or ""
-  ADA_DB.loadouts = ADA_DB.loadouts or {}
-  ADA_DB.loadouts[set] = ADA_DB.loadouts[set] or {}
-  return ADA_DB.loadouts[set]
+  LOLA_DB.loadouts = LOLA_DB.loadouts or {}
+  LOLA_DB.loadouts[set] = LOLA_DB.loadouts[set] or {}
+  return LOLA_DB.loadouts[set]
 end
 
 local function freeName(base)
@@ -804,7 +804,7 @@ local ACTIONS = {
     local ids = ns.Shopping.Missing(slotsOf(Window.loadoutNow, Window.ctx), owned, function(id)
       return select(14, C_Item.GetItemInfo(id))
     end)
-    local list = "ADA: " .. Window.loadoutNow.name
+    local list = "LOLA: " .. Window.loadoutNow.name
     local sent = ns.Shopping.Send(_G, target.key, list, ids, function(id)
       return (C_Item.GetItemInfo(id))
     end)
@@ -1062,8 +1062,8 @@ end
 
 function handlers.deleteScale()
   local name = Window.selected and Window.selected:match("^own:(.+)$")
-  if name and ADA_DB.ownScales then
-    ADA_DB.ownScales[name] = nil
+  if name and LOLA_DB.ownScales then
+    LOLA_DB.ownScales[name] = nil
     Window.selected = nil
     ns.State.Clear()
     Window.Clear()
@@ -1160,10 +1160,10 @@ end
 -- ---------------------------------------------------------------------------------------------------- frame
 
 function Window:Create()
-  local f = CreateFrame("Frame", "ADAWindow", UIParent, "BackdropTemplate")
+  local f = CreateFrame("Frame", "LOLAWindow", UIParent, "BackdropTemplate")
   Kit.Box(f, "bg", "frame")
   f:SetSize(Window.W, Window.H)
-  local at = ADA_DB.window
+  local at = LOLA_DB.window
   f:SetPoint(
     at and at.point or "CENTER",
     UIParent,
@@ -1177,7 +1177,7 @@ function Window:Create()
   f:EnableMouse(true)
   f:Hide()
   if UISpecialFrames then
-    table.insert(UISpecialFrames, "ADAWindow") -- Escape closes it
+    table.insert(UISpecialFrames, "LOLAWindow") -- Escape closes it
   end
   local root = CreateFrame("Frame", nil, f)
   root:SetPoint("TOPLEFT", 1, -1)

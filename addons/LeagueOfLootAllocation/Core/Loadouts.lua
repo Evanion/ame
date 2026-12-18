@@ -1,5 +1,5 @@
--- The loadouts a set can show (board "Loadouts"): ADA's three, built from the set's scale; WoWSims' for the spec;
--- the player's own (later). A loadout is { key, name, by = "ada" | "wowsims" | "yours", slots = { [slot] =
+-- The loadouts a set can show (board "Loadouts"): LOLA's three, built from the set's scale; WoWSims' for the spec;
+-- the player's own (later). A loadout is { key, name, by = "preset" | "wowsims" | "yours", slots = { [slot] =
 -- { id, e } } } with the game's inventory slots. Pure: the caller hands in the item list and the data.
 local _, ns = ...
 
@@ -11,9 +11,9 @@ Loadouts.NAMES = { raid = "Raid BiS", preRaid = "Pre-raid BiS", lowEffort = "Low
 -- WoWSims' ItemSlot order -> the game's inventory slots
 Loadouts.FROM_WOWSIMS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
 
--- ADA(scale, items, stage, opts) -> a loadout, its candidates (for the slot lists), and what to learn. With
--- opts.enchants (ADA Data's), each slot also gets the enchant that scores best on its item (Core/Enchants.lua).
-function Loadouts.ADA(scale, items, stage, opts)
+-- Preset(scale, items, stage, opts) -> a loadout, its candidates (for the slot lists), and what to learn. With
+-- opts.enchants (LOLA Data's), each slot also gets the enchant that scores best on its item (Core/Enchants.lua).
+function Loadouts.Preset(scale, items, stage, opts)
   local c = ns.Recommend.Candidates(scale, items, stage, opts)
   local gear, _, learn = ns.Recommend.Build(scale, items, stage, opts, c)
   local slots = {}
@@ -25,7 +25,7 @@ function Loadouts.ADA(scale, items, stage, opts)
   if stage == "raid" then
     name = name .. " \194\183 phase " .. (opts.phase or 1)
   end
-  return { key = "ada:" .. stage, name = name, by = "ada", stage = stage, slots = slots, learn = learn }, c
+  return { key = "preset:" .. stage, name = name, by = "preset", stage = stage, slots = slots, learn = learn }, c
 end
 
 -- WoWSims(spec, data) -> WoWSims' loadouts for the spec, by name
@@ -58,7 +58,7 @@ function Loadouts.Gear(loadout, item)
   return gear
 end
 
--- Yours(stored) -> the player's loadouts for a set, by name. stored = ADA_DB.loadouts[set name]
+-- Yours(stored) -> the player's loadouts for a set, by name. stored = LOLA_DB.loadouts[set name]
 function Loadouts.Yours(stored)
   local out = {}
   for name, row in pairs(stored or {}) do

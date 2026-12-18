@@ -4,9 +4,9 @@
 --
 -- session = { id, owner, t, closes, items = { item, ... } }
 -- item    = { n, id, gp, boss?, answers = { [player] = answer }, votes = { [officer] = player }, award? }
--- answer  = { a = "want" | "pass", via = "ada" | "chat", report? }
+-- answer  = { a = "want" | "pass", via = "lola" | "chat", report? }
 -- report  = { d = upgrade in loot points, r = the item it replaces (id), s = spec, tr = talent tree,
---             k = kills in that tree, of = kills, lv = LootScales.VERSION }   worked out by the raider's ADA
+--             k = kills in that tree, of = kills, lv = LootScales.VERSION }   worked out by the raider's LOLA
 -- award   = { p = player, gp, entry = the log entry's id, traded? }
 local _, ns = ...
 
@@ -60,9 +60,9 @@ function Session.Answer(s, n, player, a, report, via)
   end
   local old = it.answers[player]
   if via == "chat" and old and old.report and a == old.a then
-    return true -- a typed answer does not wipe the report ADA sent
+    return true -- a typed answer does not wipe the report LOLA sent
   end
-  it.answers[player] = { a = a, via = via or "ada", report = report or (old and old.report) }
+  it.answers[player] = { a = a, via = via or "lola", report = report or (old and old.report) }
   return true
 end
 

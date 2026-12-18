@@ -1,12 +1,12 @@
 -- A player's GearScore beside the health bar on their nameplate, in its colour (board "GearScore", Nameplates):
 -- Plater's nameplates or the game's. Only players already read (the group, the hovered, the inspected): nameplates
--- never ask for an inspect. ADA keeps its text in its own table, never on the nameplate's frames.
+-- never ask for an inspect. LOLA keeps its text in its own table, never on the nameplate's frames.
 local _, ns = ...
 
 local Plates = {}
 ns.Nameplates = Plates
 
-local texts = {} -- health bar -> ADA's font string
+local texts = {} -- health bar -> LOLA's font string
 
 local function bar(plate)
   local uf = plate and (plate.unitFrame or plate.UnitFrame) -- Plater's, or the game's
@@ -70,5 +70,5 @@ function Plates.Install()
       hide(unit)
     end
   end)
-  _G.AzerothDepartmentOfArmaments.OnGearScore(Plates.Refresh)
+  _G.LeagueOfLootAllocation.OnGearScore(Plates.Refresh)
 end

@@ -28,7 +28,7 @@ describe("Nameplates", function()
 
   before_each(function()
     made = 0
-    _G.ADA_DB = {}
+    _G.LOLA_DB = {}
     plates = {
       nameplate1 = { namePlateUnitToken = "nameplate1", unitFrame = { healthBar = healthBar() } }, -- Plater's
       nameplate2 = { namePlateUnitToken = "nameplate2", UnitFrame = { healthBar = healthBar() } }, -- the game's
@@ -60,7 +60,7 @@ describe("Nameplates", function()
         end,
       }
     end
-    _G.AzerothDepartmentOfArmaments = { OnGearScore = function() end }
+    _G.LeagueOfLootAllocation = { OnGearScore = function() end }
     ns = load({ "Core/Settings.lua", "Core/GearScore.lua", "Game/Nameplates.lua" })
     ns.GearScoreLive = {
       Entry = function(unit)

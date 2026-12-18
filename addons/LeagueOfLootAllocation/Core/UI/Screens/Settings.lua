@@ -10,7 +10,7 @@ SettingsTab.GROUPS = {
     {
       "Tooltips",
       {
-        { "itemTips", "ADA's lines in item tooltips", "Score, the change for each set, effects, best in slot." },
+        { "itemTips", "LOLA's lines in item tooltips", "Score, the change for each set, effects, best in slot." },
         { "playerTips", "GearScore in player tooltips", "Not while another GearScore addon is installed." },
       },
     },
@@ -37,7 +37,7 @@ SettingsTab.GROUPS = {
       "GearScore",
       {
         { "gsLines", "Under your character and in the inspect window" },
-        { "plates", "On nameplates", "Players ADA has read: your group, and players you hover." },
+        { "plates", "On nameplates", "Players LOLA has read: your group, and players you hover." },
         {
           "inspect",
           "Inspect your group to read their GearScore",
@@ -59,12 +59,12 @@ SettingsTab.GROUPS = {
           "Post the loot in raid chat when you loot a boss",
           "In rolls mode: each item, and who reserved it.",
         },
-        { "lootGargul", "Roll together with Gargul", "Your rolls open its window, and its rolls open ADA's." },
+        { "lootGargul", "Roll together with Gargul", "Your rolls open its window, and its rolls open LOLA's." },
       },
     },
     {
       "Minimap",
-      { { "minimap", "Minimap button", "Click: ADA. Right-click: these settings. Hover: your group's GearScore." } },
+      { { "minimap", "Minimap button", "Click: LOLA. Right-click: these settings. Hover: your group's GearScore." } },
     },
   },
 }

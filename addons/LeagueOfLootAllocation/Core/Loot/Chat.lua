@@ -1,4 +1,4 @@
--- Want and Pass from players without ADA, typed in raid chat, say or a whisper (the Guide's Loot). Pure.
+-- Want and Pass from players without LOLA, typed in raid chat, say or a whisper (the Guide's Loot). Pure.
 --   Chat.Parse(text, count) -> { [n] = "want" | "pass" }, or nil when the text is not a loot command
 --     "!w" / "!want"            want every item offered
 --     "!w 2" / "!w 1 3" "!w 1,3" want those items (numbers as the offer lists them)
@@ -45,6 +45,6 @@ function Chat.Announce(items)
   for _, it in ipairs(items) do
     lines[#lines + 1] = ("%d: %s \194\183 %d GP"):format(it.n, it.link, it.gp)
   end
-  lines[#lines + 1] = "Without ADA? Type !w and the numbers you want (!w 1 3), or !p to pass."
+  lines[#lines + 1] = "Without LOLA? Type !w and the numbers you want (!w 1 3), or !p to pass."
   return lines
 end

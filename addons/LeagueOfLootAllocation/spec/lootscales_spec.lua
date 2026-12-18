@@ -2,12 +2,12 @@
 local load = require("spec.helpers.load")
 
 local function loadData()
-  _G.ADA_Data = {}
+  _G.LOLA_Data = {}
   local toc = assert(io.open("LeagueOfLootAllocation_Data/LeagueOfLootAllocation_Data.toc")):read("*a")
   for file in toc:gmatch("\n([%w_\\]+%.lua)") do
     assert(loadfile("LeagueOfLootAllocation_Data/" .. file:gsub("\\", "/")))("LeagueOfLootAllocation_Data", {})
   end
-  return _G.ADA_Data
+  return _G.LOLA_Data
 end
 
 describe("LootScales", function()
@@ -64,14 +64,14 @@ describe("LootScales", function()
   it("follows the character's talent tree, not what a raid tends to run", function()
     assert.equals("wowsims:rogue/dps/Combat Sinister", ns.LootScales.For(11, 2, D).ref)
     assert.equals("wowsims:rogue/dps/Subtlety", ns.LootScales.For(11, nil, D).ref)
-    assert.equals("ada:6:fire", ns.LootScales.For(6, 2, D).ref)
+    assert.equals("preset:6:fire", ns.LootScales.For(6, 2, D).ref)
     assert.equals("wowsims:priest/healer/Disc Raid Healing", ns.LootScales.For(18, 1, D).ref)
     assert.equals("wowsims:hunter/dps/Melee", ns.LootScales.For(5, 3, D).ref)
   end)
 
   it("leaves the spec's own default scale as it is", function()
     local loot = ns.LootScales.For(4, nil, D)
-    local factor = ns.LootScales.SCALES["ada:4"].factor
+    local factor = ns.LootScales.SCALES["preset:4"].factor
     assert.near(ns.Scales.Default(4).weights.healing * factor, loot.weights.healing, 1e-9)
     assert.equals(1, ns.Scales.Default(4).weights.healing)
   end)

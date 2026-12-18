@@ -1,6 +1,6 @@
 ## Interface: 16001
-## Title: Azeroth Department of Armaments Data
-## Notes: Items, drop sources, item sets, procs and best-in-slot lists for ADA. Loaded when ADA needs it.
+## Title: League of Loot Allocation Data
+## Notes: Items, drop sources, item sets, procs and best-in-slot lists for LOLA. Loaded when LOLA needs it.
 ## Author: Evanion
 # x-release-please-start-version
 ## Version: 0.1.0
