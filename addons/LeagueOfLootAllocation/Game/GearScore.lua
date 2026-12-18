@@ -342,36 +342,52 @@ local function onRead(guid, entry)
   end
 end
 
--- the line under the model on the character and inspect windows (board "Character and inspect windows")
-local lines = {}
-local function windowLine(model, entry)
-  if not model then
+-- the line above the weapon slots of the character and inspect windows (board "Character and inspect windows"), on a
+-- dark strip so it reads over any model. It belongs to the window's item slots, so it hides with them (the pet's page).
+local lines = {} -- the slots' frame -> its line
+local function windowLine(slots, entry, ...)
+  if not slots then
     return
   end
-  local fs = lines[model]
-  if not fs then
-    fs = model:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    fs:SetPoint("BOTTOM", model, "BOTTOM", 0, 12)
-    lines[model] = fs
-  end
+  local line = lines[slots]
   if not entry or Live.Other() or not ns.Settings.Get("gsLines") then
-    fs:Hide()
+    if line then
+      line:Hide()
+    end
     return
   end
-  fs:SetText(("GearScore %s |cff9a9fa8\194\183 iLvl %d|r"):format(colored(entry.score), entry.ilvl))
-  fs:Show()
+  if not line then
+    line = CreateFrame("Frame", nil, slots)
+    line:SetHeight(20)
+    line:SetPoint("BOTTOM", ...)
+    local strip = line:CreateTexture(nil, "BACKGROUND")
+    strip:SetAllPoints()
+    strip:SetColorTexture(0, 0, 0, 0.65)
+    line.text = line:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    line.text:SetPoint("CENTER")
+    lines[slots] = line
+  end
+  line.text:SetText(("GearScore %s |cff9a9fa8\194\183 iLvl %d|r"):format(colored(entry.score), entry.ilvl))
+  line:SetWidth(line.text:GetStringWidth() + 16)
+  line:Show()
 end
 
+-- the character window's weapon slots stand 30 above the model's foot and are 37 high; with the ammo slot they are not
+-- centred, so the line is placed from the model
 local function characterLine()
-  local model = _G.CharacterModelScene or PaperDollFrame
+  local model = _G.CharacterModelScene
   if model and model:IsVisible() then
-    windowLine(model, Live.Entry("player"))
+    windowLine(_G.PaperDollItemsFrame, Live.Entry("player"), model, "BOTTOM", 0, 77)
   end
 end
 
+-- the inspect window's three are centred: the line stands on the middle one
 local function inspectLine()
-  local unit = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
-  windowLine(_G.InspectModelFrame, unit and Live.Entry(unit))
+  local slot = _G.InspectSecondaryHandSlot
+  if slot then
+    local unit = InspectFrame and InspectFrame:IsShown() and InspectFrame.unit
+    windowLine(_G.InspectPaperDollItemsFrame, unit and Live.Entry(unit), slot, "TOP", 0, 10)
+  end
 end
 
 local function onEvent(_, event, guid)
@@ -385,6 +401,7 @@ local function onEvent(_, event, guid)
       local w = waiting
       local unit = tokenOf(guid, w.unit)
       if w.reading then
+        inspectLine()
         return -- someone else asked for the same player: the read under way sees it
       end
       w.reading = true
@@ -398,6 +415,7 @@ local function onEvent(_, event, guid)
     elseif shownGuid and not hidden(shownGuid) and shownGuid == guid then -- the inspect window: read its player
       store(shown, guid)
     end
+    inspectLine() -- someone else in the window: the last player's line goes until theirs is read
   elseif event == "PLAYER_EQUIPMENT_CHANGED" then
     updateBroker()
     characterLine()
@@ -409,7 +427,7 @@ local function onEvent(_, event, guid)
   end
 end
 
--- Lines(): the lines under the character and inspect models again (a setting changed)
+-- Lines(): the lines on the character and inspect windows again (a setting changed)
 function Live.Lines()
   characterLine()
   inspectLine()
