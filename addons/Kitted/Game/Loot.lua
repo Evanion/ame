@@ -323,9 +323,9 @@ local function holdItem(id, boss)
   db.held[#db.held + 1] = { id = id, boss = boss, t = t, key = id .. "-" .. t .. "-" .. #db.held }
 end
 
--- AddHeld(link): an item the loot master adds by hand (Shift-click)
+-- AddHeld(link): an item the loot master adds by hand (Shift-click, or its number typed)
 function Loot.AddHeld(link)
-  local id = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+  local id = type(link) == "string" and tonumber(link:match("item:(%d+)") or link:match("^%s*(%d+)%s*$"))
   if id then
     holdItem(id, lastBoss or "Added by hand")
     changed()

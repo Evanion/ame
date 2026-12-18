@@ -532,6 +532,7 @@ function LootWindow.Toggle()
   if f:IsShown() then
     f:Hide()
   else
+    LootWindow.HookLinks()
     f:Show()
     LootWindow.Refresh()
   end
@@ -731,16 +732,42 @@ function council.standScroll(p)
 end
 
 -- Shift-click on an item while a field of the council window has the keyboard: the link goes into the field
--- (Prices: an item with its own price; Council: an item to add)
-if hooksecurefunc and _G.ChatEdit_InsertLink then
-  hooksecurefunc("ChatEdit_InsertLink", function(link)
-    local focus = GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
-    local f, window = focus, LootWindow.councilFrame
-    while f and window and f ~= window do
-      f = f:GetParent()
+-- (Prices: an item with its own price; Council: an item to add). Forever's chat code names the insert function
+-- differently from one version to the next, and loads after Kitted: every name is hooked, when the window first
+-- opens, and a link that comes through two of them goes in once.
+local lastLink, lastAt
+local function insert(link)
+  local focus = GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
+  local window = LootWindow.councilFrame
+  if not (focus and window and focus.Insert and type(link) == "string" and link:find("item:", 1, true)) then
+    return
+  end
+  local f = focus
+  while f and f ~= window do
+    f = f:GetParent()
+  end
+  if f ~= window or (lastLink == link and GetTime() - (lastAt or 0) < 0.2) then
+    return
+  end
+  lastLink, lastAt = link, GetTime()
+  focus:Insert(link)
+end
+
+local hooked = {}
+function LootWindow.HookLinks()
+  local function hook(owner, name)
+    local key = tostring(owner) .. name
+    if not hooked[key] and owner and type(owner[name]) == "function" then
+      hooked[key] = true
+      hooksecurefunc(owner, name, function(...)
+        local a, b = ...
+        insert(type(a) == "string" and a or b) -- (link) or (self, link)
+      end)
     end
-    if focus and window and f == window and focus.Insert and type(link) == "string" then
-      focus:Insert(link)
-    end
-  end)
+  end
+  hook(_G, "ChatEdit_InsertLink")
+  hook(_G, "HandleModifiedItemClick")
+  if _G.ChatFrameUtil then
+    hook(_G.ChatFrameUtil, "InsertLink")
+  end
 end
