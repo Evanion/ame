@@ -2037,7 +2037,7 @@ SR_BODY = (
     '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
     f'<span style="color: {TEXT}">Page</span>'
     f'<span style="flex: 1; color: {SOFT}">https://softres.it/raid/k3m9q</span>'
-    + button("Remind who has not reserved")
+    + button("Post missing SRs")
     + "</div>"
     f'<div style="height: 16px; flex: none; color: {SOFT}">Paste the soft reserves from softres.it: its Gargul '
     "export, or its CSV. A new paste replaces the old.</div>"
