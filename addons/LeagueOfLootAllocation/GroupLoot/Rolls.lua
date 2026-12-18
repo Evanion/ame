@@ -69,7 +69,8 @@ local function native(hidden)
   end
 end
 
--- D8: never left without a roll. Any error in LOLA hands the rolls back to the game's frames until a reload.
+-- D8: never left without a roll. Any error in LOLA hands the rolls back to the game's frames until the cards are
+-- switched on again or the game is reloaded.
 local function guard(fn, ...)
   if Rolls.broken then
     return
@@ -81,7 +82,9 @@ local function guard(fn, ...)
     native(false)
     Rolls:Announce()
     pcall(ns.Frame.Show, ns.Frame, {})
-    ns.Say("stopped after an error; the game's own roll frames are back until you reload. " .. tostring(err))
+    ns.Say(
+      "stopped after an error; the game's own roll frames are back. /lola on starts the cards again. " .. tostring(err)
+    )
   end
 end
 ns.Guard = guard
@@ -667,19 +670,23 @@ frame:SetScript("OnUpdate", function(_, elapsed)
 end)
 
 -- Switch(on): the cards on or off, as the player asks: the Settings tab's check, /lola on and /lola off. Turning them
--- on also starts them again after an error.
+-- on also starts them again after an error: what was known of the rolls then is stale, so they are read afresh from the
+-- game. Guarded: another error on the way gives the rolls back to the game again.
 function Rolls:Switch(on)
-  if on then
+  if self.broken then
+    for i = #self.list, 1, -1 do
+      self:Remove(self.list[i])
+    end
     self.broken = false
   end
-  self:Enable(on)
+  guard(self.Enable, self, on)
 end
 
 -- Status() -> the line /lola status prints
 function Rolls:Status()
   local line = ("version %s. Roll cards "):format(ns.Comm.Version())
   if self.broken then
-    return line .. "stopped after an error: the game's own roll frames are back until you /reload."
+    return line .. "stopped after an error: the game's own roll frames are back. /lola on starts the cards again."
   elseif ns.DB().off then
     return line .. "off: the game's own roll frames are used. /lola on turns them on."
   end
@@ -699,7 +706,9 @@ end
 function ns.Command(cmd)
   if cmd == "off" or cmd == "on" then
     Rolls:Switch(cmd == "on")
-    ns.Say(cmd == "on" and "on: rolls show on LOLA's cards." or "off: the game's own roll frames are back.")
+    if not Rolls.broken then -- an error on the way has said so itself
+      ns.Say(cmd == "on" and "on: rolls show on LOLA's cards." or "off: the game's own roll frames are back.")
+    end
   elseif cmd == "status" then
     ns.Say(Rolls:Status())
   elseif cmd == "de list" then

@@ -189,6 +189,39 @@ describe("a group roll", function()
     assert.is_true(ns.Rolls.broken)
   end)
 
+  it("starts again after an error with the rolls read afresh, not as they were", function()
+    start()
+    local old = ns.Rolls.list[1]
+    old.auto = _G.GetTime() -- LOLA had sent this roll, and the game's answer came while the cards were stopped
+    local tick = ns.Rolls.Tick
+    ns.Rolls.Tick = function()
+      error("boom")
+    end
+    wow.pass(1)
+    assert.is_true(ns.Rolls.broken)
+    ns.Rolls.Tick = tick
+    ns.Command("on")
+    assert.is_true(ns.Rolls:Active())
+    assert.equal(1, #ns.Rolls.list)
+    assert.are_not.equal(old, ns.Rolls.list[1])
+    wow.pass(5)
+    assert.is_nil(_G.LOLA_DB.groupLoot.needsClick)
+  end)
+
+  it("gives the rolls back again when starting again fails", function()
+    start()
+    ns.Command("off")
+    _G.GetLootRollItemInfo = function()
+      error("boom")
+    end
+    ns.Command("on")
+    assert.is_true(ns.Rolls.broken)
+    assert.equal(1, _G.GroupLootContainer.scale)
+    ns.Command("off") -- and off still works while stopped
+    assert.is_false(ns.Rolls:Active())
+    assert.equal(1, _G.GroupLootContainer.scale)
+  end)
+
   describe("with LOLA on everyone", function()
     before_each(function()
       peers("Anna", "Bertil")

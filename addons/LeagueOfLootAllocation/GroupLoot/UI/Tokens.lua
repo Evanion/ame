@@ -1,4 +1,4 @@
--- LOLA's colours and fonts: the one source for the game and for the design boards (scripts/design-boards.py
+-- LOLA's colours and fonts: the one source for the game and for the design boards (scripts/roll_cards.py
 -- carries the same values). The palette is AME's; a card's only accent is its item's quality colour.
 local _, addon = ...
 local ns = addon.GroupLoot
