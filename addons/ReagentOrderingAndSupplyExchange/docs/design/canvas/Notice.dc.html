@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capital notice and chat reports</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Marcellus&display=swap">
+<style>
+body{margin:0}
+a{color:#8bb8ff}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="width: 920px; height: 300px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 20px 16px; font-family: Inter, system-ui, sans-serif; font-size: 13px; color: #e6e4df; background: linear-gradient(180deg, #1a2230, #0b0c0f)">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="font-size: 11px; color: #9a9fa8">On screen, where raid warnings show, for a few seconds on entering a capital</div>
+<div style="font-size: 20px; font-weight: 600; color: #ffcc33; text-align: center">ROSE: low on <span style="color: #ffffff">[Rune of Portals]</span> 0/5, <span style="color: #ffffff">[Arcane Powder]</span> 3/20</div>
+</div>
+<div style="width: 620px; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; line-height: 17px; background: rgba(0, 0, 0, 0.45)">
+<div style="font-size: 11px; color: #9a9fa8">In chat</div>
+<div><span style="color: #4dd9c8">ROSE:</span> low on <span style="color: #ffffff">[Rune of Portals]</span> 0/5, <span style="color: #ffffff">[Arcane Powder]</span> 3/20. A reagent vendor or your bank can fill them.</div>
+<div><span style="color: #4dd9c8">ROSE:</span> took 5 × <span style="color: #ffffff">[Major Mana Potion]</span>, 6 × <span style="color: #ffffff">[Light Feather]</span> from the bank.</div>
+<div><span style="color: #4dd9c8">ROSE:</span> bought 17 × <span style="color: #ffffff">[Arcane Powder]</span>, 5 × <span style="color: #ffffff">[Rune of Portals]</span> for 1<span style="color: #ffd100">g</span> 17<span style="color: #c7c7cf">s</span>.</div>
+<div><span style="color: #4dd9c8">ROSE:</span> bought 2 of 5 × <span style="color: #ffffff">[Rune of Portals]</span> for 40<span style="color: #c7c7cf">s</span>: not enough gold for the rest.</div>
+<div><span style="color: #4dd9c8">ROSE:</span> took 3 of 8 × <span style="color: #ffffff">[Major Mana Potion]</span> from the bank: your bags are full.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":920,"height":300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
