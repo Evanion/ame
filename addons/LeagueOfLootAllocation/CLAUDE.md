@@ -3,6 +3,7 @@
 - Run `bash scripts/fetch-libs.sh` before luacheck and busted, as CI does.
 - Run `luacheck . && busted && stylua --check .` for lint, tests and format checks (luacheck and busted run in WSL).
 - Make every commit a conventional commit; commitlint checks each one on pull requests.
+- The roll cards live in `GroupLoot/`, in their own table (`addon.GroupLoot`); nothing else touches the game's roll frames.
 - A UI change starts on the design canvas (`docs/design/README.md`); the code follows the board.
 - Never write the game's globals: add only our own entries (`SlashCmdList.LOLA`), never `SlashCmdList = ...`.
 - Do not read or copy Fojji's addons or Pawn's code or scales (licences: see `docs/spec.md`).

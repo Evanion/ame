@@ -1,13 +1,15 @@
-# LOLA: the spec
+# The roll cards for group loot: the spec
 
-LOLA is the League of Loot Allocation. It was called Dibs until 2026-12-18, a name in use on CurseForge.
+The roll cards were an addon of their own (Dibs, then LOLA) until they were joined with the gear and raid loot parts
+(`docs/spec.md`) on 2026-12-18. Here "LOLA" means the cards: someone who has LOLA with the cards off does not count as
+running it.
 
 Status: **built, waiting for the test in a group** (2026-12-08). The in-game probe has run (see the end); the
 frame, the counts and Main spec / Off spec are written and pass their specs, and have not yet run in a group.
 
 LOLA replaces the game's loot roll popups (Need / Greed / Pass on group loot). Its frame shows who has rolled what
 and who is still to roll, the item's market price when AME is installed, and, when the whole group runs LOLA, lets
-you roll for main spec or off spec. It is its own addon for WoW Forever (Interface 16001) and needs no other addon.
+you roll for main spec or off spec. The cards need nothing from the rest of the addon.
 
 ## Stories
 
@@ -219,11 +221,10 @@ or table of the game's, so nothing is tainted and giving the rolls back is setti
 ## Files
 
 ```
-LeagueOfLootAllocation.toc              Interface 16001, SavedVariables LOLA_DB, OptionalDeps AzerothMercantileExchange
 GroupLoot/Tally.lua        counts (pure)
 GroupLoot/Decide.lua       resolving a held Off spec (pure)
 GroupLoot/Protocol.lua     messages: encode, decode, the peer table (pure)
-GroupLoot/Rolls.lua        the game glue: events, loot history, timers, RollOnLoot, /lola
+GroupLoot/Rolls.lua        the game glue: events, loot history, timers, RollOnLoot, the /lola commands
 GroupLoot/Comm.lua         sending and receiving addon messages, the hello
 GroupLoot/Log.lua          a short diary in LOLA_DB.groupLoot.log: what LOLA rolled by itself, and errors
 GroupLoot/View.lua         what a card shows, worked out from a roll (pure)
@@ -235,7 +236,7 @@ GroupLoot/Price.lua        AME's market price, nil-safe
 GroupLoot/UI/Tokens.lua    colours and fonts (shared with the design boards)
 GroupLoot/UI/Card.lua      one roll card
 GroupLoot/UI/Frame.lua     the stack of cards, Edit Mode
-spec/                 busted specs for the pure files, with a stubbed game for Rolls
+spec/grouploot/       busted specs for the pure files, with a stubbed game for Rolls
 ```
 
 Checks: `luacheck . && busted && stylua --check .`, after `bash scripts/fetch-libs.sh`.

@@ -5,7 +5,7 @@ max_string_line_length = false
 max_code_line_length = false
 codes = true
 
-exclude_files = { "Libs/**", ".release/**", ".cache/**", "LeagueOfLootAllocation_Data/Generated/**" }
+exclude_files = { "Libs/**", ".release/**", "LeagueOfLootAllocation_Data/.release/**", ".cache/**", "LeagueOfLootAllocation_Data/Generated/**" }
 
 ignore = {
   "212/self", -- unused self argument (method style)

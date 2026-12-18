@@ -1,8 +1,8 @@
-# The armory behind ADA
+# The armory behind LOLA
 
-**Azeroth Department of Armaments Data** (ADA Data) holds the items, drop sources and gear sets that the **Azeroth Department of Armaments** (ADA) works from. Made for WoW Forever.
+**League of Loot Allocation Data** (LOLA Data) holds the items, drop sources and gear sets that the **League of Loot Allocation** (LOLA) works from. Made for WoW Forever.
 
-**Install it together with ADA.** It does nothing on its own.
+**Install it together with LOLA.** It does nothing on its own.
 
 ---
 
@@ -16,8 +16,8 @@
 
 ## Why it's separate
 
-- **Light:** it uses no memory until ADA needs it
-- **Quick to update:** new game data doesn't have to wait for a new version of ADA
+- **Light:** it uses no memory until LOLA needs it
+- **Quick to update:** new game data doesn't have to wait for a new version of LOLA
 
 ---
 
