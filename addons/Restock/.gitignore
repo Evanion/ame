@@ -1,0 +1,7 @@
+# libraries fetched by scripts/fetch-libs.sh (and by the packager from .pkgmeta)
+Libs/
+.release/
+.vscode/
+Thumbs.db
+.DS_Store
+.cache/

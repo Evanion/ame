@@ -1,0 +1,34 @@
+## Interface: 16001
+## Title: Restock
+## Notes: Keeps your reagents and consumables stocked: buys at vendors, fetches from the bank, warns in a capital. /restock
+## Author: Evanion
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Misc_Bag_10
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
+## SavedVariables: RestockDB
+## SavedVariablesPerCharacter: RestockCharDB
+## X-License: LGPL-3.0-or-later
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+Core\Locale.lua
+Core\Stock.lua
+Core\Init.lua
+Core\List.lua
+Core\Items.lua
+Core\Bags.lua
+Core\UI\Tokens.lua
+Core\UI\Kit.lua
+Core\Report.lua
+Core\Merchant.lua
+Core\Bank.lua
+Core\Capital.lua
+Core\UI\Layout.lua
+Core\UI\Widgets.lua
+Core\UI\Window.lua
+Core\UI\Picker.lua
+Core\UI\BuyBox.lua
+Core\UI\Launcher.lua
