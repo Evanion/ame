@@ -1,10 +1,11 @@
 -- The game glue: a card per roll the game asks you about, kept current from the loot history, and the rolling
--- itself. docs/spec.md. What the in-game probe settled (build 1.60.1.71309, 2026-12-08):
+-- itself. docs/group-loot.md. What the in-game probe settled (build 1.60.1.71309, 2026-12-08):
 --   * START_LOOT_ROLL carries a third value, the roll's key in the loot history (the same number as in the chat
 --     link "|HlootHistory:<key>|h"), so it is the same on every client: it names the roll in the messages.
 --   * LOOT_HISTORY_UPDATE_DROP fires for every player's choice while the roll runs, bosses and trash alike.
 --   * CANCEL_LOOT_ROLL fires when your own roll is in (or the roll ends); LOOT_ROLLS_COMPLETE(key) when it is over.
-local _, ns = ...
+local _, addon = ...
+local ns = addon.GroupLoot
 local L, Decide, P = ns.L, ns.Decide, ns.Protocol
 
 local Rolls = { list = {}, byID = {}, byKey = {}, early = {}, classes = {} }

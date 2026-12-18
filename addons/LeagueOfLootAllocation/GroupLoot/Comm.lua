@@ -1,8 +1,9 @@
 -- Talking to the other LOLA clients in the group: the hello that makes someone a peer, and the choices that let a
 -- held Off spec resolve before the timer. Only a client whose cards are on says hello: one that is switched off, or
 -- stopped after an error, rolls on the game's own frames, and says goodbye so nobody counts on it. The text of the
--- messages is Core/Protocol.lua. docs/spec.md, "Messages".
-local _, ns = ...
+-- messages is GroupLoot/Protocol.lua. docs/group-loot.md, "Messages".
+local _, addon = ...
+local ns = addon.GroupLoot
 local P = ns.Protocol
 
 local Comm = { peers = P.NewPeers(), lastHello = -1000, members = 0 }

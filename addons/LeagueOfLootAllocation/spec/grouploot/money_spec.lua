@@ -1,4 +1,4 @@
-local ns = require("spec.helpers.load")("Core/Money.lua")
+local ns = require("spec.grouploot.helpers.load")("GroupLoot/Money.lua")
 
 local function plain(s)
   return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))

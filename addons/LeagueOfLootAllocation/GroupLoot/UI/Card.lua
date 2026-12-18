@@ -1,6 +1,7 @@
--- One roll card, drawn from a view (Core/View.lua). Two shapes, as on the boards: the full card with the roll
+-- One roll card, drawn from a view (GroupLoot/View.lua). Two shapes, as on the boards: the full card with the roll
 -- buttons, and the one-line card once you have chosen. Flat fills, 1 px lines, square corners.
-local _, ns = ...
+local _, addon = ...
+local ns = addon.GroupLoot
 local T = ns.Tokens
 local C = T.color
 local RGB, Paint = ns.RGB, ns.Paint
@@ -15,7 +16,7 @@ Card.STRIP = 18 -- added to a full card whose drop has a source (a boss, a rare)
 local EDGE, PAD, GAP = 1, 8, 6
 local COUNT_LABEL = { need = "NEED", held = "OS", de = "DE", greed = "GREED", pass = "PASS", none = "WAITING" }
 
--- the flat pieces, for the other windows (Core/UI/Lists.lua)
+-- the flat pieces, for the other windows (GroupLoot/UI/Lists.lua)
 ns.Draw = {}
 
 local function fill(parent, layer, hex)

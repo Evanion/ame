@@ -1,7 +1,8 @@
 -- Two small windows for the disenchanter feature, drawn like a roll card: the leader's list of the group's
--- enchanters (click one to name them), and the disenchanter's list of materials owed. docs/spec.md D9, D12; the
+-- enchanters (click one to name them), and the disenchanter's list of materials owed. docs/group-loot.md D9, D12; the
 -- "A disenchanter is named" board.
-local _, ns = ...
+local _, addon = ...
+local ns = addon.GroupLoot
 local T = ns.Tokens
 local C = T.color
 local RGB = ns.RGB

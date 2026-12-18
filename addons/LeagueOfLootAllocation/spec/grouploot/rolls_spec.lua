@@ -1,22 +1,22 @@
-local wow = require("spec.helpers.wow")
-local load = require("spec.helpers.load")
+local wow = require("spec.grouploot.helpers.wow")
+local load = require("spec.grouploot.helpers.load")
 
 local FILES = {
-  "Core/Log.lua",
-  "Core/Tally.lua",
-  "Core/Decide.lua",
-  "Core/Protocol.lua",
-  "Core/Comm.lua",
-  "Core/Money.lua",
-  "Core/Disenchant.lua",
-  "Core/Price.lua",
-  "Core/View.lua",
-  "Core/UI/Tokens.lua",
-  "Core/UI/Card.lua",
-  "Core/UI/Frame.lua",
-  "Core/UI/Lists.lua",
-  "Core/Materials.lua",
-  "Core/Rolls.lua",
+  "GroupLoot/Log.lua",
+  "GroupLoot/Tally.lua",
+  "GroupLoot/Decide.lua",
+  "GroupLoot/Protocol.lua",
+  "GroupLoot/Comm.lua",
+  "GroupLoot/Money.lua",
+  "GroupLoot/Disenchant.lua",
+  "GroupLoot/Price.lua",
+  "GroupLoot/View.lua",
+  "GroupLoot/UI/Tokens.lua",
+  "GroupLoot/UI/Card.lua",
+  "GroupLoot/UI/Frame.lua",
+  "GroupLoot/UI/Lists.lua",
+  "GroupLoot/Materials.lua",
+  "GroupLoot/Rolls.lua",
 }
 
 -- the loot history's roll states

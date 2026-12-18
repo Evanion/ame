@@ -1,6 +1,8 @@
 -- A short diary in the saved variables (LOLA_DB.log): what LOLA rolled by itself, and what went wrong. It is what
 -- to read when a roll did not go as expected.
-local _, ns = ...
+local _, addon = ...
+addon.GroupLoot = addon.GroupLoot or {}
+local ns = addon.GroupLoot
 
 local KEEP = 200
 

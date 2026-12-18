@@ -1,4 +1,4 @@
-local ns = require("spec.helpers.load")("Core/Tally.lua", "Core/Money.lua", "Core/View.lua")
+local ns = require("spec.grouploot.helpers.load")("GroupLoot/Tally.lua", "GroupLoot/Money.lua", "GroupLoot/View.lua")
 local View = ns.View
 
 local function plain(s)

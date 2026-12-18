@@ -1,7 +1,8 @@
 -- Who gets the materials of an item that went to the group's disenchanter: everyone who clicked Disenchant does a
 -- visible /roll, every client reads the rolls from chat, and the highest takes them. The disenchanter's client
--- keeps the list of what is owed (LOLA_DB.owed). docs/spec.md D11, D12.
-local _, ns = ...
+-- keeps the list of what is owed (LOLA_DB.owed). docs/group-loot.md D11, D12.
+local _, addon = ...
+local ns = addon.GroupLoot
 
 local Materials = { pending = {}, mine = {} }
 ns.Materials = Materials

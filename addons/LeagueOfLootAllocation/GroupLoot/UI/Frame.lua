@@ -1,6 +1,7 @@
 -- The stack of roll cards, and its place on screen. The game's Edit Mode moves it (through LibEditMode, which draws
 -- the game's own selection box and settings); the position is kept per Edit Mode layout in LOLA_DB.layouts.
-local _, ns = ...
+local _, addon = ...
+local ns = addon.GroupLoot
 
 local Frame = { cards = {}, views = {} }
 ns.Frame = Frame
