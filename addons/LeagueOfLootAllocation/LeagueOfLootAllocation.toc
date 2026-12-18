@@ -76,6 +76,7 @@ Core\UI\Parts\Loot.lua
 Core\UI\Screens\Bis.lua
 Core\UI\Screens\Compare.lua
 Core\UI\Screens\Scales.lua
+Core\UI\Screens\NoData.lua
 Core\UI\Screens\Settings.lua
 Core\UI\Screens\Guide.lua
 Core\UI\Screens\Loot.lua

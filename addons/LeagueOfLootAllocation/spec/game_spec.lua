@@ -384,6 +384,19 @@ describe("the game layer", function()
     assert.equals("preset:3", ns.State.DefaultRef(3))
   end)
 
+  it("works without LOLA Data: the sets and their caps, no scores, every tab drawn", function()
+    _G.LOLA_Data = nil
+    local contexts = ns.State.Contexts()
+    assert.is_true(#contexts > 0)
+    assert.is_table(ns.Caps.Status(contexts[1].scale, contexts[1].gear, contexts[1].bonuses))
+    assert.is_table(ns.State.ScaleRefs("DRUID"))
+    assert.is_false(ns.State.Evaluate(1))
+    for _, tab in ipairs({ "bis", "compare", "scales", "guide", "settings" }) do
+      ns.Window.tab = tab
+      assert.same({}, ns.Layout.Validate(ns.Window.Tree()))
+    end
+  end)
+
   it("draws the Guide", function()
     ns.Window.tab = "guide"
     assert.same({}, ns.Layout.Validate(ns.Window.Tree()))
