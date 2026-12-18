@@ -44,7 +44,7 @@ local function optionsPage()
   intro:SetWidth(560)
   intro:SetJustifyH("LEFT")
   intro:SetText(
-    "Gear scores, upgrade arrows and best-in-slot lists with where each item drops.\n\n"
+    "Gear scores, upgrade arrows, best-in-slot lists, raid loot, and roll cards for group loot.\n\n"
       .. "All of LOLA's settings are in its own window: |cff4fb477/lola|r, Settings tab."
   )
   local open = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
@@ -84,6 +84,13 @@ local APPLY = {
 }
 
 function Launcher.Install()
+  -- the roll cards keep their own switch, so that /lola off, an error and this check always agree
+  local cards = ns.GroupLoot.Rolls
+  ns.Settings.Bind("rollCards", function()
+    return cards:Active()
+  end, function(on)
+    cards:Switch(on)
+  end)
   optionsPage()
   Launcher.Minimap()
   ns.Settings.OnChange(function(key)

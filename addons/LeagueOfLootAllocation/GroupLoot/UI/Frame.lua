@@ -60,7 +60,7 @@ function Frame:Create()
   f:SetSize(ns.Card.WIDTH, SLOTS * ns.Card.FULL + (SLOTS - 1) * GAP)
   f:SetFrameStrata("HIGH")
   f:SetClampedToScreen(true)
-  f.editModeName = "LOLA"
+  f.editModeName = "LOLA roll cards"
   self:Place()
 
   local lem = LibStub and LibStub("LibEditMode", true)
@@ -71,7 +71,7 @@ function Frame:Create()
   lem:AddFrame(f, function(_, layoutName, point, x, y)
     local l = layout(layoutName)
     l.point, l.x, l.y = point, x, y
-  end, { point = DEFAULT.point, x = DEFAULT.x, y = DEFAULT.y }, "LOLA")
+  end, { point = DEFAULT.point, x = DEFAULT.x, y = DEFAULT.y }, "LOLA roll cards")
   lem:AddFrameSettings(f, {
     {
       name = "Stack upwards",

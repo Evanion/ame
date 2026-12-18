@@ -1,5 +1,6 @@
 -- LOLA's settings (board "Settings"): what it adds to the game, each one on or off. Pure.
 --   Settings.Get(key) -> on?   Settings.Set(key, on)   Settings.OnChange(fn): fn(key, on) after each Set
+--   Settings.Bind(key, get, set): a setting another part of the addon keeps itself (the roll cards: Game/Launcher.lua)
 local _, ns = ...
 
 local Settings = {}
@@ -11,6 +12,7 @@ Settings.DEFAULTS = {
   bagArrows = true, -- arrows in the bags (the game's or Baganator's)
   shopArrows = true, -- arrows at vendors, in loot and the auction house
   gsLines = true, -- GearScore under the character and inspect models
+  rollCards = true, -- cards instead of the game's roll frames; kept by the cards (GroupLoot/Rolls.lua)
   capsSheet = true, -- caps under the character window
   plates = true, -- GearScore beside players' health bars on nameplates (Plater's or the game's)
   inspect = true, -- inspect group members to read their GearScore
@@ -21,7 +23,7 @@ Settings.DEFAULTS = {
   lootGargul = true, -- rolls open Gargul's window for those who run it, and its rolls open LOLA's (Game/Gargul.lua)
 }
 
-local listeners = {}
+local listeners, bound = {}, {}
 
 local function store()
   local db = _G.LOLA_DB
@@ -32,7 +34,14 @@ local function store()
   return db.settings
 end
 
+function Settings.Bind(key, get, set)
+  bound[key] = { get = get, set = set }
+end
+
 function Settings.Get(key)
+  if bound[key] then
+    return bound[key].get()
+  end
   local s = store()
   local v = s and s[key]
   if v == nil then
@@ -43,7 +52,9 @@ end
 
 function Settings.Set(key, on)
   local s = store()
-  if s then
+  if bound[key] then
+    bound[key].set(on and true or false)
+  elseif s then
     s[key] = on and true or false
   end
   for _, fn in ipairs(listeners) do
