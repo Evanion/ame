@@ -278,6 +278,18 @@ local function councilBody(c)
       meta = { h = 24 },
     }
   end
+  if c.closes then -- the loot master's open offer: the time left, and closing it early
+    left[#left + 1] = {
+      id = "c.l.close",
+      type = "row",
+      props = { gap = 6 },
+      meta = { h = 24 },
+      children = {
+        text("c.l.close.t", "Answers close in " .. c.closes, { grow = 1 }, { color = "dim" }),
+        { id = "c.l.close.b", type = "button", props = { label = "Close now", action = "closeNow" } },
+      },
+    }
+  end
   if c.canOffer then
     left[#left + 1] = {
       id = "c.l.btns",
@@ -370,7 +382,7 @@ local function councilBody(c)
 end
 
 -- p = { types = { { key, label, value } }, items = { { id, type, value } }, add, council = { label, options },
---       base, note, canSave, officer }
+--       base, answer, countdown, note, canSave, officer }
 local function pricesBody(p)
   local typeRows = {}
   for i, t in ipairs(p.types) do
@@ -499,6 +511,30 @@ local function pricesBody(p)
                   props = { value = p.base, action = "baseGP", change = "baseGP", max = 4 },
                   meta = { w = 50 },
                 },
+              },
+            },
+            {
+              id = "p.time",
+              type = "row",
+              props = { gap = 8 },
+              meta = { h = 24 },
+              children = {
+                text("p.time.l", "Time to answer", nil, { color = "text" }),
+                {
+                  id = "p.answer",
+                  type = "field",
+                  props = { value = p.answer, action = "answerTime", change = "answerTime", max = 3 },
+                  meta = { w = 40 },
+                },
+                text("p.time.s", "s", nil, { color = "dim" }),
+                text("p.cd.l", "Countdown", nil, { color = "dim" }),
+                {
+                  id = "p.countdown",
+                  type = "field",
+                  props = { value = p.countdown, action = "countdownTime", change = "countdownTime", max = 2 },
+                  meta = { w = 40 },
+                },
+                text("p.cd.s", "s, on everyone's screen", nil, { color = "dim" }),
               },
             },
           },

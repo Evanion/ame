@@ -262,10 +262,10 @@ function Loot.SetSpec(player, tree)
 end
 
 function Loot.SavePrices(p)
+  p.v, p.by = now(), Loot.Me() -- before the check: a price list without its version is not one
   if not Loot.IsCouncil() or not Prices.Valid(p) then
     return
   end
-  p.v, p.by = now(), Loot.Me()
   Loot.DB().prices = p
   Comm.Send("P", p, "GUILD")
   changed()
@@ -462,6 +462,37 @@ local function announce(s)
   end
 end
 
+-- the last ten seconds of an offer: the game's own countdown on everyone's screen (the one a pull timer uses), with
+-- a raid warning saying what closes; without it, the numbers in raid chat
+local function countdown(s)
+  local closes = s.closes
+  local secs = Loot.DB().prices.countdown or Prices.COUNTDOWN
+  if secs <= 0 then
+    return
+  end
+  C_Timer.After(math.max(0, closes - now() - secs), function()
+    if s.closes ~= closes then
+      return -- offered again: that offer counts down
+    end
+    local leads = UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
+    local channel = IsInRaid() and (leads and "RAID_WARNING" or "RAID") or (IsInGroup() and "PARTY" or nil)
+    if not channel then
+      return
+    end
+    pcall(SendChatMessage, ("Loot closes in %d seconds: Want or Pass now."):format(secs), channel)
+    local shown = C_PartyInfo and C_PartyInfo.DoCountdown and pcall(C_PartyInfo.DoCountdown, secs)
+    if not shown then
+      for _, left in ipairs({ 5, 3, 2, 1 }) do
+        C_Timer.After(math.max(0, secs - left), function()
+          if s.closes == closes and left < secs then
+            pcall(SendChatMessage, tostring(left), IsInRaid() and "RAID" or "PARTY")
+          end
+        end)
+      end
+    end
+  end)
+end
+
 -- Offer(): the held items to the raid, for Want or Pass
 function Loot.Offer()
   local held = Loot.Held()
@@ -472,13 +503,14 @@ function Loot.Offer()
   for i, h in ipairs(held) do
     items[i] = { id = h.id, gp = priceOf(h.id), boss = h.boss }
   end
-  local s = Session.New(Loot.Me(), now(), items)
+  local s = Session.New(Loot.Me(), now(), items, Loot.DB().prices.answer)
   for i, h in ipairs(held) do
     s.items[i].heldKey = h.key
   end
   keep(s)
   Comm.Send("O", Session.Wire(s), "RAID")
   announce(s)
+  countdown(s)
   if ns.LootWindow then
     ns.LootWindow.Offered(s) -- the loot master may want an item too
   end
@@ -490,11 +522,30 @@ end
 function Loot.OfferAgain()
   local s = Loot.Latest()
   if s and s.owner == Loot.Me() then
-    s.closes = math.max(s.closes, now() + Session.ANSWER_TIME)
+    s.closes = math.max(s.closes, now() + (Loot.DB().prices.answer or Session.ANSWER_TIME))
     Comm.Send("O", Session.Wire(s), "RAID")
     announce(s)
+    countdown(s)
     changed()
   end
+end
+
+-- CloseNow(): the loot master ends the time to answer early (in a rush); answers that come later still count
+function Loot.CloseNow()
+  local s = Loot.Latest()
+  if not (s and s.owner == Loot.Me() and s.closes > now()) then
+    return
+  end
+  s.closes = now()
+  if C_PartyInfo and C_PartyInfo.DoCountdown then
+    pcall(C_PartyInfo.DoCountdown, 0) -- a countdown on the screens stops
+  end
+  Comm.Send("O", Session.Wire(s), "RAID")
+  local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
+  if channel then
+    pcall(SendChatMessage, "Loot is closed: the officers decide now.", channel)
+  end
+  changed()
 end
 
 -- Answer(sid, n, a): the player's Want or Pass, with their report
