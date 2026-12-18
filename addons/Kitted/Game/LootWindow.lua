@@ -289,7 +289,7 @@ local function councilState()
   c.againOff = not (s and s.owner == me)
   local _, it = pickedItem()
   if it then
-    local wants, pass, waiting = ns.Session.Counts(it, (Loot.Raid()))
+    local wants, pass, waiting = ns.Session.Counts(it, (Loot.Raid(true)))
     local voted = 0
     for _ in pairs(it.votes) do
       voted = voted + 1
