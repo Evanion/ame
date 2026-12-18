@@ -442,7 +442,7 @@ Window.GUIDE = {
   {
     L["What is blocked"],
     L["Whispers, say, yell, emotes and channel chat. Group invites, trades and duels."],
-    L["Never guild, party or raid chat. If one joins your group, the group is told why."],
+    L["Never guild, party or raid chat. If one joins your group, you are told why."],
   },
   {
     L["What it cannot do"],

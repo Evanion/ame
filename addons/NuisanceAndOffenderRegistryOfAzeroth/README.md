@@ -5,7 +5,7 @@ A World of Warcraft addon for WoW Forever (Interface 16001): a guild-wide ignore
 - **Add a player with a note.** Every guild member running NORA ignores that player too, and can read why.
 - **Blocked for everyone**: whispers, say, yell, emotes and channel chat hidden; group invites declined; trades and
   duels cancelled. Each kind has its own setting.
-- **In a group with one**: the note is posted in party or raid chat, once, so the group knows why.
+- **In a group with one**: you are told, and why. A setting (off by default) posts the note in party or raid chat, once.
 - **Rights**: anyone in the guild adds. Removing an entry or editing its note: whoever added it, or an officer
   (the top two ranks; `NORA officers: 3` on a line of the guild information changes that).
 - **Your own exception**: untick Ignore on a row to keep hearing that player. Nobody else sees that.

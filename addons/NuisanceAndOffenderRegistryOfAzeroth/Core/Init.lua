@@ -13,7 +13,8 @@ local L = ns.L
 ns.ADDON = ADDON
 ns.DB_VERSION = 1
 
-ns.DEFAULTS = { chat = true, invites = true, trade = true, warn = true, tell = true, announce = true }
+-- tell: posting a name and its note where the whole group reads it is for each player to choose
+ns.DEFAULTS = { chat = true, invites = true, trade = true, warn = true, tell = false, announce = true }
 
 local handlers = {}
 local frame = CreateFrame and CreateFrame("Frame")
