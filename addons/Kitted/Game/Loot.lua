@@ -56,6 +56,28 @@ local function readGuild()
   end
 end
 
+-- UnitOf(name) -> the unit ("raid3", "party1", "player") of a player in the group, by name as Kitted keeps it.
+-- Forever's names have two words: the game's functions that take a name do not always find them, a unit always.
+function Loot.UnitOf(name)
+  if not name then
+    return nil
+  end
+  if name == Loot.Me() then
+    return "player"
+  end
+  local prefix, n = "party", GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+  if IsInRaid() then
+    prefix, n = "raid", GetNumGroupMembers()
+  end
+  for i = 1, n do
+    local unit = prefix .. i
+    local who, realm = UnitName(unit)
+    if who and (who == name or Comm.Name(who .. "-" .. (realm or "")) == name or Comm.Name(who) == name) then
+      return unit
+    end
+  end
+end
+
 -- RankOf(name?) -> a player's guild rank index (0 the Guild Master), nil when not in the player's guild: the game's
 -- own answer for the player and their group, the roster for the rest
 function Loot.RankOf(name)
@@ -67,7 +89,11 @@ function Loot.RankOf(name)
   if g then
     return g.rank
   end
-  local theirGuild, _, rank = GetGuildInfo(name)
+  local unit = Loot.UnitOf(name)
+  if not unit then
+    return nil
+  end
+  local theirGuild, _, rank = GetGuildInfo(unit)
   if myGuild and theirGuild == myGuild then
     return rank
   end
@@ -438,13 +464,21 @@ end
 -- ------------------------------------------------------------------------------------------------- messages
 
 Comm.On("O", function(w, sender)
-  if not (Loot.IsCouncil(sender) or UnitIsGroupLeader(sender)) or sender == Loot.Me() then
+  if sender == Loot.Me() then
+    return
+  end
+  local unit = Loot.UnitOf(sender)
+  if not (Loot.IsCouncil(sender) or (unit and UnitIsGroupLeader(unit))) then
+    print(
+      ("|cff4fb477Kitted|r ignored %s's loot offer: not an officer of your guild or the raid leader."):format(sender)
+    )
     return
   end
   local s = Session.FromWire(w)
-  if not s or s.owner ~= sender then
+  if not s then
     return
   end
+  s.owner = sender -- as this client names them
   local old = sessionById(s.id)
   if old then
     old.closes = s.closes -- offered again: the same answers, a new time

@@ -136,6 +136,8 @@ function LootWindow.Offered(s)
   if LootWindow.WantState(s) then
     LootWindow.wantFrame:Show()
     LootWindow.RenderWant()
+  else
+    print(("|cff4fb477Kitted|r %s offers %d items; none of them is one you can use."):format(s.owner, #s.items))
   end
 end
 
