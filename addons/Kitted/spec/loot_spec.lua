@@ -1,0 +1,202 @@
+-- The loot council's pure parts: the wire format, the EP/GP log, prices, chat commands, raid spec, sessions.
+local load = require("spec.helpers.load")
+
+describe("Loot", function()
+  local ns = load({
+    "Core/Loot/Codec.lua",
+    "Core/Loot/Ledger.lua",
+    "Core/Loot/Prices.lua",
+    "Core/Loot/Chat.lua",
+    "Core/Loot/SpecHistory.lua",
+    "Core/Loot/Session.lua",
+  })
+  local Codec, Ledger, Prices, Chat, SpecHistory, Session =
+    ns.Codec, ns.Ledger, ns.Prices, ns.Chat, ns.SpecHistory, ns.Session
+
+  describe("Codec", function()
+    it("round-trips values", function()
+      local v = { 1, "two", true, false, 2.5, { a = 1, [7] = "x" }, name = "Thistle:wren|", n = -3 }
+      assert.are.same(v, Codec.Decode(Codec.Encode(v)))
+      assert.is_nil(Codec.Decode(Codec.Encode(nil)))
+      assert.are.equal("", Codec.Decode(Codec.Encode("")))
+    end)
+
+    it("encodes the same table the same way", function()
+      assert.are.equal(Codec.Encode({ b = 1, a = 2, 3 }), Codec.Encode({ 3, a = 2, b = 1 }))
+    end)
+
+    it("refuses what it did not write", function()
+      assert.is_nil(Codec.Decode("{s5:ab"))
+      assert.is_nil(Codec.Decode("n12"))
+      assert.is_nil(Codec.Decode("TT"))
+    end)
+
+    it("splits a long text into chunks and joins them in any order", function()
+      local text = string.rep("abcdefghij", 100)
+      local chunks = Codec.Split("7", text, 100)
+      assert.is_true(#chunks > 5)
+      for _, c in ipairs(chunks) do
+        assert.is_true(#c <= 100)
+      end
+      local j = Codec.Joiner()
+      local got
+      for i = #chunks, 1, -1 do
+        got = j:Add("Brannoc", chunks[i]) or got
+      end
+      assert.are.equal(text, got)
+      assert.are.equal("hi", Codec.Joiner():Add("x", Codec.Split("1", "hi")[1]))
+    end)
+  end)
+
+  describe("Ledger", function()
+    local function log(...)
+      local l = {}
+      Ledger.Add(l, { ... })
+      return l
+    end
+
+    it("works out EP, GP and priority, with decay and undo", function()
+      local ep = Ledger.New("Off", 100, "ep", { p = { "Ann", "Bob" }, v = 100 })
+      local gp = Ledger.New("Off", 200, "gp", { p = "Ann", v = 50, item = 1 })
+      local wrong = Ledger.New("Off", 250, "gp", { p = "Bob", v = 60, item = 2 })
+      local undo = Ledger.New("Off", 260, "undo", { ref = wrong.id })
+      local decay = Ledger.New("Off", 300, "decay", { v = 10 })
+      local l = log(decay, gp, ep, wrong, undo) -- any order: the log sorts by time
+      local st = Ledger.Standings(l.entries)
+      assert.are.equal(90, st.Ann.ep)
+      assert.are.equal(45, st.Ann.spent)
+      assert.are.equal(145, st.Ann.gp)
+      assert.are.equal(90 / 145, st.Ann.pr)
+      assert.are.equal(100, st.Bob.gp) -- the undone award is gone
+      assert.are.equal(0.9, st.Bob.pr)
+      assert.are.equal(0, Ledger.Of(st, "Cid").pr)
+    end)
+
+    it("keeps each entry once and refuses bad ones", function()
+      local e = Ledger.New("Off", 1, "ep", { p = { "Ann" }, v = 5 })
+      local l = log(e)
+      assert.are.equal(0, Ledger.Add(l, { e, { id = "x", t = 1, by = "Off", k = "gp" }, { k = "nope" } }))
+      assert.are.equal(1, #l.entries)
+    end)
+
+    it("summarises weeks so two officers find what they lack", function()
+      local a = Ledger.New("A", 10, "ep", { p = { "Ann" }, v = 5 })
+      local b = Ledger.New("B", Ledger.WEEK * 3 + 5, "ep", { p = { "Bob" }, v = 5 })
+      local mine, theirs = log(a, b), log(a)
+      local differ = Ledger.Differ(Ledger.Weeks(mine.entries), Ledger.Weeks(theirs.entries))
+      assert.are.same({ 3 }, differ)
+      local send = Ledger.InWeek(mine.entries, 3)
+      assert.are.equal(1, Ledger.Add(theirs, send))
+      assert.are.same({}, Ledger.Differ(Ledger.Weeks(mine.entries), Ledger.Weeks(theirs.entries)))
+    end)
+
+    it("keeps the officers' latest raid-spec pick", function()
+      local l = log(
+        Ledger.New("A", 1, "spec", { p = "Ann", v = 10, tree = 3 }),
+        Ledger.New("A", 2, "spec", { p = "Ann", v = 9, tree = 2 }),
+        Ledger.New("A", 3, "spec", { p = "Bob", v = 4, tree = 1 }),
+        Ledger.New("A", 4, "spec", { p = "Bob" })
+      )
+      local picks = Ledger.SpecPicks(l.entries)
+      assert.are.same({ spec = 9, tree = 2 }, picks.Ann)
+      assert.is_nil(picks.Bob)
+    end)
+  end)
+
+  describe("Prices", function()
+    it("prices by type, with items of their own", function()
+      local p = Prices.Default()
+      p.items[278208] = 80
+      assert.are.equal(100, Prices.For(p, 1, "INVTYPE_2HWEAPON"))
+      assert.are.equal(50, Prices.For(p, 2, "INVTYPE_ROBE"))
+      assert.are.equal(30, Prices.For(p, 3, "INVTYPE_FINGER"))
+      assert.are.equal(50, Prices.For(p, 4, ""))
+      local gp, own = Prices.For(p, 278208, "INVTYPE_TRINKET")
+      assert.are.equal(80, gp)
+      assert.is_true(own)
+    end)
+
+    it("knows which copy is newer and refuses bad ones", function()
+      local a, b = Prices.Default(), Prices.Default()
+      a.v, b.v = 10, 5
+      assert.is_true(Prices.Newer(a, b))
+      assert.is_false(Prices.Newer(b, a))
+      assert.is_true(Prices.Valid(a))
+      assert.is_false(Prices.Valid({ v = 1, types = { x = "a" }, items = {} }))
+    end)
+  end)
+
+  describe("Chat", function()
+    it("reads Want and Pass with numbers or without", function()
+      assert.are.same({ "want", "want", "want" }, Chat.Parse("!w", 3))
+      assert.are.same({ [1] = "want", [3] = "want" }, Chat.Parse("!W 1, 3", 3))
+      assert.are.same({ [2] = "pass" }, Chat.Parse("!pass 2", 3))
+      assert.is_nil(Chat.Parse("!w 9", 3))
+      assert.is_nil(Chat.Parse("w 1", 3))
+      assert.is_nil(Chat.Parse("!wipe", 3))
+    end)
+
+    it("announces the items in lines raid chat takes", function()
+      local items = {}
+      for n = 1, 9 do
+        items[n] = { n = n, link = "|cffa335ee|Hitem:278208::::::::60:::::|h[Seed of Eternity]|h|r", gp = 50 }
+      end
+      local lines = Chat.Announce(items)
+      assert.is_true(#lines >= 3)
+      for _, l in ipairs(lines) do
+        assert.is_true(#l <= 255)
+      end
+    end)
+  end)
+
+  describe("SpecHistory", function()
+    local DAY = 24 * 3600
+    it("weighs each raid the same, over four weeks", function()
+      local now = 100 * DAY
+      local kills = {}
+      for _ = 1, 13 do -- Hyjal: 13 bosses as Shadow
+        kills[#kills + 1] = { t = now - DAY, raid = 2, tree = 3, spec = 10 }
+      end
+      for _ = 1, 2 do -- two Onyxia kills as Holy
+        kills[#kills + 1] = { t = now - 2 * DAY, raid = 1, tree = 2, spec = 9 }
+      end
+      kills[#kills + 1] = { t = now - 2 * DAY, raid = 1, tree = 3, spec = 10 }
+      local p = SpecHistory.Primary(kills, now)
+      assert.are.equal(3, p.tree) -- Shadow: all of Hyjal, a third of Onyxia
+      assert.are.equal(10, p.spec)
+      assert.are.equal(14, p.kills)
+      assert.are.equal(16, p.of)
+      kills[#kills + 1] = { t = now - 40 * DAY, raid = 3, tree = 2, spec = 9 }
+      assert.are.equal(16, SpecHistory.Primary(kills, now).of) -- too old
+      assert.are.equal(1, #SpecHistory.Record({ { t = 0 } }, { t = now }, now))
+    end)
+  end)
+
+  describe("Session", function()
+    it("takes answers, votes and awards, and lists wanters by priority", function()
+      local s = Session.New("Ml", 1000, { { id = 278208, gp = 50, boss = "Anara" }, { id = 1, gp = 30 } })
+      local wire = Session.FromWire(Session.Wire(s))
+      assert.are.equal(s.id, wire.id)
+      assert.are.equal(2, #wire.items)
+      assert.is_true(Session.Answer(s, 1, "Ann", "want", { d = 64 }))
+      Session.Answer(s, 1, "Bob", "want", nil, "chat")
+      Session.Answer(s, 1, "Cid", "pass")
+      Session.Answer(s, 1, "Ann", "want", nil, "chat") -- typed again: Kitted's report stays
+      assert.are.equal(64, s.items[1].answers.Ann.report.d)
+      assert.is_false(Session.Vote(s, 1, "Off", "Cid")) -- passed
+      assert.is_true(Session.Vote(s, 1, "Off", "Bob"))
+      Session.Vote(s, 1, "Off2", "Bob")
+      local st = { Ann = { ep = 300, gp = 150, pr = 2 }, Bob = { ep = 100, gp = 100, pr = 1 } }
+      local rows = Session.Wanters(s.items[1], st)
+      assert.are.equal("Ann", rows[1].player)
+      assert.are.equal(2, rows[2].votes)
+      assert.are.same({ "Off", "Off2" }, rows[2].voters)
+      local want, pass, waiting = Session.Counts(s.items[1], { "Ann", "Bob", "Cid", "Dan" })
+      assert.are.same({ 2, 1, 1 }, { want, pass, waiting })
+      Session.Award(s, 1, "Ann", 50, "e1")
+      assert.is_false(Session.Answer(s, 1, "Dan", "want"))
+      assert.is_true(Session.Open(s, 1050))
+      assert.is_false(Session.Open(s, 2000))
+    end)
+  end)
+end)
