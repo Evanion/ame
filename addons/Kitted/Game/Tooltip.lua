@@ -38,6 +38,11 @@ local function onItem(tooltip, data)
   if not id then
     return
   end
+  -- loot by rolls: who soft reserved it (board "Loot in chat")
+  local reserved = ns.LootRolls and ns.LootRolls.TipLine(id)
+  if reserved then
+    tooltip:AddLine("|cff4fb477Kitted|r \194\183 " .. reserved, 1, 1, 1)
+  end
   local _, link = tooltip:GetItem()
   local item, rows = ns.State.Evaluate(id, link)
   if not item or #rows == 0 then

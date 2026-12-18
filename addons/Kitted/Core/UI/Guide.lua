@@ -16,6 +16,10 @@ Guide.SECTIONS = {
       "Until you pick one, a talent group gets the scale for the tree it has most points in, where a class's trees "
         .. "want different stats: Combat or Subtlety Rogue, Arms or Fury Warrior, Discipline or Holy Priest, ranged "
         .. "or Survival Hunter, and each Mage and Warlock tree.",
+      "A Suggestion box on the Scales tab says when a pick no longer fits: a talent group set to a spec its "
+        .. "points have left, a scale for another tree or spec, or a copy of a scale whose weights Kitted has "
+        .. "changed since. Nothing changes until you press its button; Dismiss hides it until it changes.",
+      "- Update keeps your own changes: Kitted's new weights, plus what you changed from the ones you copied.",
       "Hit, crit, haste and expertise weigh per 1%, as Pawn and Forever's tooltips count them.",
       "Hit, expertise and a tank's defense count only up to the cap against a raid boss, less the hit your talents "
         .. "and race give. Past it they count nothing, with two exceptions:",
@@ -106,7 +110,9 @@ Guide.SECTIONS = {
   {
     "Loot council",
     {
-      "For guilds that run loot council with EP/GP. /kitted loot opens the council; Kitted shows the Want window when the loot master offers items.",
+      "For guilds that run loot council with EP/GP. /kitted loot opens the loot window; Kitted shows the Want window when the loot master offers items.",
+      "Loot by, at the right of the loot window's tabs, switches between the loot council and rolls (below).",
+      "Alt-click an item in your bags to add it to the loot, while you lead the raid, assist, are its loot master or sit on the council.",
       "In a raid, the loot master's Kitted lists the epics they loot from each boss. At the end, Offer all to the raid lists them in a window, and in raid chat for players without Kitted.",
       "Raiders answer Want or Pass for the items they can use. Without Kitted: !w and the numbers (!w 1 3), or !p.",
       "They have 90 seconds, with a countdown on everyone's screen for the last 10: officers set both on the Prices tab. The loot master can Close now when the raid is in a rush; a late answer still counts.",
@@ -117,6 +123,35 @@ Guide.SECTIONS = {
       "On Award, the loot master's Kitted opens a trade with the winner if they stand close enough, else whispers them to come and trade. Kitted puts every item awarded to them in the trade window.",
       "EP/GP is a log in the officers' Kitted, shared over the guild channel: awards, EP to the raid (the players logged in), decay, raid-spec picks, each with Undo. The game doesn't let addons write officer notes or guild info.",
       "Prices: GP per item type, and items with their own price, set by officers on the Prices tab. Your GP starts at the base GP (100).",
+    },
+  },
+  {
+    "Loot by rolls",
+    {
+      "For raids without the council: soft reserves, then main spec, then off spec, with +1s. No raider needs Kitted.",
+      "Pick an item on the Rolls tab and press Roll. A raid warning says who reserved it and how to roll: /roll for main spec, /roll 99 for off spec.",
+      "Kitted reads the rolls from chat. A player's first roll counts; a second shows as rolled twice.",
+      "The order: when the item is soft reserved, only those who reserved it and are in the raid; main spec before off spec; fewer +1s first; then the higher roll.",
+      "When the time runs out, raid chat names the highest. Click a player and Award: raid chat says who got it and how, and the trade works as the council's.",
+      "A main spec win adds a +1; a soft reserve or an off-spec win doesn't. +1s stay until you clear them on the Awards tab.",
+    },
+  },
+  {
+    "Soft reserves",
+    {
+      "On softres.it, press Gargul Export and paste the text on the Soft reserves tab. Its CSV works too.",
+      "The raid's Kitted gets the list: item tooltips say who reserved the item.",
+      "A raider who whispers you !sr is told what they reserved, or the page to reserve on.",
+      "Remind who has not reserved says in raid chat who in the raid has no reserve, with the page and !sr.",
+    },
+  },
+  {
+    "Awards and the loot report",
+    {
+      "The Awards tab lists every award, by rolls or the council: tonight, the last 7 days, or all of them.",
+      "Take back undoes an award: the council's through the log, a roll's with its +1. Raid chat says so.",
+      "Export loot report gives a CSV of the awards listed: date, player, item, how, GP and roll.",
+      "Awards, trades and take-backs are said in raid chat for everyone to see. Turn that off in Settings, Loot.",
     },
   },
   {

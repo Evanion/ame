@@ -5,7 +5,7 @@
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Chest_Plate06
 ## SavedVariables: KittedDB
-## OptionalDeps: LibStub, LibDataBroker-1.1, LibDBIcon-1.0
+## OptionalDeps: LibStub, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate
 ## AddonCompartmentFunc: Kitted_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Kitted_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Kitted_OnAddonCompartmentLeave
@@ -23,6 +23,7 @@ Core\Procs.lua
 Core\Talents.lua
 Core\Gear.lua
 Core\Caps.lua
+Core\Suggest.lua
 Core\Usable.lua
 Core\Recommend.lua
 Core\Enchants.lua
@@ -38,6 +39,8 @@ Core\Loot\Codec.lua
 Core\Loot\Ledger.lua
 Core\Loot\Prices.lua
 Core\Loot\Chat.lua
+Core\Loot\SoftRes.lua
+Core\Loot\Rolls.lua
 Core\Loot\SpecHistory.lua
 Core\Loot\KillGear.lua
 Core\Loot\Session.lua
@@ -63,5 +66,6 @@ Game\Nameplates.lua
 Game\Launcher.lua
 Game\Comm.lua
 Game\Loot.lua
+Game\Rolls.lua
 Game\LootWindow.lua
 Game\Events.lua
