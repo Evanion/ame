@@ -180,6 +180,8 @@ describe("two guild members", function()
   end)
 
   it("a listed player in the group: the group is told why, once, by one of them", function()
+    anna.ns.db.settings.tell = true
+    cecilia.ns.db.settings.tell = true
     game.use(anna)
     anna.ns.Guild:Add("Bertil", "ninja looted the Onyxia bag")
     game.advance(2)
@@ -205,9 +207,9 @@ describe("two guild members", function()
     assert.equal(1, #game.groupChat)
   end)
 
-  it("with telling the group off, only I am warned", function()
+  it("the group is not told unless I turn that on: only I am warned", function()
     game.use(anna)
-    anna.ns.db.settings.tell = false
+    assert.is_false(anna.ns.db.settings.tell)
     anna.ns.Guild:Add("Bertil", "ninja")
     game.group = { "Anna", "Bertil" }
     game.fire("GROUP_ROSTER_UPDATE")

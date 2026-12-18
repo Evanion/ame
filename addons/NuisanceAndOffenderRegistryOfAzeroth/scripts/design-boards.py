@@ -320,7 +320,7 @@ BOARDS["Settings.dc.html"] = (
             + check("Decline their group invites")
             + check("Cancel their trades and duels")
             + check("Warn me when I am grouped with one")
-            + check("Tell the group why, in party or raid chat")
+            + check("Tell the group why, in party or raid chat", False)
             + check("Tell me in chat when someone adds or removes a player"),
         )
         + panel(
@@ -382,7 +382,7 @@ BOARDS["Guide.dc.html"] = (
             "What is blocked",
             [
                 "Whispers, say, yell, emotes and channel chat. Group invites, trades and duels.",
-                "Never guild, party or raid chat. If one joins your group, the group is told why.",
+                "Never guild, party or raid chat. If one joins your group, you are told why.",
             ],
         )
         + guide(

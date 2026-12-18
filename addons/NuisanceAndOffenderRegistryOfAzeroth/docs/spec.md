@@ -16,7 +16,7 @@ IDs are stable: commits and the design boards refer to them.
 | B1 | add a player with a note | the window's add row, `/nora add Name note` (a two-word name in quotes), or the player's right-click menu puts them on the list; everyone online with NORA has the entry within seconds |
 | B2 | see who is listed and why | the window lists each player with the note, who added them and when; a search box narrows it |
 | B3 | am spared the listed players | their whispers, say, yell, emotes and channel chat are hidden; their group invites are declined; their trade and duel requests are cancelled; each kind has its own setting |
-| B4 | have my group told when one joins it | when a listed player is in my party or raid, the note is posted in party or raid chat, once, by one NORA user; with that setting off, only I get a chat line |
+| B4 | have my group told when one joins it | when a listed player is in my party or raid, the note is posted in party or raid chat, once, by one NORA user, when I turn that setting on (off by default); otherwise only I get a chat line |
 | B10 | open the list from the guild window | a NORA tab in the game's Guild & Communities window opens it |
 | B11 | import my own ignore list | Import (or `/nora import`) shows who on the game's ignore list is not on the guild's yet; the ticked ones go on with one shared note |
 | B12 | import a list from elsewhere | Import, Paste a list: lines of `Name, reason` pasted from a spreadsheet, a CSV file or Discord are read into the same tick list, each with its own note. An addon cannot open files or reach Discord, so the text is pasted. At most 200 players at a time |
@@ -36,9 +36,9 @@ IDs are stable: commits and the design boards refer to them.
 - **Leaving the guild**: the list stops applying; the copy is kept, inactive, per guild. Entries a member added
   stay on the list after they leave.
 - **Blocking** is NORA's own, not the game's ignore list (which is short and per character). Every kind
-  (chat, group invites, trade and duels, the group warning) is on by default.
-- **In a group** with a listed player, the addon posts the note in party or raid chat at once, so the rest of the
-  group knows why. On by default, a setting.
+  (chat, group invites, trade and duels, my own group warning) is on by default.
+- **In a group** with a listed player, the addon tells me why. A setting posts the note in party or raid chat too, so
+  the rest of the group knows; off by default since 2026-12-18, as it names a player in front of others.
 - **A tab in the game's Guild & Communities window** opens the list.
 - **A personal opt-out** per entry, saved per account, never shared.
 
