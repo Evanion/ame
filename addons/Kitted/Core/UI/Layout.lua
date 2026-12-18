@@ -1,5 +1,5 @@
 -- Layouts as data, drawn by widgets. From Azeroth Mercantile Exchange (Core/UI/Layout.lua, same author and licence),
--- with padX / padY added to the containers.
+-- with padX / padY added to the containers, and composite widgets (Layout.Compose).
 --
 -- A screen is a tree of items: { id, type, props, meta, children }. `type` names a registered widget, `props` is the
 -- widget's data, `meta` is its placement (read by the container it sits in), `children` only on containers. The
@@ -15,6 +15,10 @@
 --       content = function(frame) -> frame      -- optional (containers): where the children go
 --       arrange = function(frame, kids, w, h, props) -- optional (containers): place kids, see Layout.Place
 --   }
+--   Layout.Compose(type, def)    def = { props = { ... }, build = function(props, id) -> item }
+--       a widget made of other widgets: build turns its props into a subtree (no frames of its own). The subtree's
+--       top keeps the composite's id and meta, so screens place it like any widget; its props are checked as above
+--   Layout.Expand(item) -> item                  a composite built into its subtree (other items: themselves)
 --   Layout.Validate(tree) -> { "problem", ... }  never errors; the specs run it over every screen
 --   Layout.Renderer(root, ctx) -> r              r:Render(tree), r:Set(id, props) (update in place), r:Frame(id)
 --   Layout.Context(handlers) -> ctx              ctx:Dispatch(name, payload) calls handlers[name](payload, ctx)
@@ -52,6 +56,36 @@ function Layout.Register(name, def)
   return def
 end
 
+function Layout.Compose(name, def)
+  assert(type(name) == "string" and type(def) == "table", "Layout.Compose(name, def)")
+  assert(type(def.build) == "function", name .. ": build")
+  def.name = name
+  def.props = def.props or {}
+  Layout.widgets[name] = def
+  return def
+end
+
+function Layout.Expand(item)
+  local def = type(item) == "table" and Layout.widgets[item.type]
+  while def and def.build do
+    local built = def.build(item.props or {}, item.id)
+    built.id = item.id
+    if item.meta then
+      local meta = {}
+      for k, v in pairs(built.meta or {}) do
+        meta[k] = v
+      end
+      for k, v in pairs(item.meta) do
+        meta[k] = v
+      end
+      built.meta = meta
+    end
+    item = built
+    def = Layout.widgets[item.type]
+  end
+  return item
+end
+
 function Layout.Get(name)
   return Layout.widgets[name]
 end
@@ -73,6 +107,32 @@ function Layout.Validate(tree)
       return add(path, "not an item")
     end
     local where = path .. (item.id and ("(" .. tostring(item.id) .. ")") or "")
+    local def = Layout.widgets[item.type]
+    if def and def.build then -- a composite: its props, then what it builds
+      local props = type(item.props) == "table" and item.props or {}
+      for key, spec in pairs(def.props) do
+        local kind, optional = kindOf(spec)
+        local v = props[key]
+        if v == nil and not optional then
+          add(where, "missing prop " .. key)
+        elseif v ~= nil and kind ~= "any" and type(v) ~= kind then
+          add(where, ("prop %s is %s, not %s"):format(key, type(v), kind))
+        end
+      end
+      for key in pairs(props) do
+        if def.props[key] == nil then
+          add(where, "unknown prop " .. tostring(key))
+        end
+      end
+      if item.children then
+        add(where, "children on " .. item.type .. ", which builds its own")
+      end
+      local ok, built = pcall(Layout.Expand, item)
+      if not ok then
+        return add(where, "build failed: " .. tostring(built))
+      end
+      return walk(built, path)
+    end
     if type(item.id) ~= "string" or item.id == "" then
       add(where, "no id")
     elseif ids[item.id] then
@@ -80,7 +140,6 @@ function Layout.Validate(tree)
     else
       ids[item.id] = true
     end
-    local def = Layout.widgets[item.type]
     if not def then
       add(where, "unknown type " .. tostring(item.type))
     else
@@ -361,6 +420,7 @@ local function release(self, id)
 end
 
 function Renderer:node(item, parent, seen)
+  item = Layout.Expand(item)
   local def = type(item) == "table" and Layout.widgets[item.type]
   if not def then
     warnOnce(
@@ -400,7 +460,7 @@ function Renderer:node(item, parent, seen)
     for _, child in ipairs(item.children or {}) do
       local k = self:node(child, inner, seen)
       if k then
-        e.kids[#e.kids + 1] = { frame = k.frame, item = child, e = k }
+        e.kids[#e.kids + 1] = { frame = k.frame, item = k.item, e = k }
       end
     end
   end
@@ -472,6 +532,7 @@ function Layout.Each(tree, fn, parent)
   if type(tree) ~= "table" then
     return
   end
+  tree = Layout.Expand(tree)
   fn(tree, parent)
   for _, child in ipairs(tree.children or {}) do
     Layout.Each(child, fn, tree)

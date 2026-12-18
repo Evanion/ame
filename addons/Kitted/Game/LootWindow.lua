@@ -1,6 +1,6 @@
 -- The loot windows (boards "Want", "Council", "Prices", "Log", "Rolls", "Soft reserves", "Awards"): the raiders'
 -- Want or Pass, the officers' council with its prices and log, and loot by rolls (Game/Rolls.lua). The states are
--- built here from Game/Loot.lua; the trees come from Core/UI/LootUI.lua.
+-- built here from Game/Loot.lua; the trees come from Core/UI/Screens/Loot*.lua.
 local _, ns = ...
 
 local Kit, Layout, LootUI, Loot = ns.Kit, ns.Layout, ns.LootUI, ns.Loot

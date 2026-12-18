@@ -159,90 +159,62 @@ end
 
 -- -------------------------------------------------------------------------------------------------------- tree
 
-local COLS = { 110, 110, 120 }
-
-local function row(id, cells, colors, line)
-  local kids = {
-    {
-      id = id .. ".label",
-      type = "text",
-      props = { text = cells[1], color = colors[1], size = line == "section" and 11 or 12, bold = line == "section" },
-      meta = { grow = 1 },
-    },
-  }
-  for i = 2, 4 do
-    kids[#kids + 1] = {
-      id = id .. ".c" .. i,
-      type = "text",
-      props = { text = cells[i] or "", color = colors[i], justify = "RIGHT" },
-      meta = { w = COLS[i - 1] },
-    }
-  end
-  return {
-    id = id,
-    type = "listrow",
-    props = { line = "top", padX = 8, gap = 10 },
-    meta = { h = 22 },
-    children = kids,
-  }
+-- the change's colour: better, worse, or neither
+local function tone(good)
+  return good == true and "up" or good == false and "down" or "dim"
 end
 
 -- the table "Against: every set" shows (board "Compare against your equipment sets"):
--- s.every = { { name, scale, replaces?, change, good? } }
+-- s.every = { { name, scale, scored?, replaces?, change, good? } }
 local function everySet(s)
-  local function cells(id, c, colors, item)
-    local kids = {
-      { id = id .. ".1", type = "text", props = { text = c[1], color = colors[1] }, meta = { w = 130 } },
-      { id = id .. ".2", type = "text", props = { text = c[2], color = colors[2] }, meta = { w = 110 } },
-    }
-    kids[3] = item and { id = id .. ".3", type = "itemlink", props = { id = item }, meta = { grow = 1 } }
-      or { id = id .. ".3", type = "text", props = { text = c[3] or "", color = colors[3] }, meta = { grow = 1 } }
-    kids[4] = {
-      id = id .. ".4",
-      type = "text",
-      props = { text = c[4], color = colors[4], justify = "RIGHT" },
-      meta = { w = 150 },
-    }
-    return {
-      id = id,
-      type = "listrow",
-      props = { line = "top", padX = 8, gap = 10 },
-      meta = { h = 28 },
-      children = kids,
-    }
-  end
-  local rows = {
-    cells(
-      "every.head",
-      { "Equipment set", "Scored with", "It would replace", "Change" },
-      { "dim", "dim", "dim", "dim" }
-    ),
-  }
+  local rows = {}
   for i, r in ipairs(s.every) do
-    local change = r.change
-    if r.good then
-      change = "|A:bags-greenarrow:12:12|a " .. change
-    end
-    rows[#rows + 1] = cells(
-      "every." .. i,
-      { r.name, r.scale, nil, change },
-      { "text", r.scored and "soft" or "dim", "dim", r.good == true and "up" or r.good == false and "down" or "dim" },
-      r.replaces
-    )
+    rows[i] = {
+      cells = {
+        { text = r.name, color = "text" },
+        { text = r.scale, color = r.scored and "soft" or "dim" },
+        r.replaces and { item = r.replaces } or "",
+        { text = r.good and ("|A:bags-greenarrow:12:12|a " .. r.change) or r.change, color = tone(r.good) },
+      },
+    }
   end
-  rows[#rows + 1] = { id = "every.gap", type = "column", meta = { grow = 1 } }
-  rows[#rows + 1] = {
-    id = "every.note",
-    type = "text",
+  return {
+    id = "cmp.every",
+    type = "datatable",
     props = {
-      text = "Sets are the game's own, from the Equipment Manager in the character window. Each is scored with the "
+      cols = { { "Equipment set", 130 }, { "Scored with", 110 }, { "It would replace", 0 }, { "Change", 110, "RIGHT" } },
+      rows = rows,
+      foot = "Sets are the game's own, from the Equipment Manager in the character window. Each is scored with the "
         .. "scale you give it on the Scales tab. Pick a set above for the stat by stat comparison.",
-      color = "dim",
-      wrap = true,
     },
-    meta = { h = 40 },
   }
-  return rows
+end
+
+-- the stat by stat table (board "Compare before you equip")
+local function statTable(s)
+  local rows = {}
+  for i, r in ipairs(s.rows) do
+    if r.section then
+      rows[i] = { section = r.section }
+    else
+      local change = r.change
+      if r.score and r.good then
+        change = "|A:bags-greenarrow:12:12|a " .. change
+      end
+      rows[i] =
+        { cells = { r.label, r.worn, { text = r.new, color = "text" }, { text = change, color = tone(r.good) } } }
+    end
+  end
+  return {
+    id = "cmp.table",
+    type = "datatable",
+    props = {
+      cols = { { "", 0 }, { s.setName, 110, "RIGHT" }, { "Trying", 110, "RIGHT" }, { "Change", 90, "RIGHT" } },
+      rows = rows,
+      rowH = 22,
+      line = "top",
+    },
+  }
 end
 
 -- Tree(s) -> the tab's body. s = { slots = options, slot, sets = options, set, setName, worn?, trying?, rows,
@@ -271,43 +243,12 @@ function Compare.Tree(s)
   if s.every then
     return {
       { id = "cmp.tools", type = "row", props = { gap = 8, align = "center" }, meta = { h = 24 }, children = tools },
-      {
-        id = "cmp.every",
-        type = "box",
-        props = { fill = "panel", line = "line" },
-        meta = { grow = 1 },
-        children = everySet(s),
-      },
+      everySet(s),
     }
   end
-  local table_ = {
-    row("cmp.head", { "", s.setName, "Trying", "Change" }, { "dim", "dim", "dim", "dim" }),
-  }
-  for i, r in ipairs(s.rows) do
-    if r.section then
-      table_[#table_ + 1] = row("cmp.r" .. i, { r.section }, { "heading" }, "section")
-    else
-      local change = r.change
-      if r.score and r.good then
-        change = "|A:bags-greenarrow:12:12|a " .. change
-      end
-      table_[#table_ + 1] = row(
-        "cmp.r" .. i,
-        { r.label, r.worn, r.new, change },
-        { "soft", "soft", "text", r.good == true and "up" or r.good == false and "down" or "dim" }
-      )
-    end
-  end
-
   local body = {
     { id = "cmp.tools", type = "row", props = { gap = 8, align = "center" }, meta = { h = 24 }, children = tools },
-    {
-      id = "cmp.table",
-      type = "box",
-      props = { fill = "panel", line = "line" },
-      meta = { grow = 1 },
-      children = table_,
-    },
+    statTable(s),
   }
   if s.export then
     body[#body + 1] = {

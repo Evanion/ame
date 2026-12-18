@@ -184,6 +184,7 @@ STATUS_R = "Item data: WoWSims Forever, 2026-12-15"
 
 
 def table(head, rows):
+    """The widget datatable (Core/UI/Parts/Table.lua)"""
     return (
         f'<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; background: {PANEL}; '
         f'border: 1px solid {LINE}">'
@@ -1696,8 +1697,8 @@ def offered(name, quality, gp, note, on=False, done=None):
     )
 
 
-def add_slot():
-    """The end of the item list: where an Alt-clicked item goes"""
+def addslot():
+    """The widget addslot (Core/UI/Parts/Loot.lua): the end of the item list: where an Alt-clicked item goes"""
     return (
         f'<div style="height: 30px; flex: none; box-sizing: border-box; display: flex; align-items: center; '
         f'justify-content: center; background: {BG}; border: 1px solid {CONTROL_LINE}; font-size: 11px; color: {DIM}">'
@@ -1705,8 +1706,8 @@ def add_slot():
     )
 
 
-def hand_out(rows, main, second):
-    """The loot master's controls under the item list, in one panel: its settings or state, then the main
+def handout(rows, main, second):
+    """The widget handout (Core/UI/Parts/Loot.lua): the loot master's controls under the item list, in one panel: its settings or state, then the main
     action across the panel, the two lesser ones side by side under it"""
     return (
         f'<div style="flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; '
@@ -1720,7 +1721,7 @@ def hand_out(rows, main, second):
 
 
 def countdown(label, left, share):
-    """The time left in the hand-out panel, and its bar: the council's answers, a roll"""
+    """The widget countdown (Core/UI/Parts/Loot.lua): the time left in the hand-out panel, and its bar: the council's answers, a roll"""
     return (
         hand_row(label, f'<span style="color: {TEXT}">{left}</span>').replace("height: 24px", "height: 16px")
         + f'<div style="height: 4px; background: {CONTROL}"><div style="width: {share}%; height: 4px; '
@@ -1729,6 +1730,7 @@ def countdown(label, left, share):
 
 
 def hand_row(label, control):
+    """A row of the handout panel: its label, its control"""
     return (
         f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
         f'<span style="flex: 1; color: {DIM}">{label}</span>{control}</div>'
@@ -1785,9 +1787,9 @@ COUNCIL_BODY = (
     + boss_head("Tracker Stillwind")
     + offered("Featherstorm Longbow", "epic", 30, "", done="Velise · to trade, 1:58 left")
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">6 more</div>'
-    + add_slot()
+    + addslot()
     + '<div style="flex: 1"></div>'
-    + hand_out(
+    + handout(
         [
             hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
             countdown("Answers close in", "1:12", 80),
@@ -2024,14 +2026,14 @@ ROLLS_BODY = (
     + boss_head("Tracker Stillwind")
     + roll_item("Stormrider's Cord", "rare", "On the boss · not rolled yet")
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">3 more</div>'
-    + add_slot()
+    + addslot()
     + '<div style="flex: 1"></div>'
-    + hand_out(
+    + handout(
         [
-            countdown("Rolls close in", "0:14", 70),
+            hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
             hand_row("Roll time", '<input type="text" aria-label="Roll time" value="20" '
                      f'style="width: 40px; text-align: right"><span style="color: {DIM}">s</span>'),
-            hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
+            countdown("Rolls close in", "0:14", 70),
         ],
         "Roll",
         ("Roll again", "Close now"),
