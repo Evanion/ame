@@ -7,7 +7,8 @@ The boards are on the design canvas: https://claude.ai/artifact/1vwKWStvChznLA1v
 LOLA uses AME's design and components: the same tokens, Kit, Layout and Widgets, and
 AME's board rules (a UI change starts on the canvas; a board uses only what the game can draw; colours and fonts
 come from `Core/UI/Tokens.lua` on both sides; a surface is done when an in-game screenshot matches its board).
-Every item name is a link: quality colour, icon, tooltip, Shift-click. LOLA's accent is green `#4fb477`;
+Every item name is a link: quality colour, icon, tooltip, Shift-click. Rare is `#3d9bff` and epic `#b866ff` wherever
+LOLA draws the name; chat, tooltip titles and the game's own windows keep the game's colours. LOLA's accent is green `#4fb477`;
 a roll card's only accent is its item's quality colour.
 The items on the boards are real classic items used as examples; scores and drop chances are illustrative.
 
