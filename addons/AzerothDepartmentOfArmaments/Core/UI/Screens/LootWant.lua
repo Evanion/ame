@@ -108,38 +108,73 @@ end
 -- the raiders' roll popup (board "RollFor"): the item, the time left, Main spec, Off spec, Pass
 LootUI.ROLLFOR_W, LootUI.ROLLFOR_H = 360, 190
 
--- f = { id, sub, left, share (0 to 1), note?, noteColor?, rolled?, off? }
-function LootUI.RollFor(f)
-  local buttons
-  if f.rolled then
-    buttons = text("rf.done", f.rolled, { h = 24 }, { color = "text" })
+local PER_ROW = 3
+
+-- RollForHeight(buttons?) -> the popup's height: Gargul's buttons and Pass, three to a row
+function LootUI.RollForHeight(buttons)
+  local rows = buttons and math.ceil((#buttons + 1) / PER_ROW) or 1
+  return LootUI.ROLLFOR_H + (rows > 1 and 10 + (rows - 1) * 32 or 0)
+end
+
+local function rollButtons(f)
+  local list = {}
+  if f.buttons then
+    for i, b in ipairs(f.buttons) do
+      list[i] = { label = b.label, variant = i == 1 and "primary" or nil, action = "rollAs", payload = i, off = f.off }
+    end
   else
-    buttons = {
-      id = "rf.btns",
+    list[1] = { label = "Main spec", variant = "primary", action = "rollMS", off = f.off }
+    list[2] = { label = "Off spec", action = "rollOS", off = f.off or f.tie }
+  end
+  list[#list + 1] = { label = "Pass", action = "rollPass", off = f.off }
+  local rows = {}
+  for i, props in ipairs(list) do
+    local n = math.ceil(i / PER_ROW)
+    rows[n] = rows[n] or { id = "rf.btns" .. n, type = "row", props = { gap = 6 }, meta = { h = 24 }, children = {} }
+    table.insert(rows[n].children, { id = "rf.b" .. i, type = "button", props = props, meta = { w = 104 } })
+  end
+  return rows
+end
+
+-- how to roll by hand, under the buttons: Gargul's loot master picks the rolls, so up to three are spelled out
+local function rollHelp(f)
+  if f.tie then
+    return "Only the tied roll: /roll"
+  elseif not f.buttons then
+    return "Main spec: /roll \194\183 Off spec: /roll 99"
+  elseif #f.buttons > 3 then
+    return "The buttons roll for you"
+  end
+  local out = {}
+  for i, b in ipairs(f.buttons) do
+    local range = b.lo ~= 1 and (" " .. b.lo .. "-" .. b.hi) or (b.hi ~= 100 and (" " .. b.hi) or "")
+    out[i] = b.label .. ": /roll" .. range
+  end
+  return table.concat(out, " \194\183 ")
+end
+
+-- f = { id, sub, left, share (0 to 1), note?, noteColor?, rolled?, off?, buttons? = { { label, lo, hi } } (Gargul's) }
+function LootUI.RollFor(f)
+  local body = {
+    {
+      id = "rf.head",
       type = "row",
-      props = { gap = 6 },
-      meta = { h = 24 },
+      props = { gap = 10 },
+      meta = { h = 40 },
       children = {
-        {
-          id = "rf.ms",
-          type = "button",
-          props = { label = "Main spec", variant = "primary", action = "rollMS", off = f.off },
-          meta = { w = 104 },
-        },
-        {
-          id = "rf.os",
-          type = "button",
-          props = { label = "Off spec", action = "rollOS", off = f.off or f.tie },
-          meta = { w = 104 },
-        },
-        {
-          id = "rf.pass",
-          type = "button",
-          props = { label = "Pass", action = "rollPass", off = f.off },
-          meta = { w = 104 },
-        },
+        { id = "rf.item", type = "lootitem", props = { id = f.id, sub = f.sub, icon = 32 }, meta = { grow = 1 } },
+        text("rf.left", f.left, { w = 40 }, { color = "text", justify = "RIGHT" }),
       },
-    }
+    },
+    { id = "rf.meter", type = "meter", props = { value = f.share }, meta = { h = 4 } },
+    text("rf.note", f.note or "", { h = 16 }, { color = f.noteColor or "dim" }),
+  }
+  if f.rolled then
+    body[#body + 1] = text("rf.done", f.rolled, { h = 24 }, { color = "text" })
+  else
+    for _, row in ipairs(rollButtons(f)) do
+      body[#body + 1] = row
+    end
   end
   return {
     id = "rf",
@@ -156,26 +191,12 @@ function LootUI.RollFor(f)
         type = "column",
         props = { gap = 8, pad = 10 },
         meta = { grow = 1 },
-        children = {
-          {
-            id = "rf.head",
-            type = "row",
-            props = { gap = 10 },
-            meta = { h = 40 },
-            children = {
-              { id = "rf.item", type = "lootitem", props = { id = f.id, sub = f.sub, icon = 32 }, meta = { grow = 1 } },
-              text("rf.left", f.left, { w = 40 }, { color = "text", justify = "RIGHT" }),
-            },
-          },
-          { id = "rf.meter", type = "meter", props = { value = f.share }, meta = { h = 4 } },
-          text("rf.note", f.note or "", { h = 16 }, { color = f.noteColor or "dim" }),
-          buttons,
-        },
+        children = body,
       },
       {
         id = "rf.status",
         type = "statusbar",
-        props = { left = f.tie and "Only the tied roll: /roll" or "Main spec: /roll \194\183 Off spec: /roll 99" },
+        props = { left = rollHelp(f) },
         meta = { h = 26 },
       },
     },

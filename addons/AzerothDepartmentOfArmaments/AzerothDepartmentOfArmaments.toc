@@ -5,7 +5,7 @@
 ## Version: 0.1.0
 ## IconTexture: Interface\AddOns\AzerothDepartmentOfArmaments\media\Icon
 ## SavedVariables: ADA_DB
-## OptionalDeps: LibStub, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate
+## OptionalDeps: LibStub, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate, LibSerialize
 ## AddonCompartmentFunc: ADA_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: ADA_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: ADA_OnAddonCompartmentLeave
@@ -42,6 +42,7 @@ Core\Loot\Prices.lua
 Core\Loot\Chat.lua
 Core\Loot\SoftRes.lua
 Core\Loot\Rolls.lua
+Core\Loot\Gargul.lua
 Core\Loot\SpecHistory.lua
 Core\Loot\KillGear.lua
 Core\Loot\Session.lua
@@ -77,5 +78,6 @@ Game\Launcher.lua
 Game\Comm.lua
 Game\Loot.lua
 Game\Rolls.lua
+Game\Gargul.lua
 Game\LootWindow.lua
 Game\Events.lua

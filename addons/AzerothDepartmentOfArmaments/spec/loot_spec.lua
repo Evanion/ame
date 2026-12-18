@@ -392,6 +392,24 @@ describe("LootUI", function()
     assert.same({}, Layout.Validate(LootUI.RollFor(f)))
     f.rolled = "You passed."
     assert.same({}, Layout.Validate(LootUI.RollFor(f)))
+    -- Gargul's buttons and Pass, three to a row
+    f.rolled, f.buttons = nil, {}
+    for i, label in ipairs({ "SR", "MS", "OS", "Transmog" }) do
+      f.buttons[i] = { label = label, lo = 1, hi = 101 - i }
+    end
+    assert.same({}, Layout.Validate(LootUI.RollFor(f)))
+    local body = LootUI.RollFor(f).children[2].children
+    assert.are.equal(3, #body[4].children)
+    assert.are.equal("Pass", body[5].children[2].props.label)
+    assert.are.equal(LootUI.ROLLFOR_H, LootUI.RollForHeight())
+    assert.are.equal(LootUI.ROLLFOR_H, LootUI.RollForHeight({ 1, 2 }))
+    assert.are.equal(232, LootUI.RollForHeight(f.buttons)) -- the board's
+    f.buttons =
+      { { label = "MS", lo = 1, hi = 100 }, { label = "OS", lo = 1, hi = 99 }, { label = "SR", lo = 101, hi = 200 } }
+    assert.are.equal(
+      "MS: /roll \194\183 OS: /roll 99 \194\183 SR: /roll 101-200",
+      LootUI.RollFor(f).children[3].props.left
+    )
   end)
 
   it("lays out prices and the log", function()

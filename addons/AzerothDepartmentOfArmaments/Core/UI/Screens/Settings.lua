@@ -59,6 +59,7 @@ SettingsTab.GROUPS = {
           "Post the loot in raid chat when you loot a boss",
           "In rolls mode: each item, and who reserved it.",
         },
+        { "lootGargul", "Roll together with Gargul", "Your rolls open its window, and its rolls open ADA's." },
       },
     },
     {
