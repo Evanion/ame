@@ -121,7 +121,7 @@ Guide.SECTIONS = {
       "The upgrade is measured against the better of what the raider wears now and what they wore at the week's boss kills, slot by slot: putting on a worse item before the loot is handed out doesn't make it bigger. The council's Checked column says kill gear when that made a difference.",
       "The raid spec is the talent tree a raider had at each boss kill over four weeks, each raid counting the same. Officers can pick it instead on the Log tab.",
       "The council window opens for every officer when items are offered. Officers see each wanter's priority (EP / GP), upgrade, raid spec and the officers' votes. One of them clicks a player's row and presses Award; nothing is given out on its own.",
-      "Nobody wants it? Pick your disenchanter under the items, then Disenchant: they get it to disenchant, for no GP and with no entry in the log. Take it back on the Awards tab to offer it again.",
+      "Nobody wants it? Pick the disenchanter for raid loot under the items, then Disenchant: they get it to disenchant, for no GP and with no entry in the log. Take it back on the Awards tab to offer it again.",
       "On Award, the loot master's LOLA opens a trade with the winner if they stand close enough, else whispers them to come and trade. LOLA puts every item awarded to them in the trade window.",
       "EP/GP is a log in the officers' LOLA, shared over the guild channel: awards, EP to the raid (the players logged in), decay, raid-spec picks, each with Undo. The game doesn't let addons write officer notes or guild info.",
       "Prices: GP per item type, and items with their own price, set by officers on the Prices tab. Your GP starts at the base GP (100).",
@@ -131,7 +131,7 @@ Guide.SECTIONS = {
     "Loot by rolls",
     {
       "For raids without the council: soft reserves, then main spec, then off spec, with +1s. No raider needs LOLA.",
-      "When you loot a boss, raid chat lists its loot and who reserved each item (Settings, Loot).",
+      "When you loot a boss, raid chat lists its loot and who reserved each item (Settings, Raid loot).",
       "Pick an item on the Rolls tab and press Roll. A raid warning says who reserved it and how to roll: /roll for main spec, /roll 99 for off spec.",
       "Raiders with LOLA get a small window instead: Main spec, Off spec or Pass, with the time left.",
       "LOLA reads the rolls from chat, and one a second late still counts. A player's first roll counts; a second shows as rolled twice.",
@@ -142,7 +142,7 @@ Guide.SECTIONS = {
       "When the time runs out, raid chat names the highest. Click a player and Award: raid chat says who got it and how, and the trade works as the council's.",
       "Take back a roll's award on the Awards tab and its rolls stay: the player it was taken from drops to the "
         .. "bottom, so award it to the next in line.",
-      "Nobody wants it? Pick your disenchanter from the raid under Roll time, then Disenchant: they get "
+      "Nobody wants it? Pick the disenchanter for raid loot from the raid, under the items, then Disenchant: they get "
         .. "it to disenchant, with no +1, and raid chat says so.",
       "A main spec win adds a +1; a soft reserve or an off-spec win doesn't. +1s stay until you clear them on the Awards tab, where - and + change a player's by hand.",
       "A raider who whispers you !+1 is told how many they have.",
@@ -156,7 +156,7 @@ Guide.SECTIONS = {
       "- The loot master runs Gargul: you get LOLA's window, with the buttons the loot master set up in Gargul.",
       "With both addons on, you get one window: Gargul's. To start rolls from LOLA, turn Gargul off first: with it on, the raid's Gargul is not told.",
       "If LOLA says your bonus roll is not known, the loot master's ranges did not reach you: ask for yours and /roll it.",
-      "Only rolls are shared: soft reserves, +1s, awards and the council stay in the loot master's addon. Turn it off in Settings, Loot.",
+      "Only rolls are shared: soft reserves, +1s, awards and the council stay in the loot master's addon. Turn it off in Settings, Raid loot.",
     },
   },
   {
@@ -175,7 +175,7 @@ Guide.SECTIONS = {
       "Take back undoes an award: the council's through the log, a roll's with its +1. Raid chat says so.",
       "Export loot report gives a CSV of the awards listed, laid out as RCLootCouncil's: paste it on oxm.gg, or "
         .. "in a spreadsheet. Each award keeps its id, so a site skips what it already has.",
-      "Awards, trades and take-backs are said in raid chat for everyone to see. Turn that off in Settings, Loot.",
+      "Awards, trades and take-backs are said in raid chat for everyone to see. Turn that off in Settings, Raid loot.",
     },
   },
   {
@@ -190,6 +190,49 @@ Guide.SECTIONS = {
     {
       "Items, sources, sets and effects: the WoWSims Forever database, with LOLA's fixes. "
         .. "Items it lacks are read from the game.",
+      "They are in LOLA Data, an addon of its own. Without it there are no item scores, arrows or loadouts, and no "
+        .. "upgrades for the loot council; the roll cards, raid loot and GearScore work.",
+    },
+  },
+  {
+    "Group loot: the roll cards",
+    {
+      "When the game asks you to roll Need, Greed or Pass, a card takes the place of its roll frame: who chose "
+        .. "what, who is still to choose, and the time left. Hover the counts for names.",
+      "With AME installed, the card shows what the item is worth, and whether to sell, vendor or disenchant it.",
+      "Move the cards in the game's Edit Mode. Turn them off in Settings, Group loot, or with /lola off: the "
+        .. "game's own roll frames come back.",
+      "Raid loot, by council or /roll, is handed out by a loot master and works apart from the cards.",
+    },
+  },
+  {
+    "Main spec and off spec on the cards",
+    {
+      "Off spec needs everyone in the group to run LOLA with its roll cards turned on. Someone who uses LOLA for "
+        .. "gear scores and turned the cards off does not count.",
+      "If someone is missing, Off spec is grey and its tooltip names them. Need, Greed and Pass always work.",
+      "Main spec rolls Need at once. Off spec waits: it passes if someone rolls main spec, else it rolls Need "
+        .. "before the time runs out.",
+      "In a raid's /roll, main spec is /roll and off spec /roll 99. That works without LOLA.",
+    },
+  },
+  {
+    "Disenchanting in group loot",
+    {
+      "The group leader names the disenchanter for group loot with /lola de, among members with Enchanting. The "
+        .. "loot master's disenchanter for raid loot is picked in the loot window.",
+      "Disenchant takes Greed's place when the item binds on pickup and its materials are worth more than a "
+        .. "vendor pays. Everyone needs the cards, and someone needs AME for the prices.",
+      "Those who chose Disenchant roll 1-1000 for the materials, by themselves. The highest gets them; "
+        .. "/lola de list shows the disenchanter what they owe.",
+    },
+  },
+  {
+    "Commands",
+    {
+      "/lola opens this window, /lola loot the loot window. /lola gs lists your group's GearScore in chat.",
+      "/lola status says whether the roll cards are on and how many in your group have them.",
+      "/lola on and /lola off turn the cards on and off.",
     },
   },
 }

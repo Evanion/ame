@@ -22,12 +22,22 @@ SettingsTab.GROUPS = {
       },
     },
     {
+      "Group loot",
+      {
+        {
+          "rollCards",
+          "Roll cards instead of the game's roll frames",
+          "Off: your group gets no Off spec or Disenchant either.",
+        },
+      },
+    },
+    {
       "Caps",
       {
         {
           "capsSheet",
           "Under your character window",
-          "Hit, expertise and defense against your scale's caps. Not for healers.",
+          "Hit, expertise and defense. Not for healers.",
         },
       },
     },
@@ -41,12 +51,12 @@ SettingsTab.GROUPS = {
         {
           "inspect",
           "Inspect your group to read their GearScore",
-          "One player at a time, out of combat, never while you inspect someone.",
+          "One player at a time, out of combat.",
         },
       },
     },
     {
-      "Loot",
+      "Raid loot",
       {
         {
           "lootAltClick",
@@ -64,7 +74,7 @@ SettingsTab.GROUPS = {
     },
     {
       "Minimap",
-      { { "minimap", "Minimap button", "Click: LOLA. Right-click: these settings. Hover: your group's GearScore." } },
+      { { "minimap", "Minimap button", "Click: LOLA. Right-click: settings. Hover: GearScore." } },
     },
   },
 }

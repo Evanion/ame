@@ -6,7 +6,7 @@ SLASH_LOLA1 = "/lola"
 SlashCmdList.LOLA = function(msg)
   local cmd = strtrim(msg or ""):lower()
   if ns.GroupLoot.Command(cmd) then
-    return -- the roll cards': on, off, status, de, de list
+    ns.Window:Refresh() -- the roll cards' command (on, off, status, de, de list): the Settings tab shows their switch
   elseif cmd == "gs" then
     ns.GearScoreLive.Print() -- your GearScore and your group's, in chat
   elseif cmd == "loot" then
