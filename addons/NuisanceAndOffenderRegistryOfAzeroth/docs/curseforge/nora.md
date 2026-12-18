@@ -1,49 +1,43 @@
-The **Nuisance and Offender Registry of Azeroth**, or just **NORA**, gives a guild one ignore list to share, so members don't each have to learn the hard way about the same scammer or spammer. One member adds the name and the reason, and it reaches the other members who use the addon. It's made for WoW Forever and needs no other addon.
+# One ignore list for the whole guild
 
-## What it does for you
+With the **Nuisance and Offender Registry of Azeroth** (NORA), one guild member adds a scammer or spammer, and everyone in the guild who runs NORA is covered. Made for WoW Forever.
+
+---
+
+## Peace and quiet
 
 For players on the list, NORA:
 
-- hides their whispers and their messages in say, yell, emotes and channels
-- declines their group invites
-- cancels their trade and duel requests
-- tells you when you're in a group with one of them, and why they're listed
+- **Hides** their whispers, says, yells, emotes and channel messages
+- **Declines** their group invites
+- **Cancels** their trade and duel requests
+- **Tells you** when one is in your group, and why they're listed
 
-Each of these can be turned off. It only affects what reaches you: listed players aren't messaged or reported, and nothing stops them from playing.
+Each of these can be turned off.
 
-## Your guild's list, your choice
+## Fair by design
 
-- **Every entry has a place for a reason**, and shows who added it and when.
-- **Disagree with one?** Untick Ignore on that row and you'll keep hearing from that player. Nobody else sees your choice.
-- **Mistakes can be fixed.** Whoever added an entry can edit or remove it, and so can officers. The change reaches everyone.
-- **The list stays in the guild.** It's shared over the guild's own addon channel. If you leave the guild, it stops applying.
+- **A reason for every entry**, plus who added it and when
+- **Your choice:** untick Ignore to keep hearing from someone
+- **Easy to correct:** whoever added an entry, or an officer, can edit or remove it
+- **Stays in the guild:** shared over the guild's own addon channel
+- **Only affects what reaches you:** listed players aren't messaged or reported
 
-## The group message
+---
 
-When someone on the list is in your party or raid, the reason can be posted once in group chat so the others know. If you'd rather keep it to yourself, turn off "Tell the group why, in party or raid chat" and only you will see it.
+## Get started
 
-## Getting started
-
-1. Type `/nora`, or open the NORA tab in the Guild & Communities window.
-2. Add a player there, from their right-click menu, or with `/nora add Name reason`.
-3. Already have a list? Import brings in names from your own ignore list, or pasted lines of `Name, reason`.
-
-Members who were offline catch up shortly after logging in.
+1. Type `/nora`, or open the NORA tab in the Guild & Communities window
+2. Add a player there, or from their right-click menu
+3. Already have a list? Import it from your own ignore list or from text
 
 ## Please use it fairly
 
-NORA is meant to keep your guild clear of scams, spam and harassment, not to target people. Write down what happened, keep it factual, and remove entries that no longer apply. The game's rules on harassment apply to notes and group messages too.
+NORA is for keeping scams, spam and harassment out, not for targeting people. Keep reasons factual, and remove entries that no longer apply. The game's harassment rules apply to notes and group messages too.
 
-## Good to know
+**Good to know:** NORA is in beta and in English. It can post the reason in group chat when a listed player joins; the setting "Tell the group why, in party or raid chat" decides that. Officers are the top two guild ranks unless the guild information says otherwise, for example `NORA officers: 3`.
 
-- Only guild members running NORA share the list and have it applied.
-- By default, officers are the top two guild ranks. A line such as `NORA officers: 3` in the guild information changes that.
-- NORA is in beta, and the addon is in English.
+## Links
 
-## Feedback and source code
-
-Bug reports and ideas are welcome on GitHub: https://github.com/Evanion/wow-addons/issues
-
-## License
-
-GNU LGPL v3.0 or later. The bundled fonts, Inter and Marcellus, are under the SIL Open Font License.
+- **Bugs and ideas:** https://github.com/Evanion/wow-addons/issues
+- **License:** GNU LGPL v3.0 or later. Fonts: Inter and Marcellus (SIL OFL)
