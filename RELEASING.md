@@ -1,7 +1,7 @@
 # Releasing
 
 The repository holds several addons, one folder each under `addons/`. Two CurseForge projects are released from it
-today, each named by its TOC's `## X-Curse-Project-ID`; Kitted, Restock, Blacklist and Dibs have no release yet. Paths
+today, each named by its TOC's `## X-Curse-Project-ID`; ADA, ROSE, NORA and LOLA have no release yet. Paths
 below are in AME's folder, `addons/AzerothMercantileExchange`, unless they start with `.github` or `tools`.
 
 - **AME** (`AzerothMercantileExchange.toc`; its zip also carries `AzerothMercantileExchange_History` and the embedded
