@@ -239,9 +239,9 @@ function Gear.Compare(scale, gear, item, bonuses, canDualWield, mains)
   return best
 end
 
--- Bonuses(data) -> { [setId] = { [pieces] = stats } } from ADA_Data.setBonuses (WoWSims' set bonus spells, the stat
+-- Bonuses(data) -> { [setId] = { [pieces] = stats } } from LOLA_Data.setBonuses (WoWSims' set bonus spells, the stat
 -- part of each: a bonus that changes a spell or procs counts nothing; one against a creature type counts as often as
--- the phase's bosses are it), in ADA's stat names; read once
+-- the phase's bosses are it), in LOLA's stat names; read once
 local bonusCache
 function Gear.Bonuses(data)
   if not bonusCache then

@@ -1,5 +1,5 @@
 -- The Scales tab (boards "Scales", "Importing a Pawn string"): who is scored with what (each equipment set and talent
--- group: a spec and a scale), the scales to pick from, and one scale's weights. ADA's and WoWSims' scales are
+-- group: a spec and a scale), the scales to pick from, and one scale's weights. LOLA's and WoWSims' scales are
 -- read-only: Copy makes one of your own, whose weights you type. Import reads a Pawn string. Pure.
 --
 --   ScalesTab.Tree(s) -> the tab's body. s = {
@@ -33,7 +33,7 @@ end
 
 -- Rows(scale, own) -> the weights to list, as Pawn writes them: every stat with one, heaviest first; your own
 -- scales list every stat
--- ADA scores, so any can be given a weight
+-- LOLA scores, so any can be given a weight
 function ScalesTab.Rows(scale, own)
   local rows = {}
   local seen = {}
@@ -269,7 +269,7 @@ local function importBody(s)
     {
       id = "im.help",
       type = "text",
-      props = { text = "Paste a Pawn scale string, or one exported from ADA.", color = "soft" },
+      props = { text = "Paste a Pawn scale string, or one exported from LOLA.", color = "soft" },
       meta = { h = 18 },
     },
     {
@@ -322,7 +322,7 @@ function ScalesTab.Tree(s)
     right[#right + 1] = {
       id = "sc.exported",
       type = "field",
-      props = { value = s.export, focus = true, tip = "Ctrl+C copies it, for Pawn or another ADA" },
+      props = { value = s.export, focus = true, tip = "Ctrl+C copies it, for Pawn or another LOLA" },
       meta = { h = 24 },
     }
   end

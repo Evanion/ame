@@ -1,6 +1,6 @@
 -- Rolls shared with players who run Gargul: the two of its addon messages that matter here, a roll started and a
 -- roll stopped, in the form it sends them. A message is a table, serialized (LibSerialize), compressed (LibDeflate)
--- and sent as AceComm cuts long messages. ADA writes and reads that form; none of Gargul's code is used. Pure.
+-- and sent as AceComm cuts long messages. LOLA writes and reads that form; none of Gargul's code is used. Pure.
 --   Gargul.Start(r, to?) -> message       r = { id, secs, note? }; to: the only player it is for
 --   Gargul.Stop(to?) -> message
 --   Gargul.Pack(message, libs) -> text    libs = { serialize = LibSerialize, deflate = LibDeflate }
@@ -9,7 +9,7 @@
 --   Gargul.Joiner(now) -> j               j:Add(sender, chunk) -> the whole text once its last chunk is in, else nil
 --   Gargul.Read(message, me, sender, cache) -> roll or nil
 --       { kind = "stop" } | { kind = "start", id, secs, note?, buttons = { { label, lo, hi } }, bonus? }
---       bonus = "unknown": the loot master gives bonus rolls, and ADA has not been told the player's range
+--       bonus = "unknown": the loot master gives bonus rolls, and LOLA has not been told the player's range
 --       cache: kept between rolls by the caller: each sender's last bonus ranges, sent only when they change
 local _, ns = ...
 
@@ -21,22 +21,22 @@ local MAX = 8 * 1024 -- a roll is far smaller: longer messages are Gargul's othe
 local CHUNK = 255
 local FIRST, NEXT, LAST, ESCAPE = "\1", "\2", "\3", "\4"
 
--- label, lowest, highest, sort order, for off spec, gives a +1: ADA's own two rolls
+-- label, lowest, highest, sort order, for off spec, gives a +1: LOLA's own two rolls
 local function brackets()
   return { { "MS", 1, ns.Rolls.MS, 2, false, false }, { "OS", 1, ns.Rolls.OS, 3, true, false } }
 end
 
--- ada: so that ADA, which hears of the roll from ADA itself, knows the message for its own
+-- lola: so that LOLA, which hears of the roll from LOLA itself, knows the message for its own
 function Gargul.Start(r, to)
   return {
     a = START,
-    b = { item = "item:" .. r.id, time = r.secs, note = r.note, SupportedRolls = brackets(), ada = true },
+    b = { item = "item:" .. r.id, time = r.secs, note = r.note, SupportedRolls = brackets(), lola = true },
     r = to,
   }
 end
 
 function Gargul.Stop(to)
-  return { a = STOP, b = { ada = true }, r = to }
+  return { a = STOP, b = { lola = true }, r = to }
 end
 
 function Gargul.Pack(message, libs)
@@ -158,7 +158,7 @@ function Gargul.Read(message, me, sender, cache)
   if message.r and not same(message.r, me) then
     return nil
   end
-  if type(c) == "table" and c.ada then
+  if type(c) == "table" and c.lola then
     return nil
   end
   if message.a == STOP then

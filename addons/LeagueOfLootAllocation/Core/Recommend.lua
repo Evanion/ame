@@ -1,4 +1,4 @@
--- ADA's three loadouts, built from a scale and the item data:
+-- LOLA's three loadouts, built from a scale and the item data:
 --   raid: the best of everything in the current phase
 --   preRaid: no raid drops
 --   lowEffort: quests, dungeon drops, vendors (Booty Bay badges among them) and crafting

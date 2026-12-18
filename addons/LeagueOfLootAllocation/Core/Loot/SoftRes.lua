@@ -303,7 +303,7 @@ function SoftRes.Read(text, inflate)
     local bytes = SoftRes.Base64(text)
     local json = bytes and inflate and inflate(bytes)
     if not json then
-      return nil, "ADA cannot read it: paste all of softres.it's Gargul export, as it is"
+      return nil, "LOLA cannot read it: paste all of softres.it's Gargul export, as it is"
     end
     sr, why = fromData(SoftRes.Json(json))
   end
@@ -316,7 +316,7 @@ function SoftRes.Read(text, inflate)
   return sr
 end
 
--- FromBy(by, id, url, hard) -> the soft reserves another player's ADA shared ({ [player] = { [itemId] = times } })
+-- FromBy(by, id, url, hard) -> the soft reserves another player's LOLA shared ({ [player] = { [itemId] = times } })
 function SoftRes.FromBy(by, id, url, hard)
   local sr = new()
   sr.id, sr.url = id, url

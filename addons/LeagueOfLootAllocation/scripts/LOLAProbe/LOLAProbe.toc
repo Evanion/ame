@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: LOLA Probe
+## Notes: A test, not part of LOLA: can an addon write officer notes and guild info, and read raid chat and addon messages? /kprobe
+## Author: Evanion
+## Version: 0.1.0
+## SavedVariables: LOLAProbeDB
+LOLAProbe.lua

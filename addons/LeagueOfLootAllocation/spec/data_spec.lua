@@ -1,12 +1,12 @@
--- ADA Data loads in Lua 5.1 the way the game loads it (its TOC's files in order), and its tables hold
+-- LOLA Data loads in Lua 5.1 the way the game loads it (its TOC's files in order), and its tables hold
 -- together: every id one table names is in the table it points into.
 local function loadData()
-  _G.ADA_Data = nil
+  _G.LOLA_Data = nil
   local toc = assert(io.open("LeagueOfLootAllocation_Data/LeagueOfLootAllocation_Data.toc")):read("*a")
   for file in toc:gmatch("\n([%w_\\]+%.lua)") do
     assert(loadfile("LeagueOfLootAllocation_Data/" .. file:gsub("\\", "/")))()
   end
-  return _G.ADA_Data
+  return _G.LOLA_Data
 end
 
 describe("LeagueOfLootAllocation_Data", function()

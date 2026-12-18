@@ -4,6 +4,6 @@
 - Run `luacheck . && busted && stylua --check .` for lint, tests and format checks (luacheck and busted run in WSL).
 - Make every commit a conventional commit; commitlint checks each one on pull requests.
 - A UI change starts on the design canvas (`docs/design/README.md`); the code follows the board.
-- Never write the game's globals: add only our own entries (`SlashCmdList.ADA`), never `SlashCmdList = ...`.
+- Never write the game's globals: add only our own entries (`SlashCmdList.LOLA`), never `SlashCmdList = ...`.
 - Do not read or copy Fojji's addons or Pawn's code or scales (licences: see `docs/spec.md`).
-- Guides (Wowhead, Icy Veins) may be read, and ADA's weights and loadouts checked against them; never copy their text or lists into ADA.
+- Guides (Wowhead, Icy Veins) may be read, and LOLA's weights and loadouts checked against them; never copy their text or lists into LOLA.

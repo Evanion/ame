@@ -1,5 +1,5 @@
 -- Loot by rolls (boards "Rolls", "Awards", "Loot in chat"): for raids without the loot council. One item at a time:
--- the loot master starts a roll, players /roll (1-100 for main spec, 1-99 for off spec), and ADA orders them: when
+-- the loot master starts a roll, players /roll (1-100 for main spec, 1-99 for off spec), and LOLA orders them: when
 -- the item is soft reserved, only those who reserved it; then main spec before off spec; fewer +1s first (a +1 for
 -- each main spec item won tonight); then the higher roll. Pure.
 --
@@ -58,7 +58,7 @@ function Rolls.Add(roll, player, v, lo, hi)
   return hi == Rolls.MS and "ms" or "os"
 end
 
--- Pass(roll, player): a raider pressed Pass (their ADA tells the loot master); a roll of theirs stays
+-- Pass(roll, player): a raider pressed Pass (their LOLA tells the loot master); a roll of theirs stays
 function Rolls.Pass(roll, player)
   if not roll.rolls[player] then
     roll.rolls[player] = { pass = true }

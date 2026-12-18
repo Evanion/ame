@@ -1,6 +1,6 @@
--- ADA's colours and fonts: the one source for the design boards (scripts/design-boards.py carries the same
+-- LOLA's colours and fonts: the one source for the design boards (scripts/design-boards.py carries the same
 -- values) and the game. The palette is Azeroth Mercantile Exchange's (flat dark content, warm chrome, gold
--- headings) with one accent of ADA's own.
+-- headings) with one accent of LOLA's own.
 local _, ns = ...
 local T = {
   accent = { 79, 180, 119 }, -- green: the title bar's strip, ticks, the active tab, a primary button's border

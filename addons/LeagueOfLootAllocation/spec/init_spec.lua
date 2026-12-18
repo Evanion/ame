@@ -3,11 +3,11 @@ describe("Init", function()
     local game = { Other = true }
     _G.SlashCmdList = game
     local ns = {}
-    assert(loadfile("Core/Init.lua"))("ADA", ns)
+    assert(loadfile("Core/Init.lua"))("LOLA", ns)
     assert.equals(game, _G.SlashCmdList)
-    assert.is_function(game.ADA)
+    assert.is_function(game.LOLA)
     assert.is_true(game.Other)
-    assert.equals("/ada", _G.SLASH_ADA1)
-    assert.equals("ADA", ns.name)
+    assert.equals("/lola", _G.SLASH_LOLA1)
+    assert.equals("LOLA", ns.name)
   end)
 end)

@@ -6,11 +6,11 @@
 ## Version: 0.1.0
 # x-release-please-end
 ## IconTexture: Interface\AddOns\LeagueOfLootAllocation\media\Icon
-## SavedVariables: LOLA_DB, ADA_DB
+## SavedVariables: LOLA_DB
 ## OptionalDeps: AzerothMercantileExchange, LibStub, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate, LibSerialize
-## AddonCompartmentFunc: ADA_OnAddonCompartmentClick
-## AddonCompartmentFuncOnEnter: ADA_OnAddonCompartmentEnter
-## AddonCompartmentFuncOnLeave: ADA_OnAddonCompartmentLeave
+## AddonCompartmentFunc: LOLA_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: LOLA_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: LOLA_OnAddonCompartmentLeave
 ## X-License: LGPL-3.0-or-later
 ## X-Curse-Project-ID: 1884153
 

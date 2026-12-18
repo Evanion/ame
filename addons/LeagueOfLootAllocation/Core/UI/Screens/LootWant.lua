@@ -8,7 +8,7 @@ local text = ns.Kit.Label
 -- ------------------------------------------------------------------------------------------------------ Want
 
 -- w = { header, closes?, rows = { { n, id, sub, up, gp, answer? } }, foot }; up: the upgrade in loot points, nil
--- when ADA cannot score the item
+-- when LOLA cannot score the item
 function LootUI.Want(w)
   local body = {
     {
@@ -95,7 +95,7 @@ function LootUI.Want(w)
       {
         id = "want.title",
         type = "titlebar",
-        props = { title = "ADA \194\183 Loot", action = "close" },
+        props = { title = "LOLA \194\183 Loot", action = "close" },
         meta = { h = 36 },
       },
       { id = "want.body", type = "column", props = { gap = 10, pad = 10 }, meta = { grow = 1 }, children = body },
@@ -183,7 +183,7 @@ function LootUI.RollFor(f)
       {
         id = "rf.title",
         type = "titlebar",
-        props = { title = "ADA \194\183 Roll", action = "close" },
+        props = { title = "LOLA \194\183 Roll", action = "close" },
         meta = { h = 36 },
       },
       {

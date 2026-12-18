@@ -1,13 +1,13 @@
--- ADA's addon messages between players (the loot council): a kind and a value, encoded (Core/Loot/Codec.lua),
+-- LOLA's addon messages between players (the loot council): a kind and a value, encoded (Core/Loot/Codec.lua),
 -- cut into chunks, sent from a queue that keeps under the game's limit, and joined again on the other side.
 --   Comm.Send(kind, value, channel, target?)   channel "RAID" | "PARTY" | "GUILD" | "WHISPER"
 --   Comm.SendChunks(prefix, chunks, channel)   another addon's messages, already in its form (Game/Gargul.lua)
 --   Comm.OnPrefix(prefix, fn)                  fn(text, sender, channel) for each chunk of them
 --   Comm.On(kind, fn)                          fn(value, sender, channel); sender as the raid and guild name them
---   Comm.Name(full) -> a player's name as ADA keeps it: without the realm when it is the player's own
+--   Comm.Name(full) -> a player's name as LOLA keeps it: without the realm when it is the player's own
 local _, ns = ...
 
-local Comm = { PREFIX = "AzDeptArms" }
+local Comm = { PREFIX = "LeagueOfLootRaid" }
 ns.Comm = Comm
 
 local handlers, queue, sending = {}, {}, false
@@ -17,7 +17,7 @@ local joiner = ns.Codec.Joiner(function()
   return GetTime()
 end)
 
--- Name(full) -> a player's name as ADA keeps it: the whole name, "Wren Alder". Forever gives a surname where
+-- Name(full) -> a player's name as LOLA keeps it: the whole name, "Wren Alder". Forever gives a surname where
 -- other clients give the realm (UnitName -> "Wren", "Alder"), and first names repeat ("Wren Ashdown"): only the
 -- whole name tells players apart. "Name-Surname" and "Name Surname" are the same player.
 function Comm.Name(full)
@@ -115,7 +115,7 @@ frame:SetScript("OnEvent", function(_, _, prefix, text, channel, sender)
     local value = ns.Codec.Decode(whole:sub(2))
     local ok, err = pcall(fn, value, Comm.Name(sender), channel)
     if not ok and ns.Dev and ns.Dev.Warn then
-      ns.Dev.Warn("ADA loot message " .. kind .. ": " .. tostring(err))
+      ns.Dev.Warn("LOLA loot message " .. kind .. ": " .. tostring(err))
     end
   end
 end)

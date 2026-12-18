@@ -41,8 +41,8 @@ for i, file in ipairs(FILES) do
 end
 
 local function stubGame()
-  _G.ADA_DB = {}
-  _G.ADA_Data = {
+  _G.LOLA_DB = {}
+  _G.LOLA_Data = {
     items = {
       [1] = { t = 3, q = 3, l = 60, a = 2, st = { [4] = 30 } }, -- resto shoulders: 30 healing
       [2] = { t = 3, q = 3, l = 60, a = 2, st = { [2] = 10 } }, -- bear shoulders: 10 stamina
@@ -151,7 +151,7 @@ describe("the game layer", function()
     assert.equals(4, contexts[1].spec)
     assert.equals("Resto Druid Forever P1", contexts[1].scale.name)
     assert.equals(3, contexts[2].spec)
-    assert.equals("ADA Bear (survival)", contexts[2].scale.name)
+    assert.equals("LOLA Bear (survival)", contexts[2].scale.name)
     assert.is_true(contexts[2].away[3])
   end)
 
@@ -174,7 +174,7 @@ describe("the game layer", function()
     ns.State.ScanBank()
     assert.same({ "|cff0070dd|Hitem:5::::::::60:::::|h[Mace]|h|r" }, ns.State.Bank())
     _G.C_Container.GetContainerNumSlots = function()
-      return 0 -- the bank closed: ADA keeps what it saw
+      return 0 -- the bank closed: LOLA keeps what it saw
     end
     local mains = ns.State.Mains({}, {})
     assert.equals(5, mains[1].id)
@@ -195,11 +195,11 @@ describe("the game layer", function()
   end)
 
   it("uses the player's pick for a set, spec and own scale, over the guess", function()
-    _G.ADA_DB.ownScales = { Dreamstate = { name = "Dreamstate", weights = { intellect = 1 } } }
-    _G.ADA_DB.setSpecs = { Resto = { spec = 3 }, Tank = { scale = "Dreamstate" } }
+    _G.LOLA_DB.ownScales = { Dreamstate = { name = "Dreamstate", weights = { intellect = 1 } } }
+    _G.LOLA_DB.setSpecs = { Resto = { spec = 3 }, Tank = { scale = "Dreamstate" } }
     local contexts = ns.State.Contexts()
     assert.equals(3, contexts[1].spec) -- Resto picked as bear: scored with the Bear scale
-    assert.equals("ADA Bear (survival)", contexts[1].scale.name)
+    assert.equals("LOLA Bear (survival)", contexts[1].scale.name)
     assert.equals("Dreamstate", contexts[2].scale.name)
   end)
 
@@ -207,7 +207,7 @@ describe("the game layer", function()
     _G.C_EquipmentSet.GetEquipmentSetIDs = function()
       return {}
     end
-    _G.ADA_DB.groupSpecs = { [2] = { spec = 3 } }
+    _G.LOLA_DB.groupSpecs = { [2] = { spec = 3 } }
     assert.equals(3, ns.State.Contexts()[1].spec)
   end)
 
@@ -277,15 +277,15 @@ describe("the game layer", function()
     assert.same({}, ns.Layout.Validate(W.Tree()))
     h.editKeep({ text = "Goal" })
     assert.equals("yours:Goal", W.loadout)
-    assert.equals(2, _G.ADA_DB.loadouts.Tank.Goal.slots[3].id)
+    assert.equals(2, _G.LOLA_DB.loadouts.Tank.Goal.slots[3].id)
     W.Tree()
     W.picked = 3
     W.Tree()
     h.choose(1)
-    assert.is_number(_G.ADA_DB.loadouts.Tank.Goal.slots[3].id)
+    assert.is_number(_G.LOLA_DB.loadouts.Tank.Goal.slots[3].id)
     h.loadout({ key = "act:rename" })
     h.editKeep({ text = "Raid goal" })
-    assert.is_nil(_G.ADA_DB.loadouts.Tank.Goal)
+    assert.is_nil(_G.LOLA_DB.loadouts.Tank.Goal)
     W.Tree()
     h.loadout({ key = "act:export" })
     local json = W.editing.text
@@ -293,7 +293,7 @@ describe("the game layer", function()
     h.loadout({ key = "act:import" })
     h.editKeep({ text = json })
     assert.equals("yours:Imported", W.loadout)
-    assert.same(_G.ADA_DB.loadouts.Tank["Raid goal"].slots, _G.ADA_DB.loadouts.Tank.Imported.slots)
+    assert.same(_G.LOLA_DB.loadouts.Tank["Raid goal"].slots, _G.LOLA_DB.loadouts.Tank.Imported.slots)
     h.loadout({ key = "act:import" })
     h.editKeep({ text = "nonsense" })
     assert.equals("import", W.editing.kind) -- still asking
@@ -350,7 +350,7 @@ describe("the game layer", function()
     assert.truthy(s)
     W.handlers.loadout({ key = "act:shop" })
     _G.Auctionator = nil
-    assert.equals("ADA: " .. W.loadoutNow.name, made.name)
+    assert.equals("LOLA: " .. W.loadoutNow.name, made.name)
     assert.truthy(W.notice:find("Auctionator"))
   end)
 
@@ -367,21 +367,21 @@ describe("the game layer", function()
     assert.is_false(ns.Settings.Get("minimap"))
     W.handlers.setting({ payload = "bagArrows", checked = false })
     assert.is_false(ns.Settings.Get("bagArrows"))
-    assert.is_false(_G.ADA_DB.settings.bagArrows)
+    assert.is_false(_G.LOLA_DB.settings.bagArrows)
     W.handlers.setting({ payload = "bagArrows", checked = true })
     assert.is_true(ns.Settings.Get("bagArrows"))
     assert.same({ "bagArrows=false", "bagArrows=true" }, seen)
   end)
 
-  it("offers both Bear scales: ADA's survival one, the default, and WoWSims' threat one", function()
+  it("offers both Bear scales: LOLA's survival one, the default, and WoWSims' threat one", function()
     local bear = {}
     for _, r in ipairs(ns.State.ScaleRefs("DRUID")) do
       if r.spec == 3 then
         bear[#bear + 1] = r.ref
       end
     end
-    assert.same({ "ada:3", "wowsims:druid/feralbear/Bear" }, bear)
-    assert.equals("ada:3", ns.State.DefaultRef(3))
+    assert.same({ "preset:3", "wowsims:druid/feralbear/Bear" }, bear)
+    assert.equals("preset:3", ns.State.DefaultRef(3))
   end)
 
   it("draws the Guide", function()
@@ -401,7 +401,7 @@ describe("the game layer", function()
     assert.equals(5, #users) -- three sets, two talent groups
     assert.equals("set:Tank", users[2].key)
     assert.equals(3, users[2].spec)
-    assert.equals("ada:3", users[2].scale)
+    assert.equals("preset:3", users[2].scale)
     assert.is_true(users[2].guessed)
     assert.equals("Secondary", users[5].who)
     assert.equals(4, users[5].spec)
@@ -441,18 +441,18 @@ describe("the game layer", function()
     local W = ns.Window
     local h = W.handlers
     W.Refresh = function() end -- no frame in the specs
-    W.tab, W.selected = "scales", "ada:4"
+    W.tab, W.selected = "scales", "preset:4"
     h.copyScale()
     assert.equals("own:Resto Druid Forever P1, my weights", W.selected)
     h.weight({ text = "2.5", payload = "spirit" })
-    assert.equals(2.5, _G.ADA_DB.ownScales["Resto Druid Forever P1, my weights"].weights.spirit)
+    assert.equals(2.5, _G.LOLA_DB.ownScales["Resto Druid Forever P1, my weights"].weights.spirit)
     h.importScale()
     h.importText({ text = '( Pawn: v1: "Bear": Class=Druid, Stamina=1, Armor=0.12, Wobble=3 )' })
     local t = W.Tree()
     assert.same({}, ns.Layout.Validate(t))
     assert.matches("Wobble=3", t.children[3].children[5].children[1].props.text)
     h.importAdd()
-    assert.equals(1, _G.ADA_DB.ownScales.Bear.weights.stamina)
+    assert.equals(1, _G.LOLA_DB.ownScales.Bear.weights.stamina)
     assert.same({}, ns.Layout.Validate(W.Tree()))
   end)
 

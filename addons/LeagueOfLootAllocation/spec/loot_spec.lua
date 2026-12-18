@@ -226,7 +226,7 @@ describe("Loot", function()
       assert.is_true(Session.Answer(s, 1, "Ann", "want", { d = 64 }))
       Session.Answer(s, 1, "Bob", "want", nil, "chat")
       Session.Answer(s, 1, "Cid", "pass")
-      Session.Answer(s, 1, "Ann", "want", nil, "chat") -- typed again: ADA's report stays
+      Session.Answer(s, 1, "Ann", "want", nil, "chat") -- typed again: LOLA's report stays
       assert.are.equal(64, s.items[1].answers.Ann.report.d)
       assert.is_false(Session.Vote(s, 1, "Off", "Cid")) -- passed
       assert.is_true(Session.Vote(s, 1, "Off", "Bob"))
@@ -333,7 +333,7 @@ describe("LootUI", function()
         upgradeColor = "up",
         replaces = 1,
         report = {},
-        checked = "their ADA",
+        checked = "their LOLA",
         checkedColor = "dim",
         votes = 2,
         voters = { "Off" },

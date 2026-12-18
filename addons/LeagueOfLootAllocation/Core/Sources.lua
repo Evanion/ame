@@ -1,4 +1,4 @@
--- Where an item comes from, as one tooltip line, from ADA Data's source tuples. Pure.
+-- Where an item comes from, as one tooltip line, from LOLA Data's source tuples. Pure.
 local _, ns = ...
 
 local Sources = {}
@@ -28,7 +28,7 @@ local function join(...)
   return table.concat(parts, " \194\183 ")
 end
 
--- Text(src, data) -> "Blackrock Depths · Emperor Dagran Thaurissan"; data = ADA_Data (npcs, zones, factions)
+-- Text(src, data) -> "Blackrock Depths · Emperor Dagran Thaurissan"; data = LOLA_Data (npcs, zones, factions)
 function Sources.Text(src, data)
   local kind = src[1]
   local function name(t, id)

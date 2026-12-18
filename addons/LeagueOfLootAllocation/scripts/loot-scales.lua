@@ -6,7 +6,7 @@
 package.path = "./?.lua;" .. package.path
 local load = require("spec.helpers.load")
 
-_G.ADA_Data = {}
+_G.LOLA_Data = {}
 local toc = assert(io.open("LeagueOfLootAllocation_Data/LeagueOfLootAllocation_Data.toc")):read("*a")
 for file in toc:gmatch("\n([%w_\\]+%.lua)") do
   assert(loadfile("LeagueOfLootAllocation_Data/" .. file:gsub("\\", "/")))("LeagueOfLootAllocation_Data", {})
@@ -24,7 +24,7 @@ local ns = load({
 })
 
 local items = {}
-for id, row in pairs(ADA_Data.items) do
+for id, row in pairs(LOLA_Data.items) do
   local it = ns.Items.FromData(id, row)
   if it then
     items[#items + 1] = it
@@ -36,10 +36,10 @@ end)
 
 local function scaleOf(ref)
   local kind, rest = ref:match("^(%w+):(.+)$")
-  if kind == "ada" then
+  if kind == "preset" then
     return ns.Scales.Default(tonumber(rest) or rest)
   end
-  return ns.Scales.FromData(ADA_Data.scales[rest])
+  return ns.Scales.FromData(LOLA_Data.scales[rest])
 end
 
 -- every scale a spec gets by default: by talent tree, and when the tree is not known
@@ -51,7 +51,7 @@ end
 table.sort(specIds)
 for _, spec in ipairs(specIds) do
   for tree = 0, 3 do
-    local ref = ns.Scales.DefaultRef(spec, tree > 0 and tree or nil, ADA_Data.scales)
+    local ref = ns.Scales.DefaultRef(spec, tree > 0 and tree or nil, LOLA_Data.scales)
     if ref and not seen[ref] then
       seen[ref] = true
       refs[#refs + 1] = { spec = spec, ref = ref }
@@ -59,7 +59,7 @@ for _, spec in ipairs(specIds) do
   end
 end
 
-local bonuses = ns.Gear.Bonuses(ADA_Data)
+local bonuses = ns.Gear.Bonuses(LOLA_Data)
 local lines = {}
 for _, r in ipairs(refs) do
   local scale = scaleOf(r.ref)
@@ -108,7 +108,7 @@ LootScales.SCALES = {
 }
 
 -- For(spec, tree, data) -> the loot scale for a character of that spec whose talents are mostly in that tree (nil when
--- not known), a fresh copy; or nil. data = ADA_Data (its scales)
+-- not known), a fresh copy; or nil. data = LOLA_Data (its scales)
 function LootScales.For(spec, tree, data)
   local ref = ns.Scales.DefaultRef(spec, tree, data and data.scales)
   local row = ref and LootScales.SCALES[ref]
@@ -117,7 +117,7 @@ function LootScales.For(spec, tree, data)
   end
   local kind, rest = ref:match("^(%w+):(.+)$")
   local scale
-  if kind == "ada" then
+  if kind == "preset" then
     scale = ns.Scales.Default(tonumber(rest) or rest)
   else
     local s = data and data.scales and data.scales[rest]

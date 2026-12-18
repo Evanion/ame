@@ -10,14 +10,14 @@ local function mark(button, id, link)
     return
   end
   local up = id and ns.Settings.Get("shopArrows") and ns.Bags.IsUpgrade(id, link) == true
-  if up and not button.ADAArrow then
+  if up and not button.LOLAArrow then
     local t = button:CreateTexture(nil, "OVERLAY", nil, 7)
     t:SetAtlas("bags-greenarrow", true)
     t:SetPoint("TOPLEFT", 1, -1)
-    button.ADAArrow = t
+    button.LOLAArrow = t
   end
-  if button.ADAArrow then
-    button.ADAArrow:SetShown(up)
+  if button.LOLAArrow then
+    button.LOLAArrow:SetShown(up)
   end
 end
 

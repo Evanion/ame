@@ -73,10 +73,10 @@ function Shopping.Send(env, key, listName, ids, nameOf)
     for _, id in ipairs(ids) do
       local name = nameOf(id)
       if name then
-        terms[#terms + 1] = api.ConvertToSearchString("ADA", { searchString = name, isExact = true })
+        terms[#terms + 1] = api.ConvertToSearchString("LOLA", { searchString = name, isExact = true })
       end
     end
-    api.CreateShoppingList("ADA", listName, terms)
+    api.CreateShoppingList("LOLA", listName, terms)
     return #terms
   end
 end

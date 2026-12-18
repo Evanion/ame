@@ -162,13 +162,13 @@ end)
 
 describe("Recommend, on LeagueOfLootAllocation_Data", function()
   local ns = load(CORE)
-  _G.ADA_Data = nil
+  _G.LOLA_Data = nil
   local toc = assert(io.open("LeagueOfLootAllocation_Data/LeagueOfLootAllocation_Data.toc")):read("*a")
   for file in toc:gmatch("\n([%w_\\]+%.lua)") do
     assert(loadfile("LeagueOfLootAllocation_Data/" .. file:gsub("\\", "/")))()
   end
   local items = {}
-  for id, row in pairs(_G.ADA_Data.items) do
+  for id, row in pairs(_G.LOLA_Data.items) do
     items[#items + 1] = ns.Items.FromData(id, row)
   end
   local resto = ns.Scales.Default(4)
@@ -375,9 +375,9 @@ describe("Enchants", function()
     assert.near(35, ns.Enchants.List(tank, armor, { equipLoc = "INVTYPE_CLOAK" }, 15, who)[1].score, 1e-9)
   end)
 
-  it("go into ADA's loadouts", function()
+  it("go into LOLA's loadouts", function()
     local items = { ns.Items.FromData(10, { t = 6, q = 3, l = 60, st = { [4] = 20 } }) }
-    local loadout = ns.Loadouts.ADA(scale, items, "raid", { class = "DRUID", level = 60, enchants = enchants })
+    local loadout = ns.Loadouts.Preset(scale, items, "raid", { class = "DRUID", level = 60, enchants = enchants })
     assert.same({ id = 10, e = 2 }, loadout.slots[9])
   end)
 end)

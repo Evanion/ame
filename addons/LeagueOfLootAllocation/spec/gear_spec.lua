@@ -160,12 +160,12 @@ end)
 
 describe("Items and scales from LeagueOfLootAllocation_Data", function()
   local ns = load(CORE)
-  _G.ADA_Data = nil
+  _G.LOLA_Data = nil
   local toc = assert(io.open("LeagueOfLootAllocation_Data/LeagueOfLootAllocation_Data.toc")):read("*a")
   for file in toc:gmatch("\n([%w_\\]+%.lua)") do
     assert(loadfile("LeagueOfLootAllocation_Data/" .. file:gsub("\\", "/")))()
   end
-  local D = _G.ADA_Data
+  local D = _G.LOLA_Data
 
   it("knows where items go", function()
     assert.equals("INVTYPE_TRINKET", ns.Items.FromData(11815, D.items[11815]).equipLoc) -- Hand of Justice
@@ -178,7 +178,7 @@ describe("Items and scales from LeagueOfLootAllocation_Data", function()
     assert.near((155 + 233) / 2 / 3.6, destiny.dps, 1e-9)
   end)
 
-  it("reads WoWSims' Bear weights under ADA's names", function()
+  it("reads WoWSims' Bear weights under LOLA's names", function()
     local bear = ns.Scales.FromData(D.scales["druid/feralbear/Bear"])
     assert.equals(3, bear.specId)
     assert.is_true(bear.weights.stamina > 1)

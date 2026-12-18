@@ -24,7 +24,7 @@ describe("Shopping", function()
         API = {
           v1 = {
             ConvertToSearchString = function(caller, term)
-              assert.equals("ADA", caller)
+              assert.equals("LOLA", caller)
               return '"' .. term.searchString .. '"'
             end,
             CreateShoppingList = function(caller, name, terms)
@@ -35,12 +35,12 @@ describe("Shopping", function()
       },
     }
     assert.same({ { key = "auctionator", label = "Auctionator" } }, S.Targets(env))
-    local n = S.Send(env, "auctionator", "ADA: Raid BiS", { 10, 12, 99 }, function(id)
+    local n = S.Send(env, "auctionator", "LOLA: Raid BiS", { 10, 12, 99 }, function(id)
       return ({ [10] = "Wildheart Belt", [12] = "Royal Seal of Eldre'Thalas" })[id]
     end)
     assert.equals(2, n)
     assert.same({ '"Wildheart Belt"', '"Royal Seal of Eldre\'Thalas"' }, made.terms)
-    assert.equals("ADA: Raid BiS", made.name)
+    assert.equals("LOLA: Raid BiS", made.name)
   end)
 
   it("prefers AME's list, and opens it", function()
@@ -63,10 +63,10 @@ describe("Shopping", function()
       },
     }
     assert.equals("ame", S.Targets(env)[1].key)
-    assert.equals(2, S.Send(env, "ame", "ADA: Raid BiS", { 10, 12 }, function() end))
+    assert.equals(2, S.Send(env, "ame", "LOLA: Raid BiS", { 10, 12 }, function() end))
     assert.same({ { item = 10, need = 1 }, { item = 12, need = 1 } }, set.items)
-    S.Open(env, "ame", "ADA: Raid BiS")
-    assert.equals("ADA: Raid BiS", opened)
+    S.Open(env, "ame", "LOLA: Raid BiS")
+    assert.equals("LOLA: Raid BiS", opened)
   end)
 
   it("has no target without a shopping-list addon", function()

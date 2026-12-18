@@ -1,4 +1,4 @@
--- ADA Probe: a test, not part of ADA (scripts/ is not packaged). It answers, on Forever's client, what the loot
+-- LOLA Probe: a test, not part of LOLA (scripts/ is not packaged). It answers, on Forever's client, what the loot
 -- council needs before it is built:
 --   /kprobe note     can an addon write an officer note? Writes a test value into YOUR OWN officer note, reads it
 --                    back, then puts your note back as it was.
@@ -11,20 +11,20 @@
 --   /kprobe note public  the same on your public note.
 --   /kprobe info plain  the same with a plain word on the same line, no brackets or new line.
 --   /kprobe api     lists which guild functions this client has.
---   /kprobe report   prints every result. They are saved in ADAProbeDB (WTF\...\SavedVariables).
+--   /kprobe report   prints every result. They are saved in LOLAProbeDB (WTF\...\SavedVariables).
 -- Every original is saved before anything is written.
-local PREFIX = "ADAProbe"
+local PREFIX = "LOLAProbe"
 local MARK_NOTE = "KPROBE"
 local MARK_INFO = "[GP]probe[/GP]"
 
-ADAProbeDB = ADAProbeDB or {}
+LOLAProbeDB = LOLAProbeDB or {}
 
 local frame = CreateFrame("Frame")
 local listening = false
 
 local function db()
-  ADAProbeDB.results = ADAProbeDB.results or {}
-  return ADAProbeDB
+  LOLAProbeDB.results = LOLAProbeDB.results or {}
+  return LOLAProbeDB
 end
 
 local function secret(v)
@@ -43,7 +43,7 @@ end
 local function result(key, ok, detail)
   local line = ("%s: %s%s"):format(key, ok and "yes" or "NO", detail and (" (" .. detail .. ")") or "")
   db().results[key] = { ok = ok, detail = detail, at = date("%Y-%m-%d %H:%M:%S"), where = where() }
-  print("|cff4fb477ADA Probe|r " .. line)
+  print("|cff4fb477LOLA Probe|r " .. line)
 end
 
 local function roster()
@@ -252,7 +252,7 @@ local function restore()
     done = true
   end
   if not done then
-    print("|cff4fb477ADA Probe|r nothing to restore")
+    print("|cff4fb477LOLA Probe|r nothing to restore")
   end
 end
 
@@ -335,7 +335,7 @@ local function sendAddon()
     send(PREFIX, "party " .. stamp, "PARTY")
   end
   send(PREFIX, "whisper " .. stamp, "WHISPER", UnitName("player"))
-  print("|cff4fb477ADA Probe|r sent; results in a few seconds")
+  print("|cff4fb477LOLA Probe|r sent; results in a few seconds")
 end
 
 local function onAddon(prefix, text, channel, sender)
@@ -363,7 +363,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
     onAddon(...)
   elseif event == "ADDON_ACTION_FORBIDDEN" or event == "ADDON_ACTION_BLOCKED" then
     local addon, func = ...
-    if addon == "ADAProbe" then
+    if addon == "LOLAProbe" then
       result("blocked call", false, ("%s: %s"):format(event, tostring(func)))
     end
   else
@@ -376,7 +376,7 @@ local function report()
   for key, r in pairs(db().results) do
     any = true
     print(
-      ("|cff4fb477ADA Probe|r %s: %s%s, %s, %s"):format(
+      ("|cff4fb477LOLA Probe|r %s: %s%s, %s, %s"):format(
         key,
         r.ok and "yes" or "NO",
         r.detail and (" (" .. r.detail .. ")") or "",
@@ -386,12 +386,12 @@ local function report()
     )
   end
   if not any then
-    print("|cff4fb477ADA Probe|r no results yet: /kprobe note, info, chat, addon")
+    print("|cff4fb477LOLA Probe|r no results yet: /kprobe note, info, chat, addon")
   end
 end
 
-SLASH_ADAPROBE1 = "/kprobe"
-SlashCmdList.ADAPROBE = function(msg)
+SLASH_LOLAPROBE1 = "/kprobe"
+SlashCmdList.LOLAPROBE = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")
   local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
   if cmd == "note" then
@@ -401,7 +401,7 @@ SlashCmdList.ADAPROBE = function(msg)
   elseif cmd == "chat" then
     listening = not listening
     print(
-      "|cff4fb477ADA Probe|r chat listening "
+      "|cff4fb477LOLA Probe|r chat listening "
         .. (listening and "on: type !w probe in raid chat, say or a whisper" or "off")
     )
   elseif cmd == "addon" then
@@ -413,6 +413,6 @@ SlashCmdList.ADAPROBE = function(msg)
   elseif cmd == "report" then
     report()
   else
-    print("|cff4fb477ADA Probe|r /kprobe api | note | info | chat | addon | restore | report")
+    print("|cff4fb477LOLA Probe|r /kprobe api | note | info | chat | addon | restore | report")
   end
 end

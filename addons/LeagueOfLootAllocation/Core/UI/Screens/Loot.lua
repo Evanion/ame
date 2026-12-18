@@ -62,7 +62,7 @@ function LootUI.Council(c)
       {
         id = "council.title",
         type = "titlebar",
-        props = { title = "ADA \194\183 Loot", action = "close" },
+        props = { title = "LOLA \194\183 Loot", action = "close" },
         meta = { h = 36 },
       },
       {

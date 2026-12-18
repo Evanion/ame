@@ -666,36 +666,48 @@ frame:SetScript("OnUpdate", function(_, elapsed)
   end
 end)
 
-SLASH_LOLA1 = "/lola"
-SlashCmdList.LOLA = function(msg)
-  local cmd = strtrim(msg or ""):lower()
-  if cmd == "off" or cmd == "on" then
-    if cmd == "on" then
-      Rolls.broken = false
-    end
-    Rolls:Enable(cmd == "on")
-    ns.Say(cmd == "on" and "on: rolls show on LOLA's cards." or "off: the game's own roll frames are back.")
-    return
+-- Switch(on): the cards on or off, as the player asks: the Settings tab's check, /lola on and /lola off. Turning them
+-- on also starts them again after an error.
+function Rolls:Switch(on)
+  if on then
+    self.broken = false
   end
-  if cmd == "de list" then
+  self:Enable(on)
+end
+
+-- Status() -> the line /lola status prints
+function Rolls:Status()
+  local line = ("version %s. Roll cards "):format(ns.Comm.Version())
+  if self.broken then
+    return line .. "stopped after an error: the game's own roll frames are back until you /reload."
+  elseif ns.DB().off then
+    return line .. "off: the game's own roll frames are used. /lola on turns them on."
+  end
+  line = line .. "on"
+  local rest = IsInGroup() and GetNumGroupMembers() - 1 or 0
+  if rest > 0 then
+    local peers = 0
+    for _ in pairs(ns.Comm.peers.list) do
+      peers = peers + 1
+    end
+    line = line .. (": %d of %d others in your group have them too"):format(peers, rest)
+  end
+  return line .. "." .. (ns.DB().needsClick and " Off spec asks for a click here." or "")
+end
+
+-- Command(cmd) -> whether it was one of the cards' commands: on, off, status, de, de list (Core/Init.lua has /lola)
+function ns.Command(cmd)
+  if cmd == "off" or cmd == "on" then
+    Rolls:Switch(cmd == "on")
+    ns.Say(cmd == "on" and "on: rolls show on LOLA's cards." or "off: the game's own roll frames are back.")
+  elseif cmd == "status" then
+    ns.Say(Rolls:Status())
+  elseif cmd == "de list" then
     ns.Lists:Toggle("owed")
-    return
   elseif cmd == "de" then
     ns.Lists:Toggle("picker")
-    return
+  else
+    return false
   end
-  local peers = 0
-  for _ in pairs(ns.Comm.peers.list) do
-    peers = peers + 1
-  end
-  local rest = math.max(0, (IsInGroup() and GetNumGroupMembers() or 1) - 1)
-  ns.Say(
-    ("version %s, %s. %d of %d others in your group run LOLA%s. /lola off and /lola on switch it; /lola de names a disenchanter."):format(
-      ns.Comm.Version(),
-      Rolls.broken and "stopped after an error (see /reload)" or ns.DB().off and "off" or "on",
-      peers,
-      rest,
-      ns.DB().needsClick and "; Off spec asks for a click here" or ""
-    )
-  )
+  return true
 end

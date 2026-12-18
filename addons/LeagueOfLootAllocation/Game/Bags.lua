@@ -1,5 +1,5 @@
 -- The upgrade arrow every bag button already has (UpgradeIcon), shown on items that beat what the character wears
--- or any equipment set (the Bags board). With Baganator, the arrow is a Baganator corner icon, and ADA its upgrade
+-- or any equipment set (the Bags board). With Baganator, the arrow is a Baganator corner icon, and LOLA its upgrade
 -- source for searches.
 local _, ns = ...
 
@@ -57,10 +57,10 @@ function Bags.Install()
     return ns.Settings.Get("bagArrows") and Bags.IsUpgrade(id, link)
   end
   if B and B.API and B.API.RegisterUpgradePlugin then
-    B.API.RegisterUpgradePlugin("ADA", "ada", judge) -- searches and categories ("is:upgrade")
+    B.API.RegisterUpgradePlugin("LOLA", "lola", judge) -- searches and categories ("is:upgrade")
   end
   if B and B.API and B.API.RegisterCornerWidget then
-    B.API.RegisterCornerWidget("ADA upgrade", "ada", function(_, details)
+    B.API.RegisterCornerWidget("LOLA upgrade", "lola", function(_, details)
       return judge(details.itemLink)
     end, function(button)
       local t = button:CreateTexture(nil, "OVERLAY")
