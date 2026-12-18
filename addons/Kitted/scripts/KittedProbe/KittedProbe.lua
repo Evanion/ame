@@ -8,6 +8,7 @@
 --                    and out, in an instance and out? Type "!w probe" to test.
 --   /kprobe addon    sends a test addon message to the guild, the group and yourself: does it arrive?
 --   /kprobe restore  puts your officer note and the guild info back from the saved copy, if a test was cut off.
+--   /kprobe info plain  the same with a plain word on the same line, no brackets or new line.
 --   /kprobe api     lists which guild functions this client has.
 --   /kprobe report   prints every result. They are saved in KittedProbeDB (WTF\...\SavedVariables).
 -- Every original is saved before anything is written.
@@ -52,15 +53,29 @@ local function roster()
   end
 end
 
--- me() -> the player's roster index, GUID and officer note
+-- me() -> the player's roster index, GUID and officer note: matched by GUID, else by name with or without realm
 local function me()
-  local name = UnitName("player")
+  local name, myGuid = UnitName("player"), UnitGUID("player")
   for i = 1, (GetNumGuildMembers() or 0) do
     local n, _, _, _, _, _, _, officerNote, _, _, _, _, _, _, _, _, guid = GetGuildRosterInfo(i)
-    if n and (n == name or n:match("^([^-]+)") == name) then
-      return i, guid or UnitGUID("player"), officerNote or ""
+    local short = n and n:match("^([^%- ]+)")
+    if (guid and guid == myGuid) or n == name or short == name then
+      return i, guid or myGuid, officerNote or ""
     end
   end
+end
+
+-- roster dump, for when me() finds nothing
+local function rosterInfo()
+  local count = GetNumGuildMembers() or 0
+  local n, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, guid = GetGuildRosterInfo(1)
+  return ("%d members; first %q, guid %s; you %q, guid %s"):format(
+    count,
+    tostring(n),
+    tostring(guid),
+    tostring(UnitName("player")),
+    tostring(UnitGUID("player"))
+  )
 end
 
 local function canEditNote()
@@ -133,7 +148,7 @@ local function noteStart()
   local index, guid, note = me()
   if not index then
     roster()
-    return print("|cff4fb477Kitted Probe|r the guild roster is not read yet; try again in a moment")
+    return result("officer note", false, "you are not in the roster read: " .. rosterInfo())
   end
   db().noteBackup = note
   local test = (MARK_NOTE .. " " .. date("%H%M%S")):sub(1, 31)
@@ -169,7 +184,7 @@ local function infoRestore()
   end)
 end
 
-local function infoStart()
+local function infoStart(variant)
   if not IsInGuild() then
     return result("guild info", false, "not in a guild")
   end
@@ -181,15 +196,17 @@ local function infoStart()
   end
   local text = GetGuildInfoText() or ""
   db().infoBackup = text
-  local ok, err = pcall(SetGuildInfoText, text .. (text ~= "" and "\n" or "") .. MARK_INFO)
+  local mark = variant == "plain" and "kprobe" or MARK_INFO
+  local new = variant == "plain" and (text .. " " .. mark) or (text .. (text ~= "" and "\n" or "") .. mark)
+  local ok, err = pcall(SetGuildInfoText, new)
   if not ok then
     return result("guild info", false, "writing failed: " .. tostring(err))
   end
   poll(function()
-    return (GetGuildInfoText() or ""):find(MARK_INFO, 1, true) ~= nil
+    return (GetGuildInfoText() or ""):find(mark, 1, true) ~= nil
   end, function(found, secs)
     result(
-      "guild info",
+      "guild info" .. (variant == "plain" and " (plain text)" or ""),
       found,
       ("%s after %ds; your text is %d characters"):format(
         found and "wrote and read back the test line" or "the test line is not there",
@@ -349,10 +366,11 @@ end
 SLASH_KITTEDPROBE1 = "/kprobe"
 SlashCmdList.KITTEDPROBE = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
   if cmd == "note" then
     noteStart()
   elseif cmd == "info" then
-    infoStart()
+    infoStart(arg)
   elseif cmd == "chat" then
     listening = not listening
     print(
