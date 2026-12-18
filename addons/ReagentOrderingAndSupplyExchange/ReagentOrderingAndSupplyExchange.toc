@@ -1,0 +1,35 @@
+## Interface: 16001
+## Title: Reagent Ordering and Supply Exchange
+## Notes: Keeps your reagents and consumables stocked: buys at vendors, fetches from the bank, warns in a capital. /rose
+## Author: Evanion
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\ReagentOrderingAndSupplyExchange\media\Icon
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
+## SavedVariables: ROSE_DB
+## SavedVariablesPerCharacter: ROSE_CharDB
+## X-License: LGPL-3.0-or-later
+## X-Curse-Project-ID: 1884158
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+Core\Locale.lua
+Core\Stock.lua
+Core\Init.lua
+Core\List.lua
+Core\Items.lua
+Core\Bags.lua
+Core\UI\Tokens.lua
+Core\UI\Kit.lua
+Core\Report.lua
+Core\Merchant.lua
+Core\Bank.lua
+Core\Capital.lua
+Core\UI\Layout.lua
+Core\UI\Widgets.lua
+Core\UI\Window.lua
+Core\UI\Picker.lua
+Core\UI\BuyBox.lua
+Core\UI\Launcher.lua
