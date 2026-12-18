@@ -56,10 +56,27 @@ local function readGuild()
   end
 end
 
+-- RankOf(name?) -> a player's guild rank index (0 the Guild Master), nil when not in the player's guild: the game's
+-- own answer for the player and their group, the roster for the rest
+function Loot.RankOf(name)
+  local myGuild, _, myRank = GetGuildInfo("player")
+  if not name or name == Loot.Me() then
+    return myGuild and myRank
+  end
+  local g = guild[name]
+  if g then
+    return g.rank
+  end
+  local theirGuild, _, rank = GetGuildInfo(name)
+  if myGuild and theirGuild == myGuild then
+    return rank
+  end
+end
+
 -- IsCouncil(name?) -> whether the player sits on the loot council: a guild rank at or above the prices' council rank
 function Loot.IsCouncil(name)
-  local g = guild[name or Loot.Me()]
-  return g ~= nil and g.rank ~= nil and g.rank <= (Loot.DB().prices.council or Prices.COUNCIL_RANK)
+  local rank = Loot.RankOf(name)
+  return rank ~= nil and rank <= (Loot.DB().prices.council or Prices.COUNCIL_RANK)
 end
 
 -- Raid() -> { name, ... } the raid's (or party's) players, and { [name] = class }

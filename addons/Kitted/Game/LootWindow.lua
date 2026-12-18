@@ -337,6 +337,15 @@ local function councilState()
   c.statusLeft = "Upgrade in loot points (Raid BiS from Pre-raid BiS = 1000) \194\183 loot scales v"
     .. ns.LootScales.VERSION
   c.statusRight = ("EP/GP log: %d entries"):format(n2)
+  if not officer then
+    local rank = Loot.RankOf()
+    c.statusRight = rank
+        and ("Not on the loot council: your rank is %d, the council ranks 0 to %d"):format(
+          rank,
+          db.prices.council or ns.Prices.COUNCIL_RANK
+        )
+      or "Not on the loot council: not in a guild"
+  end
   if c.tab == "prices" then
     c.prices = LootWindow.PricesState()
     c.statusLeft = db.prices.v > 0 and ("Prices saved by %s, %s"):format(db.prices.by, date("%Y-%m-%d", db.prices.v))
