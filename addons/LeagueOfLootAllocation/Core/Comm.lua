@@ -1,5 +1,7 @@
 -- Talking to the other LOLA clients in the group: the hello that makes someone a peer, and the choices that let a
--- held Off spec resolve before the timer. The text of the messages is Core/Protocol.lua. docs/spec.md, "Messages".
+-- held Off spec resolve before the timer. Only a client whose cards are on says hello: one that is switched off, or
+-- stopped after an error, rolls on the game's own frames, and says goodbye so nobody counts on it. The text of the
+-- messages is Core/Protocol.lua. docs/spec.md, "Messages".
 local _, ns = ...
 local P = ns.Protocol
 
@@ -38,18 +40,34 @@ function Comm:Send(text)
   return sent
 end
 
+-- whether this client's cards are on: not switched off, not stopped after an error
+function Comm.Active()
+  return ns.Rolls ~= nil and ns.Rolls:Active()
+end
+
 -- "I run LOLA", after a short random wait so a whole raid does not answer in the same instant
 function Comm:Hello()
-  if self.helloPending or not IsInGroup() then
+  if self.helloPending or not IsInGroup() or not Comm.Active() then
     return
   end
   self.helloPending = true
   local wait = math.max(0, self.lastHello + HELLO_EVERY - GetTime())
   C_Timer.After(wait + 0.5 + math.random() * 1.5, function()
     self.helloPending = false
+    if not Comm.Active() then
+      return -- switched off while this waited: a hello must not follow the goodbye
+    end
     self.lastHello = GetTime()
     self:Send(P.Hello(Comm.Version(), ns.CanPriceDisenchant(), Comm.Enchanting()))
   end)
+end
+
+-- "my cards are off": said when they are switched off or stop after an error
+function Comm:Bye()
+  self:Send(P.Bye())
+  if self.de and self.de == Comm.Me() then
+    self:SetDisenchanter(nil) -- every other client drops you on the goodbye too
+  end
 end
 
 local ENCHANTING = 333 -- the skill line
@@ -75,7 +93,7 @@ end
 -- the group members with Enchanting, you included: { { name, skill }, ... } by name
 function Comm:Enchanters()
   local out = {}
-  local mine = Comm.Enchanting()
+  local mine = Comm.Active() and Comm.Enchanting()
   if mine then
     out[1] = { name = Comm.Me(), skill = mine }
   end
@@ -90,10 +108,10 @@ function Comm:Enchanters()
   return out
 end
 
--- Who prices disenchants for the group: the alphabetically first member whose client can (it has AME). One voice,
--- so two clients with different scans never disagree about a roll.
+-- Who prices disenchants for the group: the alphabetically first member whose client can (it has AME, and its cards
+-- are on). One voice, so two clients with different scans never disagree about a roll.
 function Comm:Keeper()
-  local first = ns.CanPriceDisenchant() and Comm.Me() or nil
+  local first = Comm.Active() and ns.CanPriceDisenchant() and Comm.Me() or nil
   for name, peer in pairs(self.peers.list) do
     if peer.ame and (not first or name < first) then
       first = name
@@ -173,11 +191,24 @@ function Comm:Receive(prefix, text, _, sender)
       self.toldNewer = true
       ns.Say(("a newer version is out (%s has %s)."):format(sender, msg.version))
     end
-    -- answer, so someone who reloaded learns about us; not when we just said it
-    if not self.helloPending and GetTime() - self.lastHello > HELLO_EVERY then
-      self:Hello()
+    -- answer, so someone who reloaded learns about us; not when we just said it. With the cards off there is
+    -- nothing to answer: this client only listens, and says hello when they come back on.
+    if Comm.Active() then
+      if not self.helloPending and GetTime() - self.lastHello > HELLO_EVERY then
+        self:Hello()
+      end
+      self:Send(P.Sync(ns.Rolls:Held()))
     end
-    self:Send(P.Sync(ns.Rolls and ns.Rolls:Held() or {}))
+  elseif msg.type == "bye" then
+    self.peers:Bye(sender)
+    if self.de and (self.de == sender or self.de == short(sender)) then
+      self:SetDisenchanter(nil) -- it rolls on the game's frames now, and cannot take the group's items
+    elseif ns.Rolls then
+      ns.Rolls:Refresh()
+    end
+    if ns.Lists then
+      ns.Lists:Update()
+    end
   elseif msg.type == "disenchanter" then
     if leads(sender) then
       self:SetDisenchanter(msg.name)
@@ -216,7 +247,7 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("GROUP_ROSTER_UPDATE")
 frame:RegisterEvent("CHAT_MSG_ADDON")
-frame:SetScript("OnEvent", function(_, event, ...)
+local function onEvent(event, ...)
   if event == "CHAT_MSG_ADDON" then
     Comm:Receive(...)
   elseif event == "PLAYER_LOGIN" then
@@ -226,5 +257,12 @@ frame:SetScript("OnEvent", function(_, event, ...)
     Comm:Hello()
   else
     Comm:Roster()
+  end
+end
+frame:SetScript("OnEvent", function(_, event, ...)
+  if event == "PLAYER_LOGIN" or not ns.Guard then
+    onEvent(event, ...)
+  else
+    ns.Guard(onEvent, event, ...) -- an error here hands the rolls back to the game's frames, like any other
   end
 end)

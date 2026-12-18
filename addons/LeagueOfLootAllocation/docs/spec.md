@@ -92,9 +92,10 @@ group). Plain text, one line each:
 
 | Message | Sent | Meaning |
 |---|---|---|
-| `H <protocol> <version>` | on entering the world in a group; when the group gains a member; in answer to someone else's hello, unless you said it in the last 5 seconds (always after a random 0.5-2 s) | "I run LOLA". Protocol is an integer, 1 for now |
+| `H <protocol> <version>` | on entering the world in a group; when the group gains a member; in answer to someone else's hello, unless you said it in the last 5 seconds (always after a random 0.5-2 s) | "I run LOLA, and my cards are on". Protocol is an integer, 1 for now. A client whose cards are off says no hello and answers none; it still listens, and says hello when they come back on |
 | `C <roll> <choice>` | when you choose or change your mind (not when a held roll resolves: that Need must not read as main spec) | choice: `M` main spec, `O` off spec (held), `G` greed, `P` pass |
 | `S <roll> <choice> ...` | in answer to a hello, when you hold an Off spec | your held Off specs, so someone who reloaded or joined sees them |
+| `B` | when your cards are switched off (`/lola off`) or stop after an error | "my cards are off": everyone forgets you as a peer until your next hello. If you were the disenchanter, nobody is |
 
 - `<roll>` is the roll's key in the loot history: the third value of `START_LOOT_ROLL`, the same number as in the
   chat link `|HlootHistory:<key>|h` the server sends everyone. (The roll ID, 1, 2, 3..., is each client's own
