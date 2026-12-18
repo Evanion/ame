@@ -528,8 +528,11 @@ function State.ScanBank()
 end
 
 -- Evaluate(id, link) -> item, rows; false when the character cannot use it or it has no slot, nil when the game
--- has not loaded it yet
+-- has not loaded it yet. Without LOLA Data nothing is scored (board "NoData").
 function State.Evaluate(id, link)
+  if not LOLA_Data then
+    return false
+  end
   local item = State.Item(id, link)
   if not item then
     if items[link or id] == false then

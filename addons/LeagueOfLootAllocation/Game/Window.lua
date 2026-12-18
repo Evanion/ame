@@ -571,9 +571,13 @@ local function placeholder(text) -- a tab with nothing to show yet: why
   }
 end
 
+local NEEDS_DATA = { bis = true, compare = true, scales = true }
+
 function Window.Tree()
   local body, left, right
-  if Window.tab == "bis" then
+  if NEEDS_DATA[Window.tab] and not LOLA_Data then
+    body, right = ns.NoData.Tree(), ns.NoData.STATUS
+  elseif Window.tab == "bis" then
     local s, problem = bisState()
     if s then
       body, left, right = Bis.Tree(s), s.left, s.right
