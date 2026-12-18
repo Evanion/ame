@@ -598,19 +598,27 @@ local function number(text)
   return n and n >= 0 and math.floor(n) or nil
 end
 
+-- a changed number marks the prices changed; the first change draws the window again, so Save lights up
+local function edited()
+  if not LootWindow.dirty then
+    LootWindow.dirty = true
+    LootWindow.Refresh()
+  end
+end
+
 function council.priceType(p)
   local n = number(p.text)
-  if n then
+  if n and n ~= draft().types[p.payload] then
     draft().types[p.payload] = n
-    LootWindow.dirty = true
+    edited()
   end
 end
 
 function council.priceItem(p)
   local n = number(p.text)
-  if n then
+  if n and n ~= draft().items[p.payload] then
     draft().items[p.payload] = n
-    LootWindow.dirty = true
+    edited()
   end
 end
 
@@ -643,9 +651,9 @@ end
 
 function council.baseGP(p)
   local n = number(p.text)
-  if n and n > 0 then
+  if n and n > 0 and n ~= draft().base then
     draft().base = n
-    LootWindow.dirty = true
+    edited()
   end
 end
 
