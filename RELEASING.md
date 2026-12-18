@@ -1,8 +1,9 @@
 # Releasing
 
-The repository holds several addons, one folder each under `addons/`. Two CurseForge projects are released from it
-today, each named by its TOC's `## X-Curse-Project-ID`; ADA, ROSE, NORA and LOLA have no release yet. Paths
-below are in AME's folder, `addons/AzerothMercantileExchange`, unless they start with `.github` or `tools`.
+The repository holds several addons, one folder each under `addons/`, and each is released on its own version to the
+CurseForge project its TOC names (`## X-Curse-Project-ID`). **ADA, ADA Data, LOLA, ROSE and NORA** are released
+straight from `main`: see [The other addons](#the-other-addons). The rest of this page is about AME, and its paths are
+in AME's folder, `addons/AzerothMercantileExchange`, unless they start with `.github` or `tools`.
 
 - **AME** (`AzerothMercantileExchange.toc`; its zip also carries `AzerothMercantileExchange_History` and the embedded
   `LibAMEChart-1.0`), released from release branches by release-please.
@@ -80,6 +81,29 @@ commit, the upload to the data project with the summary as its changelog, and an
 files. Data the same as the latest `data-v*` tag releases nothing; a failure opens an issue instead.
 
 The data folder is left out of AME's changelog and versions (`exclude-paths` in `release-please-config.json`).
+
+## The other addons
+
+| Addon | Tag | CurseForge project |
+|---|---|---|
+| ADA | `ada-v0.1.0` | 1884149 (`ada`) |
+| ADA Data (in ADA's folder) | `ada-data-v0.1.0` | 1884166 (`ada-data`) |
+| LOLA | `lola-v0.1.0` | 1884153 (`lola`) |
+| ROSE | `rose-v0.1.0` | 1884158 (`rose`) |
+| NORA | `nora-v0.1.0` | 1884161 (`nora`) |
+
+They have no release branches:
+
+1. Each push to `main` runs **Addon releases** (`.github/workflows/addon-release.yml`). release-please keeps one
+   release pull request open per addon with a `feat`, `fix`, `perf` or `revert` commit since its last release.
+   It holds the next version, the addon's `CHANGELOG.md` entry and its TOC's version.
+2. **Merging that pull request is the release** of that addon alone. It is tagged, checked, zipped (`tools/package.sh`),
+   uploaded (`tools/upload.py`) and attached to the GitHub release.
+3. If the upload fails, fix the cause and run the workflow by hand with the tag.
+
+A commit counts for the addons whose folders it touches, so keep one addon to a commit. Release ADA Data before ADA when
+ADA needs its changes: `## X-Curse-Requires` in ADA's TOC makes it a required dependency on CurseForge.
+The settings are in `release-please-addons.json`, the released versions in `.release-please-addons-manifest.json`.
 
 ## One-time setup
 
