@@ -20,8 +20,10 @@ HEADING, TAB, WHITE = "#ffd100", "#c9b68c", "#ffffff"
 UP, DOWN = "#5fd068", "#e0584a"  # better / worse
 ACCENT = (79, 180, 119)
 ACCENT_HEX = "#%02x%02x%02x" % ACCENT
-# the game's item quality colours
-Q = {"common": "#ffffff", "uncommon": "#1eff00", "rare": "#0070dd", "epic": "#a335ee"}
+# item quality, for every name LOLA draws: the roll cards' colours (rare and epic lightened to read on dark)
+Q = {"common": "#ffffff", "uncommon": "#1eff00", "rare": "#3d9bff", "epic": "#b866ff"}
+# the same in what the game draws itself, which an addon does not change: chat, a tooltip's title, its own windows
+GAME_Q = {"common": "#ffffff", "uncommon": "#1eff00", "rare": "#0070dd", "epic": "#a335ee"}
 # the game's tooltip
 TIP_BG, TIP_EDGE = "#090b16", "#6f7380"
 
@@ -754,7 +756,7 @@ def game_tip(name, quality, ada, w=300):
     return (
         f'<div style="width: {w}px; flex: none; align-self: flex-start; box-sizing: border-box; padding: 8px 10px; '
         f'font-size: 12px; background: {TIP_BG}; border: 1px solid {TIP_EDGE}; border-radius: 4px">'
-        f'<div style="font-size: 14px; line-height: 18px; color: {Q[quality]}">{name}</div>'
+        f'<div style="font-size: 14px; line-height: 18px; color: {GAME_Q[quality]}">{name}</div>'
         f'<div style="margin: 4px 0 6px; padding: 6px 8px; line-height: 16px; color: {DIM}; '
         f'border: 1px dashed #3a3d50">The game\'s own lines: binding, slot, stats, effects, set, durability</div>'
         + ada
@@ -896,7 +898,7 @@ def arrow():
 
 
 def slot(quality=None, up=False):
-    edge = Q[quality] if quality and quality != "common" else "#3a3a3a"
+    edge = GAME_Q[quality] if quality and quality != "common" else "#3a3a3a"
     fill = "linear-gradient(180deg, #3b3f48, #1b1d22)" if quality else "#151515"
     return (
         f'<div style="position: relative; width: 37px; height: 37px; box-sizing: border-box; background: {fill}; '
@@ -916,7 +918,7 @@ def shop_row(name, quality, note, up=False):
     return (
         '<div style="display: flex; align-items: center; gap: 8px; height: 40px">'
         + slot(quality, up)
-        + f'<div style="display: flex; flex-direction: column; min-width: 0"><span style="color: {Q[quality]}; '
+        + f'<div style="display: flex; flex-direction: column; min-width: 0"><span style="color: {GAME_Q[quality]}; '
         f'white-space: nowrap">{name}</span><span style="font-size: 11px; color: {DIM}">{note}</span></div></div>'
     )
 
@@ -2358,7 +2360,7 @@ def chat_line(kind, who, text):
 
 
 def chat_link(name):
-    return f'<span style="color: {Q["epic"]}">[{name}]</span>'
+    return f'<span style="color: {GAME_Q["epic"]}">[{name}]</span>'
 
 
 SR_TIP = game_tip(
