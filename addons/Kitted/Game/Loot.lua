@@ -671,29 +671,41 @@ local function bagSlotOf(id)
   end
 end
 
--- the items awarded to the player the loot master trades with go into the trade window
+-- the items awarded to the player the loot master trades with go into the trade window, one at a time: the game
+-- takes an item into the window only once the one before it has landed
 local function onTrade()
   local partner = Comm.Name(UnitName("NPC"))
   if not partner then
     return
   end
-  local slot = 1
-  tradeWatch = {}
+  local todo = {}
   for _, s in ipairs(Loot.DB().sessions) do
     for _, it in ipairs(s.items) do
-      if it.award and it.award.p == partner and not it.award.traded and slot <= 6 then
-        local bag, bslot = bagSlotOf(it.id)
-        if bag then
-          tradeWatch[#tradeWatch + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
-          pcall(function()
-            C_Container.PickupContainerItem(bag, bslot)
-            ClickTradeButton(slot)
-          end)
-          slot = slot + 1
-        end
+      if it.award and it.award.p == partner and not it.award.traded and #todo < 6 then
+        todo[#todo + 1] = it
       end
     end
   end
+  tradeWatch = {}
+  local function place(i)
+    local it = todo[i]
+    if not it or not tradeWatch then
+      return
+    end
+    local bag, bslot = bagSlotOf(it.id)
+    if bag then
+      tradeWatch[#tradeWatch + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
+      pcall(function()
+        ClearCursor()
+        C_Container.PickupContainerItem(bag, bslot)
+        ClickTradeButton(#tradeWatch)
+      end)
+    end
+    C_Timer.After(0.4, function()
+      place(i + 1)
+    end)
+  end
+  place(1)
 end
 
 local function afterTrade()
