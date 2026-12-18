@@ -1719,6 +1719,15 @@ def hand_out(rows, main, second):
     )
 
 
+def countdown(label, left, share):
+    """The time left in the hand-out panel, and its bar: the council's answers, a roll"""
+    return (
+        hand_row(label, f'<span style="color: {TEXT}">{left}</span>').replace("height: 24px", "height: 16px")
+        + f'<div style="height: 4px; background: {CONTROL}"><div style="width: {share}%; height: 4px; '
+        f'background: {ACCENT_HEX}"></div></div>'
+    )
+
+
 def hand_row(label, control):
     return (
         f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
@@ -1781,9 +1790,7 @@ COUNCIL_BODY = (
     + hand_out(
         [
             hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
-            hand_row("Answers close in", f'<span style="color: {TEXT}">1:12</span>'),
-            f'<div style="height: 4px; background: {CONTROL}"><div style="width: 80%; height: 4px; '
-            f'background: {ACCENT_HEX}"></div></div>',
+            countdown("Answers close in", "1:12", 80),
         ],
         "Offer all to the raid",
         ("Offer again", "Close now"),
@@ -2021,6 +2028,7 @@ ROLLS_BODY = (
     + '<div style="flex: 1"></div>'
     + hand_out(
         [
+            countdown("Rolls close in", "0:14", 70),
             hand_row("Roll time", '<input type="text" aria-label="Roll time" value="20" '
                      f'style="width: 40px; text-align: right"><span style="color: {DIM}">s</span>'),
             hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
