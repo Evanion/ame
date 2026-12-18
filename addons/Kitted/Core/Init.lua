@@ -9,6 +9,8 @@ SlashCmdList.KITTED = function(msg)
     ns.GearScoreLive.Print() -- your GearScore and your group's, in chat
   elseif cmd == "loot" then
     ns.LootWindow.Toggle() -- the loot council: offers, votes, prices, the EP/GP log
+  elseif cmd == "names" then
+    ns.Loot.PrintNames() -- how the game names you and your group (Forever's two-word names)
   else
     ns.Window:Toggle()
   end

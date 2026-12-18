@@ -134,6 +134,51 @@ function Loot.ClassOf(name)
   return classes[name] or (guild[name] and guild[name].class)
 end
 
+-- PrintNames(): every way the game names the player and their group, in chat (/kitted names)
+function Loot.PrintNames()
+  local function show(v)
+    return v == nil and "nil" or ("'" .. tostring(v) .. "'")
+  end
+  print(
+    "|cff4fb477Kitted|r realm",
+    show(GetRealmName()),
+    show(GetNormalizedRealmName and GetNormalizedRealmName()),
+    "full",
+    show(UnitFullName and UnitFullName("player"))
+  )
+  local units = { "player" }
+  local prefix, n = "party", GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+  if IsInRaid() then
+    prefix, n = "raid", GetNumGroupMembers()
+  end
+  for i = 1, n do
+    units[#units + 1] = prefix .. i
+  end
+  for i, unit in ipairs(units) do
+    local name, realm = UnitName(unit)
+    local fullName, fullRealm = UnitFullName and UnitFullName(unit)
+    local guid = UnitGUID(unit)
+    local gName, gRealm = nil, nil
+    if guid and GetPlayerInfoByGUID then
+      gName, gRealm = select(6, GetPlayerInfoByGUID(guid))
+    end
+    local roster = prefix == "raid" and unit ~= "player" and GetRaidRosterInfo(i - 1) or nil
+    print(
+      ("%s: UnitName %s %s | Full %s %s | GUID %s %s | GetUnitName %s | roster %s"):format(
+        unit,
+        show(name),
+        show(realm),
+        show(fullName),
+        show(fullRealm),
+        show(gName),
+        show(gRealm),
+        show(GetUnitName and GetUnitName(unit, true)),
+        show(roster)
+      )
+    )
+  end
+end
+
 -- GuildRanks() -> { { index, name } } the guild's ranks, for the council's dropdown
 function Loot.GuildRanks()
   local out = {}
