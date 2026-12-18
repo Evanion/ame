@@ -661,11 +661,17 @@ function Loot.TradeLeft(id)
   end
 end
 
-local function bagSlotOf(id)
+local function bagSlotOf(id, watch)
   for bag = 0, NUM_BAG_SLOTS do
     for slot = 1, C_Container.GetContainerNumSlots(bag) do
       if C_Container.GetContainerItemID(bag, slot) == id then
-        return bag, slot
+        local used = false
+        for _, w in ipairs(watch or {}) do
+          used = used or (w.bag == bag and w.slot == slot)
+        end
+        if not used then
+          return bag, slot
+        end
       end
     end
   end
@@ -680,10 +686,12 @@ function Loot.TradeNext()
   local w = tradeWatch
   while w and w.todo[w.next] do
     local it = w.todo[w.next]
-    if bagSlotOf(it.id) and #w < 6 then
+    if bagSlotOf(it.id, w) and #w < 6 then
       return it
     end
     w.next = w.next + 1 -- not in the bags (traded already, or sold): the one after
+    local _, link = C_Item.GetItemInfo(it.id)
+    print(("|cff4fb477Kitted|r %s, awarded to %s, is not in your bags."):format(link or it.id, w.partner))
   end
 end
 
@@ -695,9 +703,18 @@ function Loot.TradePut()
   end
   local w = tradeWatch
   w.next = w.next + 1
-  local bag, bslot = bagSlotOf(it.id)
-  w[#w + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
-  pcall(C_Container.UseContainerItem, bag, bslot)
+  local bag, bslot = bagSlotOf(it.id, w)
+  w[#w + 1] = { it = it, count = C_Item.GetItemCount(it.id), bag = bag, slot = bslot }
+  local ok, err = pcall(C_Container.UseContainerItem, bag, bslot)
+  local _, link = C_Item.GetItemInfo(it.id)
+  print(
+    ("|cff4fb477Kitted|r %s into the trade (bag %d slot %d)%s"):format(
+      link or it.id,
+      bag,
+      bslot,
+      ok and "" or (": " .. tostring(err))
+    )
+  )
   if ns.LootWindow then
     ns.LootWindow.RefreshTrade()
   end
