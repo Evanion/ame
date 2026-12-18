@@ -1466,6 +1466,238 @@ BOARDS["Options.dc.html"] = (
     "</div>",
 )
 
+# --- loot: the raider's Want or Pass, the officers' council and prices ---------------------------------------------
+# the game's class colours (RAID_CLASS_COLORS)
+CLASS = {"DRUID": "#ff7d0a", "PRIEST": "#ffffff", "MAGE": "#3fc7eb", "HUNTER": "#aad372", "ROGUE": "#fff468",
+         "SHAMAN": "#0070dd", "WARLOCK": "#8788ee", "PALADIN": "#f48cba", "WARRIOR": "#c69b6d"}
+
+
+def loot_window(title, tab_names, active, body, left, right, w, h):
+    """Kitted's loot window: the main window's chrome and tabs, its own title"""
+    out = []
+    for name in tab_names:
+        on = name == active
+        out.append(
+            f'<button style="height: 28px; box-sizing: border-box; padding: 0 12px; background: none; border: 0; '
+            f'border-bottom: 2px solid {ACCENT_HEX if on else "transparent"}; font-size: 12px; '
+            f'color: {HEADING if on else DIM}">{name}</button>'
+        )
+    tabs_html = (
+        f'<div style="height: 28px; flex: none; box-sizing: border-box; display: flex; gap: 2px; padding: 0 8px; '
+        f'border-bottom: 1px solid {LINE}">' + "".join(out) + "</div>"
+    ) if tab_names else ""
+    return (
+        f'<div style="width: {w}px; height: {h}px; flex: none; box-sizing: border-box; display: flex; '
+        f'flex-direction: column; background: {BG}; border: 1px solid {FRAME}">'
+        f'<div style="height: 36px; flex: none; box-sizing: border-box; display: flex; align-items: center; '
+        f"justify-content: space-between; padding: 0 8px 0 14px; "
+        f'background: linear-gradient(180deg, {CHROME_TOP}, {CHROME_BOTTOM}); border-bottom: 1px solid {FRAME_LIT}">'
+        f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">{title}</span>'
+        f'<button aria-label="Close" style="width: 24px; height: 24px; padding: 0; background: none; border: 0; '
+        f'color: {TAB}; font-size: 16px">×</button></div>'
+        + tabs_html
+        + '<div style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; '
+        'gap: 10px; padding: 10px">' + body + "</div>"
+        + (
+            f'<div style="height: 26px; flex: none; box-sizing: border-box; display: flex; align-items: center; '
+            f"justify-content: space-between; padding: 0 12px; font-size: 11px; color: {DIM}; "
+            f'background: {CHROME_BOTTOM}; border-top: 1px solid {FRAME}"><span>{left}</span><span>{right}</span></div>'
+            if left or right else ""
+        )
+        + "</div>"
+    )
+
+
+def want_row(name, quality, slot, replaces, rq, gp, answer=None, boss=""):
+    """One offered item: what it is, what it would replace, its price, Want and Pass"""
+    if answer:
+        buttons = f'<span style="width: 160px; flex: none; text-align: right; color: {ACCENT_HEX if answer == "Want" else DIM}">' \
+                  f'{"You want it" if answer == "Want" else "You passed"} · <a href="#">change</a></span>'
+    else:
+        buttons = (
+            '<span style="width: 160px; flex: none; display: flex; justify-content: flex-end; gap: 6px">'
+            + button("Want", "primary", 70) + button("Pass", "normal", 70) + "</span>"
+        )
+    return (
+        f'<div style="height: 48px; {COLS}; gap: 10px; background: {PANEL}; border: 1px solid {LINE}">'
+        f'{icon(quality, 32)}'
+        f'<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">'
+        f'<div style="display: flex">{item(name, quality, 0, 0).replace(icon(quality, 0), "")}</div>'
+        f'<div style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: {DIM}; white-space: nowrap; '
+        f'overflow: hidden">{boss} · {slot} · replaces {item(replaces, rq, 12, 4) if replaces else "nothing"}</div></div>'
+        f'<span style="width: 56px; flex: none; text-align: right; color: {HEADING}">{gp} GP</span>'
+        + buttons + "</div>"
+    )
+
+
+WANT_BODY = (
+    f'<div style="height: 16px; display: flex; justify-content: space-between; color: {DIM}">'
+    f'<span>End of raid · Hyjal Summit · 9 items, 3 for you to answer</span>'
+    f'<span>Closes in <span style="color: {TEXT}">1:24</span></span></div>'
+    + want_row("Seed of Eternity", "epic", "Trinket", "Royal Seal of Eldre'Thalas", "rare", 50, boss="Anara Chillwind")
+    + want_row("Moonwoven Leggings", "epic", "Legs", "Wildheart Kilt", "rare", 50, "Want", boss="Elder Minderel")
+    + want_row("Featherstorm Longbow", "epic", "Ranged", None, None, 30, "Pass", boss="Tracker Stillwind")
+    + f'<div style="height: 16px; color: {DIM}">Only items you can use are listed. An officer awards each one; its '
+    "price comes off your EP/GP only if it goes to you.</div>"
+)
+
+BOARDS["Want.dc.html"] = (
+    "Loot: Want or Pass, for each item the loot master offers",
+    600,
+    300,
+    loot_window("Kitted · Loot", (), None, WANT_BODY, "", "", 600, 300),
+)
+
+
+def offered(name, quality, gp, note, on=False, done=None):
+    return (
+        f'<div style="height: 40px; {COLS}; gap: 8px; background: {CONTROL if on else PANEL}; '
+        f'border: 1px solid {ACCENT_HEX if on else LINE}">'
+        f'{icon(quality, 24)}<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">'
+        f'<div style="display: flex">{item(name, quality, 0, 0).replace(icon(quality, 0), "")}</div>'
+        f'<div style="font-size: 11px; color: {DIM}; white-space: nowrap">{gp} GP · '
+        + (f'<span style="color: {TEXT}">{done}</span>' if done else note)
+        + "</div></div></div>"
+    )
+
+
+def boss_head(name):
+    return f'<div style="height: 16px; margin-top: 2px; font-size: 11px; color: {DIM}">{name}</div>'
+
+
+def wanter(name, cls, spec, share, ep, gp, delta, replaces, rq, src, picked=False):
+    pr = ep / gp
+    src_color = {"report": DIM, "inspected": DIM, "no report": DOWN, "differs": DOWN}[src]
+    src = {"report": "their Kitted", "inspected": "inspected", "no report": "no report", "differs": "differs"}[src]
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}; '
+        f'background: {CONTROL if picked else "transparent"}; box-shadow: inset 2px 0 0 {ACCENT_HEX if picked else "transparent"}">'
+        + cell(108, f'<span style="color: {CLASS[cls]}">{name}</span>')
+        + cell(130, f'{spec} <span style="color: {DIM}">&nbsp;{share}</span>', TEXT)
+        + cell(112, f'<span style="color: {TEXT}">{pr:.2f}</span>&nbsp;&nbsp;{ep} / {gp}', DIM)
+        + cell(54, f"+{delta}" if delta is not None else "—", UP if delta else DIM, "right")
+        + cell(0, item(replaces, rq, 14, 4) if replaces else "nothing", grow=True)
+        + cell(80, src, src_color)
+        + "</div>"
+    )
+
+
+COUNCIL_HEAD = (
+    cell(108, "Player") + cell(130, "Raid spec") + cell(112, "Priority (EP / GP)") + cell(54, "Upgrade", align="right")
+    + cell(0, "Replaces", grow=True) + cell(80, "Checked")
+)
+
+COUNCIL_BODY = (
+    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+    '<div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 4px">'
+    f'<div style="height: 16px; color: {TEXT}">In your bags · 9 items</div>'
+    + boss_head("Anara Chillwind")
+    + offered("Seed of Eternity", "epic", 50, "4 want it · trade 1:42 left", on=True)
+    + boss_head("Elder Minderel")
+    + offered("Moonwoven Leggings", "epic", 50, "", done="Brannoc · traded")
+    + boss_head("Tracker Stillwind")
+    + offered("Featherstorm Longbow", "epic", 30, "", done="Velise · to trade, 1:58 left")
+    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">6 more</div>'
+    + '<div style="flex: 1"></div>'
+    + '<div style="display: flex; gap: 6px">' + button("Offer all to the raid", "primary") + button("Offer again") + "</div>"
+    + "</div>"
+    '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
+    f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
+    f'<span style="color: {DIM}">Trinket · 50 GP · 4 want it, 11 passed, 3 have not answered</span></div>'
+    + table(
+        COUNCIL_HEAD,
+        [
+            wanter("Thistlewren", "DRUID", "Restoration", "11 of 11", 1250, 430, 64, "Royal Seal of Eldre'Thalas", "rare", "report", True),
+            wanter("Brannoc", "PRIEST", "Holy", "7 of 10", 980, 310, 41, "Briarwood Reed", "rare", "report"),
+            wanter("Velise", "SHAMAN", "Restoration", "9 of 9", 1105, 520, 38, "Second Wind", "rare", "inspected"),
+            wanter("Orwyn", "PALADIN", "Holy", "3 of 8", 860, 240, None, None, None, "no report"),
+        ],
+    )
+    + f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
+    f'padding: 0 10px; background: {PANEL}; border: 1px solid {ACCENT_HEX}">'
+    f'<span style="flex: 1; color: {TEXT}">Give {item("Seed of Eternity", "epic", 14, 4)} to '
+    f'<span style="color: {CLASS["DRUID"]}">Thistlewren</span> for <span style="color: {HEADING}">50 GP</span>? '
+    f'<span style="color: {DIM}">&nbsp;Priority 2.91 → 2.62</span></span>'
+    + button("Award", "primary", 80) + button("Cancel", "normal", 70)
+    + "</div></div></div>"
+)
+
+BOARDS["Council.dc.html"] = (
+    "Loot council: who wants each item, their priority and upgrade; an officer awards it",
+    W + 80,
+    H,
+    loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Council", COUNCIL_BODY,
+                "Upgrade in loot points (Raid BiS from Pre-raid BiS = 1000) · loot scales v3",
+                "Officer notes read 2 min ago", W + 80, H),
+)
+
+
+def price_row(label, gp, note=""):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}">'
+        + cell(0, label, TEXT, grow=True)
+        + cell(160, note, DIM)
+        + cell(80, f'<input type="text" aria-label="{label} GP" value="{gp}" style="width: 60px; text-align: right">', align="right")
+        + "</div>"
+    )
+
+
+def override_row(name, quality, gp, base):
+    return (
+        f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}">'
+        + cell(0, item(name, quality, 14, 4), grow=True)
+        + cell(90, f"type {base} GP", DIM)
+        + cell(80, f'<input type="text" aria-label="{name} GP" value="{gp}" style="width: 60px; text-align: right">', align="right")
+        + cell(24, '<button aria-label="Remove" style="width: 20px; height: 20px; padding: 0; background: none; border: 0; '
+                   f'color: {DIM}; font-size: 14px">×</button>', align="right")
+        + "</div>"
+    )
+
+
+PRICES_BODY = (
+    '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
+    '<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">'
+    f'<div style="height: 16px; font-weight: 600; color: {HEADING}">By item type</div>'
+    + table(
+        cell(0, "Type", grow=True) + cell(160, "") + cell(80, "GP", align="right"),
+        [
+            price_row("Two-handed weapon", 100),
+            price_row("One-handed, main hand", 60),
+            price_row("Head, chest, legs", 50, "tier tokens: their slot's"),
+            price_row("Trinket", 50),
+            price_row("Shoulders, hands, feet, waist", 40),
+            price_row("Wrist, neck, back, ring", 30),
+            price_row("Off hand, shield, ranged, relic", 30),
+        ],
+    )
+    + "</div>"
+    '<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">'
+    f'<div style="height: 16px; font-weight: 600; color: {HEADING}">Items with their own price</div>'
+    + table(
+        cell(0, "Item", grow=True) + cell(90, "") + cell(80, "GP", align="right") + cell(24, ""),
+        [
+            override_row("Seed of Eternity", "epic", 80, 50),
+            override_row("Featherstorm Longbow", "epic", 60, 30),
+            override_row("Umbrinoth's Heart", "epic", 75, 30),
+        ],
+    )
+    + '<div style="display: flex; gap: 6px"><input type="text" placeholder="Shift-click an item" '
+    'aria-label="Item" style="flex: 1">' + button("Add") + "</div>"
+    + "</div></div>"
+    + f'<div style="height: 24px; flex: none; display: flex; align-items: center; justify-content: space-between">'
+    f'<span style="color: {DIM}">Only officers can change prices. Type prices go in guild info, below your text; '
+    "item prices stay with the officers and go out with each offer.</span>"
+    + button("Save", "primary", 80) + "</div>"
+)
+
+BOARDS["Prices.dc.html"] = (
+    "Loot prices: GP per item type, and items with their own price (officers only)",
+    W + 80,
+    H,
+    loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Prices", PRICES_BODY,
+                "Prices v3 · saved by Thistlewren, 2026-12-18", "Guild info: 412 of 500 characters", W + 80, H),
+)
+
 LAYOUT = {
     "Main.dc.html": (0, 0),
     "Slot.dc.html": (920, 0),
@@ -1482,6 +1714,9 @@ LAYOUT = {
     "Settings.dc.html": (2760, 760),
     "Options.dc.html": (2760, 1460),
     "Enchant.dc.html": (3680, 0),
+    "Want.dc.html": (0, 2420),
+    "Council.dc.html": (640, 2420),
+    "Prices.dc.html": (1640, 2420),
 }
 
 os.makedirs(OUT, exist_ok=True)
