@@ -17,6 +17,7 @@
 --   titlebar  { title, action, right?, stripe? } the warm bar: the title, rich text right (right), a close
 --             button (action), the left stripe in stripe's colour ({ r, g, b }); drags the window
 --   statusbar { left?, right?, tip? }  the row under the window; tip: shown while the mouse is over it
+--   meter     { value }                 a thin bar, filled to value (0 to 1) in the accent colour
 local _, ns = ...
 
 local Layout, Kit = ns.Layout, ns.Kit
@@ -596,6 +597,31 @@ Layout.Register("titlebar", {
   end,
   size = function()
     return 200, 36
+  end,
+})
+
+Layout.Register("meter", {
+  props = { value = "number" },
+  create = function(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    local bg = f:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    Kit.Fill(bg, "control")
+    f.fill = f:CreateTexture(nil, "ARTWORK")
+    f.fill:SetPoint("TOPLEFT")
+    f.fill:SetPoint("BOTTOMLEFT")
+    Kit.Fill(f.fill, "accent")
+    f:SetScript("OnSizeChanged", function(self)
+      self.fill:SetWidth(math.max(0.01, self:GetWidth() * (self.value or 0)))
+    end)
+    return f
+  end,
+  update = function(f, p)
+    f.value = math.max(0, math.min(1, p.value or 0))
+    f.fill:SetWidth(math.max(0.01, f:GetWidth() * f.value))
+  end,
+  size = function()
+    return 100, 4
   end,
 })
 

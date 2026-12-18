@@ -426,7 +426,8 @@ function Loot.Held()
   for _, h in ipairs(db.held) do
     if now() - h.t < 12 * 3600 then
       kept[#kept + 1] = h
-      if not inSession[h.key] and C_Item.GetItemCount(h.id) > 0 then
+      -- in your bags, or Alt-clicked on the boss (given from there, never in your bags)
+      if not inSession[h.key] and not h.given and (h.corpse or C_Item.GetItemCount(h.id) > 0) then
         out[#out + 1] = h
       end
     end
@@ -435,15 +436,44 @@ function Loot.Held()
   return out
 end
 
-local function holdItem(id, boss)
+local function holdItem(id, boss, corpse)
   local db = Loot.DB()
   local t = now()
-  db.held[#db.held + 1] = { id = id, boss = boss, t = t, key = id .. "-" .. t .. "-" .. #db.held }
+  local key = id .. "-" .. t .. "-" .. #db.held
+  db.held[#db.held + 1] = { id = id, boss = boss, t = t, key = key, corpse = corpse or nil }
+  return key
+end
+
+-- LootSlot(id) -> the open loot window's slot holding the item, if any
+function Loot.LootSlot(id)
+  local loot = _G.LootFrame
+  if not (loot and loot:IsShown() and GetNumLootItems) then
+    return nil
+  end
+  for i = 1, GetNumLootItems() do
+    local link = GetLootSlotLink(i)
+    if link and tonumber(link:match("item:(%d+)")) == id then
+      return i
+    end
+  end
 end
 
 -- AddHeld(link): an item the loot master adds by hand (Shift-click, or its number typed); only one in the bags
 function Loot.AddHeld(link)
   local id = type(link) == "string" and tonumber(link:match("item:(%d+)") or link:match("^%s*(%d+)%s*$"))
+  if id and Loot.LootSlot(id) then
+    -- on the boss: given from its loot when awarded (a bind-on-pickup blue has no trade time)
+    for _, h in ipairs(Loot.Held()) do
+      if h.corpse and h.id == id then
+        local _, itemLink = C_Item.GetItemInfo(id)
+        print(("|cff4fb477Kitted|r %s is in the loot already."):format(itemLink or id))
+        return false
+      end
+    end
+    local key = holdItem(id, lastBoss or UnitName("target") or "?", true)
+    changed()
+    return key
+  end
   if id and C_Item.GetItemCount(id) == 0 then
     local _, itemLink = C_Item.GetItemInfo(id)
     print(("|cff4fb477Kitted|r %s is not in your bags: only items you hold can be offered."):format(itemLink or id))
@@ -459,9 +489,9 @@ function Loot.AddHeld(link)
     return false
   end
   if id then
-    holdItem(id, lastBoss or "Added by hand")
+    local key = holdItem(id, lastBoss or "Added by hand")
     changed()
-    return true
+    return key
   end
   return false
 end
@@ -604,9 +634,51 @@ function Loot.Vote(sid, n, player)
   end
 end
 
--- HandOver(player, text, clicked): the loot master tells the winner (text: "Kitted: [item] is yours ..."): a
--- trade at once when they stand close enough (on the click, which the game asks for), else to come and trade
-function Loot.HandOver(player, text, clicked)
+-- giveFromLoot(id, player) -> whether the item went to the player from the open loot window (master loot)
+local function giveFromLoot(id, player)
+  local slot = id and Loot.LootSlot(id)
+  if not (slot and GiveMasterLoot and GetMasterLootCandidate) then
+    return false
+  end
+  for i = 1, 40 do
+    local name = GetMasterLootCandidate(slot, i)
+    if name and Comm.Name(name) == player then
+      return pcall(GiveMasterLoot, slot, i) and true or false
+    end
+  end
+  return false
+end
+
+-- an item on the boss, awarded while its loot was closed: given when the loot master opens it again
+local function giveLater(id, player)
+  local db = Loot.DB()
+  db.give = db.give or {}
+  db.give[#db.give + 1] = { id = id, p = player, t = now() }
+end
+
+local function markGiven(id)
+  for _, h in ipairs(Loot.DB().held) do
+    if h.corpse and h.id == id and not h.given then
+      h.given = true
+      return
+    end
+  end
+end
+
+-- HandOver(player, text, clicked, id?): the loot master tells the winner (text: "Kitted: [item] is yours ..."):
+-- an item still on the boss goes to them from its loot (now, or when the loot is opened again); one in the bags,
+-- a trade at once when they stand close enough (on the click, which the game asks for), else to come and trade
+function Loot.HandOver(player, text, clicked, id)
+  if id and giveFromLoot(id, player) then
+    markGiven(id)
+    pcall(SendChatMessage, (text .. " Sent to you from the loot."):sub(1, 255), "WHISPER", nil, player)
+    return
+  end
+  if id and C_Item.GetItemCount(id) == 0 then
+    giveLater(id, player)
+    pcall(SendChatMessage, (text .. " You get it from the loot."):sub(1, 255), "WHISPER", nil, player)
+    return
+  end
   local unit = Loot.UnitOf(player)
   local tradeOpen = _G.TradeFrame and _G.TradeFrame:IsShown()
   if clicked and unit and not tradeOpen and CheckInteractDistance(unit, 2) then
@@ -619,7 +691,7 @@ end
 
 local function handOver(it, player, gp, clicked)
   local _, link = C_Item.GetItemInfo(it.id)
-  Loot.HandOver(player, ("Kitted: %s is yours, for %d GP."):format(link or ("item:" .. it.id), gp), clicked)
+  Loot.HandOver(player, ("Kitted: %s is yours, for %d GP."):format(link or ("item:" .. it.id), gp), clicked, it.id)
 end
 
 -- the council's award, kept for the loot report (Awards tab), once on each client
@@ -997,10 +1069,28 @@ local function onEncounterEnd(_, name, _, _, success)
   }, now())
 end
 
+-- the items awarded while the boss's loot was closed
+local function givePending()
+  local db = Loot.DB()
+  local left = {}
+  for _, g in ipairs(db.give or {}) do
+    if now() - g.t < 2 * 3600 then
+      if giveFromLoot(g.id, g.p) then
+        markGiven(g.id)
+      else
+        left[#left + 1] = g
+      end
+    end
+  end
+  db.give = left
+end
+
 local function onLootOpened()
   if not IsInRaid() or not inRaidInstance() then
     return
   end
+  givePending()
+  local new = {}
   local boss = lastBoss and GetTime() - (lastBossAt or 0) < 900 and lastBoss or UnitName("target") or "?"
   local seen = Loot.DB().lootSeen or {}
   Loot.DB().lootSeen = seen
@@ -1014,6 +1104,7 @@ local function onLootOpened()
       if not seen[key] then
         seen[key] = now()
         holdItem(id, boss)
+        new[#new + 1] = id
       end
     end
   end
@@ -1021,6 +1112,9 @@ local function onLootOpened()
     if now() - t > 12 * 3600 then
       seen[key] = nil
     end
+  end
+  if #new > 0 then
+    ns.LootRolls.PostLoot(boss, new)
   end
   changed()
 end
