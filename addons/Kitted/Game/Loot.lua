@@ -453,8 +453,11 @@ local function announce(s)
   end
   local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   if channel then
-    for _, line in ipairs(ns.Chat.Announce(items)) do
-      pcall(SendChatMessage, line, channel)
+    -- a line every 0.2 s: the server drops a burst of raid chat
+    for i, line in ipairs(ns.Chat.Announce(items)) do
+      C_Timer.After((i - 1) * 0.2, function()
+        pcall(SendChatMessage, line, channel)
+      end)
     end
   end
 end
