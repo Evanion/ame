@@ -116,31 +116,33 @@ describe("LOLA", function()
     assert.is_false(ns.Loot.Usable(1))
   end)
 
-  it("puts the loot master's own roll over the loot window's empty foot, and takes it away when they roll", function()
-    local W, shown, point, strata = ns.LootWindow, nil, nil, nil
+  it("opens every roll window in one place above the loot window, and takes your own away when you roll", function()
+    local W, shown, points, strata = ns.LootWindow, nil, {}, nil
     _G.RandomRoll = function() end
-    W.RollFor({ key = "a", id = 1, closes = 0, from = "Wren" })
-    local f, council = W.rollForFrame, _G.CreateFrame("Frame")
     W.RenderRollFor = function() end
-    function f.Show()
-      shown = true
+    local create = _G.CreateFrame
+    _G.CreateFrame = function(kind, name, ...)
+      local f = create(kind, name, ...)
+      if name == "LOLARollFor" then
+        function f.Show()
+          shown = true
+        end
+        function f.Hide()
+          shown = false
+        end
+        function f.SetPoint(_, ...)
+          points[#points + 1] = { ... }
+        end
+        function f.SetFrameStrata(_, s)
+          strata = s
+        end
+      end
+      return f
     end
-    function f.Hide()
-      shown = false
-    end
-    function f.SetPoint(_, ...)
-      point = { ... }
-    end
-    function f.SetFrameStrata(_, s)
-      strata = s
-    end
-    function council.IsShown()
-      return true
-    end
-    W.councilFrame = council
     W.RollFor({ key = "a", id = 1, closes = 0, from = "Me", own = true })
-    assert.same({ "BOTTOMRIGHT", council, "BOTTOMRIGHT", -19, 92 }, point)
-    assert.equal("DIALOG", strata)
+    assert.same({ "CENTER", 0, 160 }, points[#points])
+    assert.equal("DIALOG", strata) -- the loot window's is HIGH
+    local placed = #points
     W.rollForHandlers.rollMS()
     assert.is_false(shown)
     W.RollFor({ key = "b", id = 1, closes = 0, from = "Me", own = true })
@@ -149,10 +151,9 @@ describe("LOLA", function()
     W.RollForEnded("b")
     assert.is_false(shown)
     W.RollFor({ key = "c", id = 1, closes = 0, from = "Wren" })
-    assert.same({ "CENTER", 0, 160 }, point)
-    assert.equal("HIGH", strata)
     W.rollForHandlers.rollMS()
     assert.is_true(shown) -- a raider's says what they did
+    assert.equal(placed, #points) -- one dragged elsewhere stays there
   end)
 
   it("says what is missing on the three tabs that need LOLA Data, and scores nothing without it", function()
