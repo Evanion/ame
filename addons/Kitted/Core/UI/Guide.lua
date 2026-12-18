@@ -121,6 +121,7 @@ Guide.SECTIONS = {
       "The upgrade is measured against the better of what the raider wears now and what they wore at the week's boss kills, slot by slot: putting on a worse item before the loot is handed out doesn't make it bigger. The council's Checked column says kill gear when that made a difference.",
       "The raid spec is the talent tree a raider had at each boss kill over four weeks, each raid counting the same. Officers can pick it instead on the Log tab.",
       "The council window opens for every officer when items are offered. Officers see each wanter's priority (EP / GP), upgrade, raid spec and the officers' votes. One of them clicks a player's row and presses Award; nothing is given out on its own.",
+      "Nobody wants it? Pick your disenchanter under the items, then Disenchant: they get it to disenchant, for no GP and with no entry in the log. Take it back on the Awards tab to offer it again.",
       "On Award, the loot master's Kitted opens a trade with the winner if they stand close enough, else whispers them to come and trade. Kitted puts every item awarded to them in the trade window.",
       "EP/GP is a log in the officers' Kitted, shared over the guild channel: awards, EP to the raid (the players logged in), decay, raid-spec picks, each with Undo. The game doesn't let addons write officer notes or guild info.",
       "Prices: GP per item type, and items with their own price, set by officers on the Prices tab. Your GP starts at the base GP (100).",

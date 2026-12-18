@@ -681,7 +681,7 @@ function council.disenchanter(p)
 end
 
 function council.disenchant()
-  LootWindow.disenchant, LootWindow.roller, LootWindow.giveTo = true, nil, nil
+  LootWindow.disenchant, LootWindow.roller, LootWindow.giveTo, LootWindow.pickedPlayer = true, nil, nil, nil
   LootWindow.Refresh()
 end
 
@@ -908,6 +908,7 @@ local function councilState()
     more = count > shown and ("%d more"):format(count - shown) or nil,
   }
   c.canOffer = officer
+  c.de = deState(db)
   c.offerOff = #held == 0
   c.offerTip = #held == 0 and "Nothing to offer: Kitted lists the epics you loot from bosses in a raid." or nil
   c.againOff = not (s and s.owner == me)
@@ -934,8 +935,24 @@ local function councilState()
       ),
     }
     c.rows = wantersRows(it)
-    if it.award then
+    -- the disenchanter: for what nobody wants
+    local de = ns.LootRolls.Disenchanter()
+    c.deOff = not officer or it.award ~= nil or not de
+    c.deTip = officer
+        and not de
+        and (db.disenchanter == "" and "Pick who disenchants in Disenchanter, under the items." or ("%s is not in the raid."):format(
+          db.disenchanter
+        ))
+      or nil
+    if it.award and it.award.de then
+      c.sel.info = ("%s \194\183 given to %s to disenchant"):format(slotName(it.id), it.award.p)
+    elseif it.award then
       c.sel.info = ("%s \194\183 given to %s for %d GP"):format(slotName(it.id), it.award.p, it.award.gp)
+    elseif officer and LootWindow.disenchant and de then
+      c.confirm = {
+        id = it.id,
+        text = (" to %s to disenchant? %s"):format(Kit.Color(nameColor(de), de), Kit.Color("dim", "No GP")),
+      }
     elseif officer and LootWindow.pickedPlayer then
       for _, r in ipairs(c.rows) do
         if r.player == LootWindow.pickedPlayer then
@@ -1257,6 +1274,7 @@ end
 
 function council.pickPlayer(player)
   LootWindow.pickedPlayer = LootWindow.pickedPlayer ~= player and player or nil
+  LootWindow.disenchant = nil
   LootWindow.Refresh()
 end
 
@@ -1274,10 +1292,12 @@ end
 
 function council.award()
   local s, it, n = pickedItem()
-  if s and it and LootWindow.pickedPlayer then
+  if s and it and LootWindow.disenchant then
+    Loot.Disenchant(s.id, n, ns.LootRolls.Disenchanter())
+  elseif s and it and LootWindow.pickedPlayer then
     Loot.Award(s.id, n, LootWindow.pickedPlayer)
-    LootWindow.pickedPlayer = nil
   end
+  LootWindow.pickedPlayer, LootWindow.disenchant = nil, nil
 end
 
 function council.offer()
