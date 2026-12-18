@@ -18,6 +18,7 @@ Settings.DEFAULTS = {
   lootAltClick = true, -- Alt-click an item in the bags adds it to the loot (Game/Rolls.lua)
   lootChat = true,
   lootPost = true, -- awards, trades and take-backs in raid chat
+  lootGargul = true, -- rolls open Gargul's window for those who run it, and its rolls open ADA's (Game/Gargul.lua)
 }
 
 local listeners = {}

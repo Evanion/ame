@@ -1214,6 +1214,7 @@ function Loot.Install()
   Comm.Install()
   Loot.DB()
   ns.LootRolls.Install()
+  ns.GargulBridge.Install()
   for _, e in ipairs({
     "GUILD_ROSTER_UPDATE",
     "ENCOUNTER_END",

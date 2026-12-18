@@ -185,7 +185,10 @@ local function rollForState(r)
   local left = r.closes - now()
   local f = {
     id = r.id,
-    sub = slotName(r.id) .. (r.boss and (" \194\183 " .. r.boss) or ""),
+    sub = slotName(r.id)
+      .. (r.boss and (" \194\183 " .. r.boss) or "")
+      .. (r.gargul and (" \194\183 from " .. r.from .. ", with Gargul") or ""),
+    buttons = r.buttons,
     left = clock(left),
     share = r.secs > 0 and math.max(0, left) / r.secs or 0,
     tie = r.tie,
@@ -198,6 +201,10 @@ local function rollForState(r)
     f.note, f.noteColor = "You reserved it: the reserves roll first.", "accent"
   elseif r.others then
     f.note = "Soft reserved: the reserves roll first; if none do, everyone."
+  elseif r.bonus then
+    f.note = "Your bonus roll is not known here: ask the loot master."
+  else
+    f.note = r.note
   end
   return f
 end
@@ -214,7 +221,8 @@ function LootWindow.RenderRollFor()
   LootWindow.rollForRenderer:Render(LootUI.RollFor(rollForState(r)))
 end
 
--- RollFor(r): a roll started (Game/Rolls.lua): r = { key, id, closes, boss, reserved, others, tie, from }
+-- RollFor(r): a roll started (Game/Rolls.lua): r = { key, id, closes, boss, reserved, others, tie, from }; one started
+-- in Gargul (Game/Gargul.lua): { id, closes, from, note, bonus, buttons = { { label, lo, hi } }, gargul = true }
 function LootWindow.RollFor(r)
   if not LootWindow.rollForFrame then
     LootWindow.rollForFrame, LootWindow.rollForRenderer =
@@ -230,8 +238,18 @@ function LootWindow.RollFor(r)
   end
   r.secs = math.max(1, r.closes - now())
   LootWindow.rollFor = r
+  LootWindow.rollForFrame:SetHeight(LootUI.RollForHeight(r.buttons))
   LootWindow.rollForFrame:Show()
   LootWindow.RenderRollFor()
+end
+
+-- RollForStopped(from): the Gargul roll of this loot master closed before its time
+function LootWindow.RollForStopped(from)
+  local r = LootWindow.rollFor
+  if r and r.gargul and r.from == from and r.closes > now() then
+    r.closes = now() - 2
+    LootWindow.RenderRollFor()
+  end
 end
 
 function rollFor.close()
@@ -255,9 +273,18 @@ function rollFor.rollOS()
   rolled("You rolled for off spec.")
 end
 
+-- one of Gargul's buttons: the roll it stands for
+function rollFor.rollAs(i)
+  local b = LootWindow.rollFor.buttons[i]
+  RandomRoll(b.lo, b.hi)
+  rolled(("You rolled %s."):format(b.label))
+end
+
 function rollFor.rollPass()
   local r = LootWindow.rollFor
-  ns.LootRolls.SendPass(r.key, r.from)
+  if not r.gargul then -- Gargul's loot master is not told of a pass
+    ns.LootRolls.SendPass(r.key, r.from)
+  end
   rolled("You passed.")
 end
 
