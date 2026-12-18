@@ -1611,6 +1611,7 @@ COUNCIL_BODY = (
     + offered("Featherstorm Longbow", "epic", 30, "", done="Velise · to trade, 1:58 left")
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">6 more</div>'
     + '<div style="flex: 1"></div>'
+    + '<input type="text" placeholder="Shift-click an item to add it" aria-label="Add an item" style="width: 100%">'
     + '<div style="display: flex; gap: 6px">' + button("Offer all to the raid", "primary") + button("Offer again") + "</div>"
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'

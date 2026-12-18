@@ -96,6 +96,20 @@ Guide.SECTIONS = {
     },
   },
   {
+    "Loot council",
+    {
+      "For guilds that run loot council with EP/GP. /kitted loot opens the council; Kitted shows the Want window when the loot master offers items.",
+      "In a raid, the loot master's Kitted lists the epics they loot from each boss. At the end, Offer all to the raid lists them in a window, and in raid chat for players without Kitted.",
+      "Raiders answer Want or Pass for the items they can use. Without Kitted: !w and the numbers (!w 1 3), or !p.",
+      "Each Want carries the raider's upgrade: points under Kitted's loot scales, which are the same for everyone and can't be changed. Every spec's step from Pre-raid BiS to Raid BiS is 1000 points.",
+      "The raid spec is the talent tree a raider had at each boss kill over four weeks, each raid counting the same. Officers can pick it instead on the Log tab.",
+      "Officers see each wanter's priority (EP / GP), upgrade, raid spec and the officers' votes. One of them picks a player and presses Award; nothing is given out on its own.",
+      "When the winner trades the loot master, Kitted puts the item in the trade window.",
+      "EP/GP is a log in the officers' Kitted, shared over the guild channel: awards, EP to the raid, decay, raid-spec picks, each with Undo. The game doesn't let addons write officer notes or guild info.",
+      "Prices: GP per item type, and items with their own price, set by officers on the Prices tab. Your GP starts at the base GP (100).",
+    },
+  },
+  {
     "Settings",
     {
       "Each thing Kitted adds to the game can be turned off on the Settings tab: tooltip lines, arrows, "
