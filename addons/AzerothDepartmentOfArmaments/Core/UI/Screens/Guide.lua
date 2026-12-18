@@ -149,6 +149,17 @@ Guide.SECTIONS = {
     },
   },
   {
+    "Rolling with Gargul",
+    {
+      "A raid can mix ADA and Gargul: a roll started in one opens the other's roll window too.",
+      "- You start a roll in ADA: raiders with Gargul get its window, with MS and OS. A roll-off opens it for the tied only.",
+      "- The loot master runs Gargul: you get ADA's window, with the buttons the loot master set up in Gargul.",
+      "With both addons on, you get one window: Gargul's. To start rolls from ADA, turn Gargul off first: with it on, the raid's Gargul is not told.",
+      "If ADA says your bonus roll is not known, the loot master's ranges did not reach you: ask for yours and /roll it.",
+      "Only rolls are shared: soft reserves, +1s, awards and the council stay in the loot master's addon. Turn it off in Settings, Loot.",
+    },
+  },
+  {
     "Soft reserves",
     {
       "On softres.it, press Gargul Export and paste the text on the Soft reserves tab. Its CSV works too.",

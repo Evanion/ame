@@ -332,8 +332,13 @@ local function countdown(r)
 end
 
 -- the raiders' ADA shows the roll popup (board "RollFor"); only: the tied, in a roll-off
+-- g: Gargul's window opens for those who run it (Game/Gargul.lua)
 local function shareRoll(r)
-  Comm.Send("R", { k = r.key, id = r.id, s = r.closes - now(), b = r.boss, r = r.reserved, o = r.only }, "RAID")
+  local g = ns.GargulBridge.Ready() or nil
+  Comm.Send("R", { k = r.key, id = r.id, s = r.closes - now(), b = r.boss, r = r.reserved, o = r.only, g = g }, "RAID")
+  if g then
+    ns.GargulBridge.Start(r)
+  end
 end
 
 local function announce(r)
@@ -362,6 +367,9 @@ end
 Comm.On("R", function(v, sender)
   if sender == Loot.Me() or type(v) ~= "table" or not v.id then
     return
+  end
+  if v.g and ns.GargulBridge.Loaded() then
+    return -- they run Gargul too, and its window is open: one is enough
   end
   local me = Loot.Me()
   if type(v.o) == "table" then
@@ -502,6 +510,7 @@ function LootRolls.CloseNow()
   local r = LootRolls.Open()
   if r then
     r.closes = now() - 1
+    ns.GargulBridge.Stop()
     if C_PartyInfo and C_PartyInfo.DoCountdown then
       pcall(C_PartyInfo.DoCountdown, 0)
     end
@@ -588,6 +597,9 @@ function LootRolls.Award(key, player, kind)
   end
   if award.plus then
     db.plus[player] = (db.plus[player] or 0) + 1
+  end
+  if LootRolls.Open() == r then
+    ns.GargulBridge.Stop() -- awarded before its time was up
   end
   r.award = award
   r.closes = math.min(r.closes, now())

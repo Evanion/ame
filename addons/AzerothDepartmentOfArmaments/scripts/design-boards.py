@@ -1562,6 +1562,8 @@ SETTINGS_BODY = (
             setting("Awards, trades and take-backs in raid chat", True, "Rolls and offers are always said."),
             setting("Post the loot in raid chat when you loot a boss", True,
                     "In rolls mode: each item, and who reserved it."),
+            setting("Roll together with Gargul", True,
+                    "Your rolls open its window, and its rolls open ADA's."),
         ],
     )
     + settings_group(
@@ -2086,6 +2088,32 @@ BOARDS["RollFor.dc.html"] = (
     loot_window("ADA · Roll", (), None, ROLLFOR_BODY, "Main spec: /roll · Off spec: /roll 99", "", 360, 190),
 )
 
+# the loot master runs Gargul: its own buttons, three to a row, Pass last
+ROLLFOR_GARGUL_BODY = (
+    '<div style="height: 40px; flex: none; display: flex; align-items: center; gap: 10px">'
+    + icon("epic", 32)
+    + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">'
+    f'<div style="display: flex">{item("Band of Sulfuras", "epic", 0, 0).replace(icon("epic", 0), "")}</div>'
+    f'<div style="font-size: 11px; color: {DIM}">Ring · from Dornhelm Ashby, with Gargul</div></div>'
+    f'<span style="color: {TEXT}">0:14</span></div>'
+    f'<div style="height: 4px; flex: none; background: {CONTROL}"><div style="width: 70%; height: 4px; '
+    f'background: {ACCENT_HEX}"></div></div>'
+    f'<div style="height: 16px; flex: none; color: {DIM}">Melee first, please</div>'
+    '<div style="height: 24px; flex: none; display: flex; gap: 6px">'
+    + button("SR", "primary", 104) + button("MS", "normal", 104) + button("OS", "normal", 104)
+    + "</div>"
+    '<div style="height: 24px; flex: none; display: flex; gap: 6px">'
+    + button("Transmog", "normal", 104) + button("Pass", "normal", 104)
+    + "</div>"
+)
+
+BOARDS["RollForGargul.dc.html"] = (
+    "Loot by rolls: the same window when the loot master runs Gargul, with Gargul's buttons",
+    360,
+    232,
+    loot_window("ADA · Roll", (), None, ROLLFOR_GARGUL_BODY, "The buttons roll for you", "", 360, 232),
+)
+
 BOARDS["Rolls.dc.html"] = (
     "Loot by rolls: soft reserves first, then MS, then OS; fewer +1s first, then the roll",
     W + 200,
@@ -2317,7 +2345,7 @@ ROWS = [
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html"],
     ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html", "Trade.dc.html"],
-    ["Rolls.dc.html", "RollFor.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
+    ["Rolls.dc.html", "RollFor.dc.html", "RollForGargul.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
 ]
 GAP_X, GAP_Y = 80, 140  # the canvas draws each board's title above it
 LAYOUT, _y = {}, 0

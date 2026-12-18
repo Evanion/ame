@@ -15,6 +15,12 @@ if [ -d Libs/LibDeflate/.git ]; then
 else
   git clone -q --depth 1 https://github.com/SafeteeWoW/LibDeflate.git Libs/LibDeflate
 fi
+# LibSerialize (MIT license): Gargul's messages are written with it (Core/Loot/Gargul.lua)
+if [ -d Libs/LibSerialize/.git ]; then
+  git -C Libs/LibSerialize pull -q --ff-only
+else
+  git clone -q --depth 1 https://github.com/rossnichols/LibSerialize.git Libs/LibSerialize
+fi
 # LibStub, CallbackHandler-1.0 and LibDBIcon-1.0 are SVN-only (WowAce): svn if available, otherwise a copy from a
 # sibling addon that embeds them (AME's Libs/, after its own fetch-libs.sh)
 svn_or_copy() {
@@ -31,6 +37,6 @@ svn_or_copy CallbackHandler-1.0 https://repos.wowace.com/wow/callbackhandler/tru
   ../AzerothMercantileExchange/Libs/Ace3/CallbackHandler-1.0
 svn_or_copy LibDBIcon-1.0 https://repos.wowace.com/wow/libdbicon-1-0/trunk/LibDBIcon-1.0 \
   ../AzerothMercantileExchange/Libs/LibDBIcon-1.0
-for lib in LibStub CallbackHandler-1.0 LibDataBroker-1.1 LibDBIcon-1.0 LibDeflate; do
+for lib in LibStub CallbackHandler-1.0 LibDataBroker-1.1 LibDBIcon-1.0 LibDeflate LibSerialize; do
   [ -f "Libs/$lib/$lib.lua" ] && echo "Libs/$lib: ok" || { echo "Libs/$lib: missing (needs svn)" >&2; exit 1; }
 done
