@@ -644,12 +644,15 @@ end
 
 -- ------------------------------------------------------------------------------------------------- trade
 
+-- the bags and the reagent bag (bag 5: herbs, cloth, ore drop there)
+local LAST_BAG = (NUM_BAG_SLOTS or 4) + (NUM_REAGENTBAG_SLOTS or 0)
+
 -- TradeLeft(id) -> the text of the time left to trade an item ("1:42"), from its tooltip in the bags, or nil
 function Loot.TradeLeft(id)
   if not (C_Container and C_TooltipInfo and C_TooltipInfo.GetBagItem) then
     return nil
   end
-  for bag = 0, NUM_BAG_SLOTS do
+  for bag = 0, LAST_BAG do
     for slot = 1, C_Container.GetContainerNumSlots(bag) do
       if C_Container.GetContainerItemID(bag, slot) == id then
         local data = C_TooltipInfo.GetBagItem(bag, slot)
@@ -667,7 +670,7 @@ function Loot.TradeLeft(id)
 end
 
 local function bagSlotOf(id, watch)
-  for bag = 0, NUM_BAG_SLOTS do
+  for bag = 0, LAST_BAG do
     for slot = 1, C_Container.GetContainerNumSlots(bag) do
       if C_Container.GetContainerItemID(bag, slot) == id then
         local used = false

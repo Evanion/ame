@@ -30,7 +30,7 @@ read_globals = {
   "GetServerTime", "Ambiguate", "C_ChatInfo", "C_GuildInfo", "GetNumGuildMembers", "GetGuildRosterInfo",
   "GuildControlGetNumRanks", "GuildControlGetRankName", "GetRaidRosterInfo", "UnitIsGroupLeader", "IsInGroup",
   "IsInGuild", "IsInInstance", "GetInstanceInfo", "GetNumLootItems", "GetLootSlotInfo", "ClickTradeButton",
-  "SendChatMessage", "GetRealZoneText", "GetGuildInfo", "ClearCursor",
+  "SendChatMessage", "GetRealZoneText", "GetGuildInfo", "ClearCursor", "NUM_REAGENTBAG_SLOTS",
 }
 
 -- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table
