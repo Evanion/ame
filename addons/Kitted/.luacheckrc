@@ -32,3 +32,13 @@ read_globals = {
 globals = { "SLASH_KITTED1", "Kitted", "KittedDB", "KittedData", "SlashCmdList.KITTED", "_G" }
 
 files["spec/**"] = { std = "+busted" }
+
+-- the in-game test addon (not packaged): its own globals and the guild API it tests
+files["scripts/KittedProbe/**"] = {
+  globals = { "KittedProbeDB", "SLASH_KITTEDPROBE1", "SlashCmdList.KITTEDPROBE" },
+  read_globals = {
+    "C_GuildInfo", "GuildRoster", "GetNumGuildMembers", "GetGuildRosterInfo", "CanEditOfficerNote", "CanEditGuildInfo",
+    "GuildRosterSetOfficerNote", "IsInGuild", "SetGuildInfoText", "GetGuildInfoText", "IsInInstance",
+    "UnitAffectingCombat", "C_ChatInfo", "IsInGroup",
+  },
+}
