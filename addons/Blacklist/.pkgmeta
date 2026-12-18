@@ -1,0 +1,11 @@
+package-as: Blacklist
+
+ignore:
+  - docs
+  - spec
+  - scripts
+  - .busted
+  - .luacheckrc
+  - .stylua.toml
+  - commitlint.config.mjs
+  - README.md
