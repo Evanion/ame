@@ -8,6 +8,7 @@
 --                    and out, in an instance and out? Type "!w probe" to test.
 --   /kprobe addon    sends a test addon message to the guild, the group and yourself: does it arrive?
 --   /kprobe restore  puts your officer note and the guild info back from the saved copy, if a test was cut off.
+--   /kprobe note public  the same on your public note.
 --   /kprobe info plain  the same with a plain word on the same line, no brackets or new line.
 --   /kprobe api     lists which guild functions this client has.
 --   /kprobe report   prints every result. They are saved in KittedProbeDB (WTF\...\SavedVariables).
@@ -53,11 +54,16 @@ local function roster()
   end
 end
 
+local notePublic = false -- /kprobe note public: test the public note instead
+
 -- me() -> the player's roster index, GUID and officer note: matched by GUID, else by name with or without realm
 local function me()
   local name, myGuid = UnitName("player"), UnitGUID("player")
   for i = 1, (GetNumGuildMembers() or 0) do
-    local n, _, _, _, _, _, _, officerNote, _, _, _, _, _, _, _, _, guid = GetGuildRosterInfo(i)
+    local n, _, _, _, _, _, publicNote, officerNote, _, _, _, _, _, _, _, _, guid = GetGuildRosterInfo(i)
+    if notePublic then
+      officerNote = publicNote
+    end
     local short = n and n:match("^([^%- ]+)")
     if (guid and guid == myGuid) or n == name or short == name then
       return i, guid or myGuid, officerNote or ""
@@ -94,13 +100,22 @@ end
 
 -- setNote(index, guid, text) -> ok, how: the old roster call, or C_GuildInfo.SetNote(guid, text, isPublic)
 local function setNote(index, guid, text)
-  if GuildRosterSetOfficerNote then
-    local ok, err = pcall(GuildRosterSetOfficerNote, index, text)
-    return ok, "GuildRosterSetOfficerNote" .. (ok and "" or (": " .. tostring(err)))
+  local old = notePublic and GuildRosterSetPublicNote or GuildRosterSetOfficerNote
+  if old then
+    local ok, err = pcall(old, index, text)
+    return ok, "the roster call" .. (ok and "" or (": " .. tostring(err)))
   end
   if C_GuildInfo and C_GuildInfo.SetNote then
-    local ok, err = pcall(C_GuildInfo.SetNote, guid, text, false)
-    return ok, "C_GuildInfo.SetNote" .. (ok and "" or (": " .. tostring(err)))
+    local r = { pcall(C_GuildInfo.SetNote, guid, text, notePublic) }
+    local back = {}
+    for i = 2, #r do
+      back[#back + 1] = tostring(r[i])
+    end
+    return r[1],
+      ("C_GuildInfo.SetNote(guid, text, %s) returned %s"):format(
+        tostring(notePublic),
+        #back > 0 and table.concat(back, ", ") or "nothing"
+      )
   end
   return false, "no function to set an officer note"
 end
@@ -131,14 +146,19 @@ local function noteRestore(index, guid)
     local _, _, note = me()
     return note == (db().noteBackup or "")
   end, function(ok)
-    result("officer note restored", ok, ok and "your note is as it was" or "type /kprobe restore")
+    result(
+      (notePublic and "public" or "officer") .. " note restored",
+      ok,
+      ok and "your note is as it was" or "type /kprobe restore"
+    )
     if ok then
       db().noteBackup = nil
     end
   end)
 end
 
-local function noteStart()
+local function noteStart(variant)
+  notePublic = variant == "public"
   if not IsInGuild() then
     return result("officer note", false, "not in a guild")
   end
@@ -161,7 +181,7 @@ local function noteStart()
     return now == test
   end, function(found, secs)
     result(
-      "officer note",
+      notePublic and "public note" or "officer note",
       found,
       found and ("wrote and read back %s after %ds, via %s"):format(test, secs, how)
         or ("not read back after %ds, via %s"):format(secs, how)
@@ -333,12 +353,19 @@ end
 -- events ----------------------------------------------------------------------------------------------------------
 
 frame:RegisterEvent("CHAT_MSG_ADDON")
+frame:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+frame:RegisterEvent("ADDON_ACTION_BLOCKED")
 for _, e in ipairs(CHAT) do
   frame:RegisterEvent(e)
 end
 frame:SetScript("OnEvent", function(_, event, ...)
   if event == "CHAT_MSG_ADDON" then
     onAddon(...)
+  elseif event == "ADDON_ACTION_FORBIDDEN" or event == "ADDON_ACTION_BLOCKED" then
+    local addon, func = ...
+    if addon == "KittedProbe" then
+      result("blocked call", false, ("%s: %s"):format(event, tostring(func)))
+    end
   else
     onChat(event, ...)
   end
@@ -368,7 +395,7 @@ SlashCmdList.KITTEDPROBE = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")
   local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
   if cmd == "note" then
-    noteStart()
+    noteStart(arg)
   elseif cmd == "info" then
     infoStart(arg)
   elseif cmd == "chat" then
