@@ -31,12 +31,12 @@ local T = {
     accent = "#4fb477", -- "Owned", the Guide's bullets
     up = "#5fd068", -- better
     down = "#e0584a", -- worse
-    -- the game's item quality colours
+    -- item quality where LOLA draws the name; rare and epic are lighter than the game's, to read on dark
     q0 = "#9d9d9d",
     q1 = "#ffffff",
     q2 = "#1eff00",
-    q3 = "#0070dd",
-    q4 = "#a335ee",
+    q3 = "#3d9bff",
+    q4 = "#b866ff",
     q5 = "#ff8000",
     slotEmpty = "#151515", -- an empty slot
     slotLine = "#2c2c2c",

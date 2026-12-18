@@ -15,6 +15,18 @@ Lines.COLOR = {
   heading = "ffd100",
 }
 
+-- Link(link) -> the link with rare and epic in LOLA's lighter colours (Core/UI/Tokens.lua q3, q4), as the game
+-- writes them in either of its ways; other qualities as they are
+function Lines.Link(link)
+  return (
+    link
+      :gsub("^|cff0070dd", "|cff3d9bff")
+      :gsub("^|cffa335ee", "|cffb866ff")
+      :gsub("^|cnIQ3:", "|cff3d9bff")
+      :gsub("^|cnIQ4:", "|cffb866ff")
+  )
+end
+
 local function color(hex, text)
   return "|cff" .. hex .. text .. "|r"
 end

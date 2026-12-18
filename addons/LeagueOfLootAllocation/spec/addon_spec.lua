@@ -75,6 +75,67 @@ describe("LOLA", function()
     assert.truthy(wow.said[1]:find("Roll cards on.", 1, true))
     assert.equal(1, opened)
   end)
+
+  it("says what is missing on the three tabs that need LOLA Data, and scores nothing without it", function()
+    _G.LOLA_Data, ns.GearScoreLive = nil, nil
+    for _, tab in ipairs({ "bis", "compare", "scales" }) do
+      ns.Window.tab = tab
+      local tree = ns.Window.Tree()
+      assert.same({}, ns.Layout.Validate(tree))
+      assert.equal("nodata", tree.children[3].children[1].id)
+      assert.equal("LOLA Data: not installed", tree.children[4].props.right)
+    end
+    for _, tab in ipairs({ "guide", "settings" }) do
+      ns.Window.tab = tab
+      assert.are_not.equal("nodata", ns.Window.Tree().children[3].children[1].id)
+    end
+    assert.is_false(ns.State.Evaluate(1))
+    assert.is_false(ns.Bags.IsUpgrade(1))
+  end)
+end)
+
+describe("Settings", function()
+  it("turns the roll cards on and off with the cards' own switch", function()
+    local ns = {}
+    assert(loadfile("Core/Settings.lua"))("LOLA", ns)
+    local on, heard = true, {}
+    _G.LOLA_DB = {}
+    ns.Settings.OnChange(function(key, value)
+      heard[#heard + 1] = key .. "=" .. tostring(value)
+    end)
+    assert.is_true(ns.Settings.Get("rollCards"))
+    ns.Settings.Bind("rollCards", function()
+      return on
+    end, function(value)
+      on = value
+    end)
+    ns.Settings.Set("rollCards", false)
+    assert.is_false(on)
+    assert.is_false(ns.Settings.Get("rollCards"))
+    assert.same({ "rollCards=false" }, heard)
+    assert.is_nil(_G.LOLA_DB.settings and _G.LOLA_DB.settings.rollCards) -- kept in LOLA_DB.groupLoot.off alone
+  end)
+end)
+
+describe("item names", function()
+  it("are rare and epic in the same lighter colours on the cards, in the window and in LOLA's tooltip lines", function()
+    local addon = {}
+    for _, file in ipairs({ "GroupLoot/Log.lua", "GroupLoot/UI/Tokens.lua", "Core/UI/Tokens.lua", "Core/Lines.lua" }) do
+      assert(loadfile(file))("LOLA", addon)
+    end
+    for q = 0, 5 do
+      assert.equal(addon.GroupLoot.Tokens.quality[q], addon.Tokens.color["q" .. q])
+    end
+    local rest = "|Hitem:1|h[X]|h|r"
+    for q, codes in pairs({ [3] = { "|cff0070dd", "|cnIQ3:" }, [4] = { "|cffa335ee", "|cnIQ4:" } }) do
+      local want = "|cff" .. addon.Tokens.color["q" .. q]:sub(2) .. rest
+      for _, code in ipairs(codes) do
+        assert.equal(want, addon.Lines.Link(code .. rest))
+      end
+    end
+    assert.equal("|cff1eff00" .. rest, addon.Lines.Link("|cff1eff00" .. rest))
+    assert.equal("item 5", addon.Lines.Link("item 5"))
+  end)
 end)
 
 describe("the addon's files", function()

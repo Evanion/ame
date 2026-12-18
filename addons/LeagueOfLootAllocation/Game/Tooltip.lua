@@ -10,7 +10,7 @@ local function rgb(hex)
 end
 
 local function linkOf(item)
-  return item.link or select(2, C_Item.GetItemInfo(item.id)) or ("item " .. item.id)
+  return ns.Lines.Link(item.link or select(2, C_Item.GetItemInfo(item.id)) or ("item " .. item.id))
 end
 
 local function setName(setId)

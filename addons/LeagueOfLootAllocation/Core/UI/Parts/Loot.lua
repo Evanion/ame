@@ -99,7 +99,14 @@ Layout.Compose("countdown", {
   end,
 })
 
--- a row of the panel: a label on the left, its control on the right
+local HAND_W = 232 -- the panel's width inside its padding
+
+local function handHeight(r)
+  return r.wide and 16 + 6 + 24 or 24
+end
+
+-- a row of the panel: a label on the left, its control on the right; wide: the label on its own line, over a control
+-- as wide as the panel
 local function handRow(id, r)
   if r.countdown then
     return { id = id, type = "countdown", props = r.countdown }
@@ -117,9 +124,14 @@ local function handRow(id, r)
       kids[3] = text(id .. ".s", f.suffix, nil, { color = "dim" })
     end
   elseif r.dropdown then
-    local props = { w = 120 }
+    local props = { w = r.wide and HAND_W or 120 }
     for k, v in pairs(r.dropdown) do
       props[k] = v
+    end
+    if r.wide then
+      kids[1].meta = { h = 16 }
+      kids[2] = { id = id .. ".f", type = "dropdown", props = props, meta = { h = 24 } }
+      return { id = id, type = "column", props = { gap = 6 }, meta = { h = handHeight(r) }, children = kids }
     end
     kids[2] = { id = id .. ".f", type = "dropdown", props = props, meta = { w = props.w } }
   end
@@ -139,9 +151,10 @@ Layout.Compose("handout", {
   props = { rows = "table?", main = "table", lesser = "table" },
   build = function(p, id)
     local rows = p.rows or {}
-    local kids = {}
+    local kids, rowsH = {}, 0
     for i, r in ipairs(rows) do
       kids[i] = handRow(id .. ".row" .. i, r)
+      rowsH = rowsH + handHeight(r) + 6
     end
     if #rows > 0 then
       kids[#kids + 1] =
@@ -158,7 +171,7 @@ Layout.Compose("handout", {
       type = "box",
       props = { fill = "panel", line = "line", layout = "column", gap = 6, padX = 8, padY = 8 },
       -- pad, main, gap, the two, edges; each row and its gap; the rule and its gap
-      meta = { h = 16 + 24 + 6 + 24 + 2 + #rows * 30 + (#rows > 0 and 7 or 0) },
+      meta = { h = 16 + 24 + 6 + 24 + 2 + rowsH + (#rows > 0 and 7 or 0) },
       children = kids,
     }
   end,
