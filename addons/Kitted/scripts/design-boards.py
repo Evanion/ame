@@ -1825,8 +1825,10 @@ BOARDS["Trade.dc.html"] = (
     f'<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; line-height: 16px; color: {SOFT}; '
     'font-size: 12px">'
     f'<div style="font-weight: 600; color: {HEADING}">Under the game\'s trade window</div>'
-    "<div>When the winner opens a trade, Kitted puts in every item awarded to them, as if you right-clicked each "
-    "in your bags. An item the game does not take stays on the strip: a click puts it in.</div>"
+    "<div>On Award, Kitted opens a trade with the winner when they stand close enough; else it whispers them to "
+    "come and trade.</div>"
+    "<div>In the trade, Kitted puts in every item awarded to them, as if you right-clicked each in your bags. An "
+    "item the game does not take stays on the strip: a click puts it in.</div>"
     "<div>The strip shows while awarded items are left for this player, and closes with the trade.</div>"
     "</div></div>",
 )
