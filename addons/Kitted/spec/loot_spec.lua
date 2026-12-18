@@ -326,6 +326,38 @@ describe("LootUI", function()
     assert.same({}, Layout.Validate(LootUI.Council(c)))
   end)
 
+  it("lays out the hand-out panel, the Rolls tab and the raiders' roll window", function()
+    local c = {}
+    for k, v in pairs(base) do
+      c[k] = v
+    end
+    c.tab, c.closes, c.closesShare, c.empty = "council", "1:12", 0.8, "Nothing picked."
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+    c.tab, c.mode = "rolls", "rolls"
+    c.rolls = {
+      time = "20",
+      de = { label = "Pick a player", options = { { key = "", label = "Nobody" } }, selected = "" },
+      left = c.left,
+      startOff = true,
+      sel = { id = 278208, info = "Trinket" },
+      rows = {
+        { player = "Ann", color = "text", sr = true, roll = "MS 64", plus = 0, note = "tie" },
+        { player = "Bob", color = "text", roll = "Passed", plus = 0, dim = true },
+      },
+      tie = { text = "Ann and Bob tie at MS 64, with no +1s." },
+      give = { options = { { key = "Ann", label = "Ann" } } },
+      openOff = false,
+    }
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+    c.rolls.tie, c.rolls.confirm = nil, { id = 278208, text = " to Ann?" }
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+    local f =
+      { id = 278208, sub = "Trinket", left = "0:14", share = 0.7, note = "You reserved it.", noteColor = "accent" }
+    assert.same({}, Layout.Validate(LootUI.RollFor(f)))
+    f.rolled = "You passed."
+    assert.same({}, Layout.Validate(LootUI.RollFor(f)))
+  end)
+
   it("lays out prices and the log", function()
     local c = {}
     for k, v in pairs(base) do

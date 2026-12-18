@@ -379,7 +379,7 @@ local function rollsState(db)
     end
   end
   local kept, more = capped(groups, count)
-  r.left = { title = ("In your bags \194\183 %d items"):format(count), groups = kept, more = more }
+  r.left = { title = ("To hand out \194\183 %d items"):format(count), groups = kept, more = more }
   local open = LR.Open()
   r.startOff = not pickedHeld or open ~= nil
   r.startTip = open and "One roll at a time: close this one first." or nil
@@ -903,7 +903,7 @@ local function councilState()
   end
   c.left = {
     title = s and s.owner ~= me and ("Offered by %s \194\183 %d items"):format(s.owner, count)
-      or ("In your bags \194\183 %d items"):format(count),
+      or ("To hand out \194\183 %d items"):format(count),
     groups = kept,
     more = count > shown and ("%d more"):format(count - shown) or nil,
   }
@@ -912,7 +912,8 @@ local function councilState()
   c.offerTip = #held == 0 and "Nothing to offer: Kitted lists the epics you loot from bosses in a raid." or nil
   c.againOff = not (s and s.owner == me)
   if s and s.owner == me and s.closes > now() then
-    c.closes = Kit.Color("text", clock(s.closes - now()))
+    c.closes = clock(s.closes - now())
+    c.closesShare = (s.closes - now()) / math.max(1, s.closes - s.t)
   end
   local _, it = pickedItem()
   if it then
