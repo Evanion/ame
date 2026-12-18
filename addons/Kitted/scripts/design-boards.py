@@ -1565,7 +1565,7 @@ def boss_head(name):
     return f'<div style="height: 16px; margin-top: 2px; font-size: 11px; color: {DIM}">{name}</div>'
 
 
-def wanter(name, cls, spec, share, ep, gp, delta, replaces, rq, src, picked=False):
+def wanter(name, cls, spec, share, ep, gp, delta, replaces, rq, src, picked=False, votes=0, mine=False):
     pr = ep / gp
     src_color = {"report": DIM, "inspected": DIM, "no report": DOWN, "differs": DOWN}[src]
     src = {"report": "their Kitted", "inspected": "inspected", "no report": "no report", "differs": "differs"}[src]
@@ -1578,13 +1578,25 @@ def wanter(name, cls, spec, share, ep, gp, delta, replaces, rq, src, picked=Fals
         + cell(54, f"+{delta}" if delta is not None else "—", UP if delta else DIM, "right")
         + cell(0, item(replaces, rq, 14, 4) if replaces else "nothing", grow=True)
         + cell(80, src, src_color)
+        + cell(
+            104,
+            f'<span style="color: {TEXT if votes else DIM}">{votes or "—"}</span>&nbsp;'
+            + (
+                f'<span style="height: 18px; padding: 0 6px; line-height: 18px; color: {WHITE}; background: {PRIMARY}; '
+                f'border: 1px solid {ACCENT_HEX}">Your vote</span>'
+                if mine
+                else f'<span style="height: 18px; padding: 0 6px; line-height: 18px; color: {SOFT}; '
+                f'background: {CONTROL}; border: 1px solid {CONTROL_LINE}">Vote</span>'
+            ),
+            align="right",
+        )
         + "</div>"
     )
 
 
 COUNCIL_HEAD = (
     cell(108, "Player") + cell(130, "Raid spec") + cell(112, "Priority (EP / GP)") + cell(54, "Upgrade", align="right")
-    + cell(0, "Replaces", grow=True) + cell(80, "Checked")
+    + cell(0, "Replaces", grow=True) + cell(80, "Checked") + cell(104, "Votes", align="right")
 )
 
 COUNCIL_BODY = (
@@ -1603,12 +1615,13 @@ COUNCIL_BODY = (
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
     f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
-    f'<span style="color: {DIM}">Trinket · 50 GP · 4 want it, 11 passed, 3 have not answered</span></div>'
+    f'<span style="color: {DIM}">Trinket · 50 GP · 4 want it, 11 passed, 3 have not answered · '
+    f'3 of 4 officers voted</span></div>'
     + table(
         COUNCIL_HEAD,
         [
-            wanter("Thistlewren", "DRUID", "Restoration", "11 of 11", 1250, 430, 64, "Royal Seal of Eldre'Thalas", "rare", "report", True),
-            wanter("Brannoc", "PRIEST", "Holy", "7 of 10", 980, 310, 41, "Briarwood Reed", "rare", "report"),
+            wanter("Thistlewren", "DRUID", "Restoration", "11 of 11", 1250, 430, 64, "Royal Seal of Eldre'Thalas", "rare", "report", True, 2, True),
+            wanter("Brannoc", "PRIEST", "Holy", "7 of 10", 980, 310, 41, "Briarwood Reed", "rare", "report", votes=1),
             wanter("Velise", "SHAMAN", "Restoration", "9 of 9", 1105, 520, 38, "Second Wind", "rare", "inspected"),
             wanter("Orwyn", "PALADIN", "Holy", "3 of 8", 860, 240, None, None, None, "no report"),
         ],
@@ -1617,18 +1630,18 @@ COUNCIL_BODY = (
     f'padding: 0 10px; background: {PANEL}; border: 1px solid {ACCENT_HEX}">'
     f'<span style="flex: 1; color: {TEXT}">Give {item("Seed of Eternity", "epic", 14, 4)} to '
     f'<span style="color: {CLASS["DRUID"]}">Thistlewren</span> for <span style="color: {HEADING}">50 GP</span>? '
-    f'<span style="color: {DIM}">&nbsp;Priority 2.91 → 2.62</span></span>'
+    f'<span style="color: {DIM}">&nbsp;Votes: you, Maelis · Priority 2.91 → 2.62</span></span>'
     + button("Award", "primary", 80) + button("Cancel", "normal", 70)
     + "</div></div></div>"
 )
 
 BOARDS["Council.dc.html"] = (
-    "Loot council: who wants each item, their priority and upgrade; an officer awards it",
-    W + 80,
+    "Loot council: who wants each item, their priority, upgrade and officers' votes; an officer awards it",
+    W + 200,
     H,
     loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Council", COUNCIL_BODY,
                 "Upgrade in loot points (Raid BiS from Pre-raid BiS = 1000) · loot scales v3",
-                "EP/GP log: 214 entries, in step with 2 officers", W + 80, H),
+                "EP/GP log: 214 entries, in step with 2 officers", W + 200, H),
 )
 
 
@@ -1716,7 +1729,7 @@ LAYOUT = {
     "Enchant.dc.html": (3680, 0),
     "Want.dc.html": (0, 2420),
     "Council.dc.html": (640, 2420),
-    "Prices.dc.html": (1640, 2420),
+    "Prices.dc.html": (1760, 2420),
 }
 
 os.makedirs(OUT, exist_ok=True)
