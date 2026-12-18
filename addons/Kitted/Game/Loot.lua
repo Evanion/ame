@@ -282,8 +282,13 @@ function Loot.Report(id)
   }
 end
 
--- Usable(id) -> false when the player cannot use the item (then it is not shown to them), else true
+-- Usable(id) -> false when the player cannot wear the item (then it is not shown to them), else true; items that
+-- are not worn are shown to everyone
 function Loot.Usable(id)
+  local equip = C_Item.GetItemInfoInstant and select(4, C_Item.GetItemInfoInstant(id))
+  if not equip or equip == "" or equip == "INVTYPE_NON_EQUIP_IGNORE" then
+    return true -- a pattern, a bag, a token: everyone may want it, Kitted has no score for it
+  end
   local ok, result = pcall(ns.State.Evaluate, id)
   return not ok or result ~= false
 end
