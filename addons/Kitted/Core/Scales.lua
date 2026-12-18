@@ -41,6 +41,23 @@ Scales.DEFAULTS = {
   [3] = '( Pawn: v1: "Kitted Bear (survival)": Stamina=1, Agility=0.8, Armor=0.12, BonusArmor=0.05, '
     .. "DefenseRating=1.2, DodgeRating=0.6, ExpertiseRating=5, HitRating=4, Strength=0.25, Ap=0.1, FeralAp=0.1, "
     .. "CritRating=1.4, HasteRating=1 )",
+  -- Kitted's estimates for the specs WoWSims has no weights for, Forever phase 1, in the spec's main stat; hit, crit
+  -- and haste per 1% in the range WoWSims gives the other casters and healers (hit about 11, crit 6 to 7, haste 10).
+  [6] = '( Pawn: v1: "Kitted Mage": SpellDamage=1, FireSpellDamage=0.4, FrostSpellDamage=0.4, '
+    .. "ArcaneSpellDamage=0.3, SpellHitRating=11.5, SpellCritRating=7, SpellHasteRating=10, Intellect=0.25, "
+    .. "Spirit=0.05, Mp5=0.1, Stamina=0.05 )",
+  -- Holy paladin: intellect and crit feed Illumination's mana back
+  [7] = '( Pawn: v1: "Kitted Holy Paladin": Healing=1, Intellect=0.6, SpellCritRating=10, SpellHasteRating=8, '
+    .. "Mp5=0.9, Spirit=0.15, Stamina=0.1 )",
+  -- Protection paladin, survival first, in stamina, as Kitted's Bear; then threat (spell damage, Holy, hit)
+  [8] = '( Pawn: v1: "Kitted Protection Paladin": Stamina=1, Agility=0.4, Strength=0.3, Armor=0.1, '
+    .. "BonusArmor=0.1, DefenseRating=1.2, DodgeRating=0.8, ParryRating=0.7, BlockRating=0.4, BlockValue=0.3, "
+    .. "SpellDamage=0.4, HolySpellDamage=0.4, ExpertiseRating=4, HitRating=4, Intellect=0.1 )",
+  [14] = '( Pawn: v1: "Kitted Restoration Shaman": Healing=1, Intellect=0.4, Mp5=1, SpellCritRating=7, '
+    .. "SpellHasteRating=9, Spirit=0.25, Stamina=0.1 )",
+  [15] = '( Pawn: v1: "Kitted Warlock": SpellDamage=1, ShadowSpellDamage=0.8, FireSpellDamage=0.2, '
+    .. "SpellHitRating=11.5, SpellCritRating=6, SpellHasteRating=10, Intellect=0.2, Stamina=0.1, Spirit=0.02, "
+    .. "Mp5=0.05 )",
   -- the developer's Restoration druid scale for Forever phase 1
   [4] = '( Pawn: v1: "Resto Druid Forever P1": Healing=1, Spirit=1.4, SpellCritRating=12, SpellHasteRating=10, '
     .. "HasteRating=10, Mp5=0.9, Intellect=0.45, Stamina=0.2 )",
