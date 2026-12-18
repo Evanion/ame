@@ -89,6 +89,26 @@ describe("Gear.Compare", function()
     )
   end)
 
+  it("values a tier piece by the bonus it unlocks: the 4th the 4-piece, the 5th the 5-piece, the 6th none", function()
+    local bonuses = { [200] = { [2] = { strength = 10 }, [4] = { strength = 30 }, [5] = { strength = 80 } } }
+    local slots =
+      { "INVTYPE_HEAD", "INVTYPE_SHOULDER", "INVTYPE_CHEST", "INVTYPE_HAND", "INVTYPE_LEGS", "INVTYPE_FEET" }
+    local slotIds = { 1, 3, 5, 10, 7, 8 }
+    local function wearing(n)
+      local gear = {}
+      for i = 1, 6 do
+        gear[slotIds[i]] = item(10 + i, slots[i], { strength = 5 }, i <= n and { setId = 200 } or nil)
+      end
+      return gear
+    end
+    local function adding(n) -- the (n+1)th piece, in place of a piece that is not of the set
+      return ns.Gear.Compare(scale, wearing(n), item(20 + n, slots[n + 1], { strength = 5 }, { setId = 200 }), bonuses)
+    end
+    assert.equals(30, adding(3).delta)
+    assert.equals(80, adding(4).delta)
+    assert.equals(0, adding(5).delta)
+  end)
+
   it("refuses an item that has no slot", function()
     assert.is_nil(ns.Gear.Compare(scale, {}, item(1, "INVTYPE_BAG")))
   end)
