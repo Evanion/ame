@@ -1557,8 +1557,10 @@ SETTINGS_BODY = (
         "Loot",
         [
             setting("Alt-click an item in your bags to add it to the loot", True,
-                    "While you lead the raid, are its loot master or sit on the loot council."),
+                    "Leader, assistant, loot master or the council."),
             setting("Awards, trades and take-backs in raid chat", True, "Rolls and offers are always said."),
+            setting("Post the loot in raid chat when you loot a boss", True,
+                    "In rolls mode: each item, and who reserved it."),
         ],
     )
     + settings_group(
@@ -1981,7 +1983,7 @@ ROLLS_BODY = (
     + roll_item("Band of Sulfuras", "epic", "Not rolled yet")
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">2 more</div>'
     + '<div style="flex: 1"></div>'
-    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">Alt-click an item in your bags to add it</div>'
+    + f'<div style="height: 16px; font-size: 11px; color: {DIM}">Alt-click an item in your bags to add and pick it</div>'
     + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
     f'<span style="flex: 1; color: {DIM}">Roll time</span>'
     '<input type="text" aria-label="Roll time" value="20" style="width: 40px; text-align: right">'
@@ -1993,26 +1995,49 @@ ROLLS_BODY = (
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
     f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
-    f'<span style="flex: 1; color: {DIM}">Trinket · soft reserved by 2: only they roll for it · 5 rolled</span>'
-    + button("Disenchant") + "</div>"
+    f'<span style="flex: 1; color: {DIM}">Trinket · soft reserved by 2: they roll first · 6 rolled</span>'
+    + button("Open to all") + dropdown("Give to", 90) + button("Disenchant") + "</div>"
     + table(
         cell(130, "Player") + cell(70, "Reserve") + cell(90, "Roll") + cell(40, "+1", align="right")
         + cell(0, "", grow=True),
         [
-            roller("Brannoc", "PRIEST", True, "MS 64", 0, picked=True),
-            roller("Orwyn", "PALADIN", True, "MS 31", 1),
+            roller("Brannoc", "PRIEST", True, "MS 64", 0, "tie"),
+            roller("Orwyn", "PALADIN", True, "MS 64", 0, "tie"),
             roller("Velise", "SHAMAN", False, "MS 97", 2, "not reserved: the reserves roll first", dim=True),
             roller("Kaelith", "MAGE", False, "OS 88", 0, "not reserved", dim=True),
             roller("Thistlewren", "DRUID", False, "MS 12", 0, "rolled twice: the first roll counts", dim=True),
+            roller("Selka", "ROGUE", False, "Passed", 0, "", dim=True),
         ],
     )
     + f'<div style="height: 40px; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
     f'padding: 0 10px; background: {PANEL}; border: 1px solid {ACCENT_HEX}">'
-    f'<span style="flex: 1; color: {TEXT}">Give {item("Seed of Eternity", "epic", 14, 4)} to '
-    f'<span style="color: {CLASS["PRIEST"]}">Brannoc</span>? '
-    f'<span style="color: {DIM}">&nbsp;Soft reserve, MS 64 · a reserve adds no +1</span></span>'
-    + button("Award", "primary", 80) + button("Cancel", "normal", 70)
+    f'<span style="flex: 1; color: {TEXT}"><span style="color: {CLASS["PRIEST"]}">Brannoc</span> and '
+    f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span> tie at MS 64, with no +1s. '
+    f'<span style="color: {DIM}">&nbsp;Pick one, or let only them roll again.</span></span>'
+    + button("Roll off the tie", "primary")
     + "</div></div></div>"
+)
+
+ROLLFOR_BODY = (
+    '<div style="height: 40px; flex: none; display: flex; align-items: center; gap: 10px">'
+    + icon("epic", 32)
+    + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">'
+    f'<div style="display: flex">{item("Seed of Eternity", "epic", 0, 0).replace(icon("epic", 0), "")}</div>'
+    f'<div style="font-size: 11px; color: {DIM}">Trinket · Anara Chillwind</div></div>'
+    f'<span style="color: {TEXT}">0:14</span></div>'
+    f'<div style="height: 4px; flex: none; background: {CONTROL}"><div style="width: 70%; height: 4px; '
+    f'background: {ACCENT_HEX}"></div></div>'
+    f'<div style="height: 16px; flex: none; color: {ACCENT_HEX}">You reserved it: the reserves roll first.</div>'
+    '<div style="height: 24px; flex: none; display: flex; gap: 6px">'
+    + button("Main spec", "primary", 104) + button("Off spec", "normal", 104) + button("Pass", "normal", 104)
+    + "</div>"
+)
+
+BOARDS["RollFor.dc.html"] = (
+    "Loot by rolls: what a raider with Kitted sees when a roll starts; the buttons roll for them",
+    360,
+    190,
+    loot_window("Kitted · Roll", (), None, ROLLFOR_BODY, "Main spec: /roll · Off spec: /roll 99", "", 360, 190),
 )
 
 BOARDS["Rolls.dc.html"] = (
@@ -2091,7 +2116,8 @@ def plus_row(who, cls, n):
     return (
         f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}">'
         + cell(0, f'<span style="color: {CLASS[cls]}">{who}</span>', grow=True)
-        + cell(40, f"+{n}", TEXT, "right")
+        + cell(30, f"+{n}", TEXT, "right")
+        + f'<span style="display: flex; gap: 4px">{button("−", "normal", 22, 20)}{button("+", "normal", 22, 20)}</span>'
         + "</div>"
     )
 
@@ -2127,11 +2153,12 @@ AWARDS_BODY = (
     + "</div>"
     '<div style="width: 200px; flex: none; display: flex; flex-direction: column; gap: 6px">'
     + table(
-        cell(0, "+1s", grow=True) + cell(40, "", align="right"),
+        cell(0, "+1s", grow=True) + cell(30, "", align="right") + cell(48, ""),
         [
             plus_row("Velise", "SHAMAN", 2),
             plus_row("Dornhelm", "WARRIOR", 1),
             plus_row("Orwyn", "PALADIN", 1),
+            plus_row("Kaelith", "MAGE", 0),
         ],
     )
     + "</div></div>"
@@ -2185,13 +2212,17 @@ BOARDS["RaidChat.dc.html"] = (
     + chat_line("To", "Brannoc", f"Kitted: you reserved {chat_link('Seed of Eternity')} (Anara Chillwind).")
     + chat_line("Raid Warning", "Thistlewren", f"Roll for {chat_link('Seed of Eternity')}: soft reserved by Brannoc, "
                 "Orwyn: only they roll. /roll for MS, /roll 99 for OS. 20 seconds.")
-    + chat_line("Raid", "Thistlewren", f"Rolls for {chat_link('Seed of Eternity')} close in 5 seconds.")
+    + chat_line("Raid", "Thistlewren", f"Loot from Anara Chillwind: {chat_link('Seed of Eternity')} (SR Brannoc, "
+                f"Orwyn), {chat_link('Band of Sulfuras')}.")
+    + chat_line("Raid Warning", "Thistlewren", f"Tie for {chat_link('Seed of Eternity')}: Brannoc, Orwyn: only you "
+                "roll again, /roll. 20 seconds.")
+    + chat_line("whispers", "Velise", "!+1")
+    + chat_line("To", "Velise", "Kitted: you have +2 tonight.")
     + chat_line("Raid", "Thistlewren", f"{chat_link('Seed of Eternity')} goes to Brannoc: soft reserve, MS 64.")
     + chat_line("Raid", "Thistlewren", f"{chat_link('Moonwoven Leggings')} goes to Velise: MS 97, now +2.")
     + chat_line("Raid", "Thistlewren", f"Traded {chat_link('Moonwoven Leggings')} to Velise.")
     + chat_line("Raid", "Thistlewren", f"Taken back: {chat_link('Moonwoven Leggings')} from Velise.")
     + chat_line("Raid", "Thistlewren", f"{chat_link('Band of Sulfuras')} goes to Kaelith: disenchant.")
-    + chat_line("Raid", "Thistlewren", f"{chat_link('Lord&#39;s Crest')} goes to Orwyn for 50 GP.")
     + "</div></div>",
 )
 
@@ -2240,7 +2271,7 @@ ROWS = [
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
     ["Guide.dc.html", "GearScore.dc.html"],
     ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html", "Trade.dc.html"],
-    ["Rolls.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
+    ["Rolls.dc.html", "RollFor.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
 ]
 GAP_X, GAP_Y = 80, 140  # the canvas draws each board's title above it
 LAYOUT, _y = {}, 0
