@@ -2,7 +2,9 @@
 ## Title: Nuisance and Offender Registry of Azeroth
 ## Notes: A guild-wide ignore list: add a player with a note, and every guild member running NORA ignores them too. /nora
 ## Author: Evanion
+# x-release-please-start-version
 ## Version: 0.1.0
+# x-release-please-end
 ## IconTexture: Interface\AddOns\NuisanceAndOffenderRegistryOfAzeroth\media\Icon
 ## SavedVariables: NORA_DB
 ## AddonCompartmentFunc: NORA_OnAddonCompartmentClick
