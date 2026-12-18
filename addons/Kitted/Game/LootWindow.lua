@@ -77,6 +77,7 @@ function LootWindow.WantState(s)
         n = n,
         id = it.id,
         gp = it.gp,
+        up = report and report.d,
         sub = table.concat(sub, " \194\183 "),
         answer = it.award and (it.award.p == Loot.Me() and "want" or "pass") or (ans and ans.a),
       }

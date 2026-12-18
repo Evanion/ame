@@ -1508,7 +1508,7 @@ def loot_window(title, tab_names, active, body, left, right, w, h):
     )
 
 
-def want_row(name, quality, slot, replaces, rq, gp, answer=None, boss=""):
+def want_row(name, quality, slot, replaces, rq, gp, answer=None, boss="", up=None):
     """One offered item: what it is, what it would replace, its price, Want and Pass"""
     if answer:
         buttons = f'<span style="width: 160px; flex: none; text-align: right; color: {ACCENT_HEX if answer == "Want" else DIM}">' \
@@ -1525,7 +1525,9 @@ def want_row(name, quality, slot, replaces, rq, gp, answer=None, boss=""):
         f'<div style="display: flex">{item(name, quality, 0, 0).replace(icon(quality, 0), "")}</div>'
         f'<div style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: {DIM}; white-space: nowrap; '
         f'overflow: hidden">{boss} · {slot} · replaces {item(replaces, rq, 12, 4) if replaces else "nothing"}</div></div>'
-        f'<span style="width: 56px; flex: none; text-align: right; color: {HEADING}">{gp} GP</span>'
+        f'<span style="width: 44px; flex: none; text-align: right; color: {UP if up else DIM}" '
+        f'title="Upgrade in loot points">{("+" + str(up)) if up else "—"}</span>'
+        f'<span style="width: 50px; flex: none; text-align: right; color: {HEADING}">{gp} GP</span>'
         + buttons + "</div>"
     )
 
@@ -1534,8 +1536,8 @@ WANT_BODY = (
     f'<div style="height: 16px; display: flex; justify-content: space-between; color: {DIM}">'
     f'<span>End of raid · Hyjal Summit · 9 items, 3 for you to answer</span>'
     f'<span>Closes in <span style="color: {TEXT}">1:24</span></span></div>'
-    + want_row("Seed of Eternity", "epic", "Trinket", "Royal Seal of Eldre'Thalas", "rare", 50, boss="Anara Chillwind")
-    + want_row("Moonwoven Leggings", "epic", "Legs", "Wildheart Kilt", "rare", 50, "Want", boss="Elder Minderel")
+    + want_row("Seed of Eternity", "epic", "Trinket", "Royal Seal of Eldre'Thalas", "rare", 50, boss="Anara Chillwind", up=64)
+    + want_row("Moonwoven Leggings", "epic", "Legs", "Wildheart Kilt", "rare", 50, "Want", boss="Elder Minderel", up=31)
     + want_row("Featherstorm Longbow", "epic", "Ranged", None, None, 30, "Pass", boss="Tracker Stillwind")
     + f'<div style="height: 16px; color: {DIM}">Your priority <span style="color: {TEXT}">2.91</span> '
     "(1250 EP / 430 GP). You pay an item's GP only if an officer gives it to you.</div>"
@@ -1543,9 +1545,9 @@ WANT_BODY = (
 
 BOARDS["Want.dc.html"] = (
     "Loot: Want or Pass, for each item the loot master offers",
-    600,
+    680,
     300,
-    loot_window("Kitted · Loot", (), None, WANT_BODY, "", "", 600, 300),
+    loot_window("Kitted · Loot", (), None, WANT_BODY, "", "", 680, 300),
 )
 
 
