@@ -202,7 +202,8 @@ local function wantersRows(it)
       upgradeColor = r and r.d > 0 and "up" or "dim",
       replaces = r and r.r,
       report = r,
-      checked = r and "their Kitted" or "no report",
+      -- typed in chat: Kitted knows nothing of their gear; their Kitted without a report: it cannot score the item
+      checked = r and "their Kitted" or (w.via == "chat" and "typed in chat" or "Kitted can't score it"),
       checkedColor = r and "dim" or "down",
       votes = w.votes,
       voters = w.voters,
