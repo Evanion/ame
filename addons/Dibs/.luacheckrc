@@ -20,7 +20,7 @@ read_globals = {
   "ConfirmLootRoll", "GetLootRollItemInfo", "GetLootRollItemLink", "GetLootRollTimeLeft", "GetActiveLootRollIDs",
   "GetLootMethod", "GetLootThreshold", "GetFramesRegisteredForEvent", "GroupLootFrame1", "AzerothMercantileExchange",
   "RAID_CLASS_COLORS", "HandleModifiedItemClick", "date", "print", "C_AddOns", "UnitName", "UnitExists",
-  "UnitIsConnected", "GetUnitName", "LE_PARTY_CATEGORY_INSTANCE", "GroupLootContainer", "PlaySound", "SOUNDKIT",
+  "UnitIsConnected", "GetUnitName", "LE_PARTY_CATEGORY_INSTANCE", "GroupLootContainer", "NUM_GROUP_LOOT_FRAMES", "PlaySound", "SOUNDKIT",
   "StaticPopup_Hide", "GetProfessions", "GetProfessionInfo", "UnitIsGroupLeader", "RandomRoll",
   "RANDOM_ROLL_RESULT", "C_Item", "UISpecialFrames", "IsModifiedClick",
 }
