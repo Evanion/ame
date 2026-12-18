@@ -47,14 +47,14 @@ Scales.DEFAULTS = {
 }
 
 -- Caps per spec, in rating (Forever: 10 hit or expertise rating = 1%; defense in skill points), against a raid
--- boss: what gear needs after the usual talents, past which the stat counts nothing (docs/research/stat-caps.md).
--- Melee hit: 8% (special attacks). Spell hit: 17%, 13% for Balance (Nature's Reach). Expertise: 6.5% (dodge).
+-- boss, before talents and race (Core/Talents.lua lowers them), past which the stat counts nothing
+-- (docs/research/stat-caps.md). Melee hit: 8% (special attacks). Spell hit: 17%. Expertise: 6.5% (dodge).
 -- Bear: 140 defense over the base 300 makes a boss's crits impossible. Healers have none.
 local MELEE = { hit = 80, expertise = 65 }
 local CASTER = { hit = 170 }
 Scales.CAPS = {
-  [1] = { hit = 130 },
-  [2] = { hit = 40, expertise = 65 }, -- talents give cat 4% hit
+  [1] = CASTER,
+  [2] = MELEE,
   [3] = { hit = 80, expertise = 65, defense = 140 },
   [5] = { hit = 80 },
   [6] = CASTER,

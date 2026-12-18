@@ -138,12 +138,20 @@ function State.Known(group)
   end
   local active = C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup() or 1
   if next(out) == nil and group == active and IsPlayerSpell then
+    for id in pairs(ns.Talents.LIST) do
+      out[id] = IsPlayerSpell(id) or nil -- known, rank unknown: counted at full rank
+    end
     for _, id in ipairs({ ns.Talents.BLOOM, ns.Talents.SPLENDOR }) do
       out[id] = IsPlayerSpell(id) and 1 or nil
     end
   end
   known[group] = out
   return out
+end
+
+-- Race() -> the player's race file name ("Human", "Tauren", ...), for its racials (Core/Talents.lua RACES)
+function State.Race()
+  return UnitRace and select(2, UnitRace("player")) or nil
 end
 
 -- GroupFor(spec) -> the talent group scored as this spec (the player's pick, else its points), else the active one
@@ -287,10 +295,10 @@ function State.DefaultRef(spec)
 end
 
 -- ScaleFor(spec, picked) -> the scale the player put on the set or talent group, else the spec's default
--- with the weight the talents of the group scored as that spec add (Core/Talents.lua)
+-- with what the talents of the group scored as that spec, and the race, change (Core/Talents.lua)
 function State.ScaleFor(spec, picked)
   local scale = State.Scale(picked) or State.Scale(State.DefaultRef(spec))
-  return ns.Talents.Apply(scale, State.Known(State.GroupFor(spec)))
+  return ns.Talents.Apply(scale, State.Known(State.GroupFor(spec)), State.Race())
 end
 
 -- Users() -> who is scored with what: each equipment set and talent group, its spec and scale, and whether Kitted

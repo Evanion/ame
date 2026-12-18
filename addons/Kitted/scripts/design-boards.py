@@ -1071,8 +1071,10 @@ SCALES = (
             weight("Stamina", "0.20"),
         ],
     )
-    + f'<div style="flex: none; color: {SOFT}">Your Secondary talents add <span style="color: {TEXT}">Spirit '
-    "+0.76</span>: Bloom, with Nature's Splendor's longer HoTs. The weights above are without them.</div>"
+    + f'<div style="flex: none; color: {SOFT}">Your Secondary talents and race: <span style="color: {TEXT}">Spirit '
+    "+0.76</span> (Bloom, with Nature's Splendor's longer HoTs), "
+    f'<span style="color: {TEXT}">Intellect +10%</span> (Heart of the Wild), '
+    f'<span style="color: {TEXT}">Spirit +15%</span> (Living Spirit). The weights above are without them.</div>'
     + f'<div style="flex: none; font-size: 11px; color: {DIM}">Every other stat weighs 0. Your own scales are '
     "edited here: type a weight, Enter keeps it.</div>"
     + "</div></div>"

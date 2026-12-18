@@ -473,7 +473,7 @@ local function scalesState()
   for _, u in ipairs(s.users) do -- what the talents add to this scale where a set or group uses it (Core/Talents.lua)
     local group = tonumber(u.key:match("^group:(%d+)$") or "") or (u.spec and ns.State.GroupFor(u.spec))
     if group and u.scale == s.selected and not s.talents then
-      local adds = ns.Talents.Adds(s.scale, ns.State.Known(group))
+      local adds = ns.Talents.Adds(s.scale, ns.State.Known(group), ns.State.Race())
       s.talents = ns.Talents.Text(adds, group == 1 and "Primary" or "Secondary", ns.ScalesTab.Label, function(part)
         return ns.Kit.Color("text", part)
       end)
