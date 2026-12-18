@@ -1,0 +1,29 @@
+## Interface: 16001
+## Title: League of Loot Allocation
+## Notes: A loot roll frame that shows who rolled what and who is still to roll, with main spec / off spec rolls when the whole group runs it. /lola
+## Author: Evanion
+## Version: 0.0.1
+## IconTexture: Interface\AddOns\LeagueOfLootAllocation\media\Icon
+## OptionalDeps: AzerothMercantileExchange
+## SavedVariables: LOLA_DB
+## X-License: LGPL-3.0-or-later
+## X-Curse-Project-ID: 1884153
+
+Libs\LibStub\LibStub.lua
+Libs\LibEditMode\embed.xml
+
+Core\Log.lua
+Core\Tally.lua
+Core\Decide.lua
+Core\Protocol.lua
+Core\Comm.lua
+Core\Money.lua
+Core\Disenchant.lua
+Core\Price.lua
+Core\View.lua
+Core\UI\Tokens.lua
+Core\UI\Card.lua
+Core\UI\Frame.lua
+Core\UI\Lists.lua
+Core\Materials.lua
+Core\Rolls.lua
