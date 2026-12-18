@@ -1,5 +1,6 @@
--- The loot windows (boards "Want", "Council", "Prices", "Log"): the raiders' Want or Pass, and the officers' council
--- with its prices and log. The states are built here from Game/Loot.lua; the trees come from Core/UI/LootUI.lua.
+-- The loot windows (boards "Want", "Council", "Prices", "Log", "Rolls", "Soft reserves", "Awards"): the raiders'
+-- Want or Pass, the officers' council with its prices and log, and loot by rolls (Game/Rolls.lua). The states are
+-- built here from Game/Loot.lua; the trees come from Core/UI/LootUI.lua.
 local _, ns = ...
 
 local Kit, Layout, LootUI, Loot = ns.Kit, ns.Layout, ns.LootUI, ns.Loot
@@ -168,6 +169,382 @@ end
 local council = {}
 LootWindow.councilHandlers = council
 
+-- ------------------------------------------------------------------------------------------------- loot by rolls
+
+LootWindow.srOffset, LootWindow.awardOffset, LootWindow.range = 0, 0, "tonight"
+local MAX_SR, MAX_AWARDS = 9, 9
+local RANGE_DAYS = { tonight = 0.5, week = 7 }
+
+local function nameColor(name)
+  return classColor(Loot.ClassOf(name))
+end
+
+-- the left column's groups: at most eight items, the rest counted
+local function capped(groups, count)
+  local shown, kept = 0, {}
+  for _, g in ipairs(groups) do
+    local items = {}
+    for _, it in ipairs(g.items) do
+      if shown < 8 then
+        items[#items + 1] = it
+        shown = shown + 1
+      end
+    end
+    if #items > 0 then
+      kept[#kept + 1] = { boss = g.boss, items = items }
+    end
+  end
+  return kept, count > shown and ("%d more"):format(count - shown) or nil
+end
+
+local function srNames(sr, id)
+  local who = ns.SoftRes.Who(sr, id)
+  return #who > 0 and table.concat(who, ", ") or nil
+end
+
+local function rollsState(db)
+  local LR, Rolls = ns.LootRolls, ns.Rolls
+  local sr = db.sr
+  local r = { time = LootWindow.rollTimeText or tostring(db.rollTime) }
+  local groups, byBoss = {}, {}
+  local function group(boss)
+    if not byBoss[boss] then
+      byBoss[boss] = { boss = boss, items = {} }
+      groups[#groups + 1] = byBoss[boss]
+    end
+    return byBoss[boss]
+  end
+  local list = {}
+  for _, ro in ipairs(db.rolls) do
+    if now() - ro.t < 12 * 3600 then
+      list[#list + 1] = ro
+    end
+  end
+  table.sort(list, function(a, b)
+    return a.t < b.t
+  end)
+  local count, picked = 0, nil
+  for _, ro in ipairs(list) do
+    local n = 0
+    for _ in pairs(ro.rolls) do
+      n = n + 1
+    end
+    local sub
+    if ro.award then
+      sub = Kit.Color(
+        "text",
+        ro.award.p .. " \194\183 " .. Rolls.How(ro.award) .. (ro.award.traded and " \194\183 traded" or "")
+      )
+    elseif now() <= ro.closes then
+      sub = ("Rolling \194\183 %s left \194\183 %d rolled"):format(Kit.Color("text", clock(ro.closes - now())), n)
+    else
+      sub = ("Rolls closed \194\183 %d rolled"):format(n)
+    end
+    table.insert(
+      group(ro.boss or "?").items,
+      { key = ro.key, id = ro.id, sub = sub, picked = LootWindow.picked == ro.key }
+    )
+    count = count + 1
+    if LootWindow.picked == ro.key then
+      picked = ro
+    end
+  end
+  local held, pickedHeld = Loot.Held(), nil
+  for _, h in ipairs(held) do
+    local who = srNames(sr, h.id)
+    table.insert(group(h.boss or "?").items, {
+      key = h.key,
+      id = h.id,
+      sub = "Not rolled yet" .. (who and (" \194\183 SR: " .. who) or ""),
+      picked = LootWindow.picked == h.key,
+    })
+    count = count + 1
+    if LootWindow.picked == h.key then
+      pickedHeld = h
+    end
+  end
+  local kept, more = capped(groups, count)
+  r.left = { title = ("In your bags \194\183 %d items"):format(count), groups = kept, more = more }
+  local open = LR.Open()
+  r.startOff = not pickedHeld or open ~= nil
+  r.startTip = open and "One roll at a time: close this one first." or nil
+  r.closeOff = open == nil
+  r.againOff = not (picked and not picked.award) or open ~= nil
+  local id = (picked and picked.id) or (pickedHeld and pickedHeld.id)
+  if not id then
+    r.empty = count > 0 and "Pick an item on the left, then Roll: everyone sees it in a raid warning."
+      or "No loot yet. Kitted lists the epics you loot from bosses in a raid; Alt-click any item in your bags to add it."
+    return r
+  end
+  local hard = sr and sr.hard[id]
+  local reservers = picked and picked.reserved or (sr and ns.SoftRes.Who(sr, id)) or {}
+  local parts = { slotName(id) }
+  if hard then
+    parts[#parts + 1] = "hard reserved" .. (hard["for"] and (" for " .. hard["for"]) or "")
+  elseif #reservers > 0 then
+    parts[#parts + 1] = ("soft reserved by %d: only they roll for it"):format(#reservers)
+  end
+  r.rows = {}
+  if picked then
+    local order = Rolls.Order(picked, db.plus)
+    parts[#parts + 1] = ("%d rolled"):format(#order)
+    for i, row in ipairs(order) do
+      r.rows[i] = {
+        player = row.player,
+        color = nameColor(row.player),
+        sr = row.sr,
+        roll = (row.kind == "ms" and "MS " or "OS ") .. row.v,
+        plus = row.plus,
+        note = row.out and "not reserved: the reserves roll first"
+          or (row.again and "rolled twice: the first roll counts")
+          or nil,
+        dim = row.out ~= nil,
+        picked = LootWindow.roller == row.player,
+      }
+      if LootWindow.roller == row.player and not picked.award then
+        local award = Rolls.AwardFor(row)
+        r.confirm = {
+          id = id,
+          text = (" to %s? %s"):format(
+            Kit.Color(nameColor(row.player), row.player),
+            Kit.Color(
+              "dim",
+              Rolls.How(award) .. (award.plus and (" \194\183 +1 becomes " .. (row.plus + 1)) or " \194\183 adds no +1")
+            )
+          ),
+        }
+      end
+    end
+    if picked.award then
+      parts = { slotName(id), ("given to %s: %s"):format(picked.award.p, Rolls.How(picked.award)) }
+    end
+  else
+    parts[#parts + 1] = "not rolled yet"
+    r.none = "Roll starts it: a raid warning says how to roll."
+  end
+  r.sel = { id = id, info = table.concat(parts, " \194\183 ") }
+  return r
+end
+
+local function srState(db)
+  local sr = db.sr
+  local s = { text = LootWindow.srText or "", url = sr and sr.url, rows = {}, remindOff = not (sr and IsInGroup()) }
+  s.note = LootWindow.srNote
+  if not sr then
+    return s
+  end
+  local inRaid = {}
+  for _, p in ipairs((Loot.Raid())) do
+    inRaid[p:lower()] = true
+  end
+  local ids = {}
+  for id in pairs(sr.items) do
+    ids[#ids + 1] = id
+  end
+  for id in pairs(sr.hard) do
+    if not sr.items[id] then
+      ids[#ids + 1] = id
+    end
+  end
+  table.sort(ids)
+  local first = LootWindow.srOffset + 1
+  for i = first, math.min(#ids, first + MAX_SR - 1) do
+    local id = ids[i]
+    local names = {}
+    for _, p in ipairs(ns.SoftRes.Who(sr, id)) do
+      local times = sr.by[p][id]
+      local label = p .. (times > 1 and (" (" .. times .. "x)") or "")
+      names[#names + 1] = inRaid[p:lower()] and Kit.Color(nameColor(p), label) or Kit.Color("dim", label .. " (away)")
+    end
+    if sr.hard[id] then
+      names[#names + 1] =
+        Kit.Color("text", "hard reserved" .. (sr.hard[id]["for"] and (" for " .. sr.hard[id]["for"]) or ""))
+    end
+    local row = KittedData and KittedData.items and KittedData.items[id]
+    s.rows[#s.rows + 1] = {
+      id = id,
+      boss = row and ns.Sources.First(row, KittedData) or "",
+      who = table.concat(names, ", "),
+    }
+  end
+  LootWindow.srCount = #ids
+  if not LootWindow.srNote then
+    local missing = ns.SoftRes.Missing(sr, (Loot.Raid()))
+    s.note = ("%d reserves by %d players, on %d items.%s%s"):format(
+      sr.count,
+      sr.players,
+      #ids,
+      sr.from and (" From " .. sr.from .. "'s Kitted.") or "",
+      IsInGroup()
+          and #missing > 0
+          and (" Not reserved yet, in the raid: " .. Kit.Color("text", table.concat(missing, ", ")) .. ".")
+        or ""
+    )
+  end
+  return s
+end
+
+local function awardsState(db)
+  local a = { range = LootWindow.range, rows = {}, plus = {} }
+  local days = RANGE_DAYS[LootWindow.range]
+  local index = {}
+  for i, aw in ipairs(db.awards) do
+    index[aw] = i
+  end
+  local list = ns.LootRolls.Awards(days)
+  local first = LootWindow.awardOffset + 1
+  for i = first, math.min(#list, first + MAX_AWARDS - 1) do
+    local aw = list[i]
+    a.rows[#a.rows + 1] = {
+      n = index[aw],
+      when = date(days == 0.5 and "%H:%M" or "%a %H:%M", aw.t),
+      id = aw.id,
+      who = Kit.Color(aw.undone and "dim" or nameColor(aw.p), aw.p),
+      how = ns.Rolls.How(aw) .. (aw.plus and " \194\183 +1" or ""),
+      undone = aw.undone,
+    }
+  end
+  LootWindow.awardCount = #list
+  for who, n in pairs(db.plus) do
+    if n > 0 then
+      a.plus[#a.plus + 1] = { who = Kit.Color(nameColor(who), who), n = n, name = who }
+    end
+  end
+  table.sort(a.plus, function(x, y)
+    if x.n ~= y.n then
+      return x.n > y.n
+    end
+    return x.name < y.name
+  end)
+  a.plusOff = #a.plus == 0
+  if LootWindow.report then
+    a.export = ns.LootRolls.Report(days)
+  end
+  local active = 0
+  for _, aw in ipairs(list) do
+    active = active + (aw.undone and 0 or 1)
+  end
+  return a, active
+end
+
+-- RollsTabs(c, db): the Rolls, Soft reserves and Awards tabs' states and status lines
+local function rollsTabs(c, db)
+  local plusCount = 0
+  for _, n in pairs(db.plus) do
+    plusCount = plusCount + (n > 0 and 1 or 0)
+  end
+  local srText = db.sr and ("Soft reserves: %d by %d players"):format(db.sr.count, db.sr.players) or "No soft reserves"
+  if c.tab == "rolls" then
+    c.rolls = rollsState(db)
+    c.statusLeft = "Order: soft reserves, MS (/roll), OS (/roll 99); fewer +1s first, then the higher roll"
+    c.statusRight = srText .. (" \194\183 +1s: %d players"):format(plusCount)
+  elseif c.tab == "sr" then
+    c.sr = srState(db)
+    c.statusLeft = db.sr and (srText .. ", read " .. date("%H:%M", db.sr.at or now())) or srText
+    c.statusRight = ""
+  end
+end
+
+local function awardsTab(c, db)
+  local active
+  c.awards, active = awardsState(db)
+  c.statusLeft = "An MS win adds a +1; a soft reserve or OS does not. +1s stay until you clear them."
+  c.statusRight = ("%d awards"):format(active)
+end
+
+function council.mode(p)
+  ns.LootRolls.SetMode(p.key)
+  LootWindow.tab = LootUI.TABS[ns.LootRolls.Mode()][1].id
+  LootWindow.picked, LootWindow.pickedPlayer, LootWindow.roller = nil, nil, nil
+  LootWindow.Refresh()
+end
+
+function council.rollTime(p)
+  LootWindow.rollTimeText = p.text
+  ns.LootRolls.SetTime(p.text)
+end
+
+function council.startRoll()
+  if LootWindow.picked then
+    ns.LootRolls.Start(LootWindow.picked)
+    LootWindow.roller = nil
+  end
+end
+
+function council.rollAgain()
+  council.startRoll()
+end
+
+function council.closeRoll()
+  ns.LootRolls.CloseNow()
+end
+
+function council.pickRoller(player)
+  LootWindow.roller = LootWindow.roller ~= player and player or nil
+  LootWindow.Refresh()
+end
+
+function council.awardRoll()
+  if LootWindow.picked and LootWindow.roller then
+    ns.LootRolls.Award(LootWindow.picked, LootWindow.roller)
+    LootWindow.roller = nil
+  end
+end
+
+function council.srText(p)
+  LootWindow.srText = p.text
+end
+
+function council.importSR()
+  local ok, why = ns.LootRolls.Import(LootWindow.srText or "")
+  LootWindow.srNote = not ok and why or nil
+  if ok then
+    LootWindow.srText, LootWindow.srOffset = "", 0
+  end
+  LootWindow.Refresh()
+end
+
+function council.clearSR()
+  ns.LootRolls.ClearSR()
+  LootWindow.srText, LootWindow.srNote, LootWindow.srOffset = "", nil, 0
+  LootWindow.Refresh()
+end
+
+function council.remindSR()
+  ns.LootRolls.Remind()
+end
+
+function council.range(p)
+  LootWindow.range, LootWindow.awardOffset = p.key, 0
+  LootWindow.Refresh()
+end
+
+function council.report()
+  LootWindow.report = not LootWindow.report
+  LootWindow.Refresh()
+end
+
+function council.clearPlus()
+  ns.LootRolls.ClearPlus()
+end
+
+function council.takeBack(n)
+  ns.LootRolls.TakeBack(Loot.DB().awards[n])
+  LootWindow.Refresh()
+end
+
+function council.srScroll(p)
+  LootWindow.srOffset =
+    math.max(0, math.min(math.max(0, (LootWindow.srCount or 0) - MAX_SR), LootWindow.srOffset - p.delta * 3))
+  LootWindow.Refresh()
+end
+
+function council.awardScroll(p)
+  LootWindow.awardOffset =
+    math.max(0, math.min(math.max(0, (LootWindow.awardCount or 0) - MAX_AWARDS), LootWindow.awardOffset - p.delta * 3))
+  LootWindow.Refresh()
+end
+
 local function pickedItem()
   local key = LootWindow.picked
   if not key then
@@ -216,11 +593,28 @@ local function wantersRows(it)
 end
 
 local function councilState()
+  local mode = ns.LootRolls.Mode()
+  local valid = false
+  for _, t in ipairs(LootUI.TABS[mode]) do
+    valid = valid or t.id == LootWindow.tab
+  end
+  if not valid then
+    LootWindow.tab = LootUI.TABS[mode][1].id
+  end
+  if mode == "rolls" or LootWindow.tab == "awards" then
+    local c, rdb = { tab = LootWindow.tab, mode = mode }, ns.LootRolls.DB()
+    if c.tab == "awards" then
+      awardsTab(c, rdb)
+    else
+      rollsTabs(c, rdb)
+    end
+    return c
+  end
   local db = Loot.DB()
   local me = Loot.Me()
   local officer = Loot.IsCouncil()
   local s = Loot.Latest()
-  local c = { tab = LootWindow.tab, officer = officer, add = LootWindow.addText or "" }
+  local c = { tab = LootWindow.tab, mode = mode, officer = officer }
   -- the left column: the latest session's items by boss, then what the player holds and has not offered
   local groups, byBoss = {}, {}
   local function group(boss)
@@ -554,7 +948,7 @@ function LootWindow.Toggle()
       if self.tick > 1 then -- the time left on the loot master's offer
         self.tick = 0
         local s = Loot.Latest()
-        if s and s.owner == Loot.Me() and s.closes + 1 >= now() then
+        if (s and s.owner == Loot.Me() and s.closes + 1 >= now()) or ns.LootRolls.Open() then
           LootWindow.Refresh()
         end
       end
@@ -616,7 +1010,7 @@ function council.tab(id)
 end
 
 function council.pickItem(key)
-  LootWindow.picked, LootWindow.pickedPlayer = key, nil
+  LootWindow.picked, LootWindow.pickedPlayer, LootWindow.roller = key, nil, nil
   LootWindow.Refresh()
 end
 

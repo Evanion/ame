@@ -44,6 +44,22 @@ local function changed()
   end
 end
 
+-- Say(text, warn?): a line in raid chat (party chat in a party); warn: a raid warning when the player may send one
+function Loot.Say(text, warn)
+  local leads = UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
+  local channel = IsInRaid() and (warn and leads and "RAID_WARNING" or "RAID") or (IsInGroup() and "PARTY" or nil)
+  if channel then
+    pcall(SendChatMessage, text:sub(1, 255), channel)
+  end
+end
+
+-- Tell(text, warn?): an award, trade or take-back, said for everyone to see unless the setting is off
+function Loot.Tell(text, warn)
+  if ns.Settings.Get("lootChat") then
+    Loot.Say(text, warn)
+  end
+end
+
 -- ------------------------------------------------------------------------------------------------- who is who
 
 local function readGuild()
@@ -240,6 +256,7 @@ function Loot.Undo(id)
     return
   end
   add(entry("undo", { ref = id }))
+  ns.LootRolls.Undone(id, true)
   -- an award taken back: the item is open again in its session
   for _, s in ipairs(db.sessions) do
     for n, it in ipairs(s.items) do
@@ -398,7 +415,8 @@ end
 
 -- Held() -> the items the player looted in raids today that are still in their bags and not in a session yet
 function Loot.Held()
-  local db, out, inSession = Loot.DB(), {}, {}
+  local db, out = Loot.DB(), {}
+  local inSession = ns.LootRolls.Keys() -- rolled for (loot by rolls)
   for _, s in ipairs(db.sessions) do
     for _, it in ipairs(s.items) do
       inSession[it.heldKey or ""] = true
@@ -429,6 +447,15 @@ function Loot.AddHeld(link)
   if id and C_Item.GetItemCount(id) == 0 then
     local _, itemLink = C_Item.GetItemInfo(id)
     print(("|cff4fb477Kitted|r %s is not in your bags: only items you hold can be offered."):format(itemLink or id))
+    return false
+  end
+  local listed = 0
+  for _, h in ipairs(id and Loot.Held() or {}) do
+    listed = listed + (h.id == id and 1 or 0)
+  end
+  if id and listed >= C_Item.GetItemCount(id) then
+    local _, itemLink = C_Item.GetItemInfo(id)
+    print(("|cff4fb477Kitted|r %s is in the loot already."):format(itemLink or id))
     return false
   end
   if id then
@@ -577,31 +604,32 @@ function Loot.Vote(sid, n, player)
   end
 end
 
--- the loot master tells the winner: a trade at once when they stand close enough (on the officer's click, which the
--- game asks for), else a whisper to come and trade
-local function handOver(it, player, gp, clicked)
-  local _, link = C_Item.GetItemInfo(it.id)
-  link = link or ("item:" .. it.id)
+-- HandOver(player, text, clicked): the loot master tells the winner (text: "Kitted: [item] is yours ..."): a
+-- trade at once when they stand close enough (on the click, which the game asks for), else to come and trade
+function Loot.HandOver(player, text, clicked)
   local unit = Loot.UnitOf(player)
   local tradeOpen = _G.TradeFrame and _G.TradeFrame:IsShown()
   if clicked and unit and not tradeOpen and CheckInteractDistance(unit, 2) then
     pcall(InitiateTrade, unit)
-    pcall(
-      SendChatMessage,
-      ("Kitted: %s is yours, for %d GP. Trading you now."):format(link, gp),
-      "WHISPER",
-      nil,
-      player
-    )
+    pcall(SendChatMessage, (text .. " Trading you now."):sub(1, 255), "WHISPER", nil, player)
   else
-    pcall(
-      SendChatMessage,
-      ("Kitted: %s is yours, for %d GP. Come and trade me to get it."):format(link, gp),
-      "WHISPER",
-      nil,
-      player
-    )
+    pcall(SendChatMessage, (text .. " Come and trade me to get it."):sub(1, 255), "WHISPER", nil, player)
   end
+end
+
+local function handOver(it, player, gp, clicked)
+  local _, link = C_Item.GetItemInfo(it.id)
+  Loot.HandOver(player, ("Kitted: %s is yours, for %d GP."):format(link or ("item:" .. it.id), gp), clicked)
+end
+
+-- the council's award, kept for the loot report (Awards tab), once on each client
+local function record(it, player, gp, entryId)
+  for _, a in ipairs(ns.LootRolls.DB().awards) do
+    if a.entry == entryId then
+      return
+    end
+  end
+  ns.LootRolls.Record({ p = player, id = it.id, how = "council", gp = gp, entry = entryId })
 end
 
 function Loot.Award(sid, n, player)
@@ -612,12 +640,10 @@ function Loot.Award(sid, n, player)
   end
   local e = add(entry("gp", { p = player, v = it.gp, item = it.id }))
   Session.Award(s, n, player, it.gp, e.id)
+  record(it, player, it.gp, e.id)
   Comm.Send("W", { s = sid, n = n, p = player, gp = it.gp, e = e.id }, "RAID")
   local _, link = C_Item.GetItemInfo(it.id)
-  local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
-  if channel then
-    pcall(SendChatMessage, ("%s goes to %s for %d GP."):format(link or ("item:" .. it.id), player, it.gp), channel)
-  end
+  Loot.Tell(("%s goes to %s for %d GP."):format(link or ("item:" .. it.id), player, it.gp))
   if s.owner == Loot.Me() then
     handOver(it, player, it.gp, true)
   end
@@ -686,6 +712,7 @@ Comm.On("W", function(v, sender)
   if s and Loot.IsCouncil(sender) and s.items[v.n] then
     local first = not s.items[v.n].award
     Session.Award(s, v.n, v.p, v.gp, v.e)
+    record(s.items[v.n], v.p, v.gp, v.e)
     if first and sender ~= Loot.Me() and s.owner == Loot.Me() then
       handOver(s.items[v.n], v.p, v.gp, false) -- another officer awarded: the loot master's Kitted whispers
     end
@@ -700,6 +727,10 @@ end)
 Comm.On("U", function(v, sender)
   local s = type(v) == "table" and sessionById(v.s)
   if s and Loot.IsCouncil(sender) then
+    local it = s.items[v.n]
+    if it and it.award then
+      ns.LootRolls.Undone(it.award.entry)
+    end
     Session.Unaward(s, v.n)
     changed()
   end
@@ -890,6 +921,11 @@ local function onTrade()
       end
     end
   end
+  for _, r in ipairs(ns.LootRolls.DB().rolls) do -- loot by rolls
+    if r.award and r.award.p == partner and not r.award.traded then
+      todo[#todo + 1] = r
+    end
+  end
   local watch = { todo = todo, next = 1, partner = partner }
   tradeWatch = watch
   local function put()
@@ -920,8 +956,9 @@ local function afterTrade()
   end
   C_Timer.After(1, function()
     for _, w in ipairs(watch) do
-      if C_Item.GetItemCount(w.it.id) < w.count then
+      if C_Item.GetItemCount(w.it.id) < w.count and not w.it.award.traded then
         w.it.award.traded = true
+        ns.LootRolls.Traded(w.it)
       end
     end
     changed()
@@ -1000,6 +1037,8 @@ frame:SetScript("OnEvent", function(_, event, ...)
     onTrade()
   elseif event == "TRADE_CLOSED" then
     afterTrade()
+  elseif event == "CHAT_MSG_WHISPER" and ns.LootRolls.Whispered(...) then
+    return -- !sr: what they soft reserved
   elseif CHAT[event] then
     onChat(...)
   end
@@ -1008,6 +1047,7 @@ end)
 function Loot.Install()
   Comm.Install()
   Loot.DB()
+  ns.LootRolls.Install()
   for _, e in ipairs({
     "GUILD_ROSTER_UPDATE",
     "ENCOUNTER_END",

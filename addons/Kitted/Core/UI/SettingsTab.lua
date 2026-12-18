@@ -46,6 +46,17 @@ SettingsTab.GROUPS = {
       },
     },
     {
+      "Loot",
+      {
+        {
+          "lootAltClick",
+          "Alt-click an item in your bags to add it to the loot",
+          "While you lead the raid, are its loot master or sit on the loot council.",
+        },
+        { "lootChat", "Awards, trades and take-backs in raid chat", "Rolls and offers are always said." },
+      },
+    },
+    {
       "Minimap",
       { { "minimap", "Minimap button", "Click: Kitted. Right-click: these settings. Hover: your group's GearScore." } },
     },

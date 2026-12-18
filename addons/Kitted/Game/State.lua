@@ -330,6 +330,13 @@ function State.Users()
       spec = spec,
       scale = pick.scale or (spec and State.DefaultRef(spec, tree)),
       guessed = pick.spec == nil,
+      -- for the Scales tab's suggestions (Core/Suggest.lua)
+      group = group,
+      tree = tree,
+      points = points,
+      pickedSpec = pick.spec,
+      pickedScale = pick.scale,
+      guess = ns.Specs.For(who.class, tree, nil, nil),
     }
   end
   return out

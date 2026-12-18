@@ -27,7 +27,7 @@ read_globals = {
   "MerchantFrame", "MERCHANT_ITEMS_PER_PAGE", "GetMerchantItemLink", "MerchantFrame_UpdateMerchantInfo",
   "GetLootSlotLink", "ScrollUtil", "PaperDollFrame", "C_NamePlate", "UnitStat",
   -- the loot council
-  "GetServerTime", "Ambiguate", "C_ChatInfo", "C_GuildInfo", "GetNumGuildMembers", "GetGuildRosterInfo",
+  "GetServerTime", "Ambiguate", "GetLootMethod", "IsAltKeyDown", "IsShiftKeyDown", "IsControlKeyDown", "C_ChatInfo", "C_GuildInfo", "GetNumGuildMembers", "GetGuildRosterInfo",
   "GuildControlGetNumRanks", "GuildControlGetRankName", "GetRaidRosterInfo", "UnitIsGroupLeader", "IsInGroup",
   "IsInGuild", "IsInInstance", "GetInstanceInfo", "GetNumLootItems", "GetLootSlotInfo", "ClickTradeButton",
   "SendChatMessage", "GetRealZoneText", "GetGuildInfo", "ClearCursor", "C_PartyInfo", "UnitIsGroupAssistant", "GetDodgeChance", "GetParryChance", "GetBlockChance", "UnitDefense", "InitiateTrade", "CheckInteractDistance", "UnitFullName", "GetPlayerInfoByGUID", "GetUnitName", "GetRealmName", "GetNormalizedRealmName", "NUM_REAGENTBAG_SLOTS",

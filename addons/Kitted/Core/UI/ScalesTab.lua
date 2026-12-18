@@ -6,14 +6,20 @@
 --     users = { { key, who, kind, spec, specName, scale, scaleName, guessed } }, specs = options, scales = options,
 --     list = { { ref, name, note } }, selected = ref, scale = { name, weights }, own, note,
 --     rows = { { stat, label, weight } }, offset, export?,
---     import? = { text, rows = { { label, weight } }, note, ok }
+--     import? = { text, rows = { { label, weight } }, note, ok },
+--     suggest? = { text, label, n, of }   one suggestion from the talents (Core/Suggest.lua), on a row of its own
 --   }
 local _, ns = ...
 
 local ScalesTab = {}
 ns.ScalesTab = ScalesTab
 
-ScalesTab.ROWS = 9 -- weights shown at once
+ScalesTab.ROWS = 9 -- weights shown at once (two fewer under a suggestion)
+
+-- Shown(s) -> how many weights fit
+function ScalesTab.Shown(s)
+  return ScalesTab.ROWS - (s and s.suggest and 2 or 0)
+end
 
 local function weightText(w)
   return ("%.2f"):format(w or 0)
@@ -181,7 +187,7 @@ local function weights(s)
     },
   }
   local first = (s.offset or 0) + 1
-  for i = first, math.min(#s.rows, first + ScalesTab.ROWS - 1) do
+  for i = first, math.min(#s.rows, first + ScalesTab.Shown(s) - 1) do
     local r = s.rows[i]
     local id = "w." .. (i - first + 1)
     local value = s.own
@@ -346,17 +352,41 @@ function ScalesTab.Tree(s)
     },
     meta = { h = 16 },
   }
-  return {
-    users(s),
-    {
-      id = "sc.main",
-      type = "row",
-      props = { gap = 10 },
-      meta = { grow = 1 },
+  local body = { users(s) }
+  if s.suggest then
+    local g = s.suggest
+    body[#body + 1] = {
+      id = "sc.suggest",
+      type = "box",
+      props = { fill = "panel", line = "accent", layout = "row", gap = 8, padX = 10, align = "center" },
+      meta = { h = 34 },
       children = {
-        list(s),
-        { id = "sc.right", type = "column", props = { gap = 10 }, meta = { grow = 1 }, children = right },
+        { id = "sc.sg.t", type = "text", props = { text = "Suggestion", bold = true, color = "heading" } },
+        {
+          id = "sc.sg.n",
+          type = "text",
+          props = { text = ("%d of %d"):format(g.n, g.of), size = 11, color = "dim" },
+        },
+        { id = "sc.sg.x", type = "text", props = { text = g.text, color = "soft" }, meta = { grow = 1 } },
+        {
+          id = "sc.sg.apply",
+          type = "button",
+          props = { label = g.label, variant = "primary", action = "applySuggest" },
+        },
+        { id = "sc.sg.dismiss", type = "button", props = { label = "Dismiss", action = "dismissSuggest" } },
+        { id = "sc.sg.next", type = "button", props = { label = "Next", action = "nextSuggest", off = g.of < 2 } },
       },
+    }
+  end
+  body[#body + 1] = {
+    id = "sc.main",
+    type = "row",
+    props = { gap = 10 },
+    meta = { grow = 1 },
+    children = {
+      list(s),
+      { id = "sc.right", type = "column", props = { gap = 10 }, meta = { grow = 1 }, children = right },
     },
   }
+  return body
 end

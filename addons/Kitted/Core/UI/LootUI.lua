@@ -1,6 +1,8 @@
 -- The loot windows as layout data (boards "Want", "Council", "Prices", "Log"). Pure: Game/LootWindow.lua builds the
 -- states from the session, the log and the prices, and handles the actions.
---   LootUI.Want(w) -> tree        LootUI.Council(c) -> tree      (c.tab: "council" | "prices" | "log")
+--   LootUI.Want(w) -> tree        LootUI.Council(c) -> tree
+--   c.mode "council": c.tab "council" | "prices" | "log" | "awards"; c.mode "rolls" (boards "Rolls", "Soft reserves",
+--   "Awards"): c.tab "rolls" | "sr" | "awards"
 local _, ns = ...
 
 local LootUI = {}
@@ -8,8 +10,20 @@ ns.LootUI = LootUI
 
 LootUI.WANT_W = 680
 LootUI.COUNCIL_W, LootUI.COUNCIL_H = 1040, 520
-LootUI.TABS =
-  { { id = "council", label = "Council" }, { id = "prices", label = "Prices" }, { id = "log", label = "Log" } }
+LootUI.TABS = {
+  council = {
+    { id = "council", label = "Council" },
+    { id = "prices", label = "Prices" },
+    { id = "log", label = "Log" },
+    { id = "awards", label = "Awards" },
+  },
+  rolls = {
+    { id = "rolls", label = "Rolls" },
+    { id = "sr", label = "Soft reserves" },
+    { id = "awards", label = "Awards" },
+  },
+}
+LootUI.MODES = { { "council", "Loot council" }, { "rolls", "Rolls" } }
 
 local function text(id, t, meta, props)
   props = props or {}
@@ -265,19 +279,12 @@ local function councilBody(c)
     left[#left + 1] = text("c.l.more", c.left.more, { h = 16 }, { color = "dim", size = 11 })
   end
   left[#left + 1] = { id = "c.l.gap", type = "column", meta = { grow = 1 } }
-  if c.add then
-    left[#left + 1] = {
-      id = "c.l.add",
-      type = "field",
-      props = {
-        value = c.add,
-        placeholder = "Shift-click an item to add it",
-        action = "addHeld",
-        change = "addHeldText",
-      },
-      meta = { h = 24 },
-    }
-  end
+  left[#left + 1] = text(
+    "c.l.alt",
+    "Alt-click an item in your bags to add it",
+    { h = 16 },
+    { color = "dim", size = 11 }
+  )
   if c.closes then -- the loot master's open offer: the time left, and closing it early
     left[#left + 1] = {
       id = "c.l.close",
@@ -717,12 +724,340 @@ local function logBody(l)
   }
 end
 
+-- ----------------------------------------------------------------------------------------------- loot by rolls
+
+-- the left column of the Rolls tab, as the council's: items by boss, then the roll's tools
+-- r = { left = { title, groups, more? }, time, canStart, startLabel, startOff, closeOff, againOff, sel? = { id, info },
+--       rows = { { player, color, sr, roll, plus, note, dim, picked } }, confirm? = { id, text }, empty? }
+local ROLL_COLS = { { "Player", 130 }, { "Reserve", 70 }, { "Roll", 90 }, { "+1", 40, "RIGHT" }, { "", 0 } }
+
+function LootUI.RollsBody(r)
+  local left = { text("r.l.t", r.left.title, { h = 16 }, { color = "text" }) }
+  for gi, g in ipairs(r.left.groups) do
+    left[#left + 1] = text("r.l.b" .. gi, g.boss, { h = 16 }, { color = "dim", size = 11 })
+    for _, it in ipairs(g.items) do
+      left[#left + 1] = {
+        id = "r.l.i." .. it.key,
+        type = "lootitem",
+        props = {
+          id = it.id,
+          sub = it.sub,
+          icon = 24,
+          boxed = true,
+          picked = it.picked,
+          action = "pickItem",
+          payload = it.key,
+        },
+        meta = { h = 40 },
+      }
+    end
+  end
+  if r.left.more then
+    left[#left + 1] = text("r.l.more", r.left.more, { h = 16 }, { color = "dim", size = 11 })
+  end
+  left[#left + 1] = { id = "r.l.gap", type = "column", meta = { grow = 1 } }
+  left[#left + 1] = text(
+    "r.l.alt",
+    "Alt-click an item in your bags to add it",
+    { h = 16 },
+    { color = "dim", size = 11 }
+  )
+  left[#left + 1] = {
+    id = "r.l.time",
+    type = "row",
+    props = { gap = 6, align = "center" },
+    meta = { h = 24 },
+    children = {
+      text("r.l.time.l", "Roll time", { grow = 1 }, { color = "dim" }),
+      {
+        id = "r.l.time.f",
+        type = "field",
+        props = { value = r.time, change = "rollTime", max = 3 },
+        meta = { w = 40 },
+      },
+      text("r.l.time.s", "s", nil, { color = "dim" }),
+    },
+  }
+  left[#left + 1] = {
+    id = "r.l.btns",
+    type = "row",
+    props = { gap = 6 },
+    meta = { h = 24 },
+    children = {
+      {
+        id = "r.l.roll",
+        type = "button",
+        props = { label = "Roll", variant = "primary", action = "startRoll", off = r.startOff, tip = r.startTip },
+        meta = { w = 70 },
+      },
+      { id = "r.l.close", type = "button", props = { label = "Close now", action = "closeRoll", off = r.closeOff } },
+      { id = "r.l.again", type = "button", props = { label = "Roll again", action = "rollAgain", off = r.againOff } },
+    },
+  }
+  local right
+  if r.sel then
+    local rows = {}
+    for i, row in ipairs(r.rows) do
+      local id = "r.w" .. i
+      rows[i] = {
+        id = id,
+        type = "listrow",
+        props = {
+          line = "bottom",
+          gap = 10,
+          padX = 8,
+          action = "pickRoller",
+          payload = row.player,
+          picked = row.picked,
+        },
+        meta = { h = 28 },
+        children = {
+          cell(id .. ".n", ns.Kit.Color(row.dim and "dim" or row.color, row.player), 130),
+          cell(id .. ".s", row.sr and "SR" or "\226\128\148", 70, row.sr and "text" or "dim"),
+          cell(id .. ".r", row.roll, 90, row.dim and "dim" or "text"),
+          cell(id .. ".p", tostring(row.plus), 40, row.plus > 0 and "text" or "dim", "RIGHT"),
+          cell(id .. ".x", row.note or "", 0, "dim"),
+        },
+      }
+    end
+    if #rows == 0 then
+      rows[1] = text("r.none", r.none or "Nobody has rolled.", { h = 28 }, { color = "dim", indent = 8 })
+    end
+    right = {
+      {
+        id = "r.r.head",
+        type = "row",
+        props = { gap = 8 },
+        meta = { h = 24 },
+        children = {
+          { id = "r.r.item", type = "itemlink", props = { id = r.sel.id } },
+          text("r.r.info", r.sel.info, { grow = 1 }, { color = "dim" }),
+        },
+      },
+      tableBox("r.r.table", head("r.r.th", ROLL_COLS), rows),
+    }
+    if r.confirm then
+      right[#right + 1] = {
+        id = "r.r.confirm",
+        type = "box",
+        props = { fill = "panel", line = "accent", layout = "row", gap = 6, padX = 10 },
+        meta = { h = 40 },
+        children = {
+          text("r.r.k1", "Give", nil, { color = "text" }),
+          { id = "r.r.k2", type = "itemlink", props = { id = r.confirm.id } },
+          text("r.r.k3", r.confirm.text, { grow = 1 }, { color = "text" }),
+          {
+            id = "r.r.award",
+            type = "button",
+            props = { label = "Award", variant = "primary", action = "awardRoll" },
+            meta = { w = 80 },
+          },
+          {
+            id = "r.r.cancel",
+            type = "button",
+            props = { label = "Cancel", action = "cancelPick" },
+            meta = { w = 70 },
+          },
+        },
+      }
+    end
+  else
+    right = { text("r.r.empty", r.empty or "", { grow = 1 }, { color = "dim", wrap = true }) }
+  end
+  return {
+    {
+      id = "r.cols",
+      type = "row",
+      props = { gap = 10 },
+      meta = { grow = 1 },
+      children = {
+        { id = "r.left", type = "column", props = { gap = 4 }, meta = { w = 250 }, children = left },
+        { id = "r.right", type = "column", props = { gap = 8 }, meta = { grow = 1 }, children = right },
+      },
+    },
+  }
+end
+
+-- s = { url, text, note, rows = { { id, boss, who } }, remindOff }
+function LootUI.SoftResBody(s)
+  local rows = {}
+  for i, r in ipairs(s.rows) do
+    local id = "sr.r" .. i
+    rows[i] = {
+      id = id,
+      type = "listrow",
+      props = { line = "bottom", gap = 10, padX = 8 },
+      meta = { h = 28 },
+      children = {
+        { id = id .. ".i", type = "itemlink", props = { id = r.id }, meta = { grow = 1 } },
+        cell(id .. ".b", r.boss or "", 150, "dim"),
+        cell(id .. ".w", r.who, 260, "text"),
+      },
+    }
+  end
+  if #rows == 0 then
+    rows[1] = text("sr.none", "No soft reserves yet.", { h = 28 }, { color = "dim", indent = 8 })
+  end
+  return {
+    {
+      id = "sr.page",
+      type = "row",
+      props = { gap = 8, align = "center" },
+      meta = { h = 24 },
+      children = {
+        text("sr.page.l", "Page", nil, { color = "text" }),
+        text("sr.page.v", s.url or "\226\128\148", { grow = 1 }, { color = s.url and "soft" or "dim" }),
+        {
+          id = "sr.remind",
+          type = "button",
+          props = { label = "Remind who has not reserved", action = "remindSR", off = s.remindOff },
+        },
+      },
+    },
+    text(
+      "sr.help",
+      "Paste the soft reserves from softres.it: its Gargul export, or its CSV. A new paste replaces the old.",
+      { h = 16 },
+      { color = "soft" }
+    ),
+    {
+      id = "sr.text",
+      type = "textbox",
+      props = { value = s.text, placeholder = "( softres.it, Gargul export: eNpt... )", change = "srText" },
+      meta = { h = 64 },
+    },
+    {
+      id = "sr.foot",
+      type = "row",
+      props = { gap = 8, align = "center" },
+      meta = { h = 24 },
+      children = {
+        text("sr.note", s.note or "", { grow = 1 }, { color = "dim" }),
+        { id = "sr.import", type = "button", props = { label = "Import", variant = "primary", action = "importSR" } },
+        { id = "sr.clear", type = "button", props = { label = "Clear", action = "clearSR" } },
+      },
+    },
+    tableBox(
+      "sr.table",
+      head("sr.th", { { "Item", 0 }, { "Drops from", 150 }, { "Reserved by", 260 } }),
+      rows,
+      nil,
+      "srScroll"
+    ),
+  }
+end
+
+-- a = { range, export?, rows = { { n, when, id, who, how, undone } }, plus = { { who, n } }, plusOff }
+LootUI.RANGES = { { "tonight", "Tonight" }, { "week", "7 days" }, { "all", "All" } }
+
+function LootUI.AwardsBody(a)
+  local rows = {}
+  for i, r in ipairs(a.rows) do
+    local id = "aw.r" .. i
+    rows[i] = {
+      id = id,
+      type = "listrow",
+      props = { line = "bottom", gap = 10, padX = 8 },
+      meta = { h = 28 },
+      children = {
+        cell(id .. ".t", r.when, 66, "dim"),
+        { id = id .. ".i", type = "itemlink", props = { id = r.id }, meta = { grow = 1 } },
+        cell(id .. ".p", r.who, 110, r.undone and "dim" or "soft"),
+        cell(id .. ".h", r.undone and "taken back" or r.how, 150, r.undone and "dim" or "soft"),
+        r.undone and cell(id .. ".u", "", 70) or {
+          id = id .. ".u",
+          type = "button",
+          props = { label = "Take back", variant = "ghost", action = "takeBack", payload = r.n },
+          meta = { w = 70 },
+        },
+      },
+    }
+  end
+  if #rows == 0 then
+    rows[1] = text("aw.none", "No awards in this time.", { h = 28 }, { color = "dim", indent = 8 })
+  end
+  local plus = {}
+  for i, p in ipairs(a.plus) do
+    plus[i] = {
+      id = "aw.p" .. i,
+      type = "listrow",
+      props = { line = "bottom", gap = 10, padX = 8 },
+      meta = { h = 28 },
+      children = {
+        cell("aw.p" .. i .. ".n", p.who, 0),
+        cell("aw.p" .. i .. ".v", "+" .. p.n, 40, "text", "RIGHT"),
+      },
+    }
+  end
+  if #plus == 0 then
+    plus[1] = text("aw.p.none", "No +1s.", { h = 28 }, { color = "dim", indent = 8 })
+  end
+  local body = {
+    {
+      id = "aw.tools",
+      type = "row",
+      props = { gap = 8, align = "center" },
+      meta = { h = 24 },
+      children = {
+        {
+          id = "aw.range",
+          type = "segmented",
+          props = { options = LootUI.RANGES, selected = a.range, action = "range" },
+        },
+        { id = "aw.gap", type = "column", meta = { grow = 1 } },
+        {
+          id = "aw.export",
+          type = "button",
+          props = {
+            label = a.export and "Close the report" or "Export loot report",
+            variant = "primary",
+            action = "report",
+          },
+        },
+        { id = "aw.clear", type = "button", props = { label = "Clear +1s", action = "clearPlus", off = a.plusOff } },
+      },
+    },
+  }
+  if a.export then
+    body[#body + 1] = { id = "aw.csv", type = "textbox", props = { value = a.export }, meta = { h = 52 } }
+    body[#body + 1] = text(
+      "aw.csv.help",
+      "Ctrl+A, Ctrl+C copies it: a CSV for a spreadsheet, a loot sheet or your guild's site.",
+      { h = 14 },
+      { color = "dim", size = 11 }
+    )
+  end
+  body[#body + 1] = {
+    id = "aw.cols",
+    type = "row",
+    props = { gap = 10 },
+    meta = { grow = 1 },
+    children = {
+      tableBox(
+        "aw.list",
+        head("aw.th", { { "When", 66 }, { "Item", 0 }, { "Player", 110 }, { "How", 150 }, { "", 70 } }),
+        rows,
+        { grow = 1 },
+        "awardScroll"
+      ),
+      tableBox("aw.plus", head("aw.ph", { { "+1s", 0 }, { "", 40 } }), plus, { w = 200 }),
+    },
+  }
+  return body
+end
+
 function LootUI.Council(c)
   local body
   if c.tab == "prices" then
     body = pricesBody(c.prices)
   elseif c.tab == "log" then
     body = logBody(c.log)
+  elseif c.tab == "rolls" then
+    body = LootUI.RollsBody(c.rolls)
+  elseif c.tab == "sr" then
+    body = LootUI.SoftResBody(c.sr)
+  elseif c.tab == "awards" then
+    body = LootUI.AwardsBody(c.awards)
   else
     body = councilBody(c)
   end
@@ -733,13 +1068,18 @@ function LootUI.Council(c)
       {
         id = "council.title",
         type = "titlebar",
-        props = { title = "Kitted \194\183 Loot council", action = "close" },
+        props = { title = "Kitted \194\183 Loot", action = "close" },
         meta = { h = 36 },
       },
       {
         id = "council.tabs",
         type = "tabs",
-        props = { tabs = LootUI.TABS, active = c.tab, action = "tab" },
+        props = {
+          tabs = LootUI.TABS[c.mode or "council"],
+          active = c.tab,
+          action = "tab",
+          toggle = { label = "Loot by", options = LootUI.MODES, selected = c.mode or "council", action = "mode" },
+        },
         meta = { h = 28 },
       },
       {

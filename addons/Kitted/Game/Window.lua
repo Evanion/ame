@@ -496,6 +496,7 @@ local function scalesState()
       end)
     end
   end
+  s.suggest = Window.Suggestions(who, s.users, byRef)
   Window.weightCount = #s.rows
   if Window.exportScale then
     s.export = ns.Pawn.Format(s.scale)
@@ -537,10 +538,18 @@ local function uniqueName(base)
   return name
 end
 
-local function addOwn(scale, name, spec)
+-- addOwn(scale, name, spec, from?): a scale of the player's own; from: the reference of Kitted's or WoWSims' scale it
+-- copies, kept with the weights as they were, so a later change to that scale can be suggested (Core/Suggest.lua)
+local function addOwn(scale, name, spec, from)
   local copy = { name = uniqueName(name), specId = spec, weights = {} }
   for k, v in pairs(scale.weights or {}) do
     copy.weights[k] = v
+  end
+  if from and not from:match("^own:") then
+    copy.from, copy.base = from, {}
+    for k, v in pairs(scale.weights or {}) do
+      copy.base[k] = v
+    end
   end
   KittedDB.ownScales[copy.name] = copy
   Window.selected = "own:" .. copy.name
@@ -636,6 +645,92 @@ end
 -- ------------------------------------------------------------------------------------------------- actions
 
 local handlers = {}
+
+-- Suggestions(who, users, byRef) -> the one suggestion to show ({ text, label, n, of }), or nil: a talent group's
+-- spec or scale that no longer fits its talents, and copies of a scale Kitted has changed since (Core/Suggest.lua).
+-- Dismissed ones stay hidden until what they say changes.
+local function suggestLabel(stat, w, valueOnly)
+  local v = ns.Stats.PawnWeight(stat, w)
+  local text = math.abs(v) >= 10 and ("%g"):format(math.floor(v * 10 + 0.5) / 10) or ("%.2f"):format(v)
+  return valueOnly and text or (ns.Compare.StatName(stat):gsub(" rating$", "") .. " " .. text)
+end
+
+function Window.Suggestions(who, users, byRef)
+  KittedDB.dismissed = KittedDB.dismissed or {}
+  local list = {}
+  local function add(sug)
+    if sug and not KittedDB.dismissed[sug.id] then
+      list[#list + 1] = sug
+    end
+  end
+  for _, u in ipairs(users) do
+    if u.group then
+      u.treeName = ns.Specs.TreeName(who.class, u.tree)
+      add(ns.Suggest.Spec(u, ns.Specs.Name))
+      local want = u.spec and ns.Scales.DefaultRef(u.spec, u.tree, KittedData and KittedData.scales)
+      local p, w = u.pickedScale and byRef[u.pickedScale], want and byRef[want]
+      add(ns.Suggest.Tree(u, want, w and w.name, p and p.name, p and p.spec, ns.Scales.BY_TREE[u.spec]))
+    end
+  end
+  local names = {}
+  for name, own in pairs(KittedDB.ownScales or {}) do
+    if own.from then
+      names[#names + 1] = name
+    end
+  end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    local own = KittedDB.ownScales[name]
+    add(ns.Suggest.Update(name, own, ns.State.Scale(own.from), suggestLabel))
+  end
+  Window.suggestions = list
+  if #list == 0 then
+    return nil
+  end
+  Window.suggestAt = math.min(Window.suggestAt or 1, #list)
+  local sug = list[Window.suggestAt]
+  return { text = sug.text, label = sug.label, n = Window.suggestAt, of = #list }
+end
+
+function handlers.applySuggest()
+  local sug = Window.suggestions and Window.suggestions[Window.suggestAt or 1]
+  local a = sug and sug.apply
+  if not a then
+    return
+  end
+  if a.own then
+    local own = KittedDB.ownScales and KittedDB.ownScales[a.own]
+    local default = own and ns.State.Scale(own.from)
+    if default then
+      own.weights = ns.Suggest.Merge(own.weights, own.base, default.weights)
+      own.base = {}
+      for k, v in pairs(default.weights) do
+        own.base[k] = v
+      end
+    end
+  else
+    ns.State.Pick(a.key, a.spec, a.scale)
+  end
+  ns.State.Clear()
+  Window.Clear()
+  Window:Refresh()
+end
+
+function handlers.dismissSuggest()
+  local sug = Window.suggestions and Window.suggestions[Window.suggestAt or 1]
+  if sug then
+    KittedDB.dismissed = KittedDB.dismissed or {}
+    KittedDB.dismissed[sug.id] = true
+  end
+  Window:Refresh()
+end
+
+function handlers.nextSuggest()
+  local n = #(Window.suggestions or {})
+  Window.suggestAt = n > 0 and ((Window.suggestAt or 1) % n) + 1 or 1
+  Window:Refresh()
+end
+
 Window.handlers = handlers -- the specs call them as the widgets would
 
 function handlers.close()
@@ -934,7 +1029,8 @@ function handlers.listScroll(p)
 end
 
 function handlers.weightScroll(p)
-  local max = math.max(0, (Window.weightCount or 0) - ns.ScalesTab.ROWS)
+  local shown = ns.ScalesTab.Shown({ suggest = Window.suggestions and #Window.suggestions > 0 or nil })
+  local max = math.max(0, (Window.weightCount or 0) - shown)
   Window.wOffset = math.max(0, math.min(max, Window.wOffset - p.delta * 3))
   Window:Refresh()
 end
@@ -953,7 +1049,7 @@ end
 function handlers.copyScale()
   local scale = Window.selected and ns.State.Scale(Window.selected)
   if scale then
-    addOwn(scale, scale.name .. ", my weights", scale.specId)
+    addOwn(scale, scale.name .. ", my weights", scale.specId, Window.selected)
   end
   Window:Refresh()
 end

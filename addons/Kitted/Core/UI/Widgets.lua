@@ -367,8 +367,11 @@ Layout.Register("textbox", {
   end,
 })
 
+-- tabs { tabs = { { id, label } }, active, action, toggle? }
+--   toggle = { label, options = { { key, label } }, selected, action }
+-- toggle: a choice at the right end of the tab row (the loot window's "Loot by"); its action gets { key }
 Layout.Register("tabs", {
-  props = { tabs = "table", active = "string", action = "string" },
+  props = { tabs = "table", active = "string", action = "string", toggle = "table?" },
   create = function(parent, ctx)
     local f = CreateFrame("Frame", nil, parent)
     Kit.Line(f, "BOTTOM", "line")
@@ -417,6 +420,43 @@ Layout.Register("tabs", {
     for i = #p.tabs + 1, #f.buttons do
       f.buttons[i]:Hide()
     end
+    f.toggles = f.toggles or {}
+    local t = p.toggle
+    local right = -8
+    for i = #(t and t.options or {}), 1, -1 do
+      local opt = t.options[i]
+      local b = f.toggles[i]
+      if not b then
+        b = CreateFrame("Button", nil, f, "BackdropTemplate")
+        b.label = Kit.Text(b, { size = 12, justify = "CENTER" })
+        b.label:SetPoint("CENTER")
+        b:SetScript("OnClick", function(self)
+          dispatch(f.ctx, f.props.toggle.action, { key = self.key })
+        end)
+        f.toggles[i] = b
+      end
+      local on = opt[1] == t.selected
+      b.key = opt[1]
+      b.label:SetText(opt[2])
+      Kit.Box(b, on and Kit.Primary() or "control", on and Kit.Accent() or "controlLine")
+      Kit.SetColor(b.label, on and "white" or "soft")
+      local w = textWidth(b.label) + 20
+      b:ClearAllPoints()
+      b:SetPoint("TOPRIGHT", right, -3)
+      b:SetSize(w, 22)
+      b:Show()
+      right = right - w
+    end
+    for i = #(t and t.options or {}) + 1, #f.toggles do
+      f.toggles[i]:Hide()
+    end
+    if not f.toggleLabel then
+      f.toggleLabel = Kit.Text(f, { size = 11, color = "dim" })
+    end
+    f.toggleLabel:ClearAllPoints()
+    f.toggleLabel:SetPoint("RIGHT", f, "TOPRIGHT", right - 8, -14)
+    f.toggleLabel:SetText(t and t.label or "")
+    f.toggleLabel:SetShown(t ~= nil)
   end,
   size = function()
     return 200, 28

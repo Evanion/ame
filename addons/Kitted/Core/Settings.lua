@@ -15,6 +15,8 @@ Settings.DEFAULTS = {
   plates = true, -- GearScore beside players' health bars on nameplates (Plater's or the game's)
   inspect = true, -- inspect group members to read their GearScore
   minimap = false, -- the minimap button
+  lootAltClick = true, -- Alt-click an item in the bags adds it to the loot (Game/Rolls.lua)
+  lootChat = true, -- awards, trades and take-backs in raid chat
 }
 
 local listeners = {}
