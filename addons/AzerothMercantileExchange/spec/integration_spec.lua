@@ -856,39 +856,39 @@ describe("addon in a stubbed client", function()
         end
       end
       -- a new list, from a list of entries: need defaults to 1, a link and an item string are the same item
-      assert.is_true(api.SetShoppingList("Kitted: Raid BiS", {
+      assert.is_true(api.SetShoppingList("ADA: Raid BiS", {
         { item = 2589 },
         { item = "|cffffffff|Hitem:4306::::::::|h[Silk Cloth]|h|r", need = 3 },
         { item = "item:2589" },
       }))
-      assert.are.same({ [2589] = 2, [4306] = 3 }, api.GetShoppingList("kitted: raid bis")) -- case ignored
+      assert.are.same({ [2589] = 2, [4306] = 3 }, api.GetShoppingList("ada: raid bis")) -- case ignored
       -- again, as a map: it replaces what the list held, and it's still one list
       local before = #shop:Lists()
-      assert.is_true(api.SetShoppingList("Kitted: Raid BiS", { [4306] = 1, [3575] = 2 }))
+      assert.is_true(api.SetShoppingList("ADA: Raid BiS", { [4306] = 1, [3575] = 2 }))
       assert.are.equal(before, #shop:Lists())
-      assert.are.same({ [4306] = 1, [3575] = 2 }, api.GetShoppingList("Kitted: Raid BiS"))
+      assert.are.same({ [4306] = 1, [3575] = 2 }, api.GetShoppingList("ADA: Raid BiS"))
       -- a bad entry changes nothing
-      local ok, why = api.SetShoppingList("Kitted: Raid BiS", { { item = "nonsense" } })
+      local ok, why = api.SetShoppingList("ADA: Raid BiS", { { item = "nonsense" } })
       assert.is_nil(ok)
       assert.truthy(why)
-      assert.are.same({ [4306] = 1, [3575] = 2 }, api.GetShoppingList("Kitted: Raid BiS"))
+      assert.are.same({ [4306] = 1, [3575] = 2 }, api.GetShoppingList("ADA: Raid BiS"))
       -- adding: more of an item, and a list that wasn't there is made
-      assert.is_true(api.AddToShoppingList("Kitted: Raid BiS", 4306, 2))
-      assert.are.equal(3, api.GetShoppingList("Kitted: Raid BiS")[4306])
-      assert.is_true(api.AddToShoppingList("Kitted: Alts", "item:2589"))
-      assert.are.same({ [2589] = 1 }, api.GetShoppingList("Kitted: Alts"))
-      assert.is_nil(api.AddToShoppingList("Kitted: Alts", 2589, 0))
+      assert.is_true(api.AddToShoppingList("ADA: Raid BiS", 4306, 2))
+      assert.are.equal(3, api.GetShoppingList("ADA: Raid BiS")[4306])
+      assert.is_true(api.AddToShoppingList("ADA: Alts", "item:2589"))
+      assert.are.same({ [2589] = 1 }, api.GetShoppingList("ADA: Alts"))
+      assert.is_nil(api.AddToShoppingList("ADA: Alts", 2589, 0))
       assert.is_nil(api.GetShoppingList("Nothing like it"))
       -- opening it: the Market tab's Lists, at that list
-      local i = find("Kitted: Raid BiS")
-      assert.is_true(api.OpenShoppingList("Kitted: Raid BiS"))
+      local i = find("ADA: Raid BiS")
+      assert.is_true(api.OpenShoppingList("ADA: Raid BiS"))
       assert.are.equal("lists", ns.App.state.params.mode)
       assert.are.equal("shop:" .. i, ns.App.state.params.list)
       assert.is_nil(api.OpenShoppingList("Nothing like it"))
       -- removing
-      assert.is_true(api.RemoveShoppingList("Kitted: Alts"))
-      assert.is_nil(find("Kitted: Alts"))
-      assert.is_nil(api.RemoveShoppingList("Kitted: Alts"))
+      assert.is_true(api.RemoveShoppingList("ADA: Alts"))
+      assert.is_nil(find("ADA: Alts"))
+      assert.is_nil(api.RemoveShoppingList("ADA: Alts"))
     end)
 
     it("after login, item facts for the market index load in the background", function()
