@@ -1,0 +1,10 @@
+package-as: NuisanceAndOffenderRegistryOfAzeroth
+
+ignore:
+  - docs
+  - spec
+  - scripts
+  - .busted
+  - .luacheckrc
+  - .stylua.toml
+  - README.md

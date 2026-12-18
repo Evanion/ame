@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: Nuisance and Offender Registry of Azeroth
+## Notes: A guild-wide ignore list: add a player with a note, and every guild member running NORA ignores them too. /nora
+## Author: Evanion
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\NuisanceAndOffenderRegistryOfAzeroth\media\Icon
+## SavedVariables: NORA_DB
+## AddonCompartmentFunc: NORA_OnAddonCompartmentClick
+## X-License: LGPL-3.0-or-later
+## X-Curse-Project-ID: 1884161
+
+Core\Locale.lua
+Core\List.lua
+Core\Protocol.lua
+Core\Sync.lua
+Core\Init.lua
+Core\Guild.lua
+Core\Comm.lua
+Core\Filter.lua
+Core\UI\Tokens.lua
+Core\UI\Kit.lua
+Core\UI\Layout.lua
+Core\UI\Widgets.lua
+Core\UI\Window.lua
+Core\UI\Menu.lua
+Core\UI\GuildTab.lua
