@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Writes the design canvas boards (docs/design/canvas/*.dc.html and canvas.json) from shared pieces, so every
-board draws the window the same way. The look is AME's (Core/UI/Tokens.lua there and here); ADA's own accent
+board draws the window the same way. The look is AME's (Core/UI/Tokens.lua there and here); LOLA's own accent
 is green. Run: python scripts/design-boards.py"""
 import json
 import os
+import sys
+
+import roll_cards
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "design", "canvas")
 
@@ -44,6 +47,7 @@ def gs_color(score):
 MY_GS = 776  # the score the boards show as yours
 
 W, H = 840, 520
+LOOT_H = 580  # the loot window
 ROW, HEAD = 28, 24
 
 
@@ -165,7 +169,7 @@ def window(tab, body, left, right, w=W, h=H):
         f"justify-content: space-between; padding: 0 8px 0 14px; "
         f"background: linear-gradient(180deg, {CHROME_TOP}, {CHROME_BOTTOM}); border-bottom: 1px solid {FRAME_LIT}; "
         f'box-shadow: inset 4px 0 0 {gs_color(MY_GS)}">'
-        f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">ADA</span>'
+        f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">LOLA</span>'
         f'<button aria-label="Close" style="width: 24px; height: 24px; padding: 0; background: none; border: 0; '
         f'color: {TAB}; font-size: 16px">×</button></div>'
         + tabs(tab)
@@ -220,7 +224,7 @@ def tick(on):
 # --- Best in slot: the character screen (G6, G7) -------------------------------------------------------------------
 # Laid out like the game's character window: eight slots down each side, the weapons below, the model between. A
 # small slot beside each enchantable slot holds the enchant. Real classic items and enchants, used as examples only;
-# sources and scores are illustrative. The real lists come from AzerothDepartmentOfArmaments_Data.
+# sources and scores are illustrative. The real lists come from LeagueOfLootAllocation_Data.
 DOLL_H = 640
 OWNED = f'<span style="color: {ACCENT_HEX}">Owned</span> · '
 
@@ -423,13 +427,13 @@ def menu_radio(name, on=False):
     )
 
 
-# The loadout menu is the game's own menu (titles, radio rows, a divider, plain rows): ADA's three, WoWSims',
+# The loadout menu is the game's own menu (titles, radio rows, a divider, plain rows): LOLA's three, WoWSims',
 # then yours; below, what to do with them. Picking a slot's item in one of yours changes it.
 LOADOUT_MENU = (
     f'<div style="position: absolute; left: 280px; top: 100px; width: 230px; box-sizing: border-box; '
     f'padding: 8px 0; background: {TIP_BG}; border: 1px solid {HEADING}; border-radius: 6px; '
     f'box-shadow: 0 6px 18px #000000">'
-    + menu_head("ADA")
+    + menu_head("LOLA")
     + menu_radio("Raid BiS \u00b7 phase 1", True)
     + menu_radio("Pre-raid BiS")
     + menu_radio("Low effort")
@@ -472,7 +476,7 @@ BOARDS["Main.dc.html"] = (
         "Best in slot",
         doll_tools() + doll(),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
-        "Loadout: ADA's raid BiS, from your Restoration scale",
+        "Loadout: LOLA's raid BiS, from your Restoration scale",
         h=DOLL_H,
     ),
 )
@@ -532,7 +536,7 @@ BOARDS["Caps.dc.html"] = (
     ),
 )
 
-# The game's character window with ADA's caps under it: the worn gear, the active set's scale; a shield tank also
+# The game's character window with LOLA's caps under it: the worn gear, the active set's scale; a shield tank also
 # sees crushing blows (miss, dodge, parry and block against a boss, from the character sheet).
 CHAR_CAPS = [
     cap_line("Hit", "8.0% of 8%", "reached", True),
@@ -554,7 +558,7 @@ BOARDS["CharCaps.dc.html"] = (
     'text-align: center; padding: 0 24px; line-height: 16px">'
     "The game's own character window: slots, model and stats as the game draws them.</div></div>"
     + '<div style="margin-top: 2px">'
-    + caps_box(CHAR_CAPS, "ADA \u00b7 caps", "Protection")
+    + caps_box(CHAR_CAPS, "LOLA \u00b7 caps", "Protection")
     + "</div>"
     + f'<div style="margin-top: 10px; line-height: 16px; color: {DIM}">Under the character window, while the '
     "character tab is open: the gear you wear against your active scale's caps, your talents and race in. "
@@ -657,7 +661,7 @@ BOARDS["Slot.dc.html"] = (
         "Best in slot",
         doll_tools() + doll(picked="Rod of the Ogre Magi", centre=PICKER),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
-        "Loadout: ADA's raid BiS, from your Restoration scale",
+        "Loadout: LOLA's raid BiS, from your Restoration scale",
         h=DOLL_H,
     ),
 )
@@ -714,13 +718,13 @@ BOARDS["Enchant.dc.html"] = (
         "Best in slot",
         doll_tools() + doll(ench_picked="Wildheart Bracers", centre=ENCHANT_PICKER),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
-        "Loadout: ADA's raid BiS, from your Restoration scale",
+        "Loadout: LOLA's raid BiS, from your Restoration scale",
         h=DOLL_H,
     ),
 )
 
 BOARDS["Loadouts.dc.html"] = (
-    "Loadouts per equipment set: ADA's, WoWSims' and yours (G11)",
+    "Loadouts per equipment set: LOLA's, WoWSims' and yours (G11)",
     W,
     DOLL_H,
     '<div style="position: relative; flex: none">'
@@ -728,7 +732,7 @@ BOARDS["Loadouts.dc.html"] = (
         "Best in slot",
         doll_tools() + doll(),
         f'<span style="color: {TEXT}">7</span> of 16 owned · click a slot for every choice',
-        "Loadout: ADA's raid BiS, from your Restoration scale",
+        "Loadout: LOLA's raid BiS, from your Restoration scale",
         h=DOLL_H,
     )
     + LOADOUT_MENU
@@ -746,7 +750,7 @@ def tip_line(left, right="", color=WHITE, rcolor=None):
 
 
 def game_tip(name, quality, ada, w=300):
-    """The game's own tooltip, sketched; its own lines are summarised, ADA's lines are drawn exactly."""
+    """The game's own tooltip, sketched; its own lines are summarised, LOLA's lines are drawn exactly."""
     return (
         f'<div style="width: {w}px; flex: none; align-self: flex-start; box-sizing: border-box; padding: 8px 10px; '
         f'font-size: 12px; background: {TIP_BG}; border: 1px solid {TIP_EDGE}; border-radius: 4px">'
@@ -760,7 +764,7 @@ def game_tip(name, quality, ada, w=300):
 
 def ada_head(scale):
     return tip_line(
-        f'<span><span style="color: {ACCENT_HEX}">ADA</span> · {scale}</span>', "", WHITE
+        f'<span><span style="color: {ACCENT_HEX}">LOLA</span> · {scale}</span>', "", WHITE
     )
 
 
@@ -815,7 +819,7 @@ TIP_WORSE = game_tip(
 TIP_OTHER_SET = game_tip(
     "Warden Staff",
     "epic",
-    tip_line(f'<span><span style="color: {ACCENT_HEX}">ADA</span> · your equipment sets</span>', "", WHITE)
+    tip_line(f'<span><span style="color: {ACCENT_HEX}">LOLA</span> · your equipment sets</span>', "", WHITE)
     + tip_line(
         f'<span>Set Bear: <span style="color: {Q["rare"]}">[Staff of Jordan]</span></span>',
         UP_ARROW + "+9.3",
@@ -835,7 +839,7 @@ TIP_OTHER_SET = game_tip(
 TIP_OFF_HAND = game_tip(
     "Penelope's Rose",
     "rare",
-    tip_line(f'<span><span style="color: {ACCENT_HEX}">ADA</span> · your equipment sets</span>', "", WHITE)
+    tip_line(f'<span><span style="color: {ACCENT_HEX}">LOLA</span> · your equipment sets</span>', "", WHITE)
     + tip_line(
         f'<span>Set Resto: <span style="color: {Q["rare"]}">[Rod of the Ogre Magi]</span></span>',
         UP_ARROW + "+14.2",
@@ -939,11 +943,11 @@ BOARDS["Bags.dc.html"] = (
     + "</div></div>"
     f'<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; line-height: 16px; color: {SOFT}">'
     f'<div style="font-weight: 600; color: {HEADING}">The arrow</div>'
-    "<div>The bag is the game's own. ADA shows the arrow each bag button already has, on items that beat what "
+    "<div>The bag is the game's own. LOLA shows the arrow each bag button already has, on items that beat what "
     "you wear, or any of your equipment sets, each scored with its own scale.</div>"
     "<div>A bear piece shows the arrow while you wear your resto set, even with the Bear set in the bank.</div>"
     "<div>With Baganator, the arrow is one of Baganator's corner icons (top left; move it in Baganator's "
-    "settings), and ADA is its upgrade source for searches. Without it, ADA shows the arrow on the "
+    "settings), and LOLA is its upgrade source for searches. Without it, LOLA shows the arrow on the "
     "game's bags.</div>"
     f'<div style="color: {DIM}">Rings, trinkets and weapons count both slots: an item is an upgrade if it beats '
     "the weaker of the two.</div>"
@@ -1097,7 +1101,7 @@ def weight(stat, value, changed=False):
 
 
 # Who uses which scale: each equipment set and talent group gets a spec and a scale (G11). Builds mix trees and a
-# set has no tie to talents, so ADA only guesses (a set from its name, a group from its points) and these change it.
+# set has no tie to talents, so LOLA only guesses (a set from its name, a group from its points) and these change it.
 def user_row(who, kind, spec, scale, guessed):
     return (
         f'<div style="height: 30px; {COLS}; border-top: 1px solid {LINE_SOFT}">'
@@ -1114,15 +1118,15 @@ USERS = (
     f'<div style="height: 26px; {COLS}; font-weight: 600; color: {HEADING}">Your sets and talents'
     f'<span style="flex: 1"></span><span style="font-size: 11px; font-weight: 400; color: {DIM}">'
     "what each is scored as</span></div>"
-    + user_row("Resto", "equipment set", "Restoration", "Restoration · ADA", False)
-    + user_row("Feral", "equipment set", "Feral (cat)", "Feral (cat) · ADA", True)
-    + user_row("Tank", "equipment set", "Feral (bear)", "Feral (bear) · ADA", True)
-    + user_row("Primary", "talents, 9/32/10", "Balance", "Balance · ADA", False)
+    + user_row("Resto", "equipment set", "Restoration", "Restoration · LOLA", False)
+    + user_row("Feral", "equipment set", "Feral (cat)", "Feral (cat) · LOLA", True)
+    + user_row("Tank", "equipment set", "Feral (bear)", "Feral (bear) · LOLA", True)
+    + user_row("Primary", "talents, 9/32/10", "Balance", "Balance · LOLA", False)
     + user_row("Secondary", "talents, 7/0/44 · active", "Restoration", "Restoration, my weights", False)
     + "</div>"
 )
 
-# Suggestions (the Scales tab): what ADA would change from your talents, one at a time on a row of its own; Apply
+# Suggestions (the Scales tab): what LOLA would change from your talents, one at a time on a row of its own; Apply
 # changes it, Dismiss hides it until it changes, Next shows the one after
 SUGGEST = (
     f'<div style="height: 34px; flex: none; box-sizing: border-box; {COLS}; background: {PANEL}; '
@@ -1147,10 +1151,10 @@ SCALES = (
     + '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     f'<div style="width: 200px; flex: none; display: flex; flex-direction: column; background: {PANEL}; '
     f'border: 1px solid {LINE}">'
-    + scale_item("Restoration", "Druid · ADA", True)
+    + scale_item("Restoration", "Druid · LOLA", True)
     + scale_item("Restoration, my weights", "Druid · yours")
-    + scale_item("Feral (cat)", "Druid · ADA")
-    + scale_item("Feral (bear)", "Druid · ADA, survival first")
+    + scale_item("Feral (cat)", "Druid · LOLA")
+    + scale_item("Feral (bear)", "Druid · LOLA, survival first")
     + scale_item("Bear", "Druid · WoWSims, threat first")
     + scale_item("Bear, imported", "Druid · yours, from Pawn")
     + '<span style="flex: 1"></span>'
@@ -1161,7 +1165,7 @@ SCALES = (
     + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">'
     + '<div style="display: flex; gap: 8px; align-items: center; height: 24px; flex: none">'
     + f'<span style="flex: 1; font-weight: 600; color: {HEADING}">Restoration '
-    f'<span style="font-weight: 400; font-size: 11px; color: {DIM}">ADA\'s, read-only: Copy it to change it</span></span>'
+    f'<span style="font-weight: 400; font-size: 11px; color: {DIM}">LOLA\'s, read-only: Copy it to change it</span></span>'
     + button("Copy")
     + button("Export")
     + "</div>"
@@ -1197,7 +1201,7 @@ BOARDS["Scales.dc.html"] = (
 PAWN = '( Pawn: v1: "Bear": Class=Druid, Stamina=1, Armor=0.12, Agility=0.6, DefenseRating=1.4, Dodge=0.9 )'
 IMPORT = (
     f'<div style="font-weight: 600; color: {HEADING}; flex: none">Import a scale</div>'
-    f'<div style="color: {SOFT}; flex: none">Paste a Pawn scale string, or one exported from ADA.</div>'
+    f'<div style="color: {SOFT}; flex: none">Paste a Pawn scale string, or one exported from LOLA.</div>'
     f'<div style="height: 64px; flex: none; box-sizing: border-box; padding: 6px 8px; line-height: 16px; '
     f'color: {TEXT}; background: {BG}; border: 1px solid {ACCENT_HEX}; word-break: break-all">{PAWN}</div>'
     + table(
@@ -1212,7 +1216,7 @@ IMPORT = (
         ],
     )
     + '<div style="display: flex; gap: 8px; flex: none; align-items: center">'
-    + f'<span style="flex: 1; color: {DIM}">Named "Bear", for Druid. Stats ADA does not know are '
+    + f'<span style="flex: 1; color: {DIM}">Named "Bear", for Druid. Stats LOLA does not know are '
     "listed and skipped.</span>"
     + button("Add scale", "primary")
     + button("Cancel")
@@ -1253,8 +1257,8 @@ BOARDS["Guide.dc.html"] = (
             [
                 "An item's score is each stat times its weight in the scale, added up.",
                 "Each equipment set and talent group has a spec and a scale: pick them on the Scales tab. "
-                "ADA guesses a set's from its name, a talent group's from its points.",
-                "Scales: ADA's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
+                "LOLA guesses a set's from its name, a talent group's from its points.",
+                "Scales: LOLA's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
                 "Until you pick one, a talent group gets the scale for the tree it has most points in, where a "
                 "class's trees want different stats: Combat or Subtlety Rogue, Arms or Fury Warrior, Discipline or "
                 "Holy Priest, ranged or Survival Hunter, and each Mage tree.",
@@ -1270,13 +1274,13 @@ BOARDS["Guide.dc.html"] = (
         + guide(
             "Loadouts",
             [
-                "ADA builds three from the set's scale: Raid BiS (this phase), Pre-raid BiS (no raid loot) and "
+                "LOLA builds three from the set's scale: Raid BiS (this phase), Pre-raid BiS (no raid loot) and "
                 "Low effort (quests, dungeons, vendors, crafting). WoWSims' loadouts are listed too.",
                 "Only items you can use at your level, or could after training a weapon skill. Bind-on-pickup crafts "
                 "only with the profession.",
                 "Only your faction's items, quests and vendors. Unique-Equipped limits hold: one Watchers' signet, "
                 "two crafted tier 1 pieces.",
-                "Each slot of ADA's loadouts gets the enchant whose stats score best on its item. Enchants that "
+                "Each slot of LOLA's loadouts gets the enchant whose stats score best on its item. Enchants that "
                 "only proc or give speed are left out. Click the small enchant slot for every enchant, ranked.",
                 "Insight counts as the spirit it doubles: your own, up about a fifth of the time.",
                 "Resistances count 0.1 a point and armor 0.02 when the scale gives them no weight, so +5 to all "
@@ -1294,22 +1298,7 @@ BOARDS["Guide.dc.html"] = (
                 "A green arrow on an item in your bags, at a vendor, in loot or the auction house: an upgrade for one "
                 "of your sets.",
                 "An off hand against a two-hander goes with your best one-hand main hand: worn, in a set, in your "
-                "bags, or in your bank as ADA saw it the last time you opened it.",
-            ],
-        )
-        + guide(
-            "Set bonuses and effects",
-            [
-                "Set bonuses that give stats count in every score, and a loadout takes a set's pieces when the bonus "
-                "is worth it. A bonus that changes a spell, such as Grovekeeper's Swiftmend, counts as an estimate "
-                "in the spec's main stat: the share of damage or healing it adds, about 15 spell power or 20 attack "
-                "power per 1%. Survival and utility bonuses count nothing.",
-                "A proc that gives stats counts as how often it is up, times those stats; an on-use effect as its "
-                "length over its cooldown. Other effects are not scored: the tooltip says so.",
-                "A proc that heals, such as Taldramir's wisp, counts as the healing bonus that heals as much per "
-                "second, taking 1 healing bonus as 0.4 healing a second for a healer casting all fight.",
-                "Idols, librams and totems: an estimate from Forever's best-in-slot lists, in the spec's main stat. "
-                "One no list names is not scored.",
+                "bags, or in your bank as LOLA saw it the last time you opened it.",
             ],
         )
         + f'<div style="color: {DIM}">More below: scroll</div>'
@@ -1319,6 +1308,64 @@ BOARDS["Guide.dc.html"] = (
         h=DOLL_H,
     ),
 )
+
+BOARDS["GuideCards.dc.html"] = (
+    "Guide, scrolled down: group loot, and the commands",
+    W,
+    DOLL_H,
+    window(
+        "Guide",
+        f'<div style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; '
+        f'gap: 8px; padding: 10px 12px; background: {PANEL}; border: 1px solid {LINE}">'
+        + guide(
+            "Group loot: the roll cards",
+            [
+                "When the game asks you to roll Need, Greed or Pass, a card takes the place of its roll frame: who "
+                "chose what, who is still to choose, and the time left. Hover the counts for names.",
+                "With AME installed, the card shows what the item is worth, and whether to sell, vendor or disenchant it.",
+                "Move the cards in the game's Edit Mode. Turn them off in Settings, Group loot, or with /lola off: the "
+                "game's own roll frames come back.",
+                "Raid loot, by council or /roll, is handed out by a loot master and works apart from the cards.",
+            ],
+        )
+        + guide(
+            "Main spec and off spec on the cards",
+            [
+                "Off spec needs everyone in the group to run LOLA with its roll cards turned on. Someone who uses LOLA "
+                "for gear scores and turned the cards off does not count.",
+                "If someone is missing, Off spec is grey and its tooltip names them. Need, Greed and Pass always work.",
+                "Main spec rolls Need at once. Off spec waits: it passes if someone rolls main spec, else it rolls Need "
+                "before the time runs out.",
+                "In a raid's /roll, main spec is /roll and off spec /roll 99. That works without LOLA.",
+            ],
+        )
+        + guide(
+            "Disenchanting in group loot",
+            [
+                "The group leader names the disenchanter for group loot with /lola de, among members with Enchanting. The "
+                "loot master's disenchanter for raid loot is picked in the loot window.",
+                "Disenchant takes Greed's place when the item binds on pickup and its materials are worth more than a "
+                "vendor pays. Everyone needs the cards, and someone needs AME for the prices.",
+                "Those who chose Disenchant roll 1-1000 for the materials, by themselves. The highest gets them; "
+                "/lola de list shows the disenchanter what they owe.",
+            ],
+        )
+        + guide(
+            "Commands",
+            [
+                "/lola opens this window, /lola loot the loot window. /lola gs lists your group's GearScore in chat.",
+                "/lola status says whether the roll cards are on and how many in your group have them.",
+                "/lola on and /lola off turn the cards on and off.",
+            ],
+        )
+        + f'<div style="color: {DIM}">More above: scroll</div>'
+        + "</div>",
+        "",
+        STATUS_R,
+        h=DOLL_H,
+    ),
+)
+
 
 def gs(score, size=12):
     return f'<span style="font-size: {size}px; color: {gs_color(score)}">{score}</span>'
@@ -1368,7 +1415,7 @@ def group_row(name, cls, spec, score, ilvl, note=None):
 GROUP_TIP = (
     f'<div style="width: 300px; box-sizing: border-box; padding: 8px 10px; background: {TIP_BG}; '
     f'border: 1px solid {TIP_EDGE}; border-radius: 4px; display: flex; flex-direction: column; gap: 2px">'
-    f'<div style="font-size: 14px; line-height: 18px; color: {WHITE}">ADA · GearScore</div>'
+    f'<div style="font-size: 14px; line-height: 18px; color: {WHITE}">LOLA · GearScore</div>'
     + tip_line("You", "", SOFT)
     + group_row("Thistlewren", "#ff7d0a", "Restoration", 776, 61)
     + f'<div style="height: 6px"></div>'
@@ -1379,7 +1426,7 @@ GROUP_TIP = (
     + group_row("Tollan", "#f58cba", "Holy", 0, 0, "out of range")
     + f'<div style="height: 6px"></div>'
     + tip_line("Average", "<span>" + gs(844) + "</span>", SOFT)
-    + f'<div style="margin-top: 6px; color: {DIM}; font-size: 11px">Click: open ADA</div>'
+    + f'<div style="margin-top: 6px; color: {DIM}; font-size: 11px">Click: open LOLA</div>'
     + "</div>"
 )
 
@@ -1397,14 +1444,14 @@ PLAYER_TIP = (
 BROKER_BAR = (
     f'<div style="width: 300px; height: 22px; box-sizing: border-box; display: flex; align-items: center; '
     f'gap: 14px; padding: 0 10px; font-size: 11px; color: {SOFT}; background: #000000cc; border: 1px solid {LINE}">'
-    f'<span>Durability 94%</span><span>ADA GS {gs(776, 11)}</span><span>Gold 412g</span></div>'
+    f'<span>Durability 94%</span><span>LOLA GS {gs(776, 11)}</span><span>Gold 412g</span></div>'
 )
 
 TITLE_GS = (
     f'<div style="width: 420px; height: 36px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; '
     f"padding: 0 8px 0 14px; background: linear-gradient(180deg, {CHROME_TOP}, {CHROME_BOTTOM}); "
     f'border: 1px solid {FRAME}; box-shadow: inset 4px 0 0 {gs_color(MY_GS)}">'
-    f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">ADA</span>'
+    f'<span style="font-family: Marcellus, Georgia, serif; font-size: 15px; color: {HEADING}">LOLA</span>'
     '<span style="flex: 1"></span>'
     f'<span style="font-size: 11px; color: {DIM}">GS</span>{gs(776, 13)}'
     f'<span style="font-size: 11px; color: {DIM}">· iLvl 61</span>'
@@ -1432,7 +1479,7 @@ BOARDS["GearScore.dc.html"] = (
         caption(
             "Nameplates",
             "The score beside each player's health bar, in its colour: Plater's nameplates or the game's. "
-            "Players ADA has read: your group, and players you hover or inspect. Others show nothing.",
+            "Players LOLA has read: your group, and players you hover or inspect. Others show nothing.",
         )
         + '<div style="flex: 1; display: flex; flex-direction: column; gap: 18px; align-items: center; '
         'justify-content: center; padding: 16px 0; background: #26302a">'
@@ -1445,7 +1492,7 @@ BOARDS["GearScore.dc.html"] = (
     + panel(
         caption(
             "Broker feed and the group",
-            "Any broker display (Titan Panel, ElvUI, Bazooka) shows your score. Hovering it, or ADA's entry in "
+            "Any broker display (Titan Panel, ElvUI, Bazooka) shows your score. Hovering it, or LOLA's entry in "
             "the addon menu, lists your group: read by inspecting, one player at a time.",
         )
         + BROKER_BAR
@@ -1455,7 +1502,7 @@ BOARDS["GearScore.dc.html"] = (
     + panel(
         caption(
             "Without another GearScore addon",
-            "ADA shows your score in its window and other players' in their tooltip. With GearScore (Forever), "
+            "LOLA shows your score in its window and other players' in their tooltip. With GearScore (Forever), "
             "TacoTip or GearScoreLite installed, these stay hidden: that addon shows them.",
         )
         + TITLE_GS
@@ -1519,7 +1566,7 @@ SETTINGS_BODY = (
     + settings_group(
         "Tooltips",
         [
-            setting("ADA's lines in item tooltips", True, "Score, the change for each set, effects, best in slot."),
+            setting("LOLA's lines in item tooltips", True, "Score, the change for each set, effects, best in slot."),
             setting("GearScore in player tooltips", True, "Not while another GearScore addon is installed."),
         ],
     )
@@ -1531,12 +1578,19 @@ SETTINGS_BODY = (
         ],
     )
     + settings_group(
+        "Group loot",
+        [
+            setting("Roll cards instead of the game's roll frames", True,
+                    "Off: your group gets no Off spec or Disenchant either."),
+        ],
+    )
+    + settings_group(
         "Caps",
         [
             setting(
                 "Under your character window",
                 True,
-                "Hit, expertise and defense against your scale's caps. Not for healers.",
+                "Hit, expertise and defense. Not for healers.",
             ),
         ],
     )
@@ -1546,16 +1600,16 @@ SETTINGS_BODY = (
         "GearScore",
         [
             setting("Under your character and in the inspect window", True),
-            setting("On nameplates", True, "Players ADA has read: your group, and players you hover."),
+            setting("On nameplates", True, "Players LOLA has read: your group, and players you hover."),
             setting(
                 "Inspect your group to read their GearScore",
                 True,
-                "One player at a time, out of combat, never while you inspect someone.",
+                "One player at a time, out of combat.",
             ),
         ],
     )
     + settings_group(
-        "Loot",
+        "Raid loot",
         [
             setting("Alt-click an item in your bags to add it to the loot", True,
                     "Leader, assistant, loot master or the council."),
@@ -1563,35 +1617,72 @@ SETTINGS_BODY = (
             setting("Post the loot in raid chat when you loot a boss", True,
                     "In rolls mode: each item, and who reserved it."),
             setting("Roll together with Gargul", True,
-                    "Your rolls open its window, and its rolls open ADA's."),
+                    "Your rolls open its window, and its rolls open LOLA's."),
         ],
     )
     + settings_group(
         "Minimap",
-        [setting("Minimap button", False, "Click: ADA. Right-click: these settings. Hover: your group's GearScore.")],
+        [setting("Minimap button", False, "Click: LOLA. Right-click: settings. Hover: GearScore.")],
     )
     + "</div></div>"
 )
 
 BOARDS["Settings.dc.html"] = (
-    "Settings: what ADA adds to the game, each one on or off",
+    "Settings: what LOLA adds to the game, each one on or off",
     W,
     DOLL_H,
     window("Settings", SETTINGS_BODY, "", STATUS_R, h=DOLL_H),
 )
 
+# LOLA Data is an addon of its own and optional: without it, Best in slot, Compare and Scales show this.
+BOARDS["NoData.dc.html"] = (
+    "Without LOLA Data: what it adds, and what works without it (Best in slot, Compare and Scales)",
+    W,
+    DOLL_H,
+    window(
+        "Best in slot",
+        '<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">'
+        + f'<div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: {PANEL}; '
+        f'border: 1px solid {LINE}">'
+        f'<div style="height: 18px; font-size: 14px; font-weight: 600; color: {HEADING}">LOLA Data is needed here</div>'
+        f'<div style="line-height: 16px; color: {SOFT}">It is an addon of its own, with Forever\'s items, enchants and '
+        "drops. It is not installed, or it is turned off in the game's AddOns list.</div>"
+        + guide(
+            "With it",
+            [
+                "Best-in-slot loadouts, with where each item drops",
+                "Item scores in tooltips, Compare, and the upgrade arrows",
+                "Your upgrade on each item, for the loot council",
+            ],
+        )
+        + guide(
+            "Without it",
+            [
+                "The roll cards for group loot",
+                "Raid loot: rolls, soft reserves, the council and its prices",
+                "GearScore, yours and other players'",
+            ],
+        )
+        + f'<div style="line-height: 16px; color: {SOFT}">Get LOLA Data where you got LOLA, then restart the game.</div>'
+        + '<div style="display: flex">' + button("Open Settings", "primary", 140) + "</div></div></div>",
+        "",
+        "LOLA Data: not installed",
+        h=DOLL_H,
+    ),
+)
+
 BOARDS["Options.dc.html"] = (
-    "ADA in the game's Options, AddOns",
+    "LOLA in the game's Options, AddOns",
     640,
     220,
     f'<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; '
     f'background: #000000; border: 1px solid {FRAME}">'
-    '<div style="font-size: 16px; color: #ffd100">ADA</div>'
-    f'<div style="line-height: 16px; color: {WHITE}">Gear scores, upgrade arrows and best-in-slot lists with where '
-    "each item drops.</div>"
-    f'<div style="line-height: 16px; color: {WHITE}">All of ADA\'s settings are in its own window: '
-    f'<span style="color: {ACCENT_HEX}">/ada</span>, Settings tab.</div>'
-    '<div style="padding-top: 6px">' + button("Open ADA settings", "primary", 200) + "</div>"
+    '<div style="font-size: 16px; color: #ffd100">LOLA</div>'
+    f'<div style="line-height: 16px; color: {WHITE}">Gear scores, upgrade arrows, best-in-slot lists, raid loot, and '
+    "roll cards for group loot.</div>"
+    f'<div style="line-height: 16px; color: {WHITE}">All of LOLA\'s settings are in its own window: '
+    f'<span style="color: {ACCENT_HEX}">/lola</span>, Settings tab.</div>'
+    '<div style="padding-top: 6px">' + button("Open LOLA settings", "primary", 200) + "</div>"
     "</div>",
 )
 
@@ -1602,7 +1693,7 @@ CLASS = {"DRUID": "#ff7d0a", "PRIEST": "#ffffff", "MAGE": "#3fc7eb", "HUNTER": "
 
 
 def loot_window(title, tab_names, active, body, left, right, w, h, mode=None):
-    """ADA's loot window: the main window's chrome and tabs, its own title; mode: the loot master's toggle
+    """LOLA's loot window: the main window's chrome and tabs, its own title; mode: the loot master's toggle
     between the loot council and rolls, at the right of the tabs"""
     out = []
     for name in tab_names:
@@ -1683,7 +1774,7 @@ BOARDS["Want.dc.html"] = (
     "Loot: Want or Pass, for each item the loot master offers",
     680,
     300,
-    loot_window("ADA · Loot", (), None, WANT_BODY, "", "", 680, 300),
+    loot_window("LOLA · Loot", (), None, WANT_BODY, "", "", 680, 300),
 )
 
 
@@ -1739,6 +1830,11 @@ def hand_row(label, control):
     )
 
 
+def hand_head(label):
+    """A label on its own line in the handout panel, over a control as wide as the panel"""
+    return f'<div style="height: 16px; line-height: 16px; color: {DIM}">{label}</div>'
+
+
 def boss_head(name):
     return f'<div style="height: 16px; margin-top: 2px; font-size: 11px; color: {DIM}">{name}</div>'
 
@@ -1746,7 +1842,7 @@ def boss_head(name):
 def wanter(name, cls, spec, share, ep, gp, delta, replaces, rq, src, picked=False, votes=0, mine=False):
     pr = ep / gp
     src_color = {"report": DIM, "kill gear": TEXT, "inspected": DIM, "no report": DOWN, "differs": DOWN}[src]
-    src = {"report": "their ADA", "kill gear": "kill gear", "inspected": "inspected", "no report": "no report",
+    src = {"report": "their LOLA", "kill gear": "kill gear", "inspected": "inspected", "no report": "no report",
            "differs": "differs"}[src]
     return (
         f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}; '
@@ -1793,7 +1889,8 @@ COUNCIL_BODY = (
     + '<div style="flex: 1"></div>'
     + handout(
         [
-            hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
+            hand_head("Disenchanter for raid loot"),
+            dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 232),
             countdown("Answers close in", "1:12", 80),
         ],
         "Offer all to the raid",
@@ -1825,10 +1922,10 @@ COUNCIL_BODY = (
 BOARDS["Council.dc.html"] = (
     "Loot council: who wants each item, their priority, upgrade and officers' votes; an officer awards it",
     W + 200,
-    H,
-    loot_window("ADA · Loot", ("Council", "Prices", "Log", "Awards"), "Council", COUNCIL_BODY,
+    LOOT_H,
+    loot_window("LOLA · Loot", ("Council", "Prices", "Log", "Awards"), "Council", COUNCIL_BODY,
                 "Upgrade in loot points (Raid BiS from Pre-raid BiS = 1000) · loot scales v3",
-                "EP/GP log: 214 entries, in step with 2 officers", W + 200, H, "Loot council"),
+                "EP/GP log: 214 entries, in step with 2 officers", W + 200, LOOT_H, "Loot council"),
 )
 
 
@@ -1907,9 +2004,9 @@ PRICES_BODY = (
 BOARDS["Prices.dc.html"] = (
     "Loot prices: GP per item type, and items with their own price (officers only)",
     W + 80,
-    H,
-    loot_window("ADA · Loot", ("Council", "Prices", "Log", "Awards"), "Prices", PRICES_BODY,
-                "Prices v3 · saved by Thistlewren, 2026-12-18", "In step with 2 officers", W + 80, H, "Loot council"),
+    LOOT_H,
+    loot_window("LOLA · Loot", ("Council", "Prices", "Log", "Awards"), "Prices", PRICES_BODY,
+                "Prices v3 · saved by Thistlewren, 2026-12-18", "In step with 2 officers", W + 80, LOOT_H, "Loot council"),
 )
 
 def stand_row(name, cls, ep, gp, spec, share, pick=False):
@@ -1981,9 +2078,9 @@ LOG_BODY = (
 BOARDS["Log.dc.html"] = (
     "Loot log: standings, EP to the raid, decay, every entry with undo (officers)",
     W + 200,
-    H,
-    loot_window("ADA · Loot", ("Council", "Prices", "Log", "Awards"), "Log", LOG_BODY,
-                "214 entries, in step with 2 officers", "Base GP 100", W + 200, H, "Loot council"),
+    LOOT_H,
+    loot_window("LOLA · Loot", ("Council", "Prices", "Log", "Awards"), "Log", LOG_BODY,
+                "214 entries, in step with 2 officers", "Base GP 100", W + 200, LOOT_H, "Loot council"),
 )
 
 
@@ -2032,7 +2129,8 @@ ROLLS_BODY = (
     + '<div style="flex: 1"></div>'
     + handout(
         [
-            hand_row("Disenchanter", dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 120)),
+            hand_head("Disenchanter for raid loot"),
+            dropdown(f'<span style="color: {CLASS["MAGE"]}">Kaelith</span>', 232),
             hand_row("Roll time", '<input type="text" aria-label="Roll time" value="20" '
                      f'style="width: 40px; text-align: right"><span style="color: {DIM}">s</span>'),
             countdown("Rolls close in", "0:14", 70),
@@ -2082,10 +2180,10 @@ ROLLFOR_BODY = (
 )
 
 BOARDS["RollFor.dc.html"] = (
-    "Loot by rolls: what a raider with ADA sees when a roll starts; the buttons roll for them",
+    "Loot by rolls: what a raider with LOLA sees when a roll starts; the buttons roll for them",
     360,
     190,
-    loot_window("ADA · Roll", (), None, ROLLFOR_BODY, "Main spec: /roll · Off spec: /roll 99", "", 360, 190),
+    loot_window("LOLA · Roll", (), None, ROLLFOR_BODY, "Main spec: /roll · Off spec: /roll 99", "", 360, 190),
 )
 
 # the loot master runs Gargul: its own buttons, three to a row, Pass last
@@ -2111,16 +2209,16 @@ BOARDS["RollForGargul.dc.html"] = (
     "Loot by rolls: the same window when the loot master runs Gargul, with Gargul's buttons",
     360,
     232,
-    loot_window("ADA · Roll", (), None, ROLLFOR_GARGUL_BODY, "The buttons roll for you", "", 360, 232),
+    loot_window("LOLA · Roll", (), None, ROLLFOR_GARGUL_BODY, "The buttons roll for you", "", 360, 232),
 )
 
 BOARDS["Rolls.dc.html"] = (
     "Loot by rolls: soft reserves first, then MS, then OS; fewer +1s first, then the roll",
     W + 200,
-    H,
-    loot_window("ADA · Loot", ROLL_TABS, "Rolls", ROLLS_BODY,
+    LOOT_H,
+    loot_window("LOLA · Loot", ROLL_TABS, "Rolls", ROLLS_BODY,
                 "Order: soft reserves, MS (/roll), OS (/roll 99); fewer +1s first, then the higher roll",
-                "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, H, "Rolls"),
+                "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, LOOT_H, "Rolls"),
 )
 
 SR_TEXT = "eNptkM1OwzAQhF8F7TkioUACvnFA3Pk5kSha4i0xdexiryuqKO/OprQiSBx3duz5dkYYiFEjI6gRjAYFFX49vD9+EmSQghWhZ95GVed1…"
@@ -2168,9 +2266,9 @@ SR_BODY = (
 BOARDS["SoftRes.dc.html"] = (
     "Loot by rolls: soft reserves, pasted from softres.it",
     W + 200,
-    H,
-    loot_window("ADA · Loot", ROLL_TABS, "Soft reserves", SR_BODY,
-                "Soft reserves: 38 by 21 players, read 19:40", "", W + 200, H, "Rolls"),
+    LOOT_H,
+    loot_window("LOLA · Loot", ROLL_TABS, "Soft reserves", SR_BODY,
+                "Soft reserves: 38 by 21 players, read 19:40", "", W + 200, LOOT_H, "Rolls"),
 )
 
 
@@ -2241,10 +2339,10 @@ AWARDS_BODY = (
 BOARDS["Awards.dc.html"] = (
     "Loot: every award, by rolls or the council; the loot report to export; +1s",
     W + 200,
-    H,
-    loot_window("ADA · Loot", ROLL_TABS, "Awards", AWARDS_BODY,
+    LOOT_H,
+    loot_window("LOLA · Loot", ROLL_TABS, "Awards", AWARDS_BODY,
                 "An MS win adds a +1; a soft reserve or OS does not. +1s stay until you clear them.",
-                "5 awards tonight", W + 200, H, "Rolls"),
+                "5 awards tonight", W + 200, LOOT_H, "Rolls"),
 )
 
 RW, RAID, WHISPER = "#ff4800", "#ff7f00", "#ff80ff"
@@ -2266,7 +2364,7 @@ def chat_link(name):
 SR_TIP = game_tip(
     "Seed of Eternity",
     "epic",
-    tip_line(f'<span><span style="color: {ACCENT_HEX}">ADA</span> · soft reserved by '
+    tip_line(f'<span><span style="color: {ACCENT_HEX}">LOLA</span> · soft reserved by '
              f'<span style="color: {CLASS["PRIEST"]}">Brannoc</span>, '
              f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span></span>'),
     w=280,
@@ -2283,7 +2381,7 @@ BOARDS["RaidChat.dc.html"] = (
     + chat_line("Raid", "Thistlewren", "Not reserved yet: Dornhelm, Selka, Ravi. Reserve at "
                 "https://softres.it/raid/k3m9q, or whisper me !sr to see yours.")
     + chat_line("whispers", "Brannoc", "!sr")
-    + chat_line("To", "Brannoc", f"ADA: you reserved {chat_link('Seed of Eternity')} (Anara Chillwind).")
+    + chat_line("To", "Brannoc", f"LOLA: you reserved {chat_link('Seed of Eternity')} (Anara Chillwind).")
     + chat_line("Raid Warning", "Thistlewren", f"Roll for {chat_link('Seed of Eternity')}: soft reserved by Brannoc, "
                 "Orwyn: only they roll. /roll for MS, /roll 99 for OS. 20 seconds.")
     + chat_line("Raid", "Thistlewren", f"Loot from Anara Chillwind: {chat_link('Seed of Eternity')} (SR Brannoc, "
@@ -2291,7 +2389,7 @@ BOARDS["RaidChat.dc.html"] = (
     + chat_line("Raid Warning", "Thistlewren", f"Tie for {chat_link('Seed of Eternity')}: Brannoc, Orwyn: only you "
                 "roll again, /roll. 20 seconds.")
     + chat_line("whispers", "Velise", "!+1")
-    + chat_line("To", "Velise", "ADA: you have +2 tonight.")
+    + chat_line("To", "Velise", "LOLA: you have +2 tonight.")
     + chat_line("Raid", "Thistlewren", f"{chat_link('Seed of Eternity')} goes to Brannoc: soft reserve, MS 64.")
     + chat_line("Raid", "Thistlewren", f"{chat_link('Moonwoven Leggings')} goes to Velise: MS 97, now +2.")
     + chat_line("Raid", "Thistlewren", f"Traded {chat_link('Moonwoven Leggings')} to Velise.")
@@ -2330,22 +2428,25 @@ BOARDS["Trade.dc.html"] = (
     f'<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; line-height: 16px; color: {SOFT}; '
     'font-size: 12px">'
     f'<div style="font-weight: 600; color: {HEADING}">Under the game\'s trade window</div>'
-    "<div>On Award, ADA opens a trade with the winner when they stand close enough; else it whispers them to "
+    "<div>On Award, LOLA opens a trade with the winner when they stand close enough; else it whispers them to "
     "come and trade.</div>"
-    "<div>In the trade, ADA puts in every item awarded to them, as if you right-clicked each in your bags. An "
+    "<div>In the trade, LOLA puts in every item awarded to them, as if you right-clicked each in your bags. An "
     "item the game does not take stays on the strip: a click puts it in.</div>"
     "<div>The strip shows while awarded items are left for this player, and closes with the trade.</div>"
     "</div></div>",
 )
 
+BOARDS.update(roll_cards.BOARDS)
 ROWS = [
-    ["Main.dc.html", "Slot.dc.html", "Enchant.dc.html", "Loadouts.dc.html", "Rename.dc.html"],
+    ["Main.dc.html", "Slot.dc.html", "Enchant.dc.html", "Loadouts.dc.html", "Rename.dc.html", "NoData.dc.html"],
     ["Caps.dc.html", "CharCaps.dc.html"],
     ["Tooltip.dc.html", "Bags.dc.html", "Options.dc.html"],
     ["Compare.dc.html", "Sets.dc.html", "Scales.dc.html", "Import.dc.html", "Settings.dc.html"],
-    ["Guide.dc.html", "GearScore.dc.html"],
+    ["Guide.dc.html", "GearScore.dc.html", "GuideCards.dc.html"],
     ["Want.dc.html", "Council.dc.html", "Prices.dc.html", "Log.dc.html", "Trade.dc.html"],
     ["Rolls.dc.html", "RollFor.dc.html", "RollForGargul.dc.html", "SoftRes.dc.html", "Awards.dc.html", "RaidChat.dc.html"],
+    ["CardRoll.dc.html", "CardMissing.dc.html", "CardHeld.dc.html", "CardAfter.dc.html", "CardNames.dc.html",
+     "CardSource.dc.html", "CardDisenchant.dc.html", "CardPicker.dc.html", "CardEditMode.dc.html", "CardChat.dc.html"],
 ]
 GAP_X, GAP_Y = 80, 140  # the canvas draws each board's title above it
 LAYOUT, _y = {}, 0
@@ -2361,25 +2462,25 @@ os.makedirs(OUT, exist_ok=True)
 boards = {}
 for name, (title, w, h, body) in BOARDS.items():
     with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:
-        f.write(board(title, w, h, body))
+        f.write((roll_cards if name in roll_cards.BOARDS else sys.modules[__name__]).board(title, w, h, body))
     x, y = LAYOUT[name]
     boards[name] = {"x": x, "y": y, "w": w, "h": h, "title": title}
 
 index = {
     "v": 3,
     "createdOnFiles": {"v": 1, "at": "2026-12-16T12:00:00Z"},
-    "title": "ADA: design",
+    "title": "LOLA: design, with ADA merged in",
     "launch": {"view": "canvas"},
     "pages": [],
     "boards": boards,
     "order": list(BOARDS),
     "notes": {
-        "title": {"x": 0, "y": -300, "text": "ADA", "kind": "title1", "maxW": 2680},
+        "title": {"x": 0, "y": -300, "text": "LOLA", "kind": "title1", "maxW": 2680},
         "about": {
             "x": 1200,
             "y": -260,
             "w": 520,
-            "text": "AME's look and components; ADA's accent is green. Item names are links (quality colour, "
+            "text": "AME's look and components; LOLA's accent is green; a roll card's only accent is its item's quality. Item names are links (quality colour, "
             "icon, tooltip, Shift-click). Items are real classic ones used as examples; scores and drop chances "
             "are illustrative.",
         },
