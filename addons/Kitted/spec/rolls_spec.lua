@@ -62,6 +62,7 @@ describe("Loot by rolls", function()
       assert.are.same({ { id = 22710, times = 1 }, { id = 22721, times = 2 } }, SoftRes.Of(sr, "Orwyn Hale"))
       assert.are.equal("Guild bank", sr.hard[19019]["for"])
       assert.are.equal(2, sr.plus["Orwyn Hale"])
+      assert.are.equal("PALADIN", sr.class["Orwyn Hale"])
       assert.are.same({ "Selka Dunn" }, SoftRes.Missing(sr, { "Brannoc Vale", "Selka Dunn", "Orwyn Hale" }))
     end)
 

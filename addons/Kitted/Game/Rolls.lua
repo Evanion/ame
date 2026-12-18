@@ -125,7 +125,11 @@ local function share()
   local sr = LootRolls.DB().sr
   if sr and sr.mine and IsInGroup() then
     lastShared = GetTime()
-    Comm.Send("S", { id = sr.id, url = sr.url, by = sr.by, hard = sr.hard }, IsInRaid() and "RAID" or "PARTY")
+    Comm.Send(
+      "S",
+      { id = sr.id, url = sr.url, by = sr.by, hard = sr.hard, class = sr.class },
+      IsInRaid() and "RAID" or "PARTY"
+    )
   end
 end
 
@@ -164,6 +168,7 @@ Comm.On("S", function(v, sender)
     return -- the loot master's own list stands
   end
   db.sr = SoftRes.FromBy(v.by, v.id, v.url, v.hard)
+  db.sr.class = type(v.class) == "table" and v.class or {}
   db.sr.from, db.sr.at = sender, now()
   changed()
 end)
@@ -179,7 +184,17 @@ function LootRolls.TipLine(id)
     return "hard reserved" .. (hard["for"] and hard["for"] ~= "" and (" for " .. hard["for"]) or "")
   end
   local who = SoftRes.Who(sr, id)
-  return #who > 0 and ("soft reserved by " .. table.concat(who, ", ")) or nil
+  if #who == 0 then
+    return nil
+  end
+  local names = {}
+  for i, p in ipairs(who) do
+    -- the raid's class first; softres.it's as the reserver typed it otherwise
+    local class = Loot.ClassOf(p) or (sr.class and sr.class[p])
+    local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    names[i] = c and ("|c%s%s|r"):format(c.colorStr or "ffffffff", p) or p
+  end
+  return "soft reserved by " .. table.concat(names, ", ")
 end
 
 local WHISPER = { ["!sr"] = true, ["!softres"] = true, ["!softreserve"] = true }
