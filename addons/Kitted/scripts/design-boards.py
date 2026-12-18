@@ -2020,11 +2020,7 @@ BOARDS["Rolls.dc.html"] = (
                 "Soft reserves: 38 by 21 players · +1s: 6 players", W + 200, H, "Rolls"),
 )
 
-SR_TEXT = (
-    "ID,Item,Boss,Attendee,Class,Specialization,Comment,Date (GMT)<br>"
-    "22710,Seed of Eternity,Anara Chillwind,Brannoc,Priest,Holy,,2026-12-18 19:02:11<br>"
-    "22710,Seed of Eternity,Anara Chillwind,Orwyn,Paladin,Holy,,2026-12-18 19:05:40<br>…"
-)
+SR_TEXT = "eNptkM1OwzAQhF8F7TkioUACvnFA3Pk5kSha4i0xdexiryuqKO/OprQiSBx3duz5dkYYiFEjI6gRjAYFFX49vD9+EmSQghWhZ95GVed1…"
 
 
 def sr_row(name, quality, boss, who):
@@ -2040,21 +2036,20 @@ def sr_row(name, quality, boss, who):
 SR_BODY = (
     '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
     f'<span style="color: {TEXT}">Page</span>'
-    '<input type="text" aria-label="Soft reserve page" value="https://softres.it/raid/k3m9q" style="width: 300px">'
-    f'<span style="flex: 1; color: {DIM}">said with every reminder</span>'
+    f'<span style="flex: 1; color: {SOFT}">https://softres.it/raid/k3m9q</span>'
     + button("Remind who has not reserved")
     + "</div>"
-    f'<div style="height: 16px; flex: none; color: {SOFT}">Paste the soft reserves from softres.it: its CSV '
-    "export, or the block it makes for loot addons. A new paste replaces the old.</div>"
+    f'<div style="height: 16px; flex: none; color: {SOFT}">Paste the soft reserves from softres.it: its Gargul '
+    "export, or its CSV. A new paste replaces the old.</div>"
     f'<div style="height: 64px; flex: none; box-sizing: border-box; padding: 6px 8px; line-height: 16px; font-size: 11px; '
     f'color: {TEXT}; background: {BG}; border: 1px solid {ACCENT_HEX}; overflow: hidden">{SR_TEXT}</div>'
     '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
-    f'<span style="flex: 1; color: {DIM}">Read 38 reserves by 21 players, on 24 items. Skipped 1 line: no item. '
+    f'<span style="flex: 1; color: {DIM}">38 reserves by 21 players, on 24 items. '
     f'Not reserved yet, in the raid: <span style="color: {TEXT}">Dornhelm, Selka, Ravi</span>.</span>'
     + button("Import", "primary") + button("Clear")
     + "</div>"
     + table(
-        cell(0, "Item", grow=True) + cell(150, "Boss") + cell(260, "Reserved by"),
+        cell(0, "Item", grow=True) + cell(150, "Drops from") + cell(260, "Reserved by"),
         [
             sr_row("Seed of Eternity", "epic", "Anara Chillwind", f'<span style="color: {CLASS["PRIEST"]}">Brannoc</span>, '
                    f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span>'),
@@ -2107,11 +2102,11 @@ AWARDS_BODY = (
     '<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px">'
     + segmented(("Tonight", "7 days", "All"), "Tonight")
     + '<span style="flex: 1"></span>'
-    + button("Export loot report", "primary") + button("Clear +1s")
+    + button("Close the report", "primary") + button("Clear +1s")
     + "</div>"
     f'<div style="height: 52px; flex: none; box-sizing: border-box; padding: 4px 8px; line-height: 14px; font-size: 11px; '
     f'color: {TEXT}; background: {BG}; border: 1px solid {ACCENT_HEX}; overflow: hidden">{REPORT}</div>'
-    f'<div style="height: 14px; flex: none; font-size: 11px; color: {DIM}">Ctrl+C copies it: a CSV for a '
+    f'<div style="height: 14px; flex: none; font-size: 11px; color: {DIM}">Ctrl+A, Ctrl+C copies it: a CSV for a '
     "spreadsheet, a loot sheet or your guild's site.</div>"
     '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">'
