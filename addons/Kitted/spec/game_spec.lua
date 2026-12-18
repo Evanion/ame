@@ -25,20 +25,20 @@ local FILES = {
   "Core/GearScore.lua",
   "Core/Settings.lua",
   "Core/Shopping.lua",
-  "Core/UI/Tokens.lua",
-  "Core/UI/Kit.lua",
-  "Core/UI/Layout.lua",
-  "Core/UI/Widgets.lua",
-  "Core/UI/Parts.lua",
-  "Core/UI/Bis.lua",
-  "Core/UI/Compare.lua",
-  "Core/UI/ScalesTab.lua",
-  "Core/UI/SettingsTab.lua",
-  "Core/UI/Guide.lua",
+  "@UI",
   "Game/State.lua",
   "Game/Window.lua",
   "Game/GearScore.lua",
 }
+for i, file in ipairs(FILES) do
+  if file == "@UI" then -- the UI's files, from the TOC
+    table.remove(FILES, i)
+    for j, ui in ipairs(require("spec.helpers.ui")()) do
+      table.insert(FILES, i + j - 1, ui)
+    end
+    break
+  end
+end
 
 local function stubGame()
   _G.KittedDB = {}
@@ -467,14 +467,14 @@ describe("the game layer", function()
     W.against = "*"
     t = W.Tree()
     assert.same({}, ns.Layout.Validate(t))
-    local rows = t.children[3].children[2].children
-    assert.equals("Resto", rows[2].children[1].props.text)
-    assert.equals("Tank", rows[3].children[1].props.text)
-    assert.equals(2, rows[3].children[3].props.id) -- it would replace the bear shoulders
-    assert.equals("up", rows[3].children[4].props.color)
-    assert.matches("in your bank", rows[3].children[4].props.text)
-    assert.equals("Fishing", rows[4].children[1].props.text) -- a set with no scale is listed, not scored
-    assert.equals("not scored", rows[4].children[4].props.text)
+    local rows = t.children[3].children[2].props.rows -- the every-set table
+    assert.equals("Resto", rows[1].cells[1].text)
+    assert.equals("Tank", rows[2].cells[1].text)
+    assert.equals(2, rows[2].cells[3].item) -- it would replace the bear shoulders
+    assert.equals("up", rows[2].cells[4].color)
+    assert.matches("in your bank", rows[2].cells[4].text)
+    assert.equals("Fishing", rows[3].cells[1].text) -- a set with no scale is listed, not scored
+    assert.equals("not scored", rows[3].cells[4].text)
   end)
 end)
 

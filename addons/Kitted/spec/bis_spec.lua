@@ -1,14 +1,7 @@
 local load = require("spec.helpers.load")
 
 describe("the Best in slot tab", function()
-  local ns = load({
-    "Core/UI/Tokens.lua",
-    "Core/UI/Kit.lua",
-    "Core/UI/Layout.lua",
-    "Core/UI/Widgets.lua",
-    "Core/UI/Parts.lua",
-    "Core/UI/Bis.lua",
-  })
+  local ns = load(require("spec.helpers.ui")())
 
   local function state(over)
     local s = {

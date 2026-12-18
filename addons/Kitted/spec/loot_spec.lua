@@ -247,15 +247,48 @@ describe("Loot", function()
 end)
 
 describe("LootUI", function()
-  local ns = load({
-    "Core/UI/Tokens.lua",
-    "Core/UI/Kit.lua",
-    "Core/UI/Layout.lua",
-    "Core/UI/Widgets.lua",
-    "Core/UI/Parts.lua",
-    "Core/UI/LootUI.lua",
-  })
+  local ns = load(require("spec.helpers.ui")())
   local LootUI, Layout = ns.LootUI, ns.Layout
+
+  it("builds composites: their props checked, their id and meta kept, walked as what they build", function()
+    local item =
+      { id = "x", type = "countdown", props = { label = "Rolls close in", left = "0:14" }, meta = { w = 90 } }
+    local built = Layout.Expand(item)
+    assert.equals("x", built.id)
+    assert.equals("column", built.type)
+    assert.same({ h = 24, w = 90 }, built.meta)
+    assert.is_truthy(Layout.Find(item, "x.meter"))
+    assert.same({}, Layout.Validate(item))
+    local bad = Layout.Validate({ id = "x", type = "countdown", props = { left = 3, colour = "dim" } })
+    table.sort(bad)
+    assert.same({
+      "(x)/1(x.row)/2(x.t): prop text is number, not string", -- and what it builds is checked too
+      "(x): missing prop label",
+      "(x): prop left is number, not string",
+      "(x): unknown prop colour",
+    }, bad)
+  end)
+
+  it("draws every table through the one datatable: cells, sections, the empty text", function()
+    local t = {
+      id = "t",
+      type = "datatable",
+      props = {
+        cols = { { "Item", 0 }, { "GP", 60, "RIGHT" } },
+        rows = {
+          { section = "Weapons" },
+          { cells = { { item = 278208 }, { field = { value = "50", change = "price" } } } },
+          { cells = { { item = 278208, text = "x2" }, { parts = { "1", { button = { label = "Vote" } } } } } },
+        },
+      },
+    }
+    assert.same({}, Layout.Validate(t))
+    assert.equals("field", Layout.Find(t, "t.r2.c2").type)
+    assert.equals("RIGHT", Layout.Find(t, "t.h2").props.justify)
+    t.props.rows = {}
+    t.props.empty = "Nothing yet."
+    assert.equals("Nothing yet.", Layout.Find(t, "t.none").props.text)
+  end)
 
   it("lays out the Want window, answered and not", function()
     local t = LootUI.Want({

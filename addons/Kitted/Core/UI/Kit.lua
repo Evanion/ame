@@ -115,6 +115,13 @@ function Kit.Text(parent, opts)
   return fs
 end
 
+-- Label(id, text, meta?, props?) -> a text item for a layout tree: the screens' and composites' one way to write it
+function Kit.Label(id, t, meta, props)
+  props = props or {}
+  props.text = t or ""
+  return { id = id, type = "text", props = props, meta = meta }
+end
+
 -- ------------------------------------------------------------------------------------------------ skins
 
 local WHITE = "Interface\\Buttons\\WHITE8x8"
