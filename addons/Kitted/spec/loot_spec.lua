@@ -200,3 +200,134 @@ describe("Loot", function()
     end)
   end)
 end)
+
+describe("LootUI", function()
+  local ns = load({
+    "Core/UI/Tokens.lua",
+    "Core/UI/Kit.lua",
+    "Core/UI/Layout.lua",
+    "Core/UI/Widgets.lua",
+    "Core/UI/Parts.lua",
+    "Core/UI/LootUI.lua",
+  })
+  local LootUI, Layout = ns.LootUI, ns.Layout
+
+  it("lays out the Want window, answered and not", function()
+    local t = LootUI.Want({
+      header = "End of raid",
+      closes = "1:24",
+      rows = {
+        { n = 1, id = 278208, sub = "Anara", gp = 50 },
+        { n = 2, id = 278203, sub = "x", gp = 50, answer = "want" },
+      },
+      foot = "Your priority 2.91",
+    })
+    assert.same({}, Layout.Validate(t))
+    assert.is_true(LootUI.WantHeight(2) < LootUI.WantHeight(3))
+  end)
+
+  local base = {
+    officer = true,
+    add = "",
+    left = {
+      title = "In your bags",
+      groups = { { boss = "Anara", items = { { key = "s#1", id = 278208, sub = "50 GP" } } } },
+    },
+    canOffer = true,
+    statusLeft = "",
+    statusRight = "",
+  }
+
+  it("lays out the council with wanters, votes and the award bar", function()
+    local c = {}
+    for k, v in pairs(base) do
+      c[k] = v
+    end
+    c.tab = "council"
+    c.sel = { id = 278208, info = "Trinket" }
+    c.rows = {
+      {
+        player = "Ann",
+        color = { 1, 0.5, 0, 1 },
+        spec = "Restoration",
+        priority = "2.91",
+        upgrade = "+64",
+        upgradeColor = "up",
+        replaces = 1,
+        report = {},
+        checked = "their Kitted",
+        checkedColor = "dim",
+        votes = 2,
+        voters = { "Off" },
+        mine = true,
+        picked = true,
+      },
+      {
+        player = "Bob",
+        color = "text",
+        spec = "\226\128\148",
+        priority = "1.00",
+        upgrade = "\226\128\148",
+        upgradeColor = "dim",
+        checked = "no report",
+        checkedColor = "down",
+        votes = 0,
+        voters = {},
+      },
+    }
+    c.confirm = { id = 278208, text = " to Ann" }
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+    c.sel, c.empty = nil, "No loot yet."
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+  end)
+
+  it("lays out prices and the log", function()
+    local c = {}
+    for k, v in pairs(base) do
+      c[k] = v
+    end
+    c.tab = "prices"
+    c.prices = {
+      types = { { key = "trinket", label = "Trinket", value = "50" } },
+      items = { { id = 278208, type = "type 50 GP", value = "80" } },
+      add = "",
+      council = { label = "Officer and above", options = { { key = "1", label = "Officer and above" } } },
+      base = "100",
+      note = "Only officers",
+      canSave = false,
+    }
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+    c.tab = "log"
+    c.log = {
+      ep = "10",
+      note = "",
+      decay = "10",
+      giveOff = true,
+      standings = {
+        {
+          player = "Ann",
+          color = "text",
+          ep = "10",
+          gp = "100",
+          pr = "0.10",
+          spec = { label = "From kills", options = {} },
+        },
+      },
+      entries = {
+        {
+          id = "a-1-1",
+          when = "Thu 22:41",
+          by = "Off",
+          what = "Ann, 50 GP",
+          itemId = 278208,
+          undone = false,
+          canUndo = true,
+        },
+        { id = "a-1-2", when = "Thu 22:40", by = "Off", what = "Decay 10%", undone = true, canUndo = false },
+      },
+    }
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+    c.log.export = "Player,EP,GP,Priority"
+    assert.same({}, Layout.Validate(LootUI.Council(c)))
+  end)
+end)

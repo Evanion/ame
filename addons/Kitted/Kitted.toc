@@ -33,6 +33,12 @@ Core\Loadouts.lua
 Core\GearScore.lua
 Core\Settings.lua
 Core\Shopping.lua
+Core\Loot\Codec.lua
+Core\Loot\Ledger.lua
+Core\Loot\Prices.lua
+Core\Loot\Chat.lua
+Core\Loot\SpecHistory.lua
+Core\Loot\Session.lua
 Core\UI\Tokens.lua
 Core\UI\Kit.lua
 Core\UI\Layout.lua
@@ -43,6 +49,7 @@ Core\UI\Compare.lua
 Core\UI\ScalesTab.lua
 Core\UI\SettingsTab.lua
 Core\UI\Guide.lua
+Core\UI\LootUI.lua
 Game\State.lua
 Game\Tooltip.lua
 Game\Bags.lua
@@ -51,4 +58,7 @@ Game\Window.lua
 Game\GearScore.lua
 Game\Nameplates.lua
 Game\Launcher.lua
+Game\Comm.lua
+Game\Loot.lua
+Game\LootWindow.lua
 Game\Events.lua

@@ -26,6 +26,11 @@ read_globals = {
   "GetInspectSpecialization", "GetSpecializationInfoByID", "RAID_CLASS_COLORS", "LibStub",
   "MerchantFrame", "MERCHANT_ITEMS_PER_PAGE", "GetMerchantItemLink", "MerchantFrame_UpdateMerchantInfo",
   "GetLootSlotLink", "ScrollUtil", "PaperDollFrame", "C_NamePlate", "UnitStat",
+  -- the loot council
+  "GetServerTime", "Ambiguate", "C_ChatInfo", "C_GuildInfo", "GetNumGuildMembers", "GetGuildRosterInfo",
+  "GuildControlGetNumRanks", "GuildControlGetRankName", "GetRaidRosterInfo", "UnitIsGroupLeader", "IsInGroup",
+  "IsInGuild", "IsInInstance", "GetInstanceInfo", "GetNumLootItems", "GetLootSlotInfo", "ClickTradeButton",
+  "SendChatMessage", "GetRealZoneText",
 }
 
 -- our own globals only; SlashCmdList is the game's: we add one field to it, never assign the table

@@ -4,8 +4,11 @@ ns.name = "Kitted"
 
 SLASH_KITTED1 = "/kitted"
 SlashCmdList.KITTED = function(msg)
-  if strtrim(msg or ""):lower() == "gs" then
+  local cmd = strtrim(msg or ""):lower()
+  if cmd == "gs" then
     ns.GearScoreLive.Print() -- your GearScore and your group's, in chat
+  elseif cmd == "loot" then
+    ns.LootWindow.Toggle() -- the loot council: offers, votes, prices, the EP/GP log
   else
     ns.Window:Toggle()
   end
@@ -60,4 +63,5 @@ function ns.Start()
   ns.GearScoreLive.Install()
   ns.Nameplates.Install()
   ns.Launcher.Install()
+  ns.Loot.Install()
 end

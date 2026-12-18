@@ -808,3 +808,58 @@ Layout.Register("guidesection", {
     end
   end,
 })
+
+-- ------------------------------------------------------------------------------------------------- lootitem
+
+-- lootitem  { id, sub?, icon?, boxed?, picked?, action?, payload? }   an offered item (boards "Want", "Council"):
+--           its icon (icon px, 32), the name as a link, a dim line under it (rich text). boxed: a panel with a line,
+--           the accent's when picked; a click on the box sends action
+Layout.Register("lootitem", {
+  props = {
+    id = "number",
+    sub = "string?",
+    icon = "number?",
+    boxed = "boolean?",
+    picked = "boolean?",
+    action = "string?",
+    payload = "any?",
+  },
+  create = function(parent, ctx)
+    local f = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    f.icon = iconBox(f, 32)
+    f.name = nameButton(f)
+    f.name.onClick = function()
+      dispatch(ctx, f.props.action, f.props.payload)
+    end
+    f.sub = Kit.Text(f, { size = 11, color = "dim" })
+    f.sub:SetWordWrap(false)
+    f:SetScript("OnClick", function(self)
+      dispatch(ctx, self.props.action, self.props.payload)
+    end)
+    return f
+  end,
+  update = function(f, p)
+    f.props = p
+    local size, pad = p.icon or 32, p.boxed and 8 or 0
+    if p.boxed then
+      Kit.Box(f, p.picked and "control" or "panel", p.picked and Kit.Accent() or "line")
+    elseif f.SetBackdrop then
+      f:SetBackdrop(nil)
+    end
+    f.icon:SetSize(size, size)
+    f.icon:ClearAllPoints()
+    f.icon:SetPoint("LEFT", pad, 0)
+    f.icon:SetItem(p.id)
+    f.name:ClearAllPoints()
+    f.name:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 8, p.sub and 1 or -((size - 16) / 2))
+    f.name:SetPoint("RIGHT", -pad, 0)
+    f.name:SetItem(p.id)
+    f.sub:ClearAllPoints()
+    f.sub:SetPoint("BOTTOMLEFT", f.icon, "BOTTOMRIGHT", 8, 0)
+    f.sub:SetPoint("RIGHT", -pad, 0)
+    f.sub:SetText(p.sub or "")
+  end,
+  size = function(_, p)
+    return 200, (p.icon or 32) + (p.boxed and 8 or 0)
+  end,
+})

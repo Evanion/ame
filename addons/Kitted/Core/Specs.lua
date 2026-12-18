@@ -70,3 +70,22 @@ function Specs.Name(spec)
   local info = ns.Scales.SPECS[spec]
   return info and info.name or "?"
 end
+
+-- the talent trees' names, in the game's order (a raid spec is a tree: Shadow, Holy ...)
+Specs.TREE_NAMES = {
+  DRUID = { "Balance", "Feral", "Restoration" },
+  HUNTER = { "Beast Mastery", "Marksmanship", "Survival" },
+  MAGE = { "Arcane", "Fire", "Frost" },
+  PALADIN = { "Holy", "Protection", "Retribution" },
+  PRIEST = { "Discipline", "Holy", "Shadow" },
+  ROGUE = { "Assassination", "Combat", "Subtlety" },
+  SHAMAN = { "Elemental", "Enhancement", "Restoration" },
+  WARLOCK = { "Affliction", "Demonology", "Destruction" },
+  WARRIOR = { "Arms", "Fury", "Protection" },
+}
+
+-- TreeName(class, tree) -> the tree's name, or "?"
+function Specs.TreeName(class, tree)
+  local names = Specs.TREE_NAMES[class or ""]
+  return names and names[tree or 0] or "?"
+end

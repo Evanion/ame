@@ -12,7 +12,8 @@
 --   tabs      { tabs = { { id, label }, ... }, active, action }       action gets the tab's id
 --   box       container: a flat framed block; { fill?, line?, layout? "column"|"row"|"fill", wheel?, gap, pad... }
 --             wheel: an action that gets { delta } when the mouse wheel turns over it
---   listrow   container: a row of a list; { line? "top"|"bottom", gap, pad... }
+--   listrow   container: a row of a list; { line? "top"|"bottom", action?, payload?, picked?, gap, pad... }
+--             action: a click on the row sends it; picked: the control fill and the accent's mark on the left
 --   titlebar  { title, action, right?, stripe? } the warm bar: the title, rich text right (right), a close
 --             button (action), the left stripe in stripe's colour ({ r, g, b }); drags the window
 --   statusbar { left?, right?, tip? }  the row under the window; tip: shown while the mouse is over it
@@ -474,16 +475,27 @@ Layout.Register("box", {
 
 Layout.Register("listrow", {
   container = true,
-  props = with({ line = "string?" }),
-  create = function(parent)
-    local f = CreateFrame("Frame", nil, parent)
+  props = with({ line = "string?", action = "string?", payload = "any?", picked = "boolean?" }),
+  create = function(parent, ctx)
+    local f = CreateFrame("Button", nil, parent)
+    f.bg = f:CreateTexture(nil, "BACKGROUND")
+    f.bg:SetAllPoints()
+    f.mark = Kit.Line(f, "LEFT", Kit.Accent(), 2)
     f.top = Kit.Line(f, "TOP", "lineSoft")
     f.bottom = Kit.Line(f, "BOTTOM", "line")
+    f:SetScript("OnClick", function(self)
+      dispatch(ctx, self.props.action, self.props.payload)
+    end)
     return f
   end,
   update = function(f, p)
+    f.props = p
     f.top:SetShown(p.line == "top")
     f.bottom:SetShown(p.line == "bottom")
+    Kit.Fill(f.bg, "control")
+    f.bg:SetShown(p.picked and true or false)
+    f.mark:SetShown(p.picked and true or false)
+    f:EnableMouse(p.action ~= nil)
   end,
   arrange = Layout.ARRANGE.row,
 })
