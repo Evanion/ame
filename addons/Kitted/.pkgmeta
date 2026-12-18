@@ -13,10 +13,9 @@ ignore:
   - docs
   - spec
   - scripts
-  - .github
   - .busted
   - .luacheckrc
   - .stylua.toml
-  - commitlint.config.mjs
   - Kitted_Data # its own CurseForge project
   - README.md
+  - CLAUDE.md
