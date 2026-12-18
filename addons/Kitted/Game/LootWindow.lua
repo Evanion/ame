@@ -203,8 +203,9 @@ local function wantersRows(it)
       replaces = r and r.r,
       report = r,
       -- typed in chat: Kitted knows nothing of their gear; their Kitted without a report: it cannot score the item
-      checked = r and "their Kitted" or (w.via == "chat" and "typed in chat" or "not scored"),
-      checkedColor = (r or w.via ~= "chat") and "dim" or "down",
+      -- kill gear: measured against what they wore at a boss kill this week, better than what they wear now
+      checked = r and (r.kg and "kill gear" or "their Kitted") or (w.via == "chat" and "typed in chat" or "not scored"),
+      checkedColor = r and r.kg and "text" or ((r or w.via ~= "chat") and "dim" or "down"),
       votes = w.votes,
       voters = w.voters,
       mine = it.votes[Loot.Me()] == w.player,

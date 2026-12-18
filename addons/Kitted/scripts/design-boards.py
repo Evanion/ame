@@ -1569,8 +1569,9 @@ def boss_head(name):
 
 def wanter(name, cls, spec, share, ep, gp, delta, replaces, rq, src, picked=False, votes=0, mine=False):
     pr = ep / gp
-    src_color = {"report": DIM, "inspected": DIM, "no report": DOWN, "differs": DOWN}[src]
-    src = {"report": "their Kitted", "inspected": "inspected", "no report": "no report", "differs": "differs"}[src]
+    src_color = {"report": DIM, "kill gear": TEXT, "inspected": DIM, "no report": DOWN, "differs": DOWN}[src]
+    src = {"report": "their Kitted", "kill gear": "kill gear", "inspected": "inspected", "no report": "no report",
+           "differs": "differs"}[src]
     return (
         f'<div style="height: {ROW}px; {COLS}; border-bottom: 1px solid {LINE_SOFT}; '
         f'background: {CONTROL if picked else "transparent"}; box-shadow: inset 2px 0 0 {ACCENT_HEX if picked else "transparent"}">'
@@ -1624,7 +1625,7 @@ COUNCIL_BODY = (
         COUNCIL_HEAD,
         [
             wanter("Thistlewren", "DRUID", "Restoration", "11 of 11", 1250, 430, 64, "Royal Seal of Eldre'Thalas", "rare", "report", True, 2, True),
-            wanter("Brannoc", "PRIEST", "Holy", "7 of 10", 980, 310, 41, "Briarwood Reed", "rare", "report", votes=1),
+            wanter("Brannoc", "PRIEST", "Holy", "7 of 10", 980, 310, 41, "Briarwood Reed", "rare", "kill gear", votes=1),
             wanter("Velise", "SHAMAN", "Restoration", "9 of 9", 1105, 520, 38, "Second Wind", "rare", "inspected"),
             wanter("Orwyn", "PALADIN", "Holy", "3 of 8", 860, 240, None, None, None, "no report"),
         ],

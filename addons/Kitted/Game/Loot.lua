@@ -314,6 +314,20 @@ function Loot.Report(id)
     ctx[k] = v
   end
   ctx.scale, ctx.spec = scale, rs.spec
+  -- against the better of the gear now and the gear at the week's kills: a worse item put on before the loot is
+  -- handed out does not make the upgrade bigger
+  local past = {}
+  for _, links in ipairs(ns.KillGear.Links(Loot.DB().kills, now(), rs.spec)) do
+    local g = {}
+    for slot, link in pairs(links) do
+      g[tonumber(slot)] = ns.State.Item(tonumber(link:match("item:(%d+)")), link)
+    end
+    past[#past + 1] = g
+  end
+  local usedKill
+  ctx.gear, usedKill = ns.KillGear.Baseline(base.gear, past, function(it, slot)
+    return (ns.Gear.ItemScore(scale, it, slot))
+  end)
   local row = ns.Upgrade.Evaluate(item, { ctx })[1]
   local replaced
   for _, it in pairs(row and row.replaced or {}) do
@@ -327,6 +341,7 @@ function Loot.Report(id)
     k = rs.kills,
     of = rs.of,
     lv = ns.LootScales.VERSION,
+    kg = usedKill or nil, -- measured against gear worn at a kill
   }
 end
 
@@ -843,11 +858,19 @@ local function onEncounterEnd(_, name, _, _, success)
   local tree = ns.State.Tree()
   local raid = select(8, GetInstanceInfo())
   local db = Loot.DB()
+  local gear = {}
+  for slot = 1, 18 do
+    local link = slot ~= 4 and GetInventoryItemLink("player", slot) -- the shirt counts for nothing
+    if link then
+      gear[slot] = link
+    end
+  end
   db.kills = ns.SpecHistory.Record(db.kills, {
     t = now(),
     raid = raid,
     tree = tree,
     spec = ns.Specs.For(who.class, tree),
+    gear = gear, -- what was worn: upgrades are measured against it for a week (KillGear)
   }, now())
 end
 

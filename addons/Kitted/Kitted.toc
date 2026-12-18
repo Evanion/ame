@@ -38,6 +38,7 @@ Core\Loot\Ledger.lua
 Core\Loot\Prices.lua
 Core\Loot\Chat.lua
 Core\Loot\SpecHistory.lua
+Core\Loot\KillGear.lua
 Core\Loot\Session.lua
 Core\UI\Tokens.lua
 Core\UI\Kit.lua
