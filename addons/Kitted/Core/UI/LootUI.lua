@@ -910,7 +910,7 @@ function LootUI.SoftResBody(s)
         {
           id = "sr.remind",
           type = "button",
-          props = { label = "Remind who has not reserved", action = "remindSR", off = s.remindOff },
+          props = { label = "Post missing SRs", action = "remindSR", off = s.remindOff },
         },
       },
     },

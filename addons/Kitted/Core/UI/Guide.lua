@@ -142,7 +142,7 @@ Guide.SECTIONS = {
       "On softres.it, press Gargul Export and paste the text on the Soft reserves tab. Its CSV works too.",
       "The raid's Kitted gets the list: item tooltips say who reserved the item.",
       "A raider who whispers you !sr is told what they reserved, or the page to reserve on.",
-      "Remind who has not reserved says in raid chat who in the raid has no reserve, with the page and !sr.",
+      "Post missing SRs says in raid chat who in the raid has no reserve, with the page and !sr.",
     },
   },
   {
