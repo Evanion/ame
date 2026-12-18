@@ -12,6 +12,7 @@ local FILES = {
   "Core/Procs.lua",
   "Core/Talents.lua",
   "Core/Gear.lua",
+  "Core/Caps.lua",
   "Core/Usable.lua",
   "Core/Recommend.lua",
   "Core/Enchants.lua",

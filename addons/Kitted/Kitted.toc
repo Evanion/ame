@@ -22,6 +22,7 @@ Core\Items.lua
 Core\Procs.lua
 Core\Talents.lua
 Core\Gear.lua
+Core\Caps.lua
 Core\Usable.lua
 Core\Recommend.lua
 Core\Enchants.lua
@@ -57,6 +58,7 @@ Game\Bags.lua
 Game\Arrows.lua
 Game\Window.lua
 Game\GearScore.lua
+Game\CharCaps.lua
 Game\Nameplates.lua
 Game\Launcher.lua
 Game\Comm.lua

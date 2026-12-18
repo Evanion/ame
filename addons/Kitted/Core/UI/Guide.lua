@@ -15,10 +15,18 @@ Guide.SECTIONS = {
       "Scales: Kitted's own, WoWSims', or yours. Copy one to change its weights, or Import a Pawn string.",
       "Until you pick one, a talent group gets the scale for the tree it has most points in, where a class's trees "
         .. "want different stats: Combat or Subtlety Rogue, Arms or Fury Warrior, Discipline or Holy Priest, ranged "
-        .. "or Survival Hunter, and each Mage tree.",
+        .. "or Survival Hunter, and each Mage and Warlock tree.",
       "Hit, crit, haste and expertise weigh per 1%, as Pawn and Forever's tooltips count them.",
       "Hit, expertise and a tank's defense count only up to the cap against a raid boss, less the hit your talents "
-        .. "and race give.",
+        .. "and race give. Past it they count nothing, with two exceptions:",
+      "- With two weapons, hit past 8% still makes white swings miss less, up to 27%: it counts about a third.",
+      "- A tank facing the boss still loses parries to expertise past 6.5%, up to about 14%: it counts half.",
+      "Where you stand: under the model on the Best in slot tab (your set, or the loadout shown), and under the "
+        .. "game's character window. Green is reached; red says how much is short, in rating (defense in skill).",
+      "A shield tank also sees crushing blows: miss, dodge, parry and block against a boss, from your character "
+        .. "sheet, need 102.4% together to push them off. Bears have no block, so they can't.",
+      "Kitted's default weights come from WoWSims' sims for Forever where it has them, checked against guides; "
+        .. "Kitted's own fill the rest (Mage, Warlock, Feral cat, Balance, the healers and Protection Paladin).",
       "Talents and racials that change what a stat is worth are added to the scale. The Scales tab lists them "
         .. "under the weights:",
       "- A bonus to a stat's total, such as Heart of the Wild's 10% intellect or the Human Spirit, makes the stat "

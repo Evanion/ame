@@ -9,6 +9,7 @@ local CORE = {
   "Core/Procs.lua",
   "Core/Talents.lua",
   "Core/Gear.lua",
+  "Core/Caps.lua",
 }
 
 local function item(id, equipLoc, stats, extra)
@@ -216,5 +217,43 @@ describe("Gear.Score past a cap", function()
     assert.near(80 + 20 * 0.35, score(gear), 0.001)
     gear[16].stats.hit = 400
     assert.near(80 + 190 * 0.35, score(gear), 0.001)
+  end)
+end)
+
+describe("Caps", function()
+  local ns = load(CORE)
+
+  it("says what is reached and what is short, in % and rating, defense in skill", function()
+    local scale = { name = "bear", specId = 3, weights = {} }
+    local gear = {
+      [1] = item(1, "INVTYPE_HEAD", { hit = 61, expertise = 72, defense = 132 }),
+    }
+    local rows = ns.Caps.Status(scale, gear)
+    assert.equals(3, #rows)
+    assert.same({ "hit", "expertise", "defense" }, { rows[1].stat, rows[2].stat, rows[3].stat })
+    assert.equals("6.1% of 8%", rows[1].haveText)
+    assert.equals("19 short", rows[1].note)
+    assert.is_false(rows[1].ok)
+    assert.equals("reached", rows[2].note)
+    assert.equals("432 of 440", rows[3].haveText)
+    assert.equals("8 short", rows[3].note)
+  end)
+
+  it("follows a cap the talents lowered", function()
+    local scale = { name = "fury", specId = 16, weights = {}, caps = { hit = 50, expertise = 65 } }
+    local rows = ns.Caps.Status(scale, { [1] = item(1, "INVTYPE_HEAD", { hit = 50 }) })
+    assert.equals("5% of 5%", rows[1].haveText)
+    assert.is_true(rows[1].ok)
+  end)
+
+  it("has none for a healer", function()
+    assert.same({}, ns.Caps.Status({ name = "resto", specId = 4, weights = {} }, {}))
+  end)
+
+  it("counts a shield tank's crushing blows from miss, dodge, parry and block", function()
+    local row = ns.Caps.Crushing(440, 20, 25, 50)
+    assert.near(5 + 5.6 + 95, row.have, 0.001)
+    assert.is_true(row.ok)
+    assert.equals("3.4% short", ns.Caps.Crushing(400, 20, 25, 45).note)
   end)
 end)

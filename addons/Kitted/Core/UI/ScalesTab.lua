@@ -330,6 +330,12 @@ function ScalesTab.Tree(s)
     }
   end
   right[#right + 1] = {
+    id = "sc.caps",
+    type = "text",
+    props = { text = ns.Caps.Text(s.scale), color = "soft", wrap = true },
+    meta = { h = 32 },
+  }
+  right[#right + 1] = {
     id = "sc.foot",
     type = "text",
     props = {
