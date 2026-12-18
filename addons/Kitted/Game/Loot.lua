@@ -1,0 +1,736 @@
+-- The loot council in game (the Guide's Loot): what the loot master loots, the offer at the end of the raid, Want
+-- and Pass with each raider's upgrade report, officers' votes and awards, the EP/GP log shared between officers,
+-- prices, raid specs from boss kills, answers typed in chat, and trading the item to its winner.
+--
+-- KittedDB.loot = { log = { entries }, prices, kills = { kill }, held = { { id, boss, t } }, sessions = { session } }
+local _, ns = ...
+
+local Loot = {}
+ns.Loot = Loot
+
+local Ledger, Session, Prices, Comm = ns.Ledger, ns.Session, ns.Prices, ns.Comm
+
+local guild = {} -- [name] = { rank, class }
+local lastBoss, lastBossAt
+local sentWeeks, helloAt = {}, 0
+local tradeWatch
+
+local function now()
+  return GetServerTime and GetServerTime() or time()
+end
+
+function Loot.Me()
+  return UnitName("player")
+end
+
+function Loot.DB()
+  KittedDB.loot = KittedDB.loot or {}
+  local db = KittedDB.loot
+  if not db.log or not db.log.ids then
+    db.log = Ledger.Index(db.log or {})
+  end
+  if not Prices.Valid(db.prices) then
+    db.prices = Prices.Default()
+  end
+  db.kills = db.kills or {}
+  db.held = db.held or {}
+  db.sessions = db.sessions or {}
+  return db
+end
+
+local function changed()
+  if ns.LootWindow then
+    ns.LootWindow.Refresh()
+  end
+end
+
+-- ------------------------------------------------------------------------------------------------- who is who
+
+local function readGuild()
+  wipe(guild)
+  for i = 1, (GetNumGuildMembers and GetNumGuildMembers() or 0) do
+    local name, _, rankIndex, _, _, _, _, _, _, _, class = GetGuildRosterInfo(i)
+    if name then
+      guild[Comm.Name(name)] = { rank = rankIndex, class = class }
+    end
+  end
+end
+
+-- IsCouncil(name?) -> whether the player sits on the loot council: a guild rank at or above the prices' council rank
+function Loot.IsCouncil(name)
+  local g = guild[name or Loot.Me()]
+  return g ~= nil and g.rank ~= nil and g.rank <= (Loot.DB().prices.council or Prices.COUNCIL_RANK)
+end
+
+-- Raid() -> { name, ... } the raid's (or party's) players, and { [name] = class }
+function Loot.Raid()
+  local names, classes = {}, {}
+  if IsInRaid() then
+    for i = 1, GetNumGroupMembers() do
+      local name, _, _, _, _, class = GetRaidRosterInfo(i)
+      if name then
+        name = Comm.Name(name)
+        names[#names + 1], classes[name] = name, class
+      end
+    end
+  else
+    local me = Loot.Me()
+    names[1], classes[me] = me, select(2, UnitClass("player"))
+    for i = 1, (GetNumSubgroupMembers and GetNumSubgroupMembers() or 0) do
+      local name = UnitName("party" .. i)
+      if name then
+        names[#names + 1], classes[name] = name, select(2, UnitClass("party" .. i))
+      end
+    end
+  end
+  return names, classes
+end
+
+-- ClassOf(name) -> the class file name ("PRIEST"), from the raid or the guild
+function Loot.ClassOf(name)
+  local _, classes = Loot.Raid()
+  return classes[name] or (guild[name] and guild[name].class)
+end
+
+-- GuildRanks() -> { { index, name } } the guild's ranks, for the council's dropdown
+function Loot.GuildRanks()
+  local out = {}
+  local n = GuildControlGetNumRanks and GuildControlGetNumRanks() or 0
+  for i = 1, n do
+    out[#out + 1] = { index = i - 1, name = GuildControlGetRankName(i) or ("Rank " .. i) }
+  end
+  return out
+end
+
+-- ------------------------------------------------------------------------------------------------- the log
+
+function Loot.Standings()
+  local db = Loot.DB()
+  return Ledger.Standings(db.log.entries, db.prices.base)
+end
+
+-- add(e): an entry this officer makes, kept and sent to the guild
+local function add(e)
+  local db = Loot.DB()
+  Ledger.Add(db.log, { e })
+  Comm.Send("E", { e }, "GUILD")
+  changed()
+  return e
+end
+
+local function entry(k, fields)
+  return Ledger.New(Loot.Me(), now(), k, fields)
+end
+
+function Loot.GiveEP(amount, note)
+  if not Loot.IsCouncil() or not amount or amount == 0 then
+    return
+  end
+  local names = Loot.Raid()
+  add(entry("ep", { p = names, v = amount, note = note ~= "" and note or nil }))
+end
+
+function Loot.Decay(pct)
+  if Loot.IsCouncil() and pct and pct > 0 and pct < 100 then
+    add(entry("decay", { v = pct }))
+  end
+end
+
+function Loot.Undo(id)
+  local db = Loot.DB()
+  local e = db.log.ids[id]
+  if not Loot.IsCouncil() or not e or e.k == "undo" then
+    return
+  end
+  add(entry("undo", { ref = id }))
+  -- an award taken back: the item is open again in its session
+  for _, s in ipairs(db.sessions) do
+    for n, it in ipairs(s.items) do
+      if it.award and it.award.entry == id then
+        Session.Unaward(s, n)
+        Comm.Send("U", { s = s.id, n = n }, "RAID")
+      end
+    end
+  end
+end
+
+-- SetSpec(player, tree?): the officers' raid spec for a player; nil goes back to their kills
+function Loot.SetSpec(player, tree)
+  if not Loot.IsCouncil() then
+    return
+  end
+  local class = Loot.ClassOf(player)
+  local spec = tree and class and ns.Specs.TREES[class] and ns.Specs.TREES[class][tree]
+  add(entry("spec", { p = player, v = spec, tree = tree }))
+end
+
+function Loot.SavePrices(p)
+  if not Loot.IsCouncil() or not Prices.Valid(p) then
+    return
+  end
+  p.v, p.by = now(), Loot.Me()
+  Loot.DB().prices = p
+  Comm.Send("P", p, "GUILD")
+  changed()
+end
+
+-- ------------------------------------------------------------------------------------------------- raid spec
+
+-- SpecNow() -> the player's raid spec: the officers' pick, else the kills of four weeks, else the talents now;
+-- { spec, tree, kills?, of? }
+function Loot.SpecNow()
+  local db = Loot.DB()
+  local who = ns.State.Character()
+  local pick = Ledger.SpecPicks(db.log.entries)[Loot.Me()]
+  if pick and pick.tree then
+    return { spec = pick.spec or ns.Specs.TREES[who.class][pick.tree], tree = pick.tree, picked = true }
+  end
+  local p = ns.SpecHistory.Primary(db.kills, now())
+  if p then
+    p.spec = p.spec or ns.Specs.TREES[who.class][p.tree]
+    return p
+  end
+  return { spec = ns.Specs.For(who.class, who.tree), tree = who.tree }
+end
+
+-- Report(id) -> the upgrade report for an item, under the loot scale of the player's raid spec (nil when Kitted
+-- cannot score it: no data, not loaded yet, not wearable)
+function Loot.Report(id)
+  if not KittedData then
+    return nil
+  end
+  local item = ns.State.Item(id)
+  if not item then
+    return nil
+  end
+  local rs = Loot.SpecNow()
+  local scale = rs.spec and ns.LootScales.For(rs.spec, rs.tree, KittedData)
+  if not scale then
+    return nil
+  end
+  -- the gear of that spec: its equipment set, else what is worn
+  local base
+  for _, ctx in ipairs(ns.State.Contexts()) do
+    if ctx.spec == rs.spec and (not base or ctx.worn) then
+      base = ctx
+    end
+  end
+  base = base or ns.State.Contexts()[1]
+  if not base then
+    return nil
+  end
+  local ctx = {}
+  for k, v in pairs(base) do
+    ctx[k] = v
+  end
+  ctx.scale, ctx.spec = scale, rs.spec
+  local row = ns.Upgrade.Evaluate(item, { ctx })[1]
+  local replaced
+  for _, it in pairs(row and row.replaced or {}) do
+    replaced = replaced or it.id
+  end
+  return {
+    d = row and math.floor(row.delta + 0.5) or 0,
+    r = replaced,
+    s = rs.spec,
+    tr = rs.tree,
+    k = rs.kills,
+    of = rs.of,
+    lv = ns.LootScales.VERSION,
+  }
+end
+
+-- Usable(id) -> false when the player cannot use the item (then it is not shown to them), else true
+function Loot.Usable(id)
+  local ok, result = pcall(ns.State.Evaluate, id)
+  return not ok or result ~= false
+end
+
+-- ------------------------------------------------------------------------------------------------- sessions
+
+local function sessionById(sid)
+  for _, s in ipairs(Loot.DB().sessions) do
+    if s.id == sid then
+      return s
+    end
+  end
+end
+Loot.Session = sessionById
+
+-- Latest() -> the newest session of the last 12 hours
+function Loot.Latest()
+  local best
+  for _, s in ipairs(Loot.DB().sessions) do
+    if now() - s.t < 12 * 3600 and (not best or s.t > best.t) then
+      best = s
+    end
+  end
+  return best
+end
+
+local function keep(s)
+  local db = Loot.DB()
+  local out = { s }
+  for _, old in ipairs(db.sessions) do
+    if old.id ~= s.id and now() - old.t < 24 * 3600 then
+      out[#out + 1] = old
+    end
+  end
+  db.sessions = out
+end
+
+-- Held() -> the items the player looted in raids today that are still in their bags and not in a session yet
+function Loot.Held()
+  local db, out, inSession = Loot.DB(), {}, {}
+  for _, s in ipairs(db.sessions) do
+    for _, it in ipairs(s.items) do
+      inSession[it.heldKey or ""] = true
+    end
+  end
+  local kept = {}
+  for _, h in ipairs(db.held) do
+    if now() - h.t < 12 * 3600 then
+      kept[#kept + 1] = h
+      if not inSession[h.key] and C_Item.GetItemCount(h.id) > 0 then
+        out[#out + 1] = h
+      end
+    end
+  end
+  db.held = kept
+  return out
+end
+
+local function holdItem(id, boss)
+  local db = Loot.DB()
+  local t = now()
+  db.held[#db.held + 1] = { id = id, boss = boss, t = t, key = id .. "-" .. t .. "-" .. #db.held }
+end
+
+-- AddHeld(link): an item the loot master adds by hand (Shift-click)
+function Loot.AddHeld(link)
+  local id = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+  if id then
+    holdItem(id, lastBoss or "Added by hand")
+    changed()
+    return true
+  end
+  return false
+end
+
+local function priceOf(id)
+  local equipLoc = select(9, C_Item.GetItemInfo(id))
+    or (C_Item.GetItemInfoInstant and select(4, C_Item.GetItemInfoInstant(id)))
+  return (Prices.For(Loot.DB().prices, id, equipLoc))
+end
+
+local function announce(s)
+  local items = {}
+  for n, it in ipairs(s.items) do
+    local _, link = C_Item.GetItemInfo(it.id)
+    items[n] = { n = n, link = link or ("item:" .. it.id), gp = it.gp }
+  end
+  local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
+  if channel then
+    for _, line in ipairs(ns.Chat.Announce(items)) do
+      pcall(SendChatMessage, line, channel)
+    end
+  end
+end
+
+-- Offer(): the held items to the raid, for Want or Pass
+function Loot.Offer()
+  local held = Loot.Held()
+  if #held == 0 then
+    return
+  end
+  local items = {}
+  for i, h in ipairs(held) do
+    items[i] = { id = h.id, gp = priceOf(h.id), boss = h.boss }
+  end
+  local s = Session.New(Loot.Me(), now(), items)
+  for i, h in ipairs(held) do
+    s.items[i].heldKey = h.key
+  end
+  keep(s)
+  Comm.Send("O", Session.Wire(s), "RAID")
+  announce(s)
+  changed()
+  return s
+end
+
+-- OfferAgain(): the latest session again (players who joined late, lost the window or reloaded)
+function Loot.OfferAgain()
+  local s = Loot.Latest()
+  if s and s.owner == Loot.Me() then
+    s.closes = math.max(s.closes, now() + Session.ANSWER_TIME)
+    Comm.Send("O", Session.Wire(s), "RAID")
+    announce(s)
+    changed()
+  end
+end
+
+-- Answer(sid, n, a): the player's Want or Pass, with their report
+function Loot.Answer(sid, n, a)
+  local s = sessionById(sid)
+  if not s then
+    return
+  end
+  local it = s.items[n]
+  local report = it and a == "want" and Loot.Report(it.id) or nil
+  if Session.Answer(s, n, Loot.Me(), a, report, "kitted") then
+    Comm.Send("A", { s = sid, a = { [n] = a }, r = { [n] = report } }, "RAID")
+    changed()
+  end
+end
+
+function Loot.Vote(sid, n, player)
+  local s = sessionById(sid)
+  if not s or not Loot.IsCouncil() then
+    return
+  end
+  local it = s.items[n]
+  if it and it.votes[Loot.Me()] == player then
+    player = nil -- a second click takes the vote back
+  end
+  if Session.Vote(s, n, Loot.Me(), player) then
+    Comm.Send("V", { s = sid, n = n, p = player }, "RAID")
+    changed()
+  end
+end
+
+function Loot.Award(sid, n, player)
+  local s = sessionById(sid)
+  local it = s and s.items[n]
+  if not it or it.award or not Loot.IsCouncil() then
+    return
+  end
+  local e = add(entry("gp", { p = player, v = it.gp, item = it.id }))
+  Session.Award(s, n, player, it.gp, e.id)
+  Comm.Send("W", { s = sid, n = n, p = player, gp = it.gp, e = e.id }, "RAID")
+  local _, link = C_Item.GetItemInfo(it.id)
+  local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
+  if channel then
+    pcall(SendChatMessage, ("%s goes to %s for %d GP."):format(link or ("item:" .. it.id), player, it.gp), channel)
+  end
+  changed()
+end
+
+-- ------------------------------------------------------------------------------------------------- messages
+
+Comm.On("O", function(w, sender)
+  if not (Loot.IsCouncil(sender) or UnitIsGroupLeader(sender)) or sender == Loot.Me() then
+    return
+  end
+  local s = Session.FromWire(w)
+  if not s or s.owner ~= sender then
+    return
+  end
+  local old = sessionById(s.id)
+  if old then
+    old.closes = s.closes -- offered again: the same answers, a new time
+  else
+    keep(s)
+  end
+  if ns.LootWindow then
+    ns.LootWindow.Offered(old or s)
+  end
+  changed()
+end)
+
+Comm.On("A", function(v, sender)
+  local s = type(v) == "table" and sessionById(v.s)
+  if not s or type(v.a) ~= "table" then
+    return
+  end
+  local player, via = sender, "kitted"
+  if v.p and sender == s.owner then
+    player, via = v.p, "chat" -- the loot master passes on what someone typed
+  end
+  for n, a in pairs(v.a) do
+    local report = type(v.r) == "table" and type(v.r[n]) == "table" and v.r[n] or nil
+    Session.Answer(s, n, player, a, report, via)
+  end
+  changed()
+end)
+
+Comm.On("V", function(v, sender)
+  local s = type(v) == "table" and sessionById(v.s)
+  if s and Loot.IsCouncil(sender) then
+    Session.Vote(s, v.n, sender, v.p)
+    changed()
+  end
+end)
+
+Comm.On("W", function(v, sender)
+  local s = type(v) == "table" and sessionById(v.s)
+  if s and Loot.IsCouncil(sender) and s.items[v.n] then
+    Session.Award(s, v.n, v.p, v.gp, v.e)
+    if v.p == Loot.Me() then
+      local _, link = C_Item.GetItemInfo(s.items[v.n].id)
+      print(("|cff4fb477Kitted|r %s is yours, for %d GP."):format(link or "The item", v.gp))
+    end
+    changed()
+  end
+end)
+
+Comm.On("U", function(v, sender)
+  local s = type(v) == "table" and sessionById(v.s)
+  if s and Loot.IsCouncil(sender) then
+    Session.Unaward(s, v.n)
+    changed()
+  end
+end)
+
+Comm.On("E", function(list, sender)
+  if type(list) == "table" and Loot.IsCouncil(sender) then
+    if Ledger.Add(Loot.DB().log, list) > 0 then
+      changed()
+    end
+  end
+end)
+
+Comm.On("P", function(p, sender)
+  local db = Loot.DB()
+  if Loot.IsCouncil(sender) and Prices.Valid(p) and Prices.Newer(p, db.prices) then
+    db.prices = p
+    changed()
+  end
+end)
+
+local function hello()
+  local db = Loot.DB()
+  helloAt = GetTime()
+  Comm.Send("H", { w = Ledger.Weeks(db.log.entries), pv = db.prices.v, pby = db.prices.by }, "GUILD")
+end
+
+Comm.On("H", function(v, sender)
+  if type(v) ~= "table" or type(v.w) ~= "table" or sender == Loot.Me() then
+    return
+  end
+  local db = Loot.DB()
+  local mine = Ledger.Weeks(db.log.entries)
+  local differ = Ledger.Differ(mine, v.w)
+  if Loot.IsCouncil() then
+    -- send the weeks they lack or hold differently; each week once in 30 seconds, whoever asks
+    local send = {}
+    for _, w in ipairs(differ) do
+      if mine[w] and (not sentWeeks[w] or GetTime() - sentWeeks[w] > 30) then
+        sentWeeks[w] = GetTime()
+        for _, e in ipairs(Ledger.InWeek(db.log.entries, w)) do
+          send[#send + 1] = e
+        end
+      end
+    end
+    if #send > 0 then
+      Comm.Send("E", send, "GUILD")
+    end
+    if Prices.Newer(db.prices, { v = v.pv or 0, by = v.pby }) and db.prices.v > 0 then
+      Comm.Send("P", db.prices, "GUILD")
+    end
+  end
+  -- they hold what this one lacks: say hello back, so their officer's Kitted sends it
+  local lacks = (v.pv or 0) > db.prices.v
+  for _, w in ipairs(differ) do
+    lacks = lacks or not mine[w] or v.w[w] ~= mine[w]
+  end
+  if lacks and Loot.IsCouncil(sender) and GetTime() - helloAt > 60 then
+    hello()
+  end
+end)
+
+-- ------------------------------------------------------------------------------------------------- chat
+
+local CHAT = {
+  CHAT_MSG_RAID = true,
+  CHAT_MSG_RAID_LEADER = true,
+  CHAT_MSG_PARTY = true,
+  CHAT_MSG_PARTY_LEADER = true,
+  CHAT_MSG_SAY = true,
+  CHAT_MSG_WHISPER = true,
+}
+
+local function onChat(text, sender)
+  if issecretvalue and (issecretvalue(text) or issecretvalue(sender)) then
+    return
+  end
+  local s = Loot.Latest()
+  if not s or s.owner ~= Loot.Me() then
+    return
+  end
+  local answers = ns.Chat.Parse(text, #s.items)
+  if not answers then
+    return
+  end
+  local player = Comm.Name(sender)
+  local wanted = {}
+  for n, a in pairs(answers) do
+    if Session.Answer(s, n, player, a, nil, "chat") and a == "want" then
+      local _, link = C_Item.GetItemInfo(s.items[n].id)
+      wanted[#wanted + 1] = n .. " " .. (link or "")
+    end
+  end
+  Comm.Send("A", { s = s.id, a = answers, p = player }, "RAID")
+  local reply = #wanted > 0 and ("Kitted: you want " .. table.concat(wanted, ", ") .. ".")
+    or "Kitted: you passed. Type !w and the numbers to want items."
+  pcall(SendChatMessage, reply:sub(1, 255), "WHISPER", nil, sender)
+  changed()
+end
+
+-- ------------------------------------------------------------------------------------------------- trade
+
+-- TradeLeft(id) -> the text of the time left to trade an item ("1:42"), from its tooltip in the bags, or nil
+function Loot.TradeLeft(id)
+  if not (C_Container and C_TooltipInfo and C_TooltipInfo.GetBagItem) then
+    return nil
+  end
+  for bag = 0, NUM_BAG_SLOTS do
+    for slot = 1, C_Container.GetContainerNumSlots(bag) do
+      if C_Container.GetContainerItemID(bag, slot) == id then
+        local data = C_TooltipInfo.GetBagItem(bag, slot)
+        for _, line in ipairs(data and data.lines or {}) do
+          local t = line.leftText
+          if type(t) == "string" and not (issecretvalue and issecretvalue(t)) and t:find("trade this item") then
+            local h = tonumber(t:match("(%d+) hour")) or 0
+            local m = tonumber(t:match("(%d+) min")) or 0
+            return ("%d:%02d"):format(h, m)
+          end
+        end
+      end
+    end
+  end
+end
+
+local function bagSlotOf(id)
+  for bag = 0, NUM_BAG_SLOTS do
+    for slot = 1, C_Container.GetContainerNumSlots(bag) do
+      if C_Container.GetContainerItemID(bag, slot) == id then
+        return bag, slot
+      end
+    end
+  end
+end
+
+-- the items awarded to the player the loot master trades with go into the trade window
+local function onTrade()
+  local partner = UnitName("NPC")
+  if not partner then
+    return
+  end
+  local slot = 1
+  tradeWatch = {}
+  for _, s in ipairs(Loot.DB().sessions) do
+    for _, it in ipairs(s.items) do
+      if it.award and it.award.p == partner and not it.award.traded and slot <= 6 then
+        local bag, bslot = bagSlotOf(it.id)
+        if bag then
+          tradeWatch[#tradeWatch + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
+          pcall(function()
+            C_Container.PickupContainerItem(bag, bslot)
+            ClickTradeButton(slot)
+          end)
+          slot = slot + 1
+        end
+      end
+    end
+  end
+end
+
+local function afterTrade()
+  if not tradeWatch then
+    return
+  end
+  local watch = tradeWatch
+  tradeWatch = nil
+  C_Timer.After(1, function()
+    for _, w in ipairs(watch) do
+      if C_Item.GetItemCount(w.it.id) < w.count then
+        w.it.award.traded = true
+      end
+    end
+    changed()
+  end)
+end
+
+-- ------------------------------------------------------------------------------------------------- events
+
+local function inRaidInstance()
+  local inInstance, kind = IsInInstance()
+  return inInstance and kind == "raid"
+end
+
+local function onEncounterEnd(_, name, _, _, success)
+  if success ~= 1 or not inRaidInstance() then
+    return
+  end
+  lastBoss, lastBossAt = name, GetTime()
+  local who = ns.State.Character()
+  local tree = ns.State.Tree()
+  local raid = select(8, GetInstanceInfo())
+  local db = Loot.DB()
+  db.kills = ns.SpecHistory.Record(db.kills, {
+    t = now(),
+    raid = raid,
+    tree = tree,
+    spec = ns.Specs.For(who.class, tree),
+  }, now())
+end
+
+local function onLootOpened()
+  if not IsInRaid() or not inRaidInstance() then
+    return
+  end
+  local boss = lastBoss and GetTime() - (lastBossAt or 0) < 900 and lastBoss or UnitName("target") or "?"
+  local seen = Loot.DB().lootSeen or {}
+  Loot.DB().lootSeen = seen
+  for i = 1, GetNumLootItems() do
+    local link = GetLootSlotLink(i)
+    local quality = select(5, GetLootSlotInfo(i))
+    local id = link and tonumber(link:match("item:(%d+)"))
+    -- epics and up, each loot window once (it opens again while the loot master hands items out)
+    if id and quality and quality >= 4 then
+      local key = (UnitGUID("target") or boss) .. ":" .. i .. ":" .. id
+      if not seen[key] then
+        seen[key] = now()
+        holdItem(id, boss)
+      end
+    end
+  end
+  for key, t in pairs(seen) do
+    if now() - t > 12 * 3600 then
+      seen[key] = nil
+    end
+  end
+  changed()
+end
+
+local frame = CreateFrame("Frame")
+frame:SetScript("OnEvent", function(_, event, ...)
+  if event == "GUILD_ROSTER_UPDATE" then
+    readGuild()
+  elseif event == "ENCOUNTER_END" then
+    onEncounterEnd(...)
+  elseif event == "LOOT_OPENED" then
+    onLootOpened()
+  elseif event == "TRADE_SHOW" then
+    onTrade()
+  elseif event == "TRADE_CLOSED" then
+    afterTrade()
+  elseif CHAT[event] then
+    onChat(...)
+  end
+end)
+
+function Loot.Install()
+  Comm.Install()
+  Loot.DB()
+  for _, e in ipairs({ "GUILD_ROSTER_UPDATE", "ENCOUNTER_END", "LOOT_OPENED", "TRADE_SHOW", "TRADE_CLOSED" }) do
+    frame:RegisterEvent(e)
+  end
+  for e in pairs(CHAT) do
+    frame:RegisterEvent(e)
+  end
+  if C_GuildInfo and C_GuildInfo.GuildRoster then
+    C_GuildInfo.GuildRoster()
+  end
+  C_Timer.After(15, hello) -- the guild's roster is in by then: who is on the council
+end
