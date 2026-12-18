@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roll cards: after you chose, and the result (D3)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Marcellus&display=swap">
+<style>
+body{margin:0}
+a{color:#8bb8ff}a:hover{color:#ffffff}
+button{font:11px/14px Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 340px; height: 139px; box-sizing: border-box; padding: 10px; display: flex; gap: 8px; font-family: Inter, system-ui, sans-serif; font-size: 12px; color: #e6e4df; background: #0f1014">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="width: 320px; box-sizing: border-box; display: flex; flex-direction: column; background: #15171c; border: 1px solid #5a4a2e"><div style="padding: 6px 8px; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 6px; height: 20px"><i style="flex: none; display: block; width: 20px; height: 20px; box-sizing: border-box; background: #2a2e38; border: 1px solid #1eff00"></i><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 16px; font-weight: 600; color: #1eff00; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Silk Cloth ×4</span><span style="flex: none; font-size: 11px; line-height: 16px; color: #9a9fa8; white-space: nowrap">You: Greed</span><span style="flex: none; width: 30px; text-align: right; font-size: 13px; line-height: 16px; color: #e6e4df">0:19</span></div><div style="display: flex; gap: 12px; height: 16px; font-size: 11px; line-height: 16px; color: #e6e4df; white-space: nowrap"><span><span style="color: #4dd973">Need</span> 0</span><span><span style="color: #ffd100">Greed</span> 3</span><span><span style="color: #9a9fa8">Pass</span> 1</span><span><span style="color: #e6e4df">Waiting</span> 1</span></div></div><div style="height: 3px; background: #1d2027"><div style="width: 32%; height: 3px; background: #1eff00"></div></div></div><div style="width: 320px; box-sizing: border-box; display: flex; flex-direction: column; background: #15171c; border: 1px solid #5a4a2e"><div style="padding: 6px 8px; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 6px; height: 20px"><i style="flex: none; display: block; width: 20px; height: 20px; box-sizing: border-box; background: #2a2e38; border: 1px solid #b866ff"></i><span style="flex: 1; min-width: 0; font-size: 13px; line-height: 16px; font-weight: 600; color: #b866ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Krol Blade</span><span style="flex: none; font-size: 11px; line-height: 16px; color: #9a9fa8; white-space: nowrap">You: Off spec</span><span style="flex: none; width: 30px; text-align: right; font-size: 13px; line-height: 16px; color: #e6e4df"></span></div><div style="height: 16px; font-size: 11px; line-height: 16px; color: #e6e4df; white-space: nowrap">Won by <span style="color: #3fc7eb">Cecilia</span> <span style="color: #9a9fa8">with</span> <span style="color: #4dd973">Need</span> 87</div></div><div style="height: 3px; background: #1d2027"><div style="width: 0%; height: 3px; background: #b866ff"></div></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":340,"height":139}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
