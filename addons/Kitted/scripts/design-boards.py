@@ -2013,7 +2013,7 @@ ROLLS_BODY = (
     f'padding: 0 10px; background: {PANEL}; border: 1px solid {ACCENT_HEX}">'
     f'<span style="flex: 1; color: {TEXT}"><span style="color: {CLASS["PRIEST"]}">Brannoc</span> and '
     f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span> tie at MS 64, with no +1s. '
-    f'<span style="color: {DIM}">&nbsp;Pick one, or let only them roll again.</span></span>'
+    f'<span style="color: {DIM}">&nbsp;Click one to award it, or let only them roll again.</span></span>'
     + button("Roll off the tie", "primary")
     + "</div></div></div>"
 )

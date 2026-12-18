@@ -136,7 +136,7 @@ Guide.SECTIONS = {
       "Kitted reads the rolls from chat, and one a second late still counts. A player's first roll counts; a second shows as rolled twice.",
       "The order: main spec before off spec; fewer +1s first; then the higher roll.",
       "- A soft reserved item goes to those who reserved it and are in the raid. If none of them rolls, it goes to MS and OS for everyone; Open to all does that at once.",
-      "- A tie at the top says so: pick one, or Roll off the tie, and only the tied roll again.",
+      "- A tie at the top says so: click one of them and Award (say, when the other withdraws), or Roll off the tie, and only the tied roll again.",
       "Give to hands an item to anyone in the raid, rolled for or not.",
       "When the time runs out, raid chat names the highest. Click a player and Award: raid chat says who got it and how, and the trade works as the council's.",
       "Take back a roll's award on the Awards tab and its rolls stay: the player it was taken from drops to the "
