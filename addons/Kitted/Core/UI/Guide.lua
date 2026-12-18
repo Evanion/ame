@@ -21,6 +21,9 @@ Guide.SECTIONS = {
         .. "worth that much more.",
       "- A stat that adds another, such as Careful Aim's intellect to attack power, adds that stat's weight.",
       "- Hit from talents or race, such as Precision, lowers the hit gear needs.",
+      "- Stats against a creature type, such as a tier set's attack power against Humanoids, count as often as "
+        .. "this phase's raid bosses are that type: about 44% of the fights in Onyxia's Lair, Hyjal Summit and "
+        .. "Barrow Deeps are Humanoids.",
       "- Bloom makes each point of spirit worth about 0.95 healing, 0.76 with Nature's Splendor (four "
         .. "Rejuvenations and a Regrowth kept rolling, each running out).",
     },

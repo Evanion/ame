@@ -96,4 +96,12 @@ describe("Kitted_Data", function()
       assert.is_table(rows[4] and rows[4].st, "set " .. set .. " 4")
     end
   end)
+
+  it("knows the phase's raid bosses' creature types", function()
+    local fights = 0
+    for _, raid in pairs(D.raids) do
+      fights = fights + #raid.b
+    end
+    assert.equals(22, fights) -- Onyxia, Hyjal Summit's 13, Barrow Deeps' 8 of 9 (Umbrinoth's type unknown)
+  end)
 end)
