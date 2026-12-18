@@ -2093,9 +2093,9 @@ def plus_row(who, cls, n):
 
 
 REPORT = (
-    "date,player,item,item id,how,gp,roll<br>"
-    "2026-12-18 22:41,Brannoc,Seed of Eternity,22710,soft reserve,,64<br>"
-    "2026-12-18 22:38,Velise,Moonwoven Leggings,22721,MS,,97<br>…"
+    "player,date,time,id,item,itemID,itemString,response,votes,class,instance,boss,…<br>"
+    "Brannoc,2026/12/18,22:41:05,1797634865-22710,[Seed of Eternity],22710,item:22710,Soft reserve,0,PRIEST,…<br>"
+    "Velise,2026/12/18,22:38:12,1797634692-22721,[Moonwoven Leggings],22721,item:22721,Main spec,0,SHAMAN,…"
 )
 
 AWARDS_BODY = (
@@ -2106,8 +2106,8 @@ AWARDS_BODY = (
     + "</div>"
     f'<div style="height: 52px; flex: none; box-sizing: border-box; padding: 4px 8px; line-height: 14px; font-size: 11px; '
     f'color: {TEXT}; background: {BG}; border: 1px solid {ACCENT_HEX}; overflow: hidden">{REPORT}</div>'
-    f'<div style="height: 14px; flex: none; font-size: 11px; color: {DIM}">Ctrl+A, Ctrl+C copies it: a CSV for a '
-    "spreadsheet, a loot sheet or your guild's site.</div>"
+    f'<div style="height: 14px; flex: none; font-size: 11px; color: {DIM}">Ctrl+A, Ctrl+C copies it: RCLootCouncil\'s '
+    "CSV, for oxm.gg, a spreadsheet or your guild's site.</div>"
     '<div style="flex: 1; min-height: 0; display: flex; gap: 10px">'
     + '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">'
     + table(

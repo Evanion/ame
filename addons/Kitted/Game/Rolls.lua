@@ -99,11 +99,19 @@ function LootRolls.Report(days)
       table.insert(list, 1, a)
     end
   end
-  return Rolls.Csv(list, function(id)
-    return (C_Item.GetItemInfo(id)) or ""
-  end, function(t)
-    return date("%Y-%m-%d %H:%M", t)
-  end)
+  local sr = LootRolls.DB().sr
+  return Rolls.Csv(list, {
+    date = function(t)
+      return date("%Y/%m/%d", t), date("%H:%M:%S", t)
+    end,
+    item = function(id)
+      local _, itemLink, _, _, _, _, subType, _, equipLoc = C_Item.GetItemInfo(id)
+      return itemLink, subType, equipLoc
+    end,
+    class = function(p)
+      return Loot.ClassOf(p) or (sr and sr.class and sr.class[p])
+    end,
+  })
 end
 
 function LootRolls.ClearPlus()

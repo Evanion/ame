@@ -1022,7 +1022,7 @@ function LootUI.AwardsBody(a)
     body[#body + 1] = { id = "aw.csv", type = "textbox", props = { value = a.export }, meta = { h = 52 } }
     body[#body + 1] = text(
       "aw.csv.help",
-      "Ctrl+A, Ctrl+C copies it: a CSV for a spreadsheet, a loot sheet or your guild's site.",
+      "Ctrl+A, Ctrl+C copies it: RCLootCouncil's CSV, for oxm.gg, a spreadsheet or your guild's site.",
       { h = 14 },
       { color = "dim", size = 11 }
     )
