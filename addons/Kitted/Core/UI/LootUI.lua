@@ -787,8 +787,14 @@ function LootUI.RollsBody(r)
       text("r.l.de.l", "Disenchanter", { grow = 1 }, { color = "dim" }),
       {
         id = "r.l.de.f",
-        type = "field",
-        props = { value = r.de, change = "disenchanter", max = 40 },
+        type = "dropdown",
+        props = {
+          label = r.de.label,
+          options = r.de.options,
+          selected = r.de.selected,
+          action = "disenchanter",
+          w = 120,
+        },
         meta = { w = 120 },
       },
     },

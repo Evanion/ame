@@ -135,7 +135,7 @@ Guide.SECTIONS = {
       "When the time runs out, raid chat names the highest. Click a player and Award: raid chat says who got it and how, and the trade works as the council's.",
       "Take back a roll's award on the Awards tab and its rolls stay: the player it was taken from drops to the "
         .. "bottom, so award it to the next in line.",
-      "Nobody wants it? Type your disenchanter under Roll time, by name or first name, then Disenchant: they get "
+      "Nobody wants it? Pick your disenchanter from the raid under Roll time, then Disenchant: they get "
         .. "it to disenchant, with no +1, and raid chat says so.",
       "A main spec win adds a +1; a soft reserve or an off-spec win doesn't. +1s stay until you clear them on the Awards tab.",
     },

@@ -202,10 +202,31 @@ local function srNames(sr, id)
   return #who > 0 and table.concat(who, ", ") or nil
 end
 
+-- the Disenchanter menu: the raid's members in their class colours, the one picked first if they have left
+local function deState(db)
+  local picked = db.disenchanter
+  local names, inRaid = {}, false
+  for _, p in ipairs((Loot.Raid())) do
+    names[#names + 1] = p
+    inRaid = inRaid or p == picked
+  end
+  table.sort(names)
+  local options = { { key = "", label = Kit.Color("dim", "Nobody") } }
+  if picked ~= "" and not inRaid then
+    options[#options + 1] = { key = picked, label = Kit.Color("dim", picked), note = "not in the raid" }
+  end
+  for _, p in ipairs(names) do
+    options[#options + 1] = { key = p, label = Kit.Color(nameColor(p), p) }
+  end
+  local label = picked == "" and Kit.Color("dim", "Pick a player")
+    or Kit.Color(inRaid and nameColor(picked) or "dim", picked)
+  return { label = label, options = options, selected = picked }
+end
+
 local function rollsState(db)
   local LR, Rolls = ns.LootRolls, ns.Rolls
   local sr = db.sr
-  local r = { time = LootWindow.rollTimeText or tostring(db.rollTime), de = LootWindow.deText or db.disenchanter }
+  local r = { time = LootWindow.rollTimeText or tostring(db.rollTime), de = deState(db) }
   local groups, byBoss = {}, {}
   local function group(boss)
     if not byBoss[boss] then
@@ -335,7 +356,7 @@ local function rollsState(db)
   local rolling = open and open.key == LootWindow.picked
   r.deOff = (picked and picked.award) or rolling or not de
   r.deTip = rolling and "Wait for the roll to close."
-    or (not de and (db.disenchanter == "" and "Type who disenchants in Disenchanter, under Roll time." or ("%s is not in the raid."):format(
+    or (not de and (db.disenchanter == "" and "Pick who disenchants in Disenchanter, under Roll time." or ("%s is not in the raid."):format(
       db.disenchanter
     )))
     or nil
@@ -512,8 +533,8 @@ function council.pickRoller(player)
 end
 
 function council.disenchanter(p)
-  LootWindow.deText = p.text
-  ns.LootRolls.SetDisenchanter(p.text)
+  ns.LootRolls.SetDisenchanter(p.key)
+  LootWindow.Refresh()
 end
 
 function council.disenchant()
