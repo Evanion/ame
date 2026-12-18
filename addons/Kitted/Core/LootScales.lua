@@ -6,27 +6,27 @@ local _, ns = ...
 local LootScales = {}
 ns.LootScales = LootScales
 
-LootScales.VERSION = 1 -- raised with every change, and carried in every loot report
+LootScales.VERSION = 2 -- raised with every change, and carried in every loot report
 
 LootScales.SPECS = {
   [1] = { ref = "wowsims:druid/balance/Pre-BiS", factor = 6.059845 }, -- DRUID Balance
   [2] = { ref = "kitted:2", factor = 2.431111 }, -- DRUID Feral (cat)
   [3] = { ref = "kitted:3", factor = 8.662603 }, -- DRUID Feral (bear)
   [4] = { ref = "kitted:4", factor = 2.279315 }, -- DRUID Restoration
-  [5] = { ref = "wowsims:hunter/dps/Melee", factor = 3.590485 }, -- HUNTER Hunter
+  [5] = { ref = "wowsims:hunter/dps/Turret", factor = 3.871840 }, -- HUNTER Hunter
   [6] = { ref = "kitted:6", factor = 7.251883 }, -- MAGE Mage
   [7] = { ref = "kitted:7", factor = 3.395058 }, -- PALADIN Holy
   [8] = { ref = "kitted:8", factor = 3.893067 }, -- PALADIN Protection
   [9] = { ref = "wowsims:paladin/retribution/Holy Shock", factor = 1.289692 }, -- PALADIN Retribution
   [10] = { ref = "wowsims:priest/dps/Shadow", factor = 5.916800 }, -- PRIEST Shadow
-  [11] = { ref = "wowsims:rogue/dps/Assassination", factor = 2.342422 }, -- ROGUE Rogue
+  [11] = { ref = "wowsims:rogue/dps/Subtlety", factor = 2.402501 }, -- ROGUE Rogue
   [12] = { ref = "wowsims:shaman/elemental/Default", factor = 4.549977 }, -- SHAMAN Elemental
   [13] = { ref = "wowsims:shaman/enhancement/Pre-BiS", factor = 1.568782 }, -- SHAMAN Enhancement
   [14] = { ref = "kitted:14", factor = 2.582419 }, -- SHAMAN Restoration
   [15] = { ref = "kitted:15", factor = 6.495639 }, -- WARLOCK Warlock
   [16] = { ref = "wowsims:warrior/dps/Pre-BiS - Arms", factor = 2.050389 }, -- WARRIOR Fury and Arms
   [17] = { ref = "wowsims:warrior/protection/Pre-BiS - Balanced", factor = 6.091476 }, -- WARRIOR Protection
-  [18] = { ref = "wowsims:priest/healer/Disc Raid Healing", factor = 2.999668 }, -- PRIEST Healer
+  [18] = { ref = "wowsims:priest/healer/Holy Raid Healing", factor = 2.891153 }, -- PRIEST Healer
 }
 
 -- For(spec, data) -> the spec's loot scale (a fresh copy), or nil; data = KittedData (its scales)
