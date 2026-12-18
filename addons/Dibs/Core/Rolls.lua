@@ -35,12 +35,36 @@ function ns.ClassOf(name)
 end
 
 -- The game's own roll frames stay where they are, shrunk to nothing: no code of theirs is called or replaced, so
--- nothing of the game's is tainted, and giving the rolls back is one call.
+-- nothing of the game's is tainted, and giving the rolls back is one call. The container and each roll frame are
+-- shrunk, and shrunk again whenever one is shown: the game or another addon may put the size back.
+local hiding = false
+local hooked = {}
+local function shrink(frame, hidden)
+  pcall(frame.SetScale, frame, hidden and 0.001 or 1)
+  pcall(frame.SetAlpha, frame, hidden and 0 or 1)
+end
 local function native(hidden)
-  local container = GroupLootContainer
-  if container then
-    pcall(container.SetScale, container, hidden and 0.001 or 1)
-    pcall(container.SetAlpha, container, hidden and 0 or 1)
+  if hidden == nil then
+    hidden = hiding
+  end
+  hiding = hidden
+  local frames = { GroupLootContainer }
+  for i = 1, NUM_GROUP_LOOT_FRAMES or 4 do
+    frames[#frames + 1] = _G["GroupLootFrame" .. i]
+  end
+  for _, frame in ipairs(frames) do
+    if hidden and not hooked[frame] and frame.HookScript then
+      hooked[frame] = true
+      frame:HookScript("OnShow", function(shown)
+        if hiding then
+          if shown.GetScale and shown:GetScale() > 0.01 then
+            ns.Log("native", (shown.GetName and shown:GetName() or "?") .. " was back at full size")
+          end
+          shrink(shown, true)
+        end
+      end)
+    end
+    shrink(frame, hidden)
   end
 end
 
@@ -503,6 +527,7 @@ end
 local handlers = {}
 
 function handlers.START_LOOT_ROLL(rollID, rollTime, key)
+  native()
   Rolls:Start(rollID, rollTime, type(key) == "number" and key or nil)
 end
 
