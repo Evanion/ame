@@ -1628,7 +1628,7 @@ BOARDS["Council.dc.html"] = (
     H,
     loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Council", COUNCIL_BODY,
                 "Upgrade in loot points (Raid BiS from Pre-raid BiS = 1000) · loot scales v3",
-                "Officer notes read 2 min ago", W + 80, H),
+                "EP/GP log: 214 entries, in step with 2 officers", W + 80, H),
 )
 
 
@@ -1685,8 +1685,8 @@ PRICES_BODY = (
     'aria-label="Item" style="flex: 1">' + button("Add") + "</div>"
     + "</div></div>"
     + f'<div style="height: 24px; flex: none; display: flex; align-items: center; justify-content: space-between">'
-    f'<span style="color: {DIM}">Only officers can change prices. Type prices go in guild info, below your text; '
-    "item prices stay with the officers and go out with each offer.</span>"
+    f'<span style="color: {DIM}">Only officers can change prices. Saving sends them to the officers online; '
+    "the loot master sends them with each offer.</span>"
     + button("Save", "primary", 80) + "</div>"
 )
 
@@ -1695,7 +1695,7 @@ BOARDS["Prices.dc.html"] = (
     W + 80,
     H,
     loot_window("Kitted · Loot council", ("Council", "Prices", "Log"), "Prices", PRICES_BODY,
-                "Prices v3 · saved by Thistlewren, 2026-12-18", "Guild info: 412 of 500 characters", W + 80, H),
+                "Prices v3 · saved by Thistlewren, 2026-12-18", "In step with 2 officers", W + 80, H),
 )
 
 LAYOUT = {
