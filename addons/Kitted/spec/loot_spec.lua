@@ -8,10 +8,52 @@ describe("Loot", function()
     "Core/Loot/Prices.lua",
     "Core/Loot/Chat.lua",
     "Core/Loot/SpecHistory.lua",
+    "Core/Loot/KillGear.lua",
     "Core/Loot/Session.lua",
   })
   local Codec, Ledger, Prices, Chat, SpecHistory, Session =
     ns.Codec, ns.Ledger, ns.Prices, ns.Chat, ns.SpecHistory, ns.Session
+
+  describe("KillGear", function()
+    local KillGear = ns.KillGear
+    local function it_(id, v)
+      return { id = id, v = v }
+    end
+    local function score(item)
+      return item.v
+    end
+
+    it("keeps the better of the kill's item and the worn one, slot by slot", function()
+      local good, bad = it_(1, 50), it_(2, 10)
+      local gear, used = KillGear.Baseline({ [5] = bad }, { { [5] = good } }, score)
+      assert.are.equal(good, gear[5])
+      assert.is_true(used)
+      gear, used = KillGear.Baseline({ [5] = good }, { { [5] = bad } }, score)
+      assert.are.equal(good, gear[5])
+      assert.is_false(used)
+    end)
+
+    it("takes rings, trinkets and the two hands as pairs", function()
+      local a, b = it_(1, 30), it_(2, 20)
+      -- the same rings, swapped: nothing changes
+      local _, used = KillGear.Baseline({ [11] = b, [12] = a }, { { [11] = a, [12] = b } }, score)
+      assert.is_false(used)
+      -- a two-hander at the kill against a main hand and an off hand now
+      local staff, mh, oh = it_(3, 60), it_(4, 20), it_(5, 10)
+      local gear = KillGear.Baseline({ [16] = mh, [17] = oh }, { { [16] = staff } }, score)
+      assert.are.equal(staff, gear[16])
+      assert.is_nil(gear[17])
+    end)
+
+    it("reads the kills of the last week in the spec", function()
+      local kills = {
+        { t = 100, spec = "Fury", gear = { [5] = "a" } },
+        { t = 100, spec = "Arms", gear = { [5] = "b" } },
+        { t = 100 - KillGear.WINDOW - 1, spec = "Fury", gear = { [5] = "c" } },
+      }
+      assert.are.same({ { [5] = "a" } }, KillGear.Links(kills, 100, "Fury"))
+    end)
+  end)
 
   describe("Codec", function()
     it("round-trips values", function()

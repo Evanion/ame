@@ -102,6 +102,7 @@ Guide.SECTIONS = {
       "In a raid, the loot master's Kitted lists the epics they loot from each boss. At the end, Offer all to the raid lists them in a window, and in raid chat for players without Kitted.",
       "Raiders answer Want or Pass for the items they can use. Without Kitted: !w and the numbers (!w 1 3), or !p.",
       "Each Want carries the raider's upgrade: points under Kitted's loot scales, which are the same for everyone and can't be changed. Every spec's step from Pre-raid BiS to Raid BiS is 1000 points.",
+      "The upgrade is measured against the better of what the raider wears now and what they wore at the week's boss kills, slot by slot: putting on a worse item before the loot is handed out doesn't make it bigger. The council's Checked column says kill gear when that made a difference.",
       "The raid spec is the talent tree a raider had at each boss kill over four weeks, each raid counting the same. Officers can pick it instead on the Log tab.",
       "The council window opens for every officer when items are offered. Officers see each wanter's priority (EP / GP), upgrade, raid spec and the officers' votes. One of them clicks a player's row and presses Award; nothing is given out on its own.",
       "When the winner trades the loot master, Kitted puts the item in the trade window.",
