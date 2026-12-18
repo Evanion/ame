@@ -1975,7 +1975,7 @@ ROLLS_BODY = (
     + boss_head("Anara Chillwind")
     + roll_item("Seed of Eternity", "epic", f'Rolling · <span style="color: {TEXT}">0:14</span> left · SR 2', on=True)
     + boss_head("Elder Minderel")
-    + roll_item("Moonwoven Leggings", "epic", "", done="Velise · MS 97 · traded")
+    + roll_item("Moonwoven Leggings", "epic", "Taken back from Velise · 4 rolled")
     + boss_head("Tracker Stillwind")
     + roll_item("Featherstorm Longbow", "epic", "Not rolled yet · SR: Kaelith")
     + roll_item("Band of Sulfuras", "epic", "Not rolled yet")
@@ -1986,11 +1986,15 @@ ROLLS_BODY = (
     f'<span style="flex: 1; color: {DIM}">Roll time</span>'
     '<input type="text" aria-label="Roll time" value="20" style="width: 40px; text-align: right">'
     f'<span style="color: {DIM}">s</span></div>'
+    + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
+    f'<span style="flex: 1; color: {DIM}">Disenchanter</span>'
+    '<input type="text" aria-label="Disenchanter" value="Kaelith" style="width: 120px"></div>'
     + '<div style="display: flex; gap: 6px">' + button("Roll", "primary", 70) + button("Close now") + button("Roll again") + "</div>"
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
     f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">{item("Seed of Eternity", "epic", 20)}'
-    f'<span style="color: {DIM}">Trinket · soft reserved by 2: only they roll for it · 5 rolled</span></div>'
+    f'<span style="flex: 1; color: {DIM}">Trinket · soft reserved by 2: only they roll for it · 5 rolled</span>'
+    + button("Disenchant") + "</div>"
     + table(
         cell(130, "Player") + cell(70, "Reserve") + cell(90, "Roll") + cell(40, "+1", align="right")
         + cell(0, "", grow=True),
@@ -2185,7 +2189,8 @@ BOARDS["RaidChat.dc.html"] = (
     + chat_line("Raid", "Thistlewren", f"{chat_link('Seed of Eternity')} goes to Brannoc: soft reserve, MS 64.")
     + chat_line("Raid", "Thistlewren", f"{chat_link('Moonwoven Leggings')} goes to Velise: MS 97, now +2.")
     + chat_line("Raid", "Thistlewren", f"Traded {chat_link('Moonwoven Leggings')} to Velise.")
-    + chat_line("Raid", "Thistlewren", f"Taken back: {chat_link('Featherstorm Longbow')} from Kaelith.")
+    + chat_line("Raid", "Thistlewren", f"Taken back: {chat_link('Moonwoven Leggings')} from Velise.")
+    + chat_line("Raid", "Thistlewren", f"{chat_link('Band of Sulfuras')} goes to Kaelith: disenchant.")
     + chat_line("Raid", "Thistlewren", f"{chat_link('Lord&#39;s Crest')} goes to Orwyn for 50 GP.")
     + "</div></div>",
 )

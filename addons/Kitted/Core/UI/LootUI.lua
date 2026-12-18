@@ -779,6 +779,21 @@ function LootUI.RollsBody(r)
     },
   }
   left[#left + 1] = {
+    id = "r.l.de",
+    type = "row",
+    props = { gap = 6, align = "center" },
+    meta = { h = 24 },
+    children = {
+      text("r.l.de.l", "Disenchanter", { grow = 1 }, { color = "dim" }),
+      {
+        id = "r.l.de.f",
+        type = "field",
+        props = { value = r.de, change = "disenchanter", max = 40 },
+        meta = { w = 120 },
+      },
+    },
+  }
+  left[#left + 1] = {
     id = "r.l.btns",
     type = "row",
     props = { gap = 6 },
@@ -832,6 +847,11 @@ function LootUI.RollsBody(r)
         children = {
           { id = "r.r.item", type = "itemlink", props = { id = r.sel.id } },
           text("r.r.info", r.sel.info, { grow = 1 }, { color = "dim" }),
+          {
+            id = "r.r.de",
+            type = "button",
+            props = { label = "Disenchant", action = "disenchant", off = r.deOff, tip = r.deTip },
+          },
         },
       },
       tableBox("r.r.table", head("r.r.th", ROLL_COLS), rows),

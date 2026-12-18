@@ -122,6 +122,28 @@ describe("Loot by rolls", function()
       assert.are.equal("not reserved", rows[2].out)
     end)
 
+    it("keeps the rolls after a take-back: the next in line moves up", function()
+      local r = Rolls.New("k", 22710, 0, 20, {})
+      Rolls.Add(r, "Brannoc Vale", 64, 1, 100)
+      Rolls.Add(r, "Orwyn Hale", 31, 1, 100)
+      assert.are.equal("Brannoc Vale", Rolls.Order(r)[1].player)
+      r.back = { ["Brannoc Vale"] = true }
+      local order = Rolls.Order(r)
+      assert.are.equal("Orwyn Hale", order[1].player)
+      assert.are.equal("taken back", order[2].out)
+    end)
+
+    it("finds the disenchanter in the raid by name or first name", function()
+      local raid = { "Kaelith Dawnmere", "Kael Stone", "Orwyn Hale" }
+      assert.are.equal("Kaelith Dawnmere", Rolls.Disenchanter(" kaelith ", raid))
+      assert.are.equal("Kael Stone", Rolls.Disenchanter("Kael", raid))
+      assert.are.equal("Orwyn Hale", Rolls.Disenchanter("Orwyn Hale", raid))
+      assert.is_nil(Rolls.Disenchanter("Velise", raid))
+      assert.is_nil(Rolls.Disenchanter("", raid))
+      assert.is_nil(Rolls.Disenchanter("Ka", raid))
+      assert.are.equal("disenchant", Rolls.How({ how = "de" }))
+    end)
+
     it("adds a +1 for an MS win only", function()
       assert.are.equal(1, Rolls.AwardFor({ player = "A", kind = "ms", v = 50 }).plus)
       assert.is_nil(Rolls.AwardFor({ player = "A", kind = "os", v = 50 }).plus)

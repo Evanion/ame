@@ -36,6 +36,7 @@ function LootRolls.DB()
   db.plus = db.plus or {}
   db.awards = db.awards or {}
   db.rollTime = db.rollTime or Rolls.TIME
+  db.disenchanter = type(db.disenchanter) == "string" and db.disenchanter or ""
   return db
 end
 
@@ -413,14 +414,41 @@ local function onSystem(text)
 end
 
 -- Award(key, player): the item of a roll to a player; their roll decides how (a reserve, MS, OS), else it is given
-function LootRolls.Award(key, player)
-  local db = LootRolls.DB()
+-- SetDisenchanter(text): who gets the items nobody wants, to disenchant (the Disenchanter field)
+function LootRolls.SetDisenchanter(text)
+  LootRolls.DB().disenchanter = type(text) == "string" and text or ""
+end
+
+-- Disenchanter() -> the raid member named in the Disenchanter field, if they are in the raid
+function LootRolls.Disenchanter()
+  return Rolls.Disenchanter(LootRolls.DB().disenchanter, (Loot.Raid()))
+end
+
+-- a held item's roll, made without announcing it when it was never rolled for (given to the disenchanter)
+local function rollFor(key)
   local r = LootRolls.Roll(key)
-  if not r or r.award then
+  if r then
+    return r
+  end
+  for _, h in ipairs(Loot.Held()) do
+    if h.key == key then
+      local t = now()
+      r = Rolls.New(key, h.id, t, t, {}, h.boss)
+      table.insert(LootRolls.DB().rolls, r)
+      return r
+    end
+  end
+end
+
+-- Award(key, player, disenchant?): a roll's item to a player, or to the disenchanter
+function LootRolls.Award(key, player, disenchant)
+  local db = LootRolls.DB()
+  local r = disenchant and rollFor(key) or LootRolls.Roll(key)
+  if not r or r.award or not player then
     return
   end
-  local award = { p = player, how = "free" }
-  for _, row in ipairs(Rolls.Order(r, db.plus)) do
+  local award = { p = player, how = disenchant and "de" or "free" }
+  for _, row in ipairs(disenchant and {} or Rolls.Order(r, db.plus)) do
     if row.player == player then
       award = Rolls.AwardFor(row)
     end
@@ -435,7 +463,12 @@ function LootRolls.Award(key, player)
   Loot.Tell(
     ("%s goes to %s: %s%s."):format(link(r.id), player, how, award.plus and (", now +" .. db.plus[player]) or "")
   )
-  Loot.HandOver(player, ("Kitted: %s is yours (%s)."):format(link(r.id), how), true)
+  Loot.HandOver(
+    player,
+    disenchant and ("Kitted: %s is yours to disenchant."):format(link(r.id))
+      or ("Kitted: %s is yours (%s)."):format(link(r.id), how),
+    true
+  )
   changed()
 end
 
@@ -455,7 +488,10 @@ function LootRolls.TakeBack(a)
   end
   local r = a.key and LootRolls.Roll(a.key)
   if r and r.award and r.award.p == a.p then
+    -- the rolls stay: the one taken back drops to the bottom, so the next in line can be given it
     r.award = nil
+    r.back = r.back or {}
+    r.back[a.p] = true
   end
   Loot.Tell(("Taken back: %s from %s."):format(link(a.id), a.p))
   changed()

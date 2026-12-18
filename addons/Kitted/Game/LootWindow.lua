@@ -205,7 +205,7 @@ end
 local function rollsState(db)
   local LR, Rolls = ns.LootRolls, ns.Rolls
   local sr = db.sr
-  local r = { time = LootWindow.rollTimeText or tostring(db.rollTime) }
+  local r = { time = LootWindow.rollTimeText or tostring(db.rollTime), de = LootWindow.deText or db.disenchanter }
   local groups, byBoss = {}, {}
   local function group(boss)
     if not byBoss[boss] then
@@ -237,6 +237,13 @@ local function rollsState(db)
       )
     elseif now() <= ro.closes then
       sub = ("Rolling \194\183 %s left \194\183 %d rolled"):format(Kit.Color("text", clock(ro.closes - now())), n)
+    elseif ro.back and next(ro.back) then
+      local who = {}
+      for p in pairs(ro.back) do
+        who[#who + 1] = p
+      end
+      table.sort(who)
+      sub = ("Taken back from %s \194\183 %d rolled"):format(table.concat(who, ", "), n)
     else
       sub = ("Rolls closed \194\183 %d rolled"):format(n)
     end
@@ -295,7 +302,8 @@ local function rollsState(db)
         sr = row.sr,
         roll = (row.kind == "ms" and "MS " or "OS ") .. row.v,
         plus = row.plus,
-        note = row.out and "not reserved: the reserves roll first"
+        note = row.out == "taken back" and "taken back: the next in line gets it"
+          or row.out and "not reserved: the reserves roll first"
           or (row.again and "rolled twice: the first roll counts")
           or nil,
         dim = row.out ~= nil,
@@ -321,6 +329,24 @@ local function rollsState(db)
   else
     parts[#parts + 1] = "not rolled yet"
     r.none = "Roll starts it: a raid warning says how to roll."
+  end
+  -- the disenchanter: for what nobody wants, once its roll is over
+  local de = LR.Disenchanter()
+  local rolling = open and open.key == LootWindow.picked
+  r.deOff = (picked and picked.award) or rolling or not de
+  r.deTip = rolling and "Wait for the roll to close."
+    or (not de and (db.disenchanter == "" and "Type who disenchants in Disenchanter, under Roll time." or ("%s is not in the raid."):format(
+      db.disenchanter
+    )))
+    or nil
+  if LootWindow.disenchant and not r.deOff then
+    r.confirm = {
+      id = id,
+      text = (" to %s to disenchant? %s"):format(
+        Kit.Color(nameColor(de), de),
+        Kit.Color("dim", "Disenchant \194\183 adds no +1")
+      ),
+    }
   end
   r.sel = { id = id, info = table.concat(parts, " \194\183 ") }
   return r
@@ -481,14 +507,27 @@ end
 
 function council.pickRoller(player)
   LootWindow.roller = LootWindow.roller ~= player and player or nil
+  LootWindow.disenchant = nil
+  LootWindow.Refresh()
+end
+
+function council.disenchanter(p)
+  LootWindow.deText = p.text
+  ns.LootRolls.SetDisenchanter(p.text)
+end
+
+function council.disenchant()
+  LootWindow.disenchant, LootWindow.roller = true, nil
   LootWindow.Refresh()
 end
 
 function council.awardRoll()
-  if LootWindow.picked and LootWindow.roller then
+  if LootWindow.picked and LootWindow.disenchant then
+    ns.LootRolls.Award(LootWindow.picked, ns.LootRolls.Disenchanter(), true)
+  elseif LootWindow.picked and LootWindow.roller then
     ns.LootRolls.Award(LootWindow.picked, LootWindow.roller)
-    LootWindow.roller = nil
   end
+  LootWindow.roller, LootWindow.disenchant = nil, nil
 end
 
 function council.srText(p)
@@ -1011,6 +1050,7 @@ end
 
 function council.pickItem(key)
   LootWindow.picked, LootWindow.pickedPlayer, LootWindow.roller = key, nil, nil
+  LootWindow.disenchant = nil
   LootWindow.Refresh()
 end
 
@@ -1020,7 +1060,7 @@ function council.pickPlayer(player)
 end
 
 function council.cancelPick()
-  LootWindow.pickedPlayer = nil
+  LootWindow.pickedPlayer, LootWindow.roller, LootWindow.disenchant = nil, nil, nil
   LootWindow.Refresh()
 end
 

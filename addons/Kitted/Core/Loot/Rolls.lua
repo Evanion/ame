@@ -68,6 +68,7 @@ function Rolls.Order(roll, plus)
   plus = plus or {}
   local reservedItem = #(roll.reserved or {}) > 0
   local rows = {}
+  local back = roll.back or {}
   for player, r in pairs(roll.rolls) do
     local sr = isReserved(roll, player)
     rows[#rows + 1] = {
@@ -77,7 +78,8 @@ function Rolls.Order(roll, plus)
       plus = plus[player] or 0,
       sr = sr,
       again = r.again,
-      out = reservedItem and not sr and "not reserved" or nil,
+      -- taken back from them: the next one wins
+      out = back[player] and "taken back" or (reservedItem and not sr and "not reserved") or nil,
     }
   end
   table.sort(rows, function(a, b)
@@ -98,6 +100,28 @@ function Rolls.Order(roll, plus)
   return rows
 end
 
+-- Disenchanter(text, raid) -> the raid member the Disenchanter field names: their whole name, or the start
+-- of it ("Kaelith" for "Kaelith Dawnmere"), when only one fits
+function Rolls.Disenchanter(text, raid)
+  text = type(text) == "string" and text:match("^%s*(.-)%s*$"):lower() or ""
+  if text == "" then
+    return nil
+  end
+  local found
+  for _, p in ipairs(raid or {}) do
+    local low = p:lower()
+    if low == text then
+      return p
+    elseif low:sub(1, #text) == text and (low:sub(#text + 1, #text + 1) == " " or #low == #text) then
+      if found then
+        return nil
+      end
+      found = p
+    end
+  end
+  return found
+end
+
 -- AwardFor(roll, row) -> the award a row wins: a reserve or off spec adds no +1
 function Rolls.AwardFor(row)
   local how = row.sr and "sr" or row.kind
@@ -108,6 +132,8 @@ function Rolls.How(award)
   local kind = award.how == "os" and "OS" or "MS"
   if award.how == "free" then
     return "given"
+  elseif award.how == "de" then
+    return "disenchant"
   elseif award.how == "council" then
     return ("loot council, %d GP"):format(award.gp or 0)
   end
@@ -127,7 +153,14 @@ end
 -- (its time and item) stays the same from one export to the next, so a site skips what it has already
 local HEADER = "player,date,time,id,item,itemID,itemString,response,votes,class,instance,boss,difficultyID,"
   .. "mapID,groupSize,gear1,gear2,responseID,isAwardReason,subType,equipLoc,note,owner"
-local RESPONSE = { sr = "Soft reserve", ms = "Main spec", os = "Off spec", council = "Loot council", free = "Given" }
+local RESPONSE = {
+  sr = "Soft reserve",
+  ms = "Main spec",
+  os = "Off spec",
+  council = "Loot council",
+  free = "Given",
+  de = "Disenchant",
+}
 local RESPONSE_ID = { sr = 1, ms = 1, os = 2, council = 1 }
 
 -- Csv(awards, o) -> the loot report; o.date(t) -> "2026/12/18", "22:41:05"; o.item(id) -> link, subType,
