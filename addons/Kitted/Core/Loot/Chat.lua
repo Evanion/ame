@@ -39,7 +39,6 @@ function Chat.Parse(text, count)
   return out
 end
 
-
 -- Announce(items) -> the raid chat lines for an offer: one line per item, its number first, then how to answer
 function Chat.Announce(items)
   local lines = {}
