@@ -1,6 +1,7 @@
 -- What a roll card shows, worked out from a roll's state: the texts, the counts, each button's look. Pure: the
--- card (Core/UI/Card.lua) only draws it. docs/spec.md D1-D7; the boards in docs/design.
-local _, ns = ...
+-- card (GroupLoot/UI/Card.lua) only draws it. docs/group-loot.md D1-D7; the boards in docs/design.
+local _, addon = ...
+local ns = addon.GroupLoot
 local View = {}
 ns.View = View
 

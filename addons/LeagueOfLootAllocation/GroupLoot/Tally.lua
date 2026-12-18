@@ -1,6 +1,7 @@
 -- The counts on a roll card: who rolled what, who is holding an Off spec, who is still to roll. Pure: knows
--- nothing of the game. docs/spec.md, "Counts".
-local _, ns = ...
+-- nothing of the game. docs/group-loot.md, "Counts".
+local _, addon = ...
+local ns = addon.GroupLoot
 local Tally = {}
 ns.Tally = Tally
 

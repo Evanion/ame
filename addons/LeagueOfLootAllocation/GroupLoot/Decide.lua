@@ -1,6 +1,7 @@
 -- Main spec / off spec: whether Off spec is offered on a roll, and what a held Off spec does. Pure: knows nothing
--- of the game. docs/spec.md, "Main spec / off spec".
-local _, ns = ...
+-- of the game. docs/group-loot.md, "Main spec / off spec".
+local _, addon = ...
+local ns = addon.GroupLoot
 local Decide = {}
 ns.Decide = Decide
 

@@ -24,7 +24,7 @@ IDs are stable: plans, commits and the design boards refer to them.
 | D7 | understand why Off spec is unavailable | when someone lacks LOLA, Off spec is shown disabled and its tooltip names who is missing it |
 | D8 | am never left without a roll | if LOLA fails to show a card, the game's own frame handles that roll; a held Off spec is always resolved before the timer runs out |
 
-## Counts (`Core/Tally.lua`, pure)
+## Counts (`GroupLoot/Tally.lua`, pure)
 
 A roll has a set of **eligible** players (the game's list for that roll; the connected group members when the game
 gives none) and, per player, one state:
@@ -55,7 +55,7 @@ Per roll, decided when it starts: every eligible player other than you is a **pe
 protocol number. If not: the button reads "Need" instead of "Main spec", and Off spec is disabled with the reason
 ("Missing LOLA: Anna, Bertil", or "Bertil runs a different version of LOLA").
 
-### Resolving a held Off spec (`Core/Decide.lua`, pure)
+### Resolving a held Off spec (`GroupLoot/Decide.lua`, pure)
 
 `Decide.Held(others, timeLeft)` gives `"pass"`, `"need"` or `"wait"`, evaluated on every change and every half
 second. A peer who said "Off spec" and whom the game then shows a Need for still counts as **held**, not need: that
@@ -85,7 +85,7 @@ If the game does not take a roll LOLA sent by itself within 2 seconds, LOLA hand
 card and a sound: "Nobody needs it for main spec: click Need now"), remembers that rolls need a click here
 (`LOLA_DB.needsClick`), and from then on asks for that click 10 seconds before the end instead of rolling.
 
-### Messages (`Core/Protocol.lua`, pure encode / decode)
+### Messages (`GroupLoot/Protocol.lua`, pure encode / decode)
 
 Addon messages with the prefix `LeagueOfLoot`, to `RAID` in a raid, otherwise `PARTY` (`INSTANCE_CHAT` in an instance
 group). Plain text, one line each:
@@ -135,7 +135,7 @@ Like Off spec, all of it needs every eligible player to run LOLA.
 | D12 | (as the disenchanter) know what to hand to whom | LOLA notes which materials each of those items gave when disenchanted, and a list (`/lola de list`) shows, per player, the materials owed, each as an item link, until ticked off or cleared |
 
 **Is it worth disenchanting?** The user's rule: only when the materials are worth more than the item's vendor price.
-AME keeps its disenchant rules private, so LOLA carries a copy of them (`Core/Disenchant.lua`, from AME's file of
+AME keeps its disenchant rules private, so LOLA carries a copy of them (`GroupLoot/Disenchant.lua`, from AME's file of
 the same name) and prices the expected materials through AME's public `GetWorth`: what selling them nets, as AME's
 own DE signal counts them. (A `v1.GetDisenchantValue` in AME would replace the copy; proposal in the shared notes,
 `dibs-ame-api-proposal.md`.) One member with AME is enough (user, 2026-12-08): the hello
@@ -220,21 +220,21 @@ or table of the game's, so nothing is tainted and giving the rolls back is setti
 
 ```
 LeagueOfLootAllocation.toc              Interface 16001, SavedVariables LOLA_DB, OptionalDeps AzerothMercantileExchange
-Core/Tally.lua        counts (pure)
-Core/Decide.lua       resolving a held Off spec (pure)
-Core/Protocol.lua     messages: encode, decode, the peer table (pure)
-Core/Rolls.lua        the game glue: events, loot history, timers, RollOnLoot, /lola
-Core/Comm.lua         sending and receiving addon messages, the hello
-Core/Log.lua          a short diary in LOLA_DB.log: what LOLA rolled by itself, and errors
-Core/View.lua         what a card shows, worked out from a roll (pure)
-Core/Materials.lua    the /roll for a disenchanted item's materials, and what the disenchanter owes
-Core/Disenchant.lua   what a disenchant gives (pure; a copy of AME's)
-Core/UI/Lists.lua     the enchanter picker and the owed list
-Core/Money.lua        the one money formatter (pure)
-Core/Price.lua        AME's market price, nil-safe
-Core/UI/Tokens.lua    colours and fonts (shared with the design boards)
-Core/UI/Card.lua      one roll card
-Core/UI/Frame.lua     the stack of cards, Edit Mode
+GroupLoot/Tally.lua        counts (pure)
+GroupLoot/Decide.lua       resolving a held Off spec (pure)
+GroupLoot/Protocol.lua     messages: encode, decode, the peer table (pure)
+GroupLoot/Rolls.lua        the game glue: events, loot history, timers, RollOnLoot, /lola
+GroupLoot/Comm.lua         sending and receiving addon messages, the hello
+GroupLoot/Log.lua          a short diary in LOLA_DB.log: what LOLA rolled by itself, and errors
+GroupLoot/View.lua         what a card shows, worked out from a roll (pure)
+GroupLoot/Materials.lua    the /roll for a disenchanted item's materials, and what the disenchanter owes
+GroupLoot/Disenchant.lua   what a disenchant gives (pure; a copy of AME's)
+GroupLoot/UI/Lists.lua     the enchanter picker and the owed list
+GroupLoot/Money.lua        the one money formatter (pure)
+GroupLoot/Price.lua        AME's market price, nil-safe
+GroupLoot/UI/Tokens.lua    colours and fonts (shared with the design boards)
+GroupLoot/UI/Card.lua      one roll card
+GroupLoot/UI/Frame.lua     the stack of cards, Edit Mode
 spec/                 busted specs for the pure files, with a stubbed game for Rolls
 ```
 

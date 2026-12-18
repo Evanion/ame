@@ -2,7 +2,7 @@
 --
 -- A copy of Azeroth Mercantile Exchange's Core/Disenchant.lua (same author, same licence), carried here because AME
 -- keeps it private: its public API prices items, and LOLA does the disenchant sum with those prices
--- (Core/Price.lua). Keep the two in step; if AME's API grows a disenchant value, this file goes.
+-- (GroupLoot/Price.lua). Keep the two in step; if AME's API grows a disenchant value, this file goes.
 --
 -- Written by hand from the community-documented classic rules (warcraft.wiki.gg "Disenchanting", cross-checked with
 -- published player logs): bands of item level; uncommon armor gives mostly dust, uncommon weapons mostly essence,
@@ -10,7 +10,8 @@
 -- Counts in a range (1-2) are equally likely. Forever's client has the same item-level bands as Classic Era
 -- (ItemDisenchantLoot) plus rare bands from item level 5, which use the lowest shard here. Not copied from any
 -- database; the chances are the documented ones and may differ slightly in game.
-local _, ns = ...
+local _, addon = ...
+local ns = addon.GroupLoot
 
 local Disenchant = {}
 ns.Disenchant = Disenchant

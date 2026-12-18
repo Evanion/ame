@@ -5,7 +5,7 @@ The boards are on the design canvas: https://claude.ai/artifact/DgfF9BWW95JpA6F3
 every board draws a roll card from the same pieces.
 
 The rules are AME's: a UI change starts on the canvas and the code follows it; a board uses only what the game can
-draw (flat fills, 1 px lines, square corners, the shipped fonts); colours and fonts come from `Core/UI/Tokens.lua` on
+draw (flat fills, 1 px lines, square corners, the shipped fonts); colours and fonts come from `GroupLoot/UI/Tokens.lua` on
 both sides; a surface is done when an in-game screenshot matches its board.
 
 | Board | Stories |

@@ -1,6 +1,7 @@
 -- The item's market price from Azeroth Mercantile Exchange, when it is installed. AME is optional: without it, or
 -- before its market index is ready, or for an item it has not seen, there is no price.
-local _, ns = ...
+local _, addon = ...
+local ns = addon.GroupLoot
 
 local function api()
   return AzerothMercantileExchange and AzerothMercantileExchange.API and AzerothMercantileExchange.API.v1

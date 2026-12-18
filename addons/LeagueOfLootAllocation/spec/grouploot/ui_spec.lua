@@ -1,14 +1,14 @@
-local wow = require("spec.helpers.wow")
-local load = require("spec.helpers.load")
+local wow = require("spec.grouploot.helpers.wow")
+local load = require("spec.grouploot.helpers.load")
 
 local FILES = {
-  "Core/Tally.lua",
-  "Core/Money.lua",
-  "Core/Price.lua",
-  "Core/View.lua",
-  "Core/UI/Tokens.lua",
-  "Core/UI/Card.lua",
-  "Core/UI/Frame.lua",
+  "GroupLoot/Tally.lua",
+  "GroupLoot/Money.lua",
+  "GroupLoot/Price.lua",
+  "GroupLoot/View.lua",
+  "GroupLoot/UI/Tokens.lua",
+  "GroupLoot/UI/Card.lua",
+  "GroupLoot/UI/Frame.lua",
 }
 
 local function roll(over)
@@ -117,7 +117,7 @@ describe("AME's price", function()
   local ns
   before_each(function()
     wow.install()
-    ns = load("Core/Price.lua")
+    ns = load("GroupLoot/Price.lua")
   end)
 
   local function ame(ready, price)

@@ -1,4 +1,4 @@
-local ns = require("spec.helpers.load")("Core/Tally.lua")
+local ns = require("spec.grouploot.helpers.load")("GroupLoot/Tally.lua")
 local Tally = ns.Tally
 
 describe("Tally", function()

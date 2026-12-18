@@ -1,6 +1,7 @@
 -- Money as text: each unit in its coin's colour, number and letter together ("12g" gold, "34s" silver, "5c"
 -- copper), zero units left out. Every amount LOLA shows goes through here.
-local _, ns = ...
+local _, addon = ...
+local ns = addon.GroupLoot
 
 local HEX = { g = "ffd100", s = "c7c7cf", c = "eda55f" }
 local function coin(n, unit)

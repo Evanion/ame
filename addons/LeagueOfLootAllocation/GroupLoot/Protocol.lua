@@ -1,6 +1,7 @@
 -- The messages LOLA clients send each other, and who in the group has said hello. Pure: text in, tables out; the
--- sending is Core/Comm.lua. docs/spec.md, "Messages".
-local _, ns = ...
+-- sending is GroupLoot/Comm.lua. docs/group-loot.md, "Messages".
+local _, addon = ...
+local ns = addon.GroupLoot
 local Protocol = {}
 ns.Protocol = Protocol
 

@@ -1,4 +1,4 @@
-local ns = require("spec.helpers.load")("Core/Decide.lua")
+local ns = require("spec.grouploot.helpers.load")("GroupLoot/Decide.lua")
 local Decide = ns.Decide
 
 describe("Decide.Held", function()

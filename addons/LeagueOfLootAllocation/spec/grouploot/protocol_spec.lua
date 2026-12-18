@@ -1,4 +1,4 @@
-local ns = require("spec.helpers.load")("Core/Protocol.lua")
+local ns = require("spec.grouploot.helpers.load")("GroupLoot/Protocol.lua")
 local Protocol = ns.Protocol
 
 describe("Protocol messages", function()
