@@ -191,7 +191,7 @@ end
 -- ------------------------------------------------------------------------------------------------- reading
 
 local function new()
-  return { by = {}, names = {}, items = {}, hard = {}, plus = {}, count = 0, players = 0 }
+  return { by = {}, names = {}, class = {}, items = {}, hard = {}, plus = {}, count = 0, players = 0 }
 end
 
 local function add(sr, player, id, times)
@@ -228,6 +228,10 @@ local function fromData(data)
     if type(e) == "table" and type(e.name) == "string" then
       for _, it in ipairs(type(e.items) == "table" and e.items or {}) do
         add(sr, e.name, tonumber(type(it) == "table" and it.id or it))
+      end
+      local real = sr.names[e.name:lower()]
+      if real and type(e.class) == "string" and e.class ~= "" then
+        sr.class[real] = e.class:upper():gsub("[^A-Z]", "")
       end
       local plus = tonumber(e.plusOnes)
       if plus and plus > 0 and sr.by[sr.names[e.name:lower()] or ""] then

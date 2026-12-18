@@ -2161,7 +2161,9 @@ def chat_link(name):
 SR_TIP = game_tip(
     "Seed of Eternity",
     "epic",
-    tip_line(f'<span><span style="color: {ACCENT_HEX}">Kitted</span> · soft reserved by Brannoc, Orwyn</span>'),
+    tip_line(f'<span><span style="color: {ACCENT_HEX}">Kitted</span> · soft reserved by '
+             f'<span style="color: {CLASS["PRIEST"]}">Brannoc</span>, '
+             f'<span style="color: {CLASS["PALADIN"]}">Orwyn</span></span>'),
     w=280,
 )
 
