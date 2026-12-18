@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="ADA_COMPARE" header="ADA" category="ADDONS">
+		ADA_CompareHovered()
+	</Binding>
+	<Binding name="ADA_TOGGLE" category="ADDONS">
+		ADA_Toggle()
+	</Binding>
+</Bindings>

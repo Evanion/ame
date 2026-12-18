@@ -1,8 +1,0 @@
-<Bindings>
-	<Binding name="KITTED_COMPARE" header="KITTED" category="ADDONS">
-		Kitted_CompareHovered()
-	</Binding>
-	<Binding name="KITTED_TOGGLE" category="ADDONS">
-		Kitted_Toggle()
-	</Binding>
-</Bindings>

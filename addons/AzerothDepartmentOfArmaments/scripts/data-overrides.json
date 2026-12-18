@@ -1,0 +1,1314 @@
+{
+  "items": {
+    "_about": "Fixes to WoWSims' data, applied last. fx 'equip' = an always-on bonus WoWSims keeps in its code; raid = a reward that needs a raid (a raid boss's quest item). Checked against the game's tooltips (Wowhead, WoW Forever).",
+    "13965": {
+      "_name": "Blackhand's Breadth: Equip 1% melee and ranged crit; Use 5% crit on the target for 20 s, 5 min cooldown (118: ADA's melee-only crit)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "118": 14
+          }
+        },
+        {
+          "on": "use",
+          "buff": 1318944,
+          "dur": 20,
+          "cd": 300,
+          "st": {
+            "118": 70
+          }
+        }
+      ]
+    },
+    "18404": {
+      "_name": "Onyxia Tooth Pendant: Onyxia's head",
+      "raid": true
+    },
+    "18403": {
+      "_name": "Dragonslayer's Signet: Onyxia's head",
+      "raid": true
+    },
+    "18406": {
+      "_name": "Onyxia Blood Talisman: Onyxia's head",
+      "raid": true
+    },
+    "_relics": "Idols, librams and totems change one spell, so their worth is an estimate from Forever's BiS lists (wowtbc.gg, Mobalytics, gamertagmythras relic list, 2026-12-17; read, not copied): a spec's pick is worth 40 of its main stat (healing, spell damage, attack power; stamina 30 for tanks), the others the lists name for it 25; Idol of the Dream 60 (best feral idol by a margin). Relics no list names stay unscored.",
+    "272430": {
+      "_name": "Swarming Idol: Balance pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "5": 40
+          }
+        }
+      ]
+    },
+    "220606": {
+      "_name": "Idol of the Dream: feral cat pick, best by a margin (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 60
+          }
+        }
+      ]
+    },
+    "22397": {
+      "_name": "Idol of Ferocity: feral cat option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "272427": {
+      "_name": "Howling Idol: feral cat option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "23198": {
+      "_name": "Idol of Brutality: bear option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "272428": {
+      "_name": "Enraged Idol: bear option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "279251": {
+      "_name": "Idol of the Ursine Twins: bear option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "279250": {
+      "_name": "Idol of Swiftness: Restoration druid pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 40
+          }
+        }
+      ]
+    },
+    "272429": {
+      "_name": "Idol of Synthesis: Restoration druid option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "22398": {
+      "_name": "Idol of Rejuvenation: Restoration druid option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "249396": {
+      "_name": "Mystic Mushroom: Restoration druid option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "272436": {
+      "_name": "Libram of Economy: Holy pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 40
+          }
+        }
+      ]
+    },
+    "279248": {
+      "_name": "Libram of Infusion: Holy option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "228175": {
+      "_name": "Libram of Holy Alacrity: Holy option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "23203": {
+      "_name": "Libram of Fervor: Retribution and Protection pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 40,
+            "2": 30
+          }
+        }
+      ]
+    },
+    "279247": {
+      "_name": "Steadfast Libram: Protection option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "2": 30
+          }
+        }
+      ]
+    },
+    "272435": {
+      "_name": "Libram of Law: Retribution option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "23201": {
+      "_name": "Libram of Divinity: Retribution option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 25
+          }
+        }
+      ]
+    },
+    "23199": {
+      "_name": "Totem of the Storm: Elemental pick, Enhancement option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "5": 40,
+            "14": 25
+          }
+        }
+      ]
+    },
+    "272432": {
+      "_name": "Totem of the Maelstrom: Enhancement pick, Elemental option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "14": 40,
+            "5": 25
+          }
+        }
+      ]
+    },
+    "228176": {
+      "_name": "Totem of Thunder: Elemental and Enhancement option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "5": 25,
+            "14": 25
+          }
+        }
+      ]
+    },
+    "22345": {
+      "_name": "Totem of Tides: Restoration shaman pick (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 40
+          }
+        }
+      ]
+    },
+    "272431": {
+      "_name": "Tidal Totem: Restoration shaman option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "279249": {
+      "_name": "Totem of Urgency: Restoration shaman option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "23200": {
+      "_name": "Totem of Sustaining: Restoration shaman option (estimate, see _relics)",
+      "fx": [
+        {
+          "on": "equip",
+          "st": {
+            "4": 25
+          }
+        }
+      ]
+    },
+    "266153": {
+      "_name": "Taldramir, the Whispering Wood: a heal can put an Awakened Wisp on the target, at most once every 10 s (spell 1277872), a HoT of 120 every 3 s for 18 s, 720 in all (spell 1278877, WoWSims' spell data). Its burst below 20% health (spell 1278908) is not in the data and not scored.",
+      "fx": [
+        {
+          "on": "proc",
+          "buff": 1277872,
+          "chance": 1,
+          "icd": 10,
+          "heal": 720
+        }
+      ]
+    },
+    "2867": {
+      "_name": "Rough Bronze Bracers: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6243": {
+      "_name": "Green Woolen Robe: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6730": {
+      "_name": "Ironforge Chain: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6733": {
+      "_name": "Ironforge Gauntlets: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "6836": {
+      "_name": "Dress Shoes: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "7027": {
+      "_name": "Boots of Darkness: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "7925": {
+      "_name": "Mithril Plate Gloves: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "8195": {
+      "_name": "Nightscape Cloak: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "9718": {
+      "_name": "Reforged Blade of Heroes: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10010": {
+      "_name": "Stormcloth Pants: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10011": {
+      "_name": "Stormcloth Gloves: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10020": {
+      "_name": "Stormcloth Vest: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10032": {
+      "_name": "Stormcloth Headband: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10038": {
+      "_name": "Stormcloth Shoulders: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10039": {
+      "_name": "Stormcloth Boots: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "10192": {
+      "_name": "Crusader's Boots: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12624": {
+      "_name": "Wildthorn Mail: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16650
+        ]
+      ]
+    },
+    "12632": {
+      "_name": "Storm Gauntlets: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16661
+        ]
+      ]
+    },
+    "12636": {
+      "_name": "Helm of the Great Chief: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16728
+        ]
+      ]
+    },
+    "12641": {
+      "_name": "Invulnerable Mail: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          16746
+        ]
+      ]
+    },
+    "12764": {
+      "_name": "Thorium Greatsword: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12769": {
+      "_name": "Bleakwood Hew: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12772": {
+      "_name": "Inlaid Thorium Hammer: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12795": {
+      "_name": "Blood Talon: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "12802": {
+      "_name": "Darkspear: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "15141": {
+      "_name": "Onyxia Scale Breastplate: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "19043": {
+      "_name": "Heavy Timbermaw Belt: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          23628
+        ]
+      ]
+    },
+    "19048": {
+      "_name": "Heavy Timbermaw Boots: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "c",
+          8,
+          23629
+        ]
+      ]
+    },
+    "210781": {
+      "_name": "Phoenix Bindings: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "215365": {
+      "_name": "Invoker's Mantle: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "215366": {
+      "_name": "Invoker's Cord: no Forever recipe makes it (Wowhead's lists)",
+      "src": [],
+      "gone": true
+    },
+    "217314": {
+      "_name": "Moonsight Rifle: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "q",
+          79980,
+          406,
+          0
+        ]
+      ]
+    },
+    "270047": {
+      "_name": "Sentinel's Boots: crafted source(s) Wowhead's Forever recipe lists do not have, left out",
+      "src": [
+        [
+          "q",
+          1142,
+          1717,
+          1
+        ]
+      ]
+    },
+    "_crafts": "Checked against Wowhead's Forever recipe lists for tailoring, leatherworking, blacksmithing and engineering, 2026-12-17"
+  },
+  "loadouts": {},
+  "repVendors": {
+    "_about": "Vendors that sell only for reputation (battleground quartermasters): their items count as reputation rewards. npc id -> faction id.",
+    "13216": 730,
+    "13217": 730,
+    "13218": 729,
+    "13219": 729,
+    "14753": 890,
+    "14754": 889,
+    "15127": 509,
+    "15126": 510
+  },
+  "raidRanges": {
+    "_about": "Item id ranges that need a raid whatever their source: Forever's tier 1 crafted sets (Grovekeeper, Wildstalker's, Manaflare, Justice, Conviction, Grimstitch, Spiritcaller, Demonheart, Glory), crafted from raid patterns.",
+    "ranges": [
+      [
+        273884,
+        273951
+      ],
+      [
+        276538,
+        276541
+      ]
+    ]
+  },
+  "factions": {
+    "_about": "Faction names WoWSims' data lacks (the battleground quartermasters' factions).",
+    "729": "Frostwolf Clan",
+    "730": "Stormpike Guard",
+    "889": "Warsong Outriders",
+    "890": "Silverwing Sentinels"
+  },
+  "tierTokens": {
+    "_about": "Forever's tier 1 raid pieces (all classes): a token from a raid boss, turned in to Loren Ravenlock in Mount Hyjal for the piece (method.gg, wowhandbook, procroll, conquestcapped; 2026-12-17). Hands and legs tokens: no boss confirmed yet. The crafted copies (Guardians of Hyjal patterns) are separate items.",
+    "ranges": [
+      [
+        280400,
+        281100
+      ]
+    ],
+    "bySlot": {
+      "1": [
+        [
+          "d",
+          10184,
+          2159,
+          2
+        ]
+      ],
+      "3": [
+        [
+          "d",
+          250077,
+          16597,
+          2
+        ]
+      ],
+      "5": [
+        [
+          "d",
+          0,
+          16597,
+          2,
+          "The Wild King"
+        ]
+      ],
+      "10": [
+        [
+          "d",
+          250074,
+          16597,
+          2
+        ]
+      ],
+      "7": [
+        [
+          "d",
+          0,
+          0,
+          2,
+          "a raid token, boss not known yet"
+        ]
+      ],
+      "9": [
+        [
+          "d",
+          0,
+          0,
+          2,
+          "a raid token, boss not known yet"
+        ]
+      ]
+    },
+    "quest": [
+      "q",
+      0,
+      616,
+      0
+    ]
+  },
+  "setBonuses": {
+    "_about": "Estimates for set bonuses that change a spell, in the spec's main stat (as the relics in items._relics): the share of output the bonus adds, at about 15 spell power or healing, or 20 attack power, per 1% (Forever tier 1 gear). Survival and utility bonuses count nothing.",
+    "2112": {
+      "2": {
+        "_name": "Grovekeeper Raiment 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Raiment 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Raiment 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      },
+      "5": {
+        "_name": "Grovekeeper Raiment 5: Swiftmend 3 s shorter cooldown, one more Swiftmend a minute (about 1,600 healing); Forever's Swiftmend keeps its HoT, so none of it is lost: estimated as 80 healing",
+        "st": {
+          "4": 80
+        }
+      }
+    },
+    "2098": {
+      "2": {
+        "_name": "Manaflare Regalia 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Manaflare Regalia 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Manaflare Regalia 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "4": {
+            "5": 21
+          }
+        }
+      },
+      "5": {
+        "_name": "Manaflare Regalia 5: Arcane Power every 2 min instead of 3 (about 4% more of the fight at +30% damage), Combustion until 4 crits, or 5% more Fingers of Frost: about 1.2% more damage",
+        "st": {
+          "5": 18
+        }
+      }
+    },
+    "2099": {
+      "2": {
+        "_name": "Grimstitch Armor 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Grimstitch Armor 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grimstitch Armor 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "6": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      },
+      "5": {
+        "_name": "Grimstitch Armor 5: Eviscerate and Death Mark 5 energy cheaper, about 4% more energy for builders: about 1.5% more damage",
+        "st": {
+          "14": 30,
+          "15": 30
+        }
+      }
+    },
+    "2100": {
+      "2": {
+        "_name": "Demonheart Raiment 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Demonheart Raiment 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Demonheart Raiment 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "2": {
+            "5": 21
+          }
+        }
+      },
+      "5": {
+        "_name": "Demonheart Raiment 5: Life Tap 20% more mana, fewer taps, more casts: about 1.3% more damage",
+        "st": {
+          "5": 20
+        }
+      }
+    },
+    "2101": {
+      "2": {
+        "_name": "Wildstalker Armor 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Wildstalker Armor 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Wildstalker Armor 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "1": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      },
+      "5": {
+        "_name": "Wildstalker Armor 5: Aimed Shot and Multi-Shot 1 s shorter cooldowns, about a tenth more of each: about 2% more damage",
+        "st": {
+          "14": 40,
+          "15": 40
+        }
+      }
+    },
+    "2102": {
+      "2": {
+        "_name": "Battlegear of Glory 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Battlegear of Glory 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Battlegear of Glory 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "6": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      },
+      "5": {
+        "_name": "Battlegear of Glory 5: Bloodrage every 30 s instead of 60, about 3% more rage: about 1.5% more damage",
+        "st": {
+          "14": 30,
+          "15": 30
+        }
+      }
+    },
+    "2103": {
+      "2": {
+        "_name": "Battleplate of Glory 2: stats",
+        "st": {
+          "22": 7
+        }
+      },
+      "3": {
+        "_name": "Battleplate of Glory 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Battleplate of Glory 4: 1.2% less dodged or parried, as expertise",
+        "st": {
+          "21": 12
+        }
+      },
+      "5": {
+        "_name": "Battleplate of Glory 5: Last Stand more often; survival, counts nothing"
+      }
+    },
+    "2104": {
+      "2": {
+        "_name": "Vestments of Conviction 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "Vestments of Conviction 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Vestments of Conviction 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      },
+      "5": {
+        "_name": "Vestments of Conviction 5: Penance and Prayer of Mending 1 s shorter cooldowns, about a tenth more of each: about 2% more healing",
+        "st": {
+          "4": 30
+        }
+      }
+    },
+    "2105": {
+      "2": {
+        "_name": "Raiments of Conviction 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Raiments of Conviction 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Raiments of Conviction 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "8": {
+            "5": 21
+          }
+        }
+      },
+      "5": {
+        "_name": "Raiments of Conviction 5: Shadow Word: Death 3 s shorter cooldown: about 2% more damage",
+        "st": {
+          "5": 28
+        }
+      }
+    },
+    "2106": {
+      "2": {
+        "_name": "Justice Battlegear 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Justice Battlegear 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Justice Battlegear 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "8": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      },
+      "5": {
+        "_name": "Justice Battlegear 5: Judgement 0.5 s shorter cooldown, about 6% more Judgements: about 1.3% more damage",
+        "st": {
+          "14": 26,
+          "15": 26
+        }
+      }
+    },
+    "2107": {
+      "2": {
+        "_name": "Justice Armor 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "Justice Armor 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Justice Armor 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      },
+      "5": {
+        "_name": "Justice Armor 5: Holy Shock 1 s shorter cooldown: about 1.5% more healing",
+        "st": {
+          "4": 22
+        }
+      }
+    },
+    "2108": {
+      "2": {
+        "_name": "Justice Battleplate 2: stats",
+        "st": {
+          "22": 7
+        }
+      },
+      "3": {
+        "_name": "Justice Battleplate 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Justice Battleplate 4: 1.2% less dodged or parried, as expertise",
+        "st": {
+          "21": 12
+        }
+      },
+      "5": {
+        "_name": "Justice Battleplate 5: shorter Forbearance; survival, counts nothing"
+      }
+    },
+    "2109": {
+      "2": {
+        "_name": "The Spiritcaller 2: stats",
+        "st": {
+          "13": 10
+        }
+      },
+      "3": {
+        "_name": "The Spiritcaller 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "The Spiritcaller 4: +26 healing, +9 spell damage",
+        "st": {
+          "4": 26,
+          "5": 9
+        }
+      },
+      "5": {
+        "_name": "The Spiritcaller 5: Riptide 1 s shorter cooldown, about a fifth more Riptides: about 2.3% more healing",
+        "st": {
+          "4": 35
+        }
+      }
+    },
+    "2110": {
+      "2": {
+        "_name": "The Spiritcaller's Rage 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "The Spiritcaller's Rage 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "The Spiritcaller's Rage 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "4": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      },
+      "5": {
+        "_name": "The Spiritcaller's Rage 5: Stormstrike 0.5 s shorter cooldown: about 1% more damage",
+        "st": {
+          "14": 20,
+          "15": 20
+        }
+      }
+    },
+    "2111": {
+      "2": {
+        "_name": "The Spiritcaller's Storm 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "The Spiritcaller's Storm 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "The Spiritcaller's Storm 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "4": {
+            "5": 21
+          }
+        }
+      },
+      "5": {
+        "_name": "The Spiritcaller's Storm 5: Lightning Mastery 30 s shorter cooldown, a little more of it: about 0.5% more damage",
+        "st": {
+          "5": 8
+        }
+      }
+    },
+    "2113": {
+      "2": {
+        "_name": "Grovekeeper Rage 2: stats",
+        "st": {
+          "22": 7
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Rage 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Rage 4: 1.2% less dodged or parried, as expertise",
+        "st": {
+          "21": 12
+        }
+      },
+      "5": {
+        "_name": "Grovekeeper Rage 5: Barkskin more often; survival, counts nothing"
+      }
+    },
+    "2114": {
+      "2": {
+        "_name": "Grovekeeper Eclipse 2: stats",
+        "st": {
+          "17": 10
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Eclipse 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Eclipse 4: +14 spell power, +21 spell damage against a creature type (scored per raid)",
+        "st": {
+          "4": 14,
+          "5": 14
+        },
+        "mob": {
+          "2": {
+            "5": 21
+          }
+        }
+      },
+      "5": {
+        "_name": "Grovekeeper Eclipse 5: Insect Swarm 4 s longer, fewer refreshes: about 1.5% more damage",
+        "st": {
+          "5": 22
+        }
+      }
+    },
+    "2115": {
+      "2": {
+        "_name": "Grovekeeper Ferocity 2: stats",
+        "st": {
+          "19": 10
+        }
+      },
+      "3": {
+        "_name": "Grovekeeper Ferocity 3: a utility spell's cooldown, range or cast time; worth nothing to a score"
+      },
+      "4": {
+        "_name": "Grovekeeper Ferocity 4: +24 attack power, +36 against a creature type (scored per raid)",
+        "st": {
+          "14": 24,
+          "15": 24
+        },
+        "mob": {
+          "2": {
+            "14": 36,
+            "15": 36
+          }
+        }
+      },
+      "5": {
+        "_name": "Grovekeeper Ferocity 5: Shifting Power 1 s shorter cooldown: about 1% more damage",
+        "st": {
+          "14": 20,
+          "15": 20
+        }
+      }
+    }
+  },
+  "addItems": {
+    "_note": "Items WoWSims' data does not have, whole rows in Items.lua's form; values from the tooltip.",
+    "278913": {
+      "_name": "Umbrinoth's Heart: neck, bind on pickup, item level 72, requires 60; +12 Stamina, +10 Intellect, +11 Spirit, Equip: healing up to 40 and damage up to 13 (wowtbc.gg's tooltip). Drops from Umbrinoth in The Barrow Deeps.",
+      "t": 2,
+      "q": 4,
+      "l": 72,
+      "r": 60,
+      "p": 1,
+      "st": {
+        "3": 10,
+        "2": 12,
+        "13": 11,
+        "4": 40,
+        "5": 13
+      },
+      "src": [
+        [
+          "d",
+          0,
+          16871,
+          2,
+          "Umbrinoth"
+        ]
+      ],
+      "raid": true
+    }
+  },
+  "enchants": {
+    "_note": "Enchant effect id -> fields to change, or null: not in Forever.",
+    "65": null,
+    "_65": "Enchant Cloak - Minor Resistance",
+    "256": null,
+    "_256": "Enchant Cloak - Lesser Fire Resistance",
+    "804": null,
+    "_804": "Enchant Cloak - Lesser Shadow Resistance",
+    "903": null,
+    "_903": "Enchant Cloak - Resistance",
+    "1888": null,
+    "_1888": "Enchant Cloak - Greater Resistance",
+    "2619": null,
+    "_2619": "Enchant Cloak - Greater Fire Resistance",
+    "2620": null,
+    "_2620": "Enchant Cloak - Greater Nature Resistance",
+    "_cloak": "Cloak enchants not in Forever (checked in game): every resistance one but Fire Resistance, and Lesser Agility",
+    "849": null,
+    "_849": "Enchant Cloak - Lesser Agility",
+    "1": null,
+    "_1": "Rockbiter Weapon (Sharpen Blade's effect): a shaman's temporary imbue",
+    "249": null,
+    "_249": "Enchant Weapon - Minor Beastslayer: not in Forever",
+    "853": null,
+    "_853": "Enchant Weapon - Lesser Beastslayer: not in Forever",
+    "2603": null,
+    "_2603": "Eternium Fishing Line: fishing poles only",
+    "8216": {
+      "_name": "Enchant Weapon - Insight (spell 1248758): a spell cast has a 35% chance, once in 45 s, to give Insight (spell 1299796): +100% spirit for 10 s",
+      "pct": {
+        "stat": 13,
+        "pct": 100,
+        "chance": 0.35,
+        "icd": 45,
+        "dur": 10
+      }
+    },
+    "1483": {
+      "n": "Lesser Arcanum of Rumination"
+    },
+    "1503": {
+      "n": "Lesser Arcanum of Constitution"
+    },
+    "1504": {
+      "n": "Lesser Arcanum of Tenacity"
+    },
+    "1505": {
+      "n": "Lesser Arcanum of Resilience"
+    },
+    "1506": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1507": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1508": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1509": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "1510": {
+      "n": "Lesser Arcanum of Voracity"
+    },
+    "_arcanums": "Burning Steppes' head and leg arcanums: WoWSims names them Lesser Arcane Amalgamation; the items are these (checked in game)"
+  },
+  "raids": {
+    "_about": "Each phase's raids and their bosses' creature types (MobType: 1 Beast, 2 Demon, 3 Dragonkin, 4 Elemental, 5 Giant, 6 Humanoid, 7 Mechanical, 8 Undead), from Forever's NPC tooltips, else Warcraft Tavern's guides. A fight of several types counts each type equally. A boss whose type is unknown is left out (Barrow Deeps' Umbrinoth).",
+    "onyxia": {
+      "n": "Onyxia's Lair",
+      "p": 1,
+      "b": [
+        [
+          3
+        ]
+      ]
+    },
+    "hyjal": {
+      "n": "Hyjal Summit",
+      "p": 1,
+      "_bosses": "Bandalar, Ancient of Decay, Time-Lost Battalion, Sylvestris Dusksong (and a beast), Old Gloomlurker, Gharalis, Kathris, Anara Chillwind, Elder Minderel, Tracker Stillwind, Council of Thorns, Nythus, The Wild King",
+      "b": [
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          6,
+          2,
+          4,
+          3
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          4
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ],
+        [
+          6
+        ],
+        [
+          6
+        ],
+        [
+          6
+        ],
+        [
+          6
+        ],
+        [
+          3
+        ],
+        [
+          6
+        ]
+      ]
+    },
+    "barrow": {
+      "n": "Barrow Deeps",
+      "p": 1,
+      "_bosses": "Chillhowl, Elder Tangleclaw, Khalith, Well of Sorrow, Amethrax, Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow",
+      "b": [
+        [
+          1
+        ],
+        [
+          6
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ]
+    }
+  }
+}

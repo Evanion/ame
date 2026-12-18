@@ -1,0 +1,81 @@
+## Interface: 16001
+## Title: Azeroth Department of Armaments
+## Notes: Gear scores, upgrade arrows and best-in-slot lists with where each item drops. /ada
+## Author: Evanion
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\AzerothDepartmentOfArmaments\media\Icon
+## SavedVariables: ADA_DB
+## OptionalDeps: LibStub, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate
+## AddonCompartmentFunc: ADA_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ADA_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ADA_OnAddonCompartmentLeave
+## X-License: LGPL-3.0-or-later
+## X-Curse-Project-ID: 1884149
+
+embeds.xml
+Core\Init.lua
+Core\Stats.lua
+Core\Raids.lua
+Core\Pawn.lua
+Core\Scales.lua
+Core\LootScales.lua
+Core\Items.lua
+Core\Procs.lua
+Core\Talents.lua
+Core\Gear.lua
+Core\Caps.lua
+Core\Suggest.lua
+Core\Usable.lua
+Core\Recommend.lua
+Core\Enchants.lua
+Core\Specs.lua
+Core\Upgrade.lua
+Core\Lines.lua
+Core\Sources.lua
+Core\Loadouts.lua
+Core\GearScore.lua
+Core\Settings.lua
+Core\Shopping.lua
+Core\Loot\Codec.lua
+Core\Loot\Ledger.lua
+Core\Loot\Prices.lua
+Core\Loot\Chat.lua
+Core\Loot\SoftRes.lua
+Core\Loot\Rolls.lua
+Core\Loot\SpecHistory.lua
+Core\Loot\KillGear.lua
+Core\Loot\Session.lua
+Core\UI\Tokens.lua
+Core\UI\Kit.lua
+Core\UI\Layout.lua
+Core\UI\Widgets.lua
+Core\UI\Parts\Items.lua
+Core\UI\Parts\Table.lua
+Core\UI\Parts\Loot.lua
+Core\UI\Screens\Bis.lua
+Core\UI\Screens\Compare.lua
+Core\UI\Screens\Scales.lua
+Core\UI\Screens\Settings.lua
+Core\UI\Screens\Guide.lua
+Core\UI\Screens\Loot.lua
+Core\UI\Screens\LootWant.lua
+Core\UI\Screens\LootCouncil.lua
+Core\UI\Screens\LootPrices.lua
+Core\UI\Screens\LootLog.lua
+Core\UI\Screens\LootRolls.lua
+Core\UI\Screens\LootSoftRes.lua
+Core\UI\Screens\LootAwards.lua
+Game\State.lua
+Game\Tooltip.lua
+Game\Bags.lua
+Game\Arrows.lua
+Game\Window.lua
+Game\GearScore.lua
+Game\CharCaps.lua
+Game\Nameplates.lua
+Game\Launcher.lua
+Game\Comm.lua
+Game\Loot.lua
+Game\Rolls.lua
+Game\LootWindow.lua
+Game\Events.lua
