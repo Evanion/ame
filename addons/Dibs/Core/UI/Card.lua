@@ -165,7 +165,8 @@ function Card.New(parent)
   local hover = CreateFrame("Button", nil, f)
   self.hover = hover
   hover:SetPoint("TOPLEFT", icon, "TOPLEFT")
-  hover:SetPoint("BOTTOMRIGHT", self.name, "BOTTOMRIGHT")
+  hover:SetPoint("BOTTOM", icon, "BOTTOM")
+  hover:SetPoint("RIGHT", self.name, "RIGHT")
   hover:SetScript("OnEnter", function(h)
     if self.link then
       GameTooltip:SetOwner(h, "ANCHOR_RIGHT")
