@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: League of Loot Allocation Data
-## Notes: Items, drop sources, item sets, procs and best-in-slot lists for LOLA. Loaded when LOLA needs it.
+## Notes: The items, drop sources, item sets, procs, enchants and best-in-slot lists LOLA works from. Does nothing on its own.
 ## Author: Evanion
 # x-release-please-start-version
 ## Version: 0.1.0
