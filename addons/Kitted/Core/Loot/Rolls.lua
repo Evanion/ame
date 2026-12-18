@@ -123,20 +123,56 @@ local function csv(v)
   return v
 end
 
-local HOW = { sr = "soft reserve", ms = "MS", os = "OS", council = "loot council", free = "given" }
+-- the loot report in RCLootCouncil's CSV layout, which loot sites such as oxm.gg read; each award's id
+-- (its time and item) stays the same from one export to the next, so a site skips what it has already
+local HEADER = "player,date,time,id,item,itemID,itemString,response,votes,class,instance,boss,difficultyID,"
+  .. "mapID,groupSize,gear1,gear2,responseID,isAwardReason,subType,equipLoc,note,owner"
+local RESPONSE = { sr = "Soft reserve", ms = "Main spec", os = "Off spec", council = "Loot council", free = "Given" }
+local RESPONSE_ID = { sr = 1, ms = 1, os = 2, council = 1 }
 
-function Rolls.Csv(awards, name, fmt)
-  local lines = { "date,player,item,item id,how,gp,roll" }
+-- Csv(awards, o) -> the loot report; o.date(t) -> "2026/12/18", "22:41:05"; o.item(id) -> link, subType,
+-- equipLoc; o.class(player) -> "PRIEST"
+function Rolls.Csv(awards, o)
+  o = o or {}
+  local lines = { HEADER }
   for _, a in ipairs(awards) do
-    lines[#lines + 1] = table.concat({
-      csv(fmt and fmt(a.t) or a.t),
-      csv(a.p),
-      csv(name and name(a.id) or ""),
-      csv(a.id),
-      csv(HOW[a.how] or a.how),
-      csv(a.gp),
-      csv(a.v),
-    }, ",")
+    local day, time = "", ""
+    if o.date then
+      day, time = o.date(a.t)
+    end
+    local link, subType, equipLoc
+    if o.item then
+      link, subType, equipLoc = o.item(a.id)
+    end
+    local row = {
+      a.p,
+      day,
+      time,
+      ("%d-%d"):format(a.t or 0, a.id or 0),
+      link or "",
+      a.id,
+      "item:" .. tostring(a.id),
+      RESPONSE[a.how] or a.how,
+      0,
+      o.class and o.class(a.p) or "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      RESPONSE_ID[a.how] or "",
+      "false",
+      subType or "",
+      equipLoc or "",
+      Rolls.How(a),
+      "",
+    }
+    for i, v in ipairs(row) do
+      row[i] = csv(v)
+    end
+    lines[#lines + 1] = table.concat(row, ",")
   end
   return table.concat(lines, "\n")
 end

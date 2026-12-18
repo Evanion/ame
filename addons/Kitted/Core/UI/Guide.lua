@@ -150,7 +150,8 @@ Guide.SECTIONS = {
     {
       "The Awards tab lists every award, by rolls or the council: tonight, the last 7 days, or all of them.",
       "Take back undoes an award: the council's through the log, a roll's with its +1. Raid chat says so.",
-      "Export loot report gives a CSV of the awards listed: date, player, item, how, GP and roll.",
+      "Export loot report gives a CSV of the awards listed, laid out as RCLootCouncil's: paste it on oxm.gg, or "
+        .. "in a spreadsheet. Each award keeps its id, so a site skips what it already has.",
       "Awards, trades and take-backs are said in raid chat for everyone to see. Turn that off in Settings, Loot.",
     },
   },

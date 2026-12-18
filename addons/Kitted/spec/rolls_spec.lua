@@ -131,19 +131,34 @@ describe("Loot by rolls", function()
       assert.are.equal("loot council, 50 GP", Rolls.How({ how = "council", gp = 50 }))
     end)
 
-    it("writes the loot report as CSV", function()
+    it("writes the loot report in RCLootCouncil's CSV layout", function()
       local csv = Rolls.Csv({
         { t = 1, p = "Brannoc Vale", id = 22710, how = "sr", v = 64 },
         { t = 2, p = "Orwyn Hale", id = 22721, how = "council", gp = 50 },
-      }, function(id)
-        return id == 22710 and "Seed of Eternity" or "Leggings, Moonwoven"
-      end)
+      }, {
+        date = function(t)
+          return "2026/12/18", "22:41:0" .. t
+        end,
+        item = function(id)
+          return id == 22710 and "[Seed of Eternity]" or "[Leggings, Moonwoven]", "Cloth", "INVTYPE_LEGS"
+        end,
+        class = function(p)
+          return p == "Orwyn Hale" and "PALADIN" or "PRIEST"
+        end,
+      })
+      local lines = {}
+      for line in csv:gmatch("[^\n]+") do
+        lines[#lines + 1] = line
+      end
+      assert.are.equal(3, #lines)
+      assert.truthy(lines[1]:find("^player,date,time,id,item,itemID,itemString,response,votes,class,"))
       assert.are.equal(
-        "date,player,item,item id,how,gp,roll\n"
-          .. "1,Brannoc Vale,Seed of Eternity,22710,soft reserve,,64\n"
-          .. '2,Orwyn Hale,"Leggings, Moonwoven",22721,loot council,50,',
-        csv
+        "Brannoc Vale,2026/12/18,22:41:01,1-22710,[Seed of Eternity],22710,item:22710,Soft reserve,0,PRIEST,"
+          .. ',,,,,,,1,false,Cloth,INVTYPE_LEGS,"soft reserve, MS 64",',
+        lines[2]
       )
+      assert.truthy(lines[3]:find('^Orwyn Hale,2026/12/18,22:41:02,2%-22721,"%[Leggings, Moonwoven%]",22721,'))
+      assert.truthy(lines[3]:find(',Loot council,0,PALADIN,.*"loot council, 50 GP",$'))
     end)
   end)
 end)
