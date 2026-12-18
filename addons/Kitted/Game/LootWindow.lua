@@ -548,6 +548,35 @@ function LootWindow.ShowCouncil()
   end
 end
 
+-- ------------------------------------------------------------------------------------------------------ Trade
+
+local trade = {}
+
+function trade.tradePut()
+  Loot.TradePut()
+end
+
+-- RefreshTrade(): the strip under the game's trade window, while awarded items are left for the trade partner
+function LootWindow.RefreshTrade()
+  local nextIt = Loot.TradePartner() and Loot.TradeNext()
+  local tf = _G.TradeFrame
+  if not nextIt or not tf or not tf:IsShown() then
+    if LootWindow.tradeFrame then
+      LootWindow.tradeFrame:Hide()
+    end
+    return
+  end
+  if not LootWindow.tradeFrame then
+    local f = CreateFrame("Frame", "KittedLootTrade", tf)
+    f:SetHeight(LootUI.TRADE_H)
+    f:SetPoint("TOPLEFT", tf, "BOTTOMLEFT", 0, -4)
+    f:SetPoint("TOPRIGHT", tf, "BOTTOMRIGHT", 0, -4)
+    LootWindow.tradeFrame, LootWindow.tradeRenderer = f, Layout.Renderer(f, Layout.Context(trade, { window = f }))
+  end
+  LootWindow.tradeFrame:Show()
+  LootWindow.tradeRenderer:Render(LootUI.TradeStrip({ id = nextIt.id }))
+end
+
 function council.close()
   LootWindow.councilFrame:Hide()
 end

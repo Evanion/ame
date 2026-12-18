@@ -671,24 +671,35 @@ local function bagSlotOf(id)
   end
 end
 
--- the items awarded to the player the loot master trades with go into the trade window, one at a time: the game
--- takes an item only once the one before it has landed, and Forever refuses it from a timer; the next one goes in
--- from the game's TRADE_PLAYER_ITEM_CHANGED
-local function placeNext()
+-- the items awarded to the player the loot master trades with go into the trade window: each as if right-clicked
+-- in the bags (UseContainerItem puts an item in an open trade), one every 0.3 s. One the game did not take stays
+-- on the strip under the trade window (board "Trade"), for a click.
+
+-- TradeNext() -> the next awarded item to put in this trade, or nil
+function Loot.TradeNext()
   local w = tradeWatch
   while w and w.todo[w.next] do
     local it = w.todo[w.next]
-    w.next = w.next + 1
-    local bag, bslot = bagSlotOf(it.id)
-    if bag then
-      w[#w + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
-      pcall(function()
-        ClearCursor()
-        C_Container.PickupContainerItem(bag, bslot)
-        ClickTradeButton(#w)
-      end)
-      return -- the next when this one has landed
+    if bagSlotOf(it.id) and #w < 6 then
+      return it
     end
+    w.next = w.next + 1 -- not in the bags (traded already, or sold): the one after
+  end
+end
+
+-- TradePut(): the next awarded item into the trade window (on the strip's click, or once as the trade opens)
+function Loot.TradePut()
+  local it = Loot.TradeNext()
+  if not it then
+    return
+  end
+  local w = tradeWatch
+  w.next = w.next + 1
+  local bag, bslot = bagSlotOf(it.id)
+  w[#w + 1] = { it = it, count = C_Item.GetItemCount(it.id) }
+  pcall(C_Container.UseContainerItem, bag, bslot)
+  if ns.LootWindow then
+    ns.LootWindow.RefreshTrade()
   end
 end
 
@@ -700,13 +711,28 @@ local function onTrade()
   local todo = {}
   for _, s in ipairs(Loot.DB().sessions) do
     for _, it in ipairs(s.items) do
-      if it.award and it.award.p == partner and not it.award.traded and #todo < 6 then
+      if it.award and it.award.p == partner and not it.award.traded then
         todo[#todo + 1] = it
       end
     end
   end
-  tradeWatch = { todo = todo, next = 1 }
-  placeNext()
+  local watch = { todo = todo, next = 1, partner = partner }
+  tradeWatch = watch
+  local function put()
+    if tradeWatch == watch and Loot.TradeNext() then
+      Loot.TradePut()
+      C_Timer.After(0.3, put)
+    end
+  end
+  put()
+  if ns.LootWindow then
+    ns.LootWindow.RefreshTrade()
+  end
+end
+
+-- TradePartner() -> the name of the player in the trade, while Kitted has items for them
+function Loot.TradePartner()
+  return tradeWatch and tradeWatch.partner
 end
 
 local function afterTrade()
@@ -715,6 +741,9 @@ local function afterTrade()
   end
   local watch = tradeWatch
   tradeWatch = nil
+  if ns.LootWindow then
+    ns.LootWindow.RefreshTrade()
+  end
   C_Timer.After(1, function()
     for _, w in ipairs(watch) do
       if C_Item.GetItemCount(w.it.id) < w.count then
@@ -787,8 +816,6 @@ frame:SetScript("OnEvent", function(_, event, ...)
     onLootOpened()
   elseif event == "TRADE_SHOW" then
     onTrade()
-  elseif event == "TRADE_PLAYER_ITEM_CHANGED" then
-    placeNext()
   elseif event == "TRADE_CLOSED" then
     afterTrade()
   elseif CHAT[event] then
@@ -804,7 +831,6 @@ function Loot.Install()
     "ENCOUNTER_END",
     "LOOT_OPENED",
     "TRADE_SHOW",
-    "TRADE_PLAYER_ITEM_CHANGED",
     "TRADE_CLOSED",
   }) do
     frame:RegisterEvent(e)
