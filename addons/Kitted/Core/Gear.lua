@@ -122,8 +122,12 @@ function Gear.Score(scale, gear, bonuses)
   for slot, item in pairs(gear) do
     total = total + Gear.ItemScore(scale, item, slot)
   end
+  local soft = ns.Scales.Soft(scale, gear)
   for stat, amount in pairs(Gear.Over(scale, gear, bonuses)) do
-    total = total - amount * (scale.weights[stat] or 0)
+    local w = scale.weights[stat] or 0
+    local s = soft[stat]
+    local kept = s and math.min(amount, s.width) * s.share or 0 -- past the cap, still worth a share (Scales.SOFT)
+    total = total - (amount - kept) * w
   end
   return total + Gear.SetValue(scale, gear, bonuses)
 end
