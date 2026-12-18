@@ -27,6 +27,15 @@ Scales.SPECS = {
   [17] = { class = "WARRIOR", name = "Protection" },
 }
 
+-- WoWSims' scale a spec gets by default where WoWSims has several (Kitted_Data.scales keys): how Forever's raids play
+-- them. Others take the first by name.
+Scales.PREFERRED = {
+  [5] = "hunter/dps/Turret", -- ranged
+  [11] = "rogue/dps/Subtlety",
+  [16] = "warrior/dps/Pre-BiS - Arms",
+  [18] = "priest/healer/Holy Raid Healing",
+}
+
 -- Kitted's own default weights (Pawn strings: hit, crit, haste and expertise per 1%), for specs WoWSims has none
 -- for; Kitted_Data.scales has WoWSims' for the rest.
 Scales.DEFAULTS = {

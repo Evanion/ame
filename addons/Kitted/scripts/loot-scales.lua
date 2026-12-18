@@ -45,6 +45,9 @@ local function default(spec)
     end
   end
   table.sort(keys)
+  if ns.Scales.PREFERRED[spec] and KittedData.scales[ns.Scales.PREFERRED[spec]] then
+    keys = { ns.Scales.PREFERRED[spec] }
+  end
   if keys[1] then
     return "wowsims:" .. keys[1], ns.Scales.FromData(KittedData.scales[keys[1]])
   end
@@ -105,7 +108,7 @@ local _, ns = ...
 local LootScales = {}
 ns.LootScales = LootScales
 
-LootScales.VERSION = 1 -- raised with every change, and carried in every loot report
+LootScales.VERSION = 2 -- raised with every change, and carried in every loot report
 
 LootScales.SPECS = {
 ]] .. table.concat(lines, "\n") .. [[

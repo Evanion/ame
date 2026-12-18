@@ -291,6 +291,10 @@ function State.DefaultRef(spec)
     end
   end
   table.sort(keys)
+  local preferred = ns.Scales.PREFERRED[spec]
+  if preferred and KittedData.scales[preferred] then
+    return "wowsims:" .. preferred
+  end
   return keys[1] and "wowsims:" .. keys[1] or nil
 end
 
