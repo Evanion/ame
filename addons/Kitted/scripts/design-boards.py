@@ -1615,6 +1615,9 @@ COUNCIL_BODY = (
     + f'<div style="height: 16px; font-size: 11px; color: {DIM}">6 more</div>'
     + '<div style="flex: 1"></div>'
     + '<input type="text" placeholder="Shift-click an item to add it" aria-label="Add an item" style="width: 100%">'
+    + f'<div style="height: 24px; display: flex; align-items: center; gap: 6px">'
+    f'<span style="flex: 1; color: {DIM}">Answers close in <span style="color: {TEXT}">1:12</span></span>'
+    + button("Close now") + "</div>"
     + '<div style="display: flex; gap: 6px">' + button("Offer all to the raid", "primary") + button("Offer again") + "</div>"
     + "</div>"
     '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">'
@@ -1705,6 +1708,14 @@ PRICES_BODY = (
     f'<span style="color: {TEXT}">Loot council</span>' + dropdown("Officer and above", 170)
     + f'<span style="color: {DIM}">Base GP</span>'
     '<input type="text" aria-label="Base GP" value="100" style="width: 50px; text-align: right">'
+    + "</div>"
+    + f'<div style="height: 24px; display: flex; align-items: center; gap: 8px">'
+    f'<span style="color: {TEXT}">Time to answer</span>'
+    '<input type="text" aria-label="Time to answer" value="90" style="width: 40px; text-align: right">'
+    f'<span style="color: {DIM}">s</span>'
+    f'<span style="color: {DIM}; margin-left: 8px">Countdown</span>'
+    '<input type="text" aria-label="Countdown" value="10" style="width: 40px; text-align: right">'
+    f'<span style="color: {DIM}">s, on everyone\'s screen</span>'
     + "</div>"
     + "</div></div>"
     + f'<div style="height: 24px; flex: none; display: flex; align-items: center; justify-content: space-between">'

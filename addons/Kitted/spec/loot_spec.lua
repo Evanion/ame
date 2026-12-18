@@ -165,6 +165,8 @@ describe("Loot", function()
       assert.is_false(Prices.Newer(b, a))
       assert.is_true(Prices.Valid(a))
       assert.is_false(Prices.Valid({ v = 1, types = { x = "a" }, items = {} }))
+      assert.is_true(Prices.Valid({ v = 1, types = {}, items = {}, answer = 60, countdown = 0 }))
+      assert.is_false(Prices.Valid({ v = 1, types = {}, items = {}, countdown = "10" }))
     end)
   end)
 

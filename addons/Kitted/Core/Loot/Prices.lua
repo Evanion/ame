@@ -58,12 +58,22 @@ end
 Prices.COUNCIL_RANK = 1 -- the Guild Master and the rank below, until officers pick
 
 -- Default() -> the prices before any officer saved them
+Prices.ANSWER, Prices.COUNTDOWN = 90, 10 -- seconds to answer an offer; the countdown at its end
+
 function Prices.Default()
   local types = {}
   for _, t in ipairs(Prices.TYPES) do
     types[t.key] = t.gp
   end
-  return { v = 0, by = "", types = types, items = {}, council = Prices.COUNCIL_RANK }
+  return {
+    v = 0,
+    by = "",
+    types = types,
+    items = {},
+    council = Prices.COUNCIL_RANK,
+    answer = Prices.ANSWER,
+    countdown = Prices.COUNTDOWN,
+  }
 end
 
 -- TypeOf(equipLoc) -> the type's key; anything that is not worn (a tier token) is "token"
@@ -118,5 +128,10 @@ function Prices.Valid(p)
       return false
     end
   end
-  return p.council == nil or type(p.council) == "number"
+  for _, k in ipairs({ "council", "base", "answer", "countdown" }) do
+    if p[k] ~= nil and (type(p[k]) ~= "number" or p[k] < 0) then
+      return false
+    end
+  end
+  return true
 end

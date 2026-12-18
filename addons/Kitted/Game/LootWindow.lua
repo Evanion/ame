@@ -287,6 +287,9 @@ local function councilState()
   c.offerOff = #held == 0
   c.offerTip = #held == 0 and "Nothing to offer: Kitted lists the epics you loot from bosses in a raid." or nil
   c.againOff = not (s and s.owner == me)
+  if s and s.owner == me and s.closes > now() then
+    c.closes = Kit.Color("text", clock(s.closes - now()))
+  end
   local _, it = pickedItem()
   if it then
     local wants, pass, waiting = ns.Session.Counts(it, (Loot.Raid(true)))
@@ -367,7 +370,14 @@ end
 local function draft()
   if not LootWindow.draft then
     local p = Loot.DB().prices
-    local d = { types = {}, items = {}, council = p.council, base = p.base }
+    local d = {
+      types = {},
+      items = {},
+      council = p.council,
+      base = p.base,
+      answer = p.answer,
+      countdown = p.countdown,
+    }
     for k, v in pairs(p.types) do
       d.types[k] = v
     end
@@ -408,6 +418,8 @@ function LootWindow.PricesState()
     add = LootWindow.priceAdd or "",
     council = { label = label, options = options },
     base = tostring(d.base or ns.Ledger.BASE_GP),
+    answer = tostring(d.answer or ns.Prices.ANSWER),
+    countdown = tostring(d.countdown or ns.Prices.COUNTDOWN),
     note = officer
         and "Only officers can change prices. Saving sends them to the officers online; the loot master " .. "sends them with each offer."
       or "Only officers can change prices.",
@@ -537,6 +549,16 @@ function LootWindow.Toggle()
     f:Hide()
   else
     LootWindow.HookLinks()
+    f:SetScript("OnUpdate", function(self, elapsed)
+      self.tick = (self.tick or 0) + elapsed
+      if self.tick > 1 then -- the time left on the loot master's offer
+        self.tick = 0
+        local s = Loot.Latest()
+        if s and s.owner == Loot.Me() and s.closes + 1 >= now() then
+          LootWindow.Refresh()
+        end
+      end
+    end)
     f:Show()
     LootWindow.Refresh()
   end
@@ -576,6 +598,10 @@ function LootWindow.RefreshTrade()
   end
   LootWindow.tradeFrame:Show()
   LootWindow.tradeRenderer:Render(LootUI.TradeStrip({ id = nextIt.id }))
+end
+
+function council.closeNow()
+  Loot.CloseNow()
 end
 
 function council.close()
@@ -707,9 +733,33 @@ function council.baseGP(p)
   end
 end
 
+-- the time raiders have to answer, 15 s at the least; the countdown at its end, 0 for none
+function council.answerTime(p)
+  local n = number(p.text)
+  if n and n >= 15 and n ~= draft().answer then
+    draft().answer = n
+    edited()
+  end
+end
+
+function council.countdownTime(p)
+  local n = number(p.text)
+  if n and n >= 0 and n ~= draft().countdown then
+    draft().countdown = n
+    edited()
+  end
+end
+
 function council.priceSave()
   local d = draft()
-  Loot.SavePrices({ types = d.types, items = d.items, council = d.council, base = d.base })
+  Loot.SavePrices({
+    types = d.types,
+    items = d.items,
+    council = d.council,
+    base = d.base,
+    answer = d.answer,
+    countdown = d.countdown,
+  })
   LootWindow.draft, LootWindow.dirty = nil, false
   LootWindow.Refresh()
 end
