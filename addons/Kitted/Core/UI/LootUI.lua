@@ -960,7 +960,7 @@ function LootUI.RollsBody(r)
         meta = { h = 40 },
         children = {
           text("r.r.t1", r.tie.text, nil, { color = "text" }),
-          text("r.r.t2", "Pick one, or let only them roll again.", { grow = 1 }, { color = "dim" }),
+          text("r.r.t2", "Click one to award it, or let only them roll again.", { grow = 1 }, { color = "dim" }),
           {
             id = "r.r.tieroll",
             type = "button",
