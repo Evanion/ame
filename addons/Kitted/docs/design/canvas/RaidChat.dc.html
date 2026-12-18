@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loot in chat: soft reserves, rolls, awards, trades and take-backs, for everyone to see; who reserved an item</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Marcellus&display=swap">
+<style>
+body{margin:0}
+a{color:#8bb8ff}a:hover{color:#ffffff}
+button{font:11px/14px Inter,system-ui,sans-serif;cursor:pointer}
+input[type=checkbox]{appearance:none;width:14px;height:14px;margin:0;flex:none;background:#1d2027;border:1px solid #3a3d44}
+input[type=checkbox]:checked{border-color:#4fb477;box-shadow:inset 0 0 0 3px #1d2027;background:#4fb477}
+input[type=text]{height:24px;box-sizing:border-box;padding:0 6px;font:12px Inter,system-ui,sans-serif;color:#e6e4df;background:#0f1014;border:1px solid #3a3d44}
+input[type=text]::placeholder{color:#9a9fa8}
+</style>
+</helmet>
+<div style="width: 960px; height: 360px; box-sizing: border-box; display: flex; gap: 12px; font-family: Inter, system-ui, sans-serif; font-size: 12px; color: #e6e4df; background: #0f1014">
+<div style="flex: 1; display: flex; gap: 16px; padding: 12px"><div style="width: 280px; flex: none; align-self: flex-start; box-sizing: border-box; padding: 8px 10px; font-size: 12px; background: #090b16; border: 1px solid #6f7380; border-radius: 4px"><div style="font-size: 14px; line-height: 18px; color: #a335ee">Seed of Eternity</div><div style="margin: 4px 0 6px; padding: 6px 8px; line-height: 16px; color: #9a9fa8; border: 1px dashed #3a3d50">The game's own lines: binding, slot, stats, effects, set, durability</div><div style="display: flex; justify-content: space-between; gap: 16px; line-height: 16px; color: #ffffff"><span><span style="color: #4fb477">Kitted</span> · soft reserved by <span style="color: #ffffff">Brannoc</span>, <span style="color: #f48cba">Orwyn</span></span></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 0; padding: 12px 14px; background: rgba(0, 0, 0, 0.55); font-size: 13px"><div style="line-height: 18px; color: #ff7f00">[Raid] Thistlewren: Not reserved yet: Dornhelm, Selka, Ravi. Reserve at https://softres.it/raid/k3m9q, or whisper me !sr to see yours.</div><div style="line-height: 18px; color: #ff80ff">[Brannoc] whispers: !sr</div><div style="line-height: 18px; color: #ff80ff">To [Brannoc]: Kitted: you reserved <span style="color: #a335ee">[Seed of Eternity]</span> (Anara Chillwind).</div><div style="line-height: 18px; color: #ff4800">[Raid Warning] Thistlewren: Roll for <span style="color: #a335ee">[Seed of Eternity]</span>: soft reserved by Brannoc, Orwyn: only they roll. /roll for MS, /roll 99 for OS. 20 seconds.</div><div style="line-height: 18px; color: #ff7f00">[Raid] Thistlewren: Loot from Anara Chillwind: <span style="color: #a335ee">[Seed of Eternity]</span> (SR Brannoc, Orwyn), <span style="color: #a335ee">[Band of Sulfuras]</span>.</div><div style="line-height: 18px; color: #ff4800">[Raid Warning] Thistlewren: Tie for <span style="color: #a335ee">[Seed of Eternity]</span>: Brannoc, Orwyn: only you roll again, /roll. 20 seconds.</div><div style="line-height: 18px; color: #ff80ff">[Velise] whispers: !+1</div><div style="line-height: 18px; color: #ff80ff">To [Velise]: Kitted: you have +2 tonight.</div><div style="line-height: 18px; color: #ff7f00">[Raid] Thistlewren: <span style="color: #a335ee">[Seed of Eternity]</span> goes to Brannoc: soft reserve, MS 64.</div><div style="line-height: 18px; color: #ff7f00">[Raid] Thistlewren: <span style="color: #a335ee">[Moonwoven Leggings]</span> goes to Velise: MS 97, now +2.</div><div style="line-height: 18px; color: #ff7f00">[Raid] Thistlewren: Traded <span style="color: #a335ee">[Moonwoven Leggings]</span> to Velise.</div><div style="line-height: 18px; color: #ff7f00">[Raid] Thistlewren: Taken back: <span style="color: #a335ee">[Moonwoven Leggings]</span> from Velise.</div><div style="line-height: 18px; color: #ff7f00">[Raid] Thistlewren: <span style="color: #a335ee">[Band of Sulfuras]</span> goes to Kaelith: disenchant.</div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":360}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

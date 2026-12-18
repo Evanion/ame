@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: Kitted Data
+## Notes: Items, drop sources, item sets, procs and best-in-slot lists for Kitted. Loaded when Kitted needs it.
+## Author: Evanion
+## Version: 0.1.0
+## LoadOnDemand: 1
+## Dependencies: Kitted
+## X-License: MIT
+
+Data.lua
+Generated\Meta.lua
+Generated\Items.lua
+Generated\Enchants.lua
+Generated\Npcs.lua
+Generated\Zones.lua
+Generated\Factions.lua
+Generated\SetProcs.lua
+Generated\SetBonuses.lua
+Generated\Raids.lua
+Generated\Loadouts.lua
+Generated\Scales.lua
