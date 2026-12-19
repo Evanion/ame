@@ -87,7 +87,7 @@ The data folder is left out of AME's changelog and versions (`exclude-paths` in 
 | Addon | Tag | CurseForge project |
 |---|---|---|
 | LOLA | `lola-v0.1.0` | 1884153 (`lola`) |
-| LOLA Data (in LOLA's folder) | `lola-data-v0.1.0` | 1884166 (`ada-data`) |
+| LOLA Data (in LOLA's folder) | `lola-data-v0.1.0` | 1884166 (`lola-data`) |
 | ROSE | `rose-v0.1.0` | 1884158 (`rose`) |
 | NORA | `nora-v0.1.0` | 1884161 (`nora`) |
 
