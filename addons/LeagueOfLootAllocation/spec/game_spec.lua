@@ -502,6 +502,81 @@ describe("the game layer", function()
     assert.is_false(ns.State.Users()[5].guessed)
   end)
 
+  -- what a tree's column needs: fixed heights and gaps, its growing child counted by its own children
+  local function needs(node)
+    local sum, n = 0, 0
+    for _, c in ipairs(node.children or {}) do
+      local meta = c.meta or {}
+      sum, n = sum + (meta.h or (c.children and c.type ~= "row" and needs(c)) or 0), n + 1
+    end
+    return sum + (node.props and node.props.gap or 0) * math.max(0, n - 1)
+  end
+
+  it("keeps the Scales tab inside the window, whatever is shown on it", function()
+    local tab = ns.ScalesTab
+    local function state(users, extra)
+      local s = { users = {}, list = {}, rows = {}, own = true, note = "yours", h = 530, selected = "own:1" }
+      s.scale = { name = "Mine", weights = {} }
+      for i = 1, users do
+        s.users[i] = { key = "set:" .. i, who = "Set " .. i, kind = "equipment set", specName = "", scaleName = "" }
+      end
+      for i = 1, 12 do
+        s.list[i] = { ref = "own:" .. i, name = "Scale " .. i, note = "yours" }
+      end
+      for i = 1, 40 do
+        s.rows[i] = { stat = "stat" .. i, label = "Stat " .. i, weight = 0 }
+      end
+      for k, v in pairs(extra) do
+        s[k] = v
+      end
+      return s
+    end
+    local full = { suggest = { text = "t", label = "l", n = 1, of = 1 }, export = "x", talents = "y" }
+    for users = 0, 12 do
+      for _, extra in ipairs({ {}, { suggest = full.suggest }, { export = "x" }, { talents = "y" }, full }) do
+        local s = state(users, extra)
+        local body = tab.Tree(s)
+        local main = table.remove(body)
+        local above = needs({ props = { gap = 10 }, children = body }) + 10
+        assert.is_true(above + needs(main.children[1]) <= s.h, users .. " users: the scales")
+        assert.is_true(above + needs(main.children[2]) <= s.h, users .. " users: the weights")
+      end
+    end
+    assert.equals(7, tab.Fit(state(6, {})).weights)
+  end)
+
+  it("scrolls the Scales tab's lists to their ends, and to a scale just made", function()
+    local W = ns.Window
+    W.Refresh = function() end
+    W.tab, W.selected = "scales", "preset:4"
+    for _ = 1, 8 do
+      W.handlers.newScale()
+    end
+    local function selectedShown()
+      local found = false
+      local function find(node)
+        found = found or (node.type == "scaleitem" and node.props.on) or false
+        for _, c in ipairs(node.children or {}) do
+          find(c)
+        end
+      end
+      find(W.Tree())
+      return found
+    end
+    assert.is_true(selectedShown())
+    W.handlers.weightScroll({ delta = -100 })
+    W.handlers.listScroll({ delta = -100 })
+    W.handlers.userScroll({ delta = -100 })
+    W.Tree()
+    local weights, list = W.wOffset, W.listOffset
+    assert.is_true(weights > 0 and weights < 100 and list > 0 and list < 100)
+    W.handlers.weightScroll({ delta = 1 })
+    W.handlers.listScroll({ delta = 1 })
+    W.Tree()
+    assert.equals(weights - 3, W.wOffset)
+    assert.equals(list - 1, W.listOffset)
+  end)
+
   it("adds the active talents' weight: Bloom with Nature's Splendor makes spirit worth more", function()
     _G.GetNumSpecGroups = function()
       return 2
