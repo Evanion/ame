@@ -13,7 +13,7 @@
 ## AddonCompartmentFuncOnLeave: LOLA_OnAddonCompartmentLeave
 ## X-License: LGPL-3.0-or-later
 ## X-Curse-Project-ID: 1884153
-## X-Curse-Optional: ada-data
+## X-Curse-Optional: lola-data
 
 embeds.xml
 
