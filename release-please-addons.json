@@ -4,6 +4,7 @@
   "release-type": "simple",
   "initial-version": "0.1.0",
   "separate-pull-requests": true,
+  "always-update": true,
   "include-v-in-tag": true,
   "include-component-in-tag": true,
   "bump-minor-pre-major": true,
