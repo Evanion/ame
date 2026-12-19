@@ -5,7 +5,8 @@
 --   ScalesTab.Tree(s) -> the tab's body. s = {
 --     users = { { key, who, kind, spec, specName, scale, scaleName, guessed } }, specs = options, scales = options,
 --     list = { { ref, name, note } }, selected = ref, scale = { name, weights }, own, note,
---     rows = { { stat, label, weight } }, offset, export?,
+--     rows = { { stat, label, weight } }, export?, talents?, h = the body's height,
+--     userOffset, listOffset, offset = users, scales and weights scrolled past,
 --     import? = { text, rows = { { label, weight } }, note, ok },
 --     suggest? = { text, label, n, of }   one suggestion from the talents (Core/Suggest.lua), on a row of its own
 --   }
@@ -14,11 +15,24 @@ local _, ns = ...
 local ScalesTab = {}
 ns.ScalesTab = ScalesTab
 
-ScalesTab.ROWS = 9 -- weights shown at once (two fewer under a suggestion)
+ScalesTab.USERS = 6 -- sets and talent groups shown at once; the wheel reaches the rest
+local GAP = 10 -- between the tab's parts
 
--- Shown(s) -> how many weights fit
-function ScalesTab.Shown(s)
-  return ScalesTab.ROWS - (s and s.suggest and 2 or 0)
+local function usersHeight(n)
+  return 28 + 30 * n
+end
+
+-- Fit(s) -> how many sets, weights and scales fit: what the rows above and below them leave of the body's height, s.h
+function ScalesTab.Fit(s)
+  local users = math.min(#s.users, ScalesTab.USERS)
+  local main = s.h - usersHeight(users) - GAP - (s.suggest and 34 + GAP or 0)
+  -- beside the weights' box: the tools, the caps, the foot, and the exported text and talents when shown
+  local box = main - (24 + GAP) - (32 + GAP) - (16 + GAP) - (s.export and 24 + GAP or 0) - (s.talents and 32 + GAP or 0)
+  return {
+    users = users,
+    weights = math.max(1, math.floor((box - 24) / 26)), -- less its head
+    list = math.max(1, math.floor((main - 40) / 40)), -- less New and Import
+  }
 end
 
 local function weightText(w)
@@ -66,7 +80,7 @@ function ScalesTab.Rows(scale, own)
   return rows
 end
 
-local function users(s)
+local function users(s, shown)
   local kids = {
     {
       id = "users.head",
@@ -80,11 +94,20 @@ local function users(s)
           props = { text = "Your sets and talents", bold = true, color = "heading" },
           meta = { grow = 1 },
         },
-        { id = "users.sub", type = "text", props = { text = "what each is scored as", size = 11, color = "dim" } },
+        {
+          id = "users.sub",
+          type = "text",
+          props = {
+            text = #s.users > shown and "what each is scored as \194\183 scroll for more" or "what each is scored as",
+            size = 11,
+            color = "dim",
+          },
+        },
       },
     },
   }
-  for i, u in ipairs(s.users) do
+  for i = 1, shown do
+    local u = s.users[(s.userOffset or 0) + i]
     local id = "users." .. i
     kids[#kids + 1] = {
       id = id,
@@ -132,15 +155,17 @@ local function users(s)
   return {
     id = "users",
     type = "box",
-    props = { fill = "panel", line = "line" },
-    meta = { h = 28 + 30 * #s.users },
+    props = { fill = "panel", line = "line", wheel = "userScroll" },
+    meta = { h = usersHeight(shown) },
     children = kids,
   }
 end
 
-local function list(s)
+local function list(s, shown)
   local kids = {}
-  for i, r in ipairs(s.list) do
+  local past = s.listOffset or 0
+  for i = 1, math.min(#s.list - past, shown) do
+    local r = s.list[past + i]
     kids[#kids + 1] = {
       id = "list." .. i,
       type = "scaleitem",
@@ -168,7 +193,7 @@ local function list(s)
   }
 end
 
-local function weights(s)
+local function weights(s, shown)
   local kids = {
     {
       id = "w.head",
@@ -187,7 +212,7 @@ local function weights(s)
     },
   }
   local first = (s.offset or 0) + 1
-  for i = first, math.min(#s.rows, first + ScalesTab.Shown(s) - 1) do
+  for i = first, math.min(#s.rows, first + shown - 1) do
     local r = s.rows[i]
     local id = "w." .. (i - first + 1)
     local value = s.own
@@ -301,6 +326,7 @@ function ScalesTab.Tree(s)
   if s.import then
     return importBody(s)
   end
+  local fit = ScalesTab.Fit(s)
   local tools = {
     {
       id = "sc.name",
@@ -326,7 +352,7 @@ function ScalesTab.Tree(s)
       meta = { h = 24 },
     }
   end
-  right[#right + 1] = weights(s)
+  right[#right + 1] = weights(s, fit.weights)
   if s.talents then
     right[#right + 1] = {
       id = "sc.talents",
@@ -352,7 +378,7 @@ function ScalesTab.Tree(s)
     },
     meta = { h = 16 },
   }
-  local body = { users(s) }
+  local body = { users(s, fit.users) }
   if s.suggest then
     local g = s.suggest
     body[#body + 1] = {
@@ -384,7 +410,7 @@ function ScalesTab.Tree(s)
     props = { gap = 10 },
     meta = { grow = 1 },
     children = {
-      list(s),
+      list(s, fit.list),
       { id = "sc.right", type = "column", props = { gap = 10 }, meta = { grow = 1 }, children = right },
     },
   }

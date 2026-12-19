@@ -437,7 +437,7 @@ end
 
 -- ------------------------------------------------------------------------------------------------- scales tab
 
-Window.wOffset, Window.listOffset = 0, 0
+Window.wOffset, Window.listOffset, Window.userOffset = 0, 0, 0
 
 local function scalesState()
   local who = ns.State.Character()
@@ -455,7 +455,7 @@ local function scalesState()
   if who.class == "DRUID" then
     specs = { 1, 2, 3, 4 } -- Feral is both cat and bear
   end
-  local s = { users = {}, list = {}, offset = Window.wOffset }
+  local s = { users = {}, list = refs, h = Window.H - 110 } -- less the title, tabs, status row and padding
   for _, u in ipairs(ns.State.Users()) do
     u.specName = u.spec and ns.Specs.Name(u.spec) or "No spec"
     local r = u.scale and byRef[u.scale]
@@ -475,11 +475,6 @@ local function scalesState()
     or (s.users[1] and s.users[1].scale)
     or (refs[1] and refs[1].ref)
   s.selected = Window.selected
-  local first = Window.listOffset + 1
-  for i = first, math.min(#refs, first + 7) do
-    s.list[#s.list + 1] = refs[i]
-  end
-  Window.listCount = #refs
   local r = byRef[s.selected]
   s.scale = (r and ns.State.Scale(r.ref)) or { name = "No scale", weights = {} }
   s.own = r ~= nil and r.source == "yours"
@@ -497,10 +492,25 @@ local function scalesState()
     end
   end
   s.suggest = Window.Suggestions(who, s.users, byRef)
-  Window.weightCount = #s.rows
   if Window.exportScale then
     s.export = ns.Pawn.Format(s.scale)
   end
+  local fit = ns.ScalesTab.Fit(s)
+  if Window.reveal then -- a scale just made: scroll the list to it
+    for i, ref in ipairs(refs) do
+      if ref.ref == s.selected then
+        Window.listOffset = math.min(math.max(Window.listOffset, i - fit.list), i - 1)
+      end
+    end
+    Window.reveal = nil
+  end
+  local function clamp(offset, count, shown)
+    return math.max(0, math.min(offset, count - shown))
+  end
+  Window.userOffset = clamp(Window.userOffset, #s.users, fit.users)
+  Window.listOffset = clamp(Window.listOffset, #refs, fit.list)
+  Window.wOffset = clamp(Window.wOffset, #s.rows, fit.weights)
+  s.userOffset, s.listOffset, s.offset = Window.userOffset, Window.listOffset, Window.wOffset
   if Window.import then
     local im = { text = Window.import.text or "", rows = {} }
     local scale, unknown = ns.Pawn.Parse(im.text)
@@ -553,7 +563,7 @@ local function addOwn(scale, name, spec, from)
   end
   LOLA_DB.ownScales[copy.name] = copy
   Window.selected = "own:" .. copy.name
-  Window.wOffset = 0
+  Window.wOffset, Window.reveal = 0, true
   ns.State.Clear()
   Window.Clear()
 end
@@ -1027,15 +1037,19 @@ function handlers.pickList(ref)
   Window:Refresh()
 end
 
+-- the Scales tab's three lists; scalesState keeps the offsets within what there is to show
+function handlers.userScroll(p)
+  Window.userOffset = Window.userOffset - p.delta
+  Window:Refresh()
+end
+
 function handlers.listScroll(p)
-  Window.listOffset = math.max(0, math.min(math.max(0, (Window.listCount or 0) - 8), Window.listOffset - p.delta))
+  Window.listOffset = Window.listOffset - p.delta
   Window:Refresh()
 end
 
 function handlers.weightScroll(p)
-  local shown = ns.ScalesTab.Shown({ suggest = Window.suggestions and #Window.suggestions > 0 or nil })
-  local max = math.max(0, (Window.weightCount or 0) - shown)
-  Window.wOffset = math.max(0, math.min(max, Window.wOffset - p.delta * 3))
+  Window.wOffset = Window.wOffset - p.delta * 3
   Window:Refresh()
 end
 
